@@ -7,7 +7,9 @@ import { CdkDrag,CdkDragHandle,CdkDropList,type CdkDragDrop } from '@angular/cdk
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,InjectionToken,TemplateRef,afterNextRender,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
 import { HyLocale,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
 import { aggregateHyGrid,compareHyGridValues,filterHyGridValue,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
-export const HY_DATA_GRID_DEFAULT_CONFIG:Required<HyGridConfig>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',emptyLabel:'No results',loadingLabel:'Loading rows',errorLabel:'Could not load rows',searchLabel:'Search rows',selectionLabel:'Select rows on this page'};
+import { GRID_MESSAGES } from './grid-labels';
+
+export const HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status};
 export const HY_DATA_GRID_DEFAULTS=new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS',{providedIn:'root',factory:()=>HY_DATA_GRID_DEFAULT_CONFIG});
 interface Cell<T>{readonly column:HyGridColumn<T>;readonly value:HyGridValue;readonly text:string;readonly context:HyGridCellContext<T>;readonly editorContext:HyGridEditorContext<T>;readonly width:number;readonly pinStart:number|null;readonly pinEnd:number|null;}
 interface Row<T>{readonly kind:'row'|'group';readonly key:string;readonly domKey:string;readonly row:T|null;readonly rowKey:HyGridKey;readonly label:string;readonly cells:readonly Cell<T>[];readonly level:number;readonly expanded:boolean|undefined;readonly position?:number;readonly siblingCount?:number;readonly count:number;readonly selected:boolean;readonly disabled:boolean;readonly groupId?:string;}
@@ -19,7 +21,7 @@ export class HyDataGrid<T>{
  readonly config=input<HyGridConfig>({});readonly locale=input<string>();readonly lazy=input(false);readonly totalRecords=input<number|null>(null);readonly loading=input(false);readonly error=input('');readonly disabled=input(false);
  readonly page=model(1);readonly pageSize=model(25);readonly sorts=model<readonly HyGridSort[]>([]);readonly filters=model<readonly HyGridFilter[]>([]);readonly search=model('');readonly groupBy=model<readonly string[]>([]);readonly expandedGroups=model<readonly string[]|null>(null);
  readonly selected=model<readonly HyGridKey[]>([]);readonly columnWidths=model<Readonly<Record<string,number>>>({});readonly columnOrder=model<readonly string[]>([]);readonly hiddenColumns=model<readonly string[]>([]);
- readonly expandedRows=model<readonly HyGridKey[]>([]);readonly rowDetailTemplate=input<TemplateRef<{$implicit:T}>>();readonly rowLabel=input<(row:T)=>string>(()=>'Row');readonly rowDisabled=input<(row:T)=>boolean>(()=>false);readonly rowMetadata=input<(row:T)=>HyGridRowMetadata>(()=>({}));readonly treeGrid=input(false);
+ readonly expandedRows=model<readonly HyGridKey[]>([]);readonly rowDetailTemplate=input<TemplateRef<{$implicit:T}>>();readonly rowLabel=input<(row:T)=>string>(()=>this.labels().row);readonly rowDisabled=input<(row:T)=>boolean>(()=>false);readonly rowMetadata=input<(row:T)=>HyGridRowMetadata>(()=>({}));readonly treeGrid=input(false);
  readonly canCommit=input<(edit:HyGridEdit<T>)=>boolean|Promise<boolean>>(()=>true);
  readonly queryChange=output<HyGridQuery>();readonly rowActivated=output<T>();readonly rowContext=output<{readonly row:T;readonly originalEvent:MouseEvent}>();
  readonly editStarted=output<{readonly row:T;readonly column:string|null}>();readonly editCommitted=output<HyGridEdit<T>>();readonly editCancelled=output<{readonly row:T}>();readonly editError=output<unknown>();
@@ -29,8 +31,11 @@ export class HyDataGrid<T>{
  private readonly viewport=viewChild(CdkVirtualScrollViewport);private readonly header=viewChild<ElementRef<HTMLElement>>('header');
  protected readonly ready=signal(false);protected readonly editing=signal<EditSession<T>|null>(null);protected readonly editMessage=signal('');readonly saving=signal(false);
  private dragCancelled=false;private editToken=0;private activeSave=0;private columnGesture:ColumnGesture|null=null;
- readonly options=computed(()=>{const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
+ readonly options=computed(()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
  protected readonly effectiveLocale=computed(()=>this.locale()??this.globalLocale.locale());
+ private readonly messages = computed(() => GRID_MESSAGES[new Intl.Locale(this.effectiveLocale()).language === 'fa' ? 'fa' : 'en']);
+ protected readonly labels = computed(() => ({ ...this.messages().labels, ...this.defaults.labels, ...this.config().labels }));
+ protected readonly numberFormat = computed(() => new Intl.NumberFormat(this.effectiveLocale()));
  protected readonly visibleColumns=computed(()=>{if(!this.columns().length)throw new Error('A data grid needs at least one column');
   const hidden=new Set(this.hiddenColumns()),order=this.columnOrder(),ids=new Set<string>();
   const columns=this.columns().filter(column=>{if(ids.has(column.id))throw new Error('Duplicate column id: '+column.id);ids.add(column.id);return !hidden.has(column.id);});
@@ -74,7 +79,7 @@ export class HyDataGrid<T>{
    const map=new Map<string,{value:HyGridValue;rows:T[]}>();
    for(const row of rows){const value=column.cell(row),key=JSON.stringify([typeof value,value]);let group=map.get(key);if(!group){group={value,rows:[]};map.set(key,group);}group.rows.push(row);}
    for(const [key,group] of map){const id=JSON.stringify([...path,column.id,key]),open=expanded===null||expanded.includes(id);const sample=group.rows[0];if(sample===undefined)continue;
-    result.push({kind:'group',key:'group:'+id,domKey:'group:'+encodeURIComponent(id),row:null,rowKey:id,groupId:id,label:column.header+': '+String(group.value??'Empty'),count:group.rows.length,level:depth+1,expanded:open,selected:false,disabled:false,cells:columns.map((item,index)=>{const value=aggregateHyGrid(group.rows,item);const context={$implicit:sample,value,column:item,rowIndex:index};return {column:item,value,text:value===null?'':typeof value==='number'?formatter.format(value):String(value),context,editorContext:{...context,update:()=>undefined,commit:()=>undefined,cancel:()=>undefined},width:item.width,pinStart:null,pinEnd:null};})});
+    result.push({kind:'group',key:'group:'+id,domKey:'group:'+encodeURIComponent(id),row:null,rowKey:id,groupId:id,label:column.header+': '+String(group.value??this.labels().emptyGroup),count:group.rows.length,level:depth+1,expanded:open,selected:false,disabled:false,cells:columns.map((item,index)=>{const value=aggregateHyGrid(group.rows,item);const context={$implicit:sample,value,column:item,rowIndex:index};return {column:item,value,text:value===null?'':typeof value==='number'?formatter.format(value):String(value),context,editorContext:{...context,update:()=>undefined,commit:()=>undefined,cancel:()=>undefined},width:item.width,pinStart:null,pinEnd:null};})});
     if(open)walk(group.rows,depth+1,[...path,column.id,key]);
    }
   };walk(this.pageData(),0,[]);return result;
@@ -119,7 +124,7 @@ export class HyDataGrid<T>{
  protected editorInput(event:Event,column:HyGridColumn<T>):void{
   const element=event.target as HTMLInputElement;let value:HyGridValue=element.value;
   if(column.editor==='checkbox')value=element.checked;
-  else if(column.editor==='number'){const number=parseLocaleNumber(element.value,this.effectiveLocale());if(element.value.trim()&&number===undefined){this.editMessage.set('Enter a valid number.');element.setCustomValidity('Enter a valid number.');return;}element.setCustomValidity('');this.editMessage.set('');value=number??null;}
+  else if(column.editor==='number'){const number=parseLocaleNumber(element.value,this.effectiveLocale());if(element.value.trim()&&number===undefined){const message=this.labels().invalidNumber;this.editMessage.set(message);element.setCustomValidity(message);return;}element.setCustomValidity('');this.editMessage.set('');value=number??null;}
   else if(column.editor==='select')value=column.options?.[Number(element.value)]?.value??null;
   this.updateEdit(column.id,value);
  }
@@ -128,9 +133,9 @@ export class HyDataGrid<T>{
   const saveToken=++this.activeSave;this.saving.set(true);
   try{let next=edit.row;for(const column of this.columns())if(column.id in edit.values){const value=edit.values[column.id]??null,message=column.validate?.(value,edit.row);if(message){this.editMessage.set(message);return false;}if(column.write)next=column.write(next,value);}
    const proposal={key:edit.key,row:edit.row,next,changes:edit.values};if(!await this.canCommit()(proposal))return false;if(this.destroy.destroyed||this.editing()?.token!==edit.token)return false;
-   const index=this.data().findIndex(row=>this.rowKey()(row)===edit.key);if(index<0||this.data()[index]!==edit.row){this.editMessage.set('The row changed while saving. Cancel and try again.');return false;}
+   const index=this.data().findIndex(row=>this.rowKey()(row)===edit.key);if(index<0||this.data()[index]!==edit.row){this.editMessage.set(this.labels().rowChanged);return false;}
    this.data.update(rows=>rows.map((row,i)=>i===index?next:row));this.editing.set(null);this.editMessage.set('');this.editCommitted.emit(proposal);return true;
-  }catch(error){if(!this.destroy.destroyed&&this.activeSave===saveToken){this.editMessage.set('Could not save. Try again.');this.editError.emit(error);}return false;}finally{if(!this.destroy.destroyed&&this.activeSave===saveToken)this.saving.set(false);}
+  }catch(error){if(!this.destroy.destroyed&&this.activeSave===saveToken){this.editMessage.set(this.labels().saveFailed);this.editError.emit(error);}return false;}finally{if(!this.destroy.destroyed&&this.activeSave===saveToken)this.saving.set(false);}
  }
  cancelEdit():void{const edit=this.editing();this.editToken++;this.activeSave++;this.editing.set(null);this.editMessage.set('');this.saving.set(false);if(edit)this.editCancelled.emit({row:edit.row});}
  protected editKeys(event:KeyboardEvent):void{if(event.isComposing)return;if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.cancelEdit();}else if(event.key==='Enter'){event.preventDefault();event.stopPropagation();void this.commitEdit();}}

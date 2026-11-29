@@ -1,6 +1,7 @@
 
 import {TestBed} from '@angular/core/testing';
 import {HyDataGrid} from './data-grid';
+import { HyLocale } from '@hyalo/angular/core';
 interface Row{readonly id:number;readonly name:string;}
 function fixture(){
  const f=TestBed.createComponent(HyDataGrid<Row>);f.componentRef.setInput('caption','Projects');f.componentRef.setInput('rowKey',(row:Row)=>row.id);
@@ -23,6 +24,29 @@ describe('HyDataGrid',()=>{
  it('keeps thrown validators recoverable and source replacement transactional',async()=>{
   const f=fixture();f.componentRef.setInput('columns',[{id:'name',header:'Name',cell:(row:Row)=>row.name,write:(row:Row)=>row,validate:()=>{throw new Error('Offline');}}]);await f.whenStable();
   f.componentInstance.beginEdit(f.componentInstance.data()[0]!,'name');expect(await f.componentInstance.commitEdit()).toBe(false);expect(f.componentInstance.saving()).toBe(false);
+ });
+ it('localizes built-in grid controls and preserves configured labels', async () => {
+  TestBed.inject(HyLocale).setLocale('fa-IR');
+  const f = fixture();
+  f.componentRef.setInput('config', {
+   showFilters: true,
+   selectionMode: 'multiple',
+   searchLabel: 'جست‌وجوی پروژه‌ها',
+   labels: { reset: 'پاک کردن فیلترها', filter: (column: string) => 'فیلتر پروژه بر پایهٔ ' + column },
+  });
+  await f.whenStable();
+
+  const element = f.nativeElement as HTMLElement;
+  expect(element.querySelector('[aria-label="پاک کردن فیلترها"]')).not.toBeNull();
+  expect(element.querySelector('[aria-label="فیلتر پروژه بر پایهٔ Name"]')).not.toBeNull();
+  expect(element.querySelector('[aria-label="انتخاب ردیف‌های این صفحه"]')).not.toBeNull();
+  expect(element.querySelector('[aria-label="صفحه‌های جدول"]')?.textContent).toContain('صفحهٔ ۱ از ۱');
+  expect(element.textContent).toContain('جست‌وجوی پروژه‌ها');
+
+  f.componentRef.setInput('locale', 'en');
+  await f.whenStable();
+  expect(element.querySelector('[aria-label="Grid pages"]')?.textContent).toContain('Page 1 of 1');
+  expect(element.querySelector('[aria-label="پاک کردن فیلترها"]')).not.toBeNull();
  });
  it('emits a lazy query instead of filtering remote data twice',async()=>{
   const f=fixture();f.componentRef.setInput('lazy',true);f.componentRef.setInput('totalRecords',200);await f.whenStable();f.componentInstance.setSearch('missing');expect(f.componentInstance.filteredData()).toHaveLength(2);expect(f.componentInstance.query().search).toBe('missing');expect(f.componentInstance.pageCount()).toBe(8);
