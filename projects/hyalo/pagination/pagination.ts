@@ -1,5 +1,5 @@
 import { HySelect } from '@hyalo/angular/select';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, normalizeDigits } from '@hyalo/angular/core';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input, model } from '@angular/core';
 import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -65,6 +65,12 @@ export class HyPagination {
     }
     return result;
   });
+  protected jumpToPage(field: HTMLInputElement): void {
+    const page = normalizeDigits(field.value.trim());
+    if (/^[0-9]+$/u.test(page)) this.go(Number(page));
+    field.value = String(this.current());
+  }
+
   go(page: number): void {
     if (this.disabled() || !Number.isFinite(page)) return;
     const next = Math.min(this.pageCount(), positive(page));

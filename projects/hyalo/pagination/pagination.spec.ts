@@ -2,6 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import { HyPagination } from './pagination';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyPagination', () => {
+  it('accepts localized page jumps, keeps page bounds, and ignores invalid text', async () => {
+    const fixture = TestBed.createComponent(HyPagination);
+    fixture.componentRef.setInput('total', 250);
+    fixture.componentRef.setInput('showJump', true);
+    await fixture.whenStable();
+
+    const field = fixture.nativeElement.querySelector('input[inputmode="numeric"]') as HTMLInputElement;
+    const jump = (value: string) => {
+      field.value = value;
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    jump('۱۲');
+    expect(fixture.componentInstance.current()).toBe(12);
+    jump('١٥');
+    expect(fixture.componentInstance.current()).toBe(15);
+    jump('99');
+    expect(fixture.componentInstance.current()).toBe(25);
+    expect(field.value).toBe('25');
+    jump('۱۲x');
+    expect(fixture.componentInstance.current()).toBe(25);
+    expect(field.value).toBe('25');
+  });
   it('bounds unsafe counts without an unbounded numeric loop', async () => {
     const fixture = TestBed.createComponent(HyPagination);
     fixture.componentRef.setInput('total', Number.MAX_VALUE);
