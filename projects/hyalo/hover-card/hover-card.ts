@@ -40,6 +40,12 @@ export class HyHoverCard {
   readonly content = input.required<TemplateRef<unknown>>({ alias: 'hyHoverCard' });
   readonly hoverCardLabel = input.required<string>();
   readonly placement = input<HyPlacement>('top');
+  readonly hoverCardShowDelay = input(250);
+  /** Null preserves pointer-corridor grace; a number uses a fixed delay. */
+  readonly hoverCardHideDelay = input<number | null>(null);
+  readonly hoverCardPanelClass = input<string | string[]>('');
+  /** Optional DOM parent for this card's overlay. */
+  readonly hoverCardContainer = input<HTMLElement>();
   readonly open = signal(false);
   protected readonly id = injectId('hover-card');
   private readonly injector = inject(Injector);
@@ -49,6 +55,7 @@ export class HyHoverCard {
   private readonly document = inject(DOCUMENT);
   private readonly intent = new HyHoverIntent(this.document);
   private ref: OverlayRef | undefined;
+  private mount: HTMLElement | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
   private suppressFocus = false;
@@ -67,18 +74,27 @@ export class HyHoverCard {
     this.intent.cancel();
     if (event.pointerType === 'touch') return;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.show(), 250);
+    this.timer = setTimeout(() => this.show(), this.delay(this.hoverCardShowDelay(), 250));
   }
   protected leave(event?: PointerEvent): void {
     clearTimeout(this.timer);
-    this.intent.leave(event, this.ref?.overlayElement, () => {
+    const close = (): void => {
       if (
         this.ref?.overlayElement.contains(this.document.activeElement) ||
         this.host.nativeElement.contains(this.document.activeElement)
       )
         return;
       this.hide();
-    });
+    };
+    if (this.hoverCardHideDelay() === null)
+      this.intent.leave(event, this.ref?.overlayElement, close);
+    else {
+      this.intent.cancel();
+      this.timer = setTimeout(close, this.delay(this.hoverCardHideDelay() ?? 150, 150));
+    }
+  }
+  private delay(value: number, fallback: number): number {
+    return Number.isFinite(value) ? Math.max(0, value) : fallback;
   }
   protected focusOut(event: FocusEvent): void {
     if (event.relatedTarget && this.ref?.overlayElement.contains(event.relatedTarget as Node))
@@ -109,15 +125,23 @@ export class HyHoverCard {
   show(): void {
     clearTimeout(this.timer);
     if (this.disposed || this.open()) return;
+    const mount = this.hoverCardContainer();
+    if (this.ref && this.mount !== mount) {
+      this.ref.dispose();
+      this.ref = undefined;
+    }
     if (!this.ref) {
+      this.mount = mount;
       const position = createFlexibleConnectedPositionStrategy(this.injector, this.host)
         .withPositions(hyConnectedPositions(this.placement(), 8))
         .withViewportMargin(12)
         .withPush(true);
+      if (mount) position.withPopoverLocation({ type: 'parent', element: mount });
       this.ref = createOverlayRef(this.injector, {
         positionStrategy: position,
         scrollStrategy: createRepositionScrollStrategy(this.injector),
-        panelClass: 'hy-hover-card-pane',
+        panelClass: ['hy-hover-card-pane', ...[this.hoverCardPanelClass()].flat().filter(Boolean)],
+        ...(mount ? { usePopover: true } : {}),
       });
       const pane = this.ref.overlayElement;
       pane.classList.add('hy-glass');

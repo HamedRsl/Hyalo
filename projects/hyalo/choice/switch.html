@@ -3,8 +3,10 @@
     class="hy-choice__control hy-switch__track"
     (pointerdown)="onDown($event)"
     (pointermove)="onMove($event)"
-    (pointerup)="onUp()"
-    (pointercancel)="onUp(true)"
+    (pointerleave)="onLeave($event)"
+    (pointerup)="onUp($event)"
+    (pointercancel)="onUp($event, true)"
+    (lostpointercapture)="onUp($event, true)"
   >
     <input
       type="checkbox"
@@ -12,7 +14,8 @@
       class="hy-choice__input"
       [name]="name()"
       [checked]="checked()"
-      [disabled]="disabled()"
+      [disabled]="effectiveDisabled() && !disabledFocusable()"
+      [attr.aria-disabled]="effectiveDisabled() || null"
       [required]="required()"
       [attr.aria-checked]="checked()"
       [attr.aria-describedby]="description() ? descriptionId : null"
@@ -28,6 +31,8 @@
     ></span>
   </span>
   <span class="hy-choice__label"><ng-content /></span>
+  @if (checked()) { <ng-content select="[hySwitchOn]" /> }
+  @else { <ng-content select="[hySwitchOff]" /> }
 </label>
 @if (description()) {
   <p class="hy-choice__description" [id]="descriptionId">{{ description() }}</p>

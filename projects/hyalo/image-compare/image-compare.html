@@ -1,4 +1,4 @@
-<div class="frame" [style.aspect-ratio]="ratio()">
+<div class="frame" [style.aspect-ratio]="ratio()" (pointermove)="hover($event)">
   <img [src]="after()" [alt]="afterAlt()" draggable="false" />
   <img
     class="before"
@@ -7,15 +7,26 @@
     [style.clip-path]="clip()"
     draggable="false"
   />
-  <span class="handle" aria-hidden="true" [style.left.%]="position()">‖</span>
+  <span
+    class="handle"
+    aria-hidden="true"
+    [class.vertical]="vertical()"
+    [style.inset-inline-start.%]="vertical() ? null : position()"
+    [style.inset-block-end.%]="vertical() ? position() : null"
+    ><span>‖</span></span
+  >
 </div>
 <label [for]="id">{{ label() }}: {{ position() }}%</label>
 <input
   [id]="id"
   type="range"
-  min="0"
-  max="100"
-  step="1"
+  [class.vertical]="vertical()"
+  [attr.aria-orientation]="orientation()"
+  [min]="lower()"
+  [max]="upper()"
+  [step]="increment()"
+  [disabled]="disabled()"
   [value]="position()"
   (input)="change($event)"
+  (change)="commit()"
 />

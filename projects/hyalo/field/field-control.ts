@@ -6,10 +6,19 @@ import { InjectionToken, type Signal } from '@angular/core';
  * label them and show their errors.
  */
 export interface HyFieldControl {
+  /** Composite controls own their inner surfaces and focus outlines. */
+  readonly composite?: boolean;
   /** Id of the focusable element. */
   readonly id: Signal<string>;
   /** True when the field should show as invalid. */
   readonly invalid: Signal<boolean>;
+  /** Unfiltered validity, for policies such as showing errors on submit. */
+  readonly rawInvalid?: Signal<boolean>;
+  readonly touched?: Signal<boolean>;
+  readonly dirty?: Signal<boolean>;
+  readonly pending?: Signal<boolean>;
+  /** Whether the control has a value that needs a floating label. */
+  readonly filled?: Signal<boolean>;
   /** First error message to show, if any. */
   readonly errorMessage: Signal<string | undefined>;
   readonly required: Signal<boolean>;

@@ -4,7 +4,38 @@
   flex-direction: column;
   gap: var(--hy-space-2);
   min-inline-size: 0;
+  position: relative;
 }
+
+.hy-field__subscript { display: contents; }
+:host([data-subscript='fixed']) .hy-field__subscript {
+  display: block;
+  font-size: var(--hy-step--1);
+  min-block-size: 1lh;
+}
+:host([data-status='warning']) .hy-field__box { border-color: var(--hy-warning); }
+:host([data-status='success']) .hy-field__box { border-color: var(--hy-success); }
+:host([data-float-label='auto']),
+:host([data-float-label='always']) { padding-block-start: 0.5em; }
+:host([data-float-label='auto']) .hy-field__label,
+:host([data-float-label='always']) .hy-field__label {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--hy-space-3);
+  inset-block-start: calc(var(--_h) / 2);
+  transition: transform var(--hy-dur-quick) var(--hy-ease-out);
+  pointer-events: none;
+}
+:host([data-float-label='always']) .hy-field__label,
+:host([data-float-label='auto']:focus-within) .hy-field__label,
+:host([data-float-label='auto'][data-filled]) .hy-field__label,
+:host([data-float-label='auto']:has(:is(input, textarea):autofill)) .hy-field__label {
+  transform: translateY(calc(var(--_h) / -2)) scale(0.85);
+  transform-origin: 0 50%;
+  background: var(--hy-surface-1);
+  padding-inline: 0.2em;
+}
+:host(:dir(rtl)) .hy-field__label { transform-origin: 100% 50%; }
 
 :host([data-size='sm']) {
   --_h: var(--hy-control-sm);
@@ -61,7 +92,7 @@
 }
 
 :host([data-disabled]) .hy-field__box,
-.hy-field__box:has(:disabled) {
+.hy-field__box:has(> :disabled) {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -89,4 +120,11 @@
   .hy-field__box:focus-within {
     outline: 2px solid Highlight;
   }
+}
+:host([data-composite]) .hy-field__box {
+  padding-inline: 0;
+  min-block-size: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }

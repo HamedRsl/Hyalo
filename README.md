@@ -6,9 +6,15 @@
 
 Liquid glass components for Angular.
 
-Hyalo is a small, open source UI kit built on Angular Aria and the Angular CDK. It is signal based, zoneless, safe to render on the server, and works with a keyboard and a screen reader in both reading directions. The glass is a material you choose per surface, and it steps down by itself on devices or settings where blur would hurt.
+Hyalo is an open source UI kit built on Angular Aria and the Angular CDK. It uses signals, supports zoneless and server rendering, and includes keyboard navigation, accessible names, and right-to-left layouts. Glass is a material you choose per surface, and it adapts to device capabilities and display preferences.
 
-Status: 0.3, phase 3 of the roadmap. The API can still change before 1.0.
+The repository is prepared for version 0.6.0. The API can still change before 1.0. See the [changelog](projects/hyalo/CHANGELOG.md), [verification guide](docs/verification.md), and [API audit](docs/api-audit-remaining.md).
+
+Phase 6 covers all 11 heavy-data families: data grid, tree, tree table, virtual scroller, Kanban, calendar/scheduler, splitter, dashboard layout, context menu, rich text editor, and the existing gauge. Every family has a live docs route and a generated public API inventory. FullCalendar and TipTap are optional lazy engines. See [phase 6](docs/phase-6.md), [API comparison](docs/phase-6-api-review.md), and [complete API reference](docs/phase-6-api.md).
+
+Phase 5 added 12 reusable mobile and app families and three editable compositions. They cover sheets, app navigation, floating actions, keypad, gestures, card stacks, notifications, chat, meters, dock, and status island. Open `/mobile-patterns` for wallet, transfer, and order-tracker examples. See [phase 5](docs/phase-5.md) for API comparisons and integration details.
+
+Phase 4 adds all 14 advanced form families, Gregorian/Jalali dates and ranges, localized amounts, searchable selection, OTP, masks, sliders, uploads, rating, card choices, and inline editing. Open `/advanced-forms` for booking, sign-in, and settings compositions. The dashboard now supports autocomplete, multiple statuses, and arbitrary UTC date ranges. See [phase 4](docs/phase-4.md) for APIs and verification.
 
 Phase 3 adds the app shell and data collection: collapsible sidebar, breadcrumb, dropdown and split menus, command palette, mega navigation, pagination, sortable/selectable table, KPI tile, lazy Chart.js wrapper, sparkline, progress, spinner, alerts, empty states, lists, and layout helpers. Run the docs and open `/dashboard` for the composed workspace demo.
 
@@ -210,6 +216,11 @@ If you change direction at runtime, update the CDK `Directionality` as well, so 
 | Stat and KPI             | `@hyalo/angular/stat`             |
 | Charts                   | `@hyalo/angular/chart`            |
 | Sparkline                | `@hyalo/angular/sparkline`        |
+| Measurement meter        | `@hyalo/angular/meter`            |
+| Gauge                    | `@hyalo/angular/gauge`            |
+| Error and loading states | `@hyalo/angular/state`            |
+| Date-time picker         | `@hyalo/angular/date-time-picker` |
+| Virtual list             | `@hyalo/angular/virtual-list`     |
 | Progress and spinner     | `@hyalo/angular/progress`         |
 | Alert and inline message | `@hyalo/angular/alert`            |
 | Empty state              | `@hyalo/angular/empty-state`      |

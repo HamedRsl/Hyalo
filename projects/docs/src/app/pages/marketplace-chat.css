@@ -1,0 +1,270 @@
+.marketplace-chat {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr);
+  align-items: start;
+  gap: var(--hy-space-3);
+  container-type: inline-size;
+}
+.marketplace-chat hy-card {
+  min-inline-size: 0;
+}
+.marketplace-chat .marketplace-list-toggle {
+  display: none;
+}
+.marketplace-sidebar {
+  display: grid;
+  gap: var(--hy-space-2);
+  padding: var(--hy-space-3);
+}
+.marketplace-sidebar h3 {
+  font-size: var(--hy-step-0);
+  margin: 0;
+}
+.marketplace-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--hy-space-2);
+}
+.marketplace-directory {
+  display: grid;
+  gap: var(--hy-space-1);
+  padding-block: var(--hy-space-2);
+  border-block: 1px solid var(--hy-line);
+}
+.marketplace-filters,
+.marketplace-reactions {
+  display: flex;
+  gap: var(--hy-space-1);
+}
+.marketplace-reactions { flex-wrap: wrap; }
+.marketplace-filters {
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: .25rem;
+}
+.marketplace-filters button { flex: none; white-space: nowrap; }
+.marketplace-threads {
+  padding: 0.25rem;
+  margin: 0;
+  list-style: none;
+}
+.marketplace-chat .marketplace-thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  justify-content: stretch;
+  text-align: start;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: var(--hy-space-2);
+}
+.marketplace-thread-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  flex: 1;
+  min-inline-size: 0;
+  gap: var(--hy-space-2);
+}
+.marketplace-thread[aria-current='true'],
+.marketplace-filters [aria-pressed='true'] {
+  background: var(--hy-primary-wash);
+  box-shadow: inset 0 0 0 1px var(--hy-line-strong);
+}
+.marketplace-thread strong,
+.marketplace-thread small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.marketplace-thread-copy {
+  min-inline-size: 0;
+}
+.marketplace-thread small,
+.marketplace-empty {
+  color: var(--hy-ink-2);
+}
+.marketplace-unread {
+  border: 1px solid var(--hy-line-strong);
+  border-radius: var(--hy-radius-pill);
+  padding-inline: 0.35rem;
+  color: var(--hy-ink);
+}
+.marketplace-header,
+.marketplace-listing {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.marketplace-header h3,
+.marketplace-header p,
+.marketplace-listing p {
+  margin: 0;
+}
+.marketplace-header h3 {
+  font-size: 1rem;
+}
+.marketplace-header p,
+.marketplace-listing p,
+.marketplace-meta,
+.marketplace-date {
+  font-size: 0.8rem;
+  color: var(--hy-ink-2);
+}
+.marketplace-listing {
+  border-block: 1px solid var(--hy-line);
+}
+.marketplace-listing > strong {
+  margin-inline-start: auto;
+}
+.marketplace-history {
+  padding: 1.25rem;
+}
+.marketplace-date {
+  text-align: center;
+  margin-block: 0 1.5rem;
+}
+.marketplace-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+.marketplace-message {
+  display: flex;
+  align-items: start;
+  gap: 0.65rem;
+}
+.marketplace-message[data-own='true'] {
+  flex-direction: row-reverse;
+}
+.marketplace-message[data-own='true'] .marketplace-message-content {
+  text-align: end;
+}
+.marketplace-message[data-own='true'] .marketplace-bubble {
+  text-align: start;
+}
+.marketplace-message-content {
+  max-inline-size: min(85%, 33rem);
+  min-inline-size: 0;
+}
+.marketplace-sender {
+  font-size: 0.8rem;
+}
+.marketplace-bubble {
+  margin-block: 0.4rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--hy-line);
+  border-radius: 1rem;
+  background: var(--hy-surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.marketplace-message[data-own='true'] .marketplace-bubble {
+  background: var(--hy-primary-wash);
+}
+.marketplace-meta {
+  margin-block: 0.4rem 0;
+}
+.marketplace-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block: 0.5rem;
+}
+.marketplace-attachment,
+.marketplace-unavailable {
+  display: block;
+  margin-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.marketplace-attachment {
+  color: var(--hy-primary);
+  text-underline-offset: 0.2em;
+}
+.marketplace-link-note,
+.marketplace-unavailable {
+  font-size: 0.8rem;
+}
+.marketplace-message-footer,
+.marketplace-action-panel {
+  padding: var(--hy-space-2) var(--hy-space-3);
+  background: var(--hy-surface-2);
+  border-block-start: 1px solid var(--hy-line);
+  display: flex;
+  align-items: center;
+  gap: var(--hy-space-2);
+  flex-wrap: wrap;
+}
+.marketplace-message[data-own='true'] :is(.marketplace-message-footer, .marketplace-reactions, .marketplace-preview) {
+  justify-content: flex-end;
+}
+.marketplace-message-footer p {
+  margin: 0;
+}
+.marketplace-quote span {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marketplace-chat .marketplace-quote {
+  display: block;
+  margin-block-start: var(--hy-space-1);
+  max-inline-size: 100%;
+  border-inline-start: 2px solid var(--hy-primary);
+  text-align: start;
+}
+.marketplace-media {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 14rem;
+  border-radius: var(--hy-radius-s);
+}
+.marketplace-attachment:focus-visible {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .marketplace-bubble {
+    border-color: CanvasText;
+  }
+  .marketplace-thread[aria-current='true'],
+  .marketplace-filters [aria-pressed='true'] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+@container (max-width: 42rem) {
+  .marketplace-chat .marketplace-list-toggle,
+  .marketplace-conversations,
+  .marketplace-thread-card {
+    grid-column: 1 / -1;
+  }
+  .marketplace-chat .marketplace-list-toggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .marketplace-chat .marketplace-conversations:not([data-list-open]) {
+    display: none;
+  }
+}
+@media (max-width: 30rem) {
+  .marketplace-message-footer button {
+    min-block-size: 2.75rem;
+  }
+  .marketplace-header,
+  .marketplace-listing,
+  .marketplace-history {
+    padding: 0.8rem;
+  }
+  .marketplace-message-content {
+    max-inline-size: calc(100% - 2.5rem);
+  }
+}

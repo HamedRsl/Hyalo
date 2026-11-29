@@ -2,16 +2,18 @@
   <button
     type="button"
     [attr.aria-label]="previousLabel()"
-    [disabled]="current() === 1"
+    [disabled]="disabled() || current() === 1"
     (click)="go(current() - 1)"
   >
     <span aria-hidden="true" class="arrow">‹</span>
   </button>
-  @for (item of pages(); track $index) {
+  <ng-content select="[hyPaginationStart]" />
+  @if (showLinks()) { @for (item of pages(); track $index) {
     @if (item) {
       <button
         type="button"
-        [attr.aria-label]="'Page ' + item.label"
+        [attr.aria-label]="pageLabel()(item.label)"
+        [disabled]="disabled()"
         [attr.aria-current]="item.value === current() ? 'page' : null"
         (click)="go(item.value)"
       >
@@ -21,12 +23,17 @@
       <span aria-hidden="true">…</span>
     }
   }
+  }
   <button
     type="button"
     [attr.aria-label]="nextLabel()"
-    [disabled]="current() === pageCount()"
+    [disabled]="disabled() || current() === pageCount()"
     (click)="go(current() + 1)"
   >
     <span aria-hidden="true" class="arrow">›</span>
   </button>
+  @if (pageSizes().length) { <span>{{ pageSizeLabel() }}</span><hy-select compact [label]="pageSizeLabel()" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="selectPageSize($event)" /> }
+  @if (showJump()) { <label>{{ jumpLabel() }}<input #jump type="text" inputmode="numeric" [value]="current()" [disabled]="disabled()" (change)="jumpToPage(jump)" /></label> }
+  @if (reportTemplate(); as template) { <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="report()" /> }
+  <ng-content select="[hyPaginationEnd]" />
 </nav>
