@@ -1,6 +1,6 @@
 
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy,Component,TemplateRef,computed,inject,input,model,output,viewChild } from '@angular/core';
+import { ChangeDetectionStrategy,Component,ElementRef,TemplateRef,computed,inject,input,model,output,viewChild } from '@angular/core';
 import { HyLocale,normalizeSearch } from '@hyalo/angular/core';
 import { HyDataGrid,decodeHyGridState,compareHyGridValues,filterHyGridValue,type HyGridColumn,type HyGridConfig,type HyGridSort,type HyGridFilter,type HyGridEdit,type HyGridCsvOptions,type HyGridCellContext,type HyGridRowMetadata } from '@hyalo/angular/data-grid';
 import { flattenHyTree,type HyTreeNode,type HyTreeKey } from '@hyalo/angular/tree';
@@ -15,6 +15,7 @@ export class HyTreeTable<T>{
  readonly loadingKeys=input<readonly HyTreeKey[]>([]);readonly indent=input(24);
  readonly canCommit=input<(edit:HyGridEdit<HyTreeNode<T>>)=>boolean|Promise<boolean>>(()=>true);
  readonly expanded=output<HyTreeTableExpand<T>>();readonly loadRequested=output<HyTreeNode<T>>();readonly editCommitted=output<HyGridEdit<HyTreeNode<T>>>();readonly rowActivated=output<HyTreeNode<T>>();readonly retryRequested=output<void>();
+ private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
  private readonly globalLocale=inject(HyLocale);readonly grid=viewChild(HyDataGrid<HyTreeNode<T>>);protected readonly hierarchy=viewChild.required<TemplateRef<HyGridCellContext<HyTreeNode<T>>>>('hierarchy');
  protected readonly options=computed(()=>({...this.config(),pagination:false,showToolbar:false}));
  protected readonly records=computed(()=>{
@@ -42,9 +43,13 @@ export class HyTreeTable<T>{
   this.nodes.update(visit);this.editCommitted.emit(edit);
  }
  protected keys(event:{readonly row:HyTreeNode<T>;readonly column:string;readonly originalEvent:KeyboardEvent}):void{
-  if(event.column!==this.columns()[0]?.id||event.originalEvent.altKey)return;const key=event.originalEvent.key,node=event.row;
-  if(key==='ArrowRight'&&this.expandable(node)&&!this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,true);}
-  else if(key==='ArrowLeft'){const item=this.records().find(item=>item.node.key===node.key);if(this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,false);}else if(item?.parent!==null&&item?.parent!==undefined){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.focusNode(item.parent);}}
+  if(event.column!==this.columns()[0]?.id||event.originalEvent.altKey)return;
+  const key=event.originalEvent.key,node=event.row;
+  const rtl = getComputedStyle(this.element).direction === 'rtl';
+  const expandKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const collapseKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+  if(key===expandKey&&this.expandable(node)&&!this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,true);}
+  else if(key===collapseKey){const item=this.records().find(item=>item.node.key===node.key);if(this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,false);}else if(item?.parent!==null&&item?.parent!==undefined){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.focusNode(item.parent);}}
  }
  focusNode(key:HyTreeKey):void{const column=this.columns()[0];if(column)this.grid()?.focusCell(key,column.id);}
  exportCsv(options:HyGridCsvOptions={}):string{return this.grid()?.exportCsv(options)??'';}
