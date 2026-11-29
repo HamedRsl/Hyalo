@@ -62,10 +62,13 @@ export class HyTree<T>{
   if(!event.altKey||!this.draggable()||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();event.stopPropagation();const all=flattenHyTree(this.resolved()),entry=all.find(item=>item.node.key===node.key);if(!entry)return;
   const siblings=entry.parent===null?this.resolved():all.find(item=>item.node.key===entry.parent)?.node.children??[],index=siblings.findIndex(item=>item.key===node.key);
+  const rtl = getComputedStyle(this.element).direction === 'rtl';
+  const indentKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const outdentKey = rtl ? 'ArrowRight' : 'ArrowLeft';
   if(event.key==='ArrowUp'&&index>0)this.requestMove({key:node.key,parent:entry.parent,index:index-1});
   else if(event.key==='ArrowDown'&&index<siblings.length-1)this.requestMove({key:node.key,parent:entry.parent,index:index+1});
-  else if(event.key==='ArrowRight'){const previous=siblings[index-1];if(previous)this.requestMove({key:node.key,parent:previous.key,index:previous.children?.length??0});}
-  else if(event.key==='ArrowLeft'&&entry.parent!==null){const parent=all.find(item=>item.node.key===entry.parent);if(parent){const uncles=parent.parent===null?this.resolved():all.find(item=>item.node.key===parent.parent)?.node.children??[];this.requestMove({key:node.key,parent:parent.parent,index:uncles.findIndex(item=>item.key===parent.node.key)+1});}}
+  else if(event.key===indentKey){const previous=siblings[index-1];if(previous)this.requestMove({key:node.key,parent:previous.key,index:previous.children?.length??0});}
+  else if(event.key===outdentKey&&entry.parent!==null){const parent=all.find(item=>item.node.key===entry.parent);if(parent){const uncles=parent.parent===null?this.resolved():all.find(item=>item.node.key===parent.parent)?.node.children??[];this.requestMove({key:node.key,parent:parent.parent,index:uncles.findIndex(item=>item.key===parent.node.key)+1});}}
  }
  protected activate(node:HyTreeNode<T>,event:Event):void{if(!this.disabled()&&!node.disabled)this.nodeActivated.emit({node,originalEvent:event});}
  protected context(node:HyTreeNode<T>,event:Event):void{if(!this.disabled()&&!node.disabled)this.nodeContext.emit({node,originalEvent:event});}

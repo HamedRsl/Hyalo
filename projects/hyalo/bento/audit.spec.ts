@@ -17,6 +17,20 @@ class Host {
 }
 
 describe('bento reordering', () => {
+  it('moves left toward the next tile in RTL and right toward the previous tile', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const bento = fixture.nativeElement.querySelector('hy-bento') as HTMLElement;
+    bento.style.direction = 'rtl';
+    await fixture.whenStable();
+    const tile = bento.querySelector<HTMLElement>('[tileId=a]')!;
+    const press = (key: string) =>
+      tile.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, bubbles: true, cancelable: true }));
+
+    press('ArrowLeft');
+    expect(fixture.componentInstance.order()).toEqual(['b', 'c', 'a']);
+    press('ArrowRight');
+    expect(fixture.componentInstance.order()).toEqual(['b', 'a', 'c']);
+  });
   it('routes drag events through the same normalized DOM ordering and blocks disabled drops', async () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();
