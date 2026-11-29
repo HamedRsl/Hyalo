@@ -1,4 +1,4 @@
-import { HyLocale, injectId } from '@hyalo/angular/core';
+import { HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, input, inject, model, output, signal, untracked, viewChild, ElementRef, DestroyRef } from '@angular/core';
 export type HyRowKey = string | number;
@@ -145,8 +145,20 @@ export class HyTable<T> {
   readonly query = computed<HyTableQuery>(() => ({ page: Math.max(1, Math.trunc(this.page()) || 1), pageSize: Math.max(0, Math.trunc(this.pageSize()) || 0), sorts: this.activeSorts(), filters: this.filters(), search: this.search() }));
   readonly filtered = computed(() => {
     if (this.mode() === 'server') return [...this.data()];
-    const search = this.search().toLocaleLowerCase(this.effectiveLocale()); const filters = Object.entries(this.filters());
-    return this.data().filter(row => (!search || this.columns().some(col => String(col.cell(row) ?? '').toLocaleLowerCase(this.effectiveLocale()).includes(search))) && filters.every(([id, value]) => { const col = this.columns().find(col => col.id === id); if (!col || value === '' || value === undefined || value === null) return true; return col.filter ? col.filter(value, row) : String(col.cell(row) ?? '').toLocaleLowerCase(this.effectiveLocale()).includes(String(value).toLocaleLowerCase(this.effectiveLocale())); }));
+    const locale = this.effectiveLocale();
+    const search = normalizeSearch(this.search(), locale);
+    const columns = this.columns();
+    const filters = Object.entries(this.filters());
+    return this.data().filter(row =>
+      (!search || columns.some(col => normalizeSearch(String(col.cell(row) ?? ''), locale).includes(search))) &&
+      filters.every(([id, value]) => {
+        const col = columns.find(col => col.id === id);
+        if (!col || value === '' || value === undefined || value === null) return true;
+        return col.filter
+          ? col.filter(value, row)
+          : normalizeSearch(String(col.cell(row) ?? ''), locale).includes(normalizeSearch(String(value), locale));
+      }),
+    );
   });
   private readonly sorted = computed(() => {
     const rows = [...this.filtered()]; if (this.mode() === 'server') return rows;

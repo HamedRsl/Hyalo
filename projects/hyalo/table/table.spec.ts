@@ -48,6 +48,19 @@ async function setup() {
   return fixture;
 }
 describe('HyTable', () => {
+  it('matches Persian queries against Arabic letters in searches and default column filters', async () => {
+    const fixture = await setup();
+    const row = { id: 'c', name: 'علي كريمي', cost: 10 };
+    fixture.componentRef.setInput('data', [...data, row]);
+    const table = fixture.componentInstance;
+
+    table.setSearch('علی');
+    expect(table.filtered()).toEqual([row]);
+
+    table.setSearch('');
+    table.setFilter('name', 'کریمی');
+    expect(table.filtered()).toEqual([row]);
+  });
   it('renders distinct loading and empty templates and per-column footers with selection', async () => {
     const fixture = TestBed.createComponent(TemplateTable);
     await fixture.whenStable();
