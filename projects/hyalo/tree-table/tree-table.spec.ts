@@ -3,6 +3,38 @@ import {TestBed} from '@angular/core/testing';
 import {HyTreeTable} from './tree-table';
 import type {HyTreeNode} from '@hyalo/angular/tree';
 describe('HyTreeTable',()=>{
+ it.each([
+  ['ltr', 'ArrowRight', 'ArrowLeft'],
+  ['rtl', 'ArrowLeft', 'ArrowRight'],
+ ])('follows inline direction when navigating the hierarchy in %s', async (direction, expand, collapse) => {
+  const fixture = TestBed.createComponent(HyTreeTable);
+  fixture.componentRef.setInput('caption', 'Files');
+  fixture.componentRef.setInput('nodes', [
+   { key: 'root', label: 'Workspace', children: [{ key: 'child', label: 'Notes' }] },
+  ]);
+  fixture.componentRef.setInput('columns', [{ id: 'name', header: 'Name', cell: (node: HyTreeNode) => node.label }]);
+  const element = fixture.nativeElement as HTMLElement;
+  element.style.direction = direction;
+  await fixture.whenStable();
+
+  const press = (cell: HTMLElement, key: string) =>
+   cell.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const root = element.querySelector<HTMLElement>('[data-column="name"]')!;
+  press(root, expand);
+  await fixture.whenStable();
+  expect(fixture.componentInstance.expandedKeys()).toEqual(['root']);
+
+  const child = element.querySelectorAll<HTMLElement>('[data-column="name"]')[1]!;
+  root.closest('[data-row-key]')!.scrollIntoView = () => {};
+  child.focus();
+  press(child, collapse);
+  await fixture.whenStable();
+  expect(element.ownerDocument.activeElement).toBe(root);
+
+  press(root, collapse);
+  await fixture.whenStable();
+  expect(fixture.componentInstance.expandedKeys()).toEqual([]);
+ });
  it('preserves ancestors, edits nested nodes, and restores its full wrapper query',async()=>{
   const f=TestBed.createComponent(HyTreeTable);f.componentRef.setInput('caption','Files');f.componentRef.setInput('nodes',[{key:'root',label:'Workspace',children:[{key:'child',label:'Notes',leaf:true}]}]);
   f.componentRef.setInput('columns',[{id:'name',header:'Name',cell:(node:HyTreeNode)=>node.label,write:(node:HyTreeNode,value:unknown)=>({...node,label:String(value)})}]);f.componentRef.setInput('expandedKeys',['root']);await f.whenStable();
