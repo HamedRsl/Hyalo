@@ -22,7 +22,43 @@ export interface HyGridColumn<T>{
  readonly aggregate?:'sum'|'count'|'avg'|'min'|'max'|((rows:readonly T[])=>HyGridValue);readonly exportable?:boolean;
 }
 export interface HyGridQuery{readonly page:number;readonly pageSize:number;readonly first:number;readonly sorts:readonly HyGridSort[];readonly filters:readonly HyGridFilter[];readonly search:string;readonly groupBy:readonly string[];}
+export interface HyGridLabels {
+  readonly reset: string;
+  readonly exportCsv: string;
+  readonly columns: string;
+  readonly earlier: string;
+  readonly later: string;
+  readonly moveEarlier: (label: string) => string;
+  readonly moveLater: (label: string) => string;
+  readonly retry: string;
+  readonly drag: (label: string) => string;
+  readonly reorderColumn: string;
+  readonly resize: (label: string) => string;
+  readonly filter: (label: string) => string;
+  readonly select: (label: string) => string;
+  readonly row: string;
+  readonly emptyGroup: string;
+  readonly expandGroup: (label: string, count: string) => string;
+  readonly collapseGroup: (label: string, count: string) => string;
+  readonly rowCount: (count: string) => string;
+  readonly saving: string;
+  readonly saveEdit: string;
+  readonly cancelEdit: string;
+  readonly invalidNumber: string;
+  readonly rowChanged: string;
+  readonly saveFailed: string;
+  readonly gridPages: string;
+  readonly first: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly last: string;
+  readonly pageReport: (page: string, total: string) => string;
+  readonly rows: string;
+  readonly rowsPerPage: string;
+}
+
 export interface HyGridConfig{
+ readonly labels?: Partial<HyGridLabels>;
  readonly pagination?:boolean;readonly pageSizes?:readonly number[];readonly virtualScroll?:boolean;readonly rowHeight?:number;readonly height?:number;readonly minBufferPx?:number;readonly maxBufferPx?:number;
  readonly selectionMode?:'none'|'single'|'multiple';readonly selectAllMode?:'page'|'filtered';readonly resizeColumns?:boolean;readonly reorderColumns?:boolean;readonly columnPicker?:boolean;readonly showFilters?:boolean;readonly showToolbar?:boolean;
  readonly editMode?:'cell'|'row';readonly emptyLabel?:string;readonly loadingLabel?:string;readonly errorLabel?:string;readonly searchLabel?:string;readonly selectionLabel?:string;
