@@ -85,7 +85,9 @@ export class HyBento {
       return;
     event.preventDefault();
     const order = this.normalizedOrder();
-    this.move(id, order.indexOf(id) + (['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1));
+    const rtl = getComputedStyle(this.element).direction === 'rtl';
+    const previous = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+    this.move(id, order.indexOf(id) + (previous ? -1 : 1));
   }
 }
 @Directive({
