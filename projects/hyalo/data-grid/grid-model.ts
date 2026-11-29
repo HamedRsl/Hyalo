@@ -1,4 +1,5 @@
 import type {TemplateRef} from '@angular/core';
+import { normalizeSearch } from '@hyalo/angular/core';
 export type HyGridKey=string|number;
 export type HyGridValue=string|number|boolean|Date|null;
 export type HyGridPrimitive=string|number|boolean|null;
@@ -37,7 +38,7 @@ export function compareHyGridValues(a:HyGridValue,b:HyGridValue,collator:Intl.Co
  return collator.compare(String(first),String(second));
 }
 export function filterHyGridValue(value:HyGridValue,filter:HyGridFilter,locale:string):boolean{
- const normalize=(text:string):string=>text.normalize('NFKD').replace(/[\u0300-\u036f]/gu,'').replace(/ي/gu,'ی').replace(/ك/gu,'ک').toLocaleLowerCase(locale);
+ const normalize = (text: string): string => normalizeSearch(text, locale);
  const cell=value instanceof Date?value.getTime():value;
  switch(filter.operator){
  case 'contains':return normalize(String(cell??'')).includes(normalize(filter.value));
