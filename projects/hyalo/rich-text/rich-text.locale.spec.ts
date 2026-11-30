@@ -1,0 +1,125 @@
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import type { Editor } from '@tiptap/core';
+import { provideHyalo } from '@hyalo/angular/core';
+import { HyRichText, HY_RICH_TEXT_LOADER } from './rich-text';
+import type { createEditor } from './engine';
+
+const pending = () => new Promise<never>(() => undefined);
+const render = async (inputs: Record<string, unknown>, loader: () => Promise<unknown> = pending) => {
+  TestBed.configureTestingModule({ providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: loader }] });
+  const fixture = TestBed.createComponent(HyRichText);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  await fixture.whenStable();
+  await Promise.resolve();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  return {
+    root,
+    buttons: [...root.querySelectorAll('.toolbar button')].map((button) => button.getAttribute('aria-label')),
+  };
+};
+
+describe('rich text localization', () => {
+  it('keeps the English text by default', async () => {
+    const { root, buttons } = await render({ characterLimit: 100 });
+    expect(buttons.slice(0, 2)).toEqual(['Bold', 'Italic']);
+    expect(buttons.at(-1)).toBe('Link');
+    expect(root.querySelector('.toolbar')?.getAttribute('aria-label')).toBe('Text formatting');
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('Loading editor');
+    expect(root.querySelector('.fallback')?.textContent).toBe('Write something');
+    expect(root.querySelector('.count')?.textContent).toBe('0 characters / 100');
+  });
+
+  it('uses Persian text for the fa locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+    const { root, buttons } = await render({ characterLimit: 100 });
+    expect(buttons.slice(0, 2)).toEqual(['پررنگ', 'کج']);
+    expect(buttons.at(-1)).toBe('پیوند');
+    expect(root.querySelector('.toolbar')?.getAttribute('aria-label')).toBe('قالب‌بندی متن');
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('در حال بارگیری ویرایشگر');
+    expect(root.querySelector('.fallback')?.textContent).toBe('چیزی بنویسید');
+    expect(root.querySelector('.count')?.textContent).toBe('۰ نویسه / ۱۰۰');
+  });
+
+  it('lets the toolbar, placeholder and labels inputs win', async () => {
+    const { root, buttons } = await render({
+      locale: 'fa',
+      toolbar: [{ command: 'bold', label: 'B' }],
+      placeholder: 'یادداشت',
+      labels: { link: 'لینک' },
+    });
+    expect(buttons).toEqual(['B', 'لینک']);
+    expect(root.querySelector('.fallback')?.textContent).toBe('یادداشت');
+  });
+
+  it('localizes the load error and its retry button', async () => {
+    const { root } = await render({ locale: 'fa' }, () => Promise.reject(new Error('offline')));
+    const alert = root.querySelector('[role="alert"]')!;
+    expect(alert.textContent?.trim()).toBe('ویرایشگر بارگیری نشد.');
+    expect(alert.querySelector('button')?.getAttribute('aria-label')).toBe('تلاش دوباره');
+  });
+
+  it('names an unlabelled editor in the locale', async () => {
+    const attributes: Record<string, string>[] = [];
+    const editor = {
+      getText: () => '',
+      isEmpty: true,
+      setEditable: () => undefined,
+      setOptions: (options: { editorProps?: { attributes?: Record<string, string> } }) => {
+        if (options.editorProps?.attributes) attributes.push(options.editorProps.attributes);
+      },
+      commands: { setContent: () => true },
+      destroy: () => undefined,
+      isActive: () => false,
+      can: () => ({ undo: () => false, redo: () => false }),
+    };
+    await render({ locale: 'fa' }, async () => ({
+      createEditor: (_element: HTMLElement, options: Parameters<typeof createEditor>[1]) => {
+        attributes.push(options.editor.editorProps?.attributes as Record<string, string>);
+        return editor as unknown as Editor;
+      },
+    }));
+    expect(attributes.length).toBeGreaterThan(0);
+    expect(attributes.every((item) => item['aria-label'] === 'ویرایشگر متن')).toBe(true);
+  });
+
+  it('falls back to English for a blank locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const { buttons } = await render({});
+    expect(buttons[0]).toBe('Bold');
+  });
+
+  it('localizes the link editor and the invalid address message', async () => {
+    const editor = {
+      getText: () => '',
+      isEmpty: true,
+      setEditable: () => undefined,
+      setOptions: () => undefined,
+      getAttributes: () => ({}),
+      commands: { setContent: () => true, setLink: () => true },
+      destroy: () => undefined,
+      isActive: () => false,
+      can: () => ({ undo: () => false, redo: () => false }),
+    };
+    const { root } = await render({ locale: 'fa' }, async () => ({
+      createEditor: () => editor as unknown as Editor,
+    }));
+    const link = root.querySelector<HTMLButtonElement>('.toolbar button[aria-label="پیوند"]')!;
+    expect(link.title).toBe('پیوند');
+    link.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(root.querySelector('label')?.textContent?.trim()).toBe('نشانی پیوند');
+    const apply = root.querySelector<HTMLButtonElement>('[aria-label="اعمال"]')!;
+    expect(apply.title).toBe('اعمال');
+    expect(root.querySelector('[aria-label="لغو"]')?.getAttribute('title')).toBe('لغو');
+    const input = root.querySelector<HTMLInputElement>('input[type="url"]')!;
+    input.value = 'javascript:alert(1)';
+    input.dispatchEvent(new Event('input'));
+    apply.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(root.querySelector('[role="alert"]')?.textContent).toBe(
+      'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
+    );
+  });
+});
