@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HyCombobox } from './combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 
@@ -149,5 +150,18 @@ describe('combobox localization', () => {
     fixture.componentRef.setInput('placeholder', 'نام شهر');
     await fixture.whenStable();
     expect(input.placeholder).toBe('نام شهر');
+  });
+
+  it('falls back to English and keeps searching for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HyCombobox<string>);
+    fixture.componentRef.setInput('options', [{ value: 'tehran', label: 'Tehran' }]);
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.placeholder).toBe('Search options');
+    input.value = 'teh';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.value()).toBeNull();
   });
 });

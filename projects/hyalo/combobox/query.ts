@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import type { ConnectedPosition, ScrollStrategy } from '@angular/cdk/overlay';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, normalizeSearch } from '@hyalo/angular/core';
+import { HyLocale, normalizeSearch, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import type { HySelectOption } from '@hyalo/angular/select';
 export type HyOptionLoader<T> = (
   query: string,
@@ -121,11 +121,13 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   readonly errorLabel = input<string>();
   readonly labels = input<Partial<HyOptionQueryLabels>>({});
   private readonly globalLocale = inject(HyLocale);
-  protected readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  private readonly messages = computed(() => {
-    const language = new Intl.Locale(this.effectiveLocale()).language;
-    return OPTION_QUERY_MESSAGES[language === 'fa' ? 'fa' : 'en'];
-  });
+  /** Blank or invalid locales fall back to English, so search never throws. */
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  private readonly messages = computed(() =>
+    pickLocaleMessages(OPTION_QUERY_MESSAGES, this.effectiveLocale()),
+  );
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {

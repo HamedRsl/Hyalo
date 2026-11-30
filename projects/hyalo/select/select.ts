@@ -32,7 +32,14 @@ import {
   type ScrollStrategy,
 } from '@angular/cdk/overlay';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HY_CONFIG, HyFidelity, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
+import {
+  HY_CONFIG,
+  HyFidelity,
+  HyLocale,
+  injectId,
+  normalizeSearch,
+  pickLocaleMessages,
+} from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HY_FIELD, type HyFieldControl } from '@hyalo/angular/field';
 import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
@@ -193,10 +200,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   readonly locale = input<string>();
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() => {
-    const language = new Intl.Locale(this.locale() ?? this.globalLocale.locale()).language;
-    return SELECT_MESSAGES[language === 'fa' ? 'fa' : 'en'];
-  });
+  private readonly messages = computed(() =>
+    pickLocaleMessages(SELECT_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {

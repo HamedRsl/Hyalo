@@ -5,6 +5,7 @@ import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_TEXT_FIELD } from '@hyalo/angular/field';
 
 import { HyFidelity } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 
 import { HySelect } from './select';
 
@@ -118,5 +119,13 @@ describe('HySelect localization', () => {
     await fixture.whenStable();
     expect(element.textContent).toContain('یک مورد');
     expect(element.textContent).not.toContain('انتخاب کنید');
+  });
+
+  it('falls back to English for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HySelect<string>);
+    fixture.componentRef.setInput('options', [{ value: 'a', label: 'A' }]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Select');
   });
 });
