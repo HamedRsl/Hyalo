@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, disabled, form, required } from '@angular/forms/signals';
+import { HyLocale } from '@hyalo/angular/core';
 import { HyField } from '@hyalo/angular/field';
 import { describe, expect, it } from 'vitest';
 import { HySearchField } from './search-field';
@@ -145,6 +146,32 @@ describe('HySearchField', () => {
     await fixture.whenStable();
     expect(input.value).toBe('reset query');
     expect(fixture.componentInstance.fields.query().touched()).toBe(false);
+  });
+
+  it('shows Persian text for the fa locale and lets labels replace any of it', async () => {
+    const fixture = TestBed.createComponent(HySearchField);
+    fixture.componentRef.setInput('locale', 'fa');
+    fixture.componentRef.setInput('value', 'کتاب');
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('labels', { searching: 'لطفاً صبر کنید' });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const button = element.querySelector('button')!;
+    expect(element.querySelector('input')!.placeholder).toBe('جست‌وجو');
+    expect(button.getAttribute('aria-label')).toBe('پاک کردن جست‌وجو');
+    expect(button.textContent!.trim()).toBe('پاک کردن');
+    expect(element.querySelector('[role=status]')!.textContent).toBe('لطفاً صبر کنید');
+  });
+
+  it('follows the Hyalo locale and keeps an explicit placeholder', async () => {
+    TestBed.inject(HyLocale).setLocale('fa-IR');
+    const fixture = TestBed.createComponent(HySearchField);
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    expect(input.placeholder).toBe('جست‌وجو');
+    fixture.componentRef.setInput('placeholder', 'نام پروژه');
+    await fixture.whenStable();
+    expect(input.placeholder).toBe('نام پروژه');
   });
 
   it('does not submit Enter used to finish an IME composition', async () => {
