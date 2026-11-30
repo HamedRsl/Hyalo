@@ -8,7 +8,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, normalizeDigits } from '@hyalo/angular/core';
+import { HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 @Component({
@@ -37,9 +37,12 @@ export class HyNumericKeypad extends HyValueControl implements FormValueControl<
   readonly submitLabel = input('');
   readonly submitted = output<string>();
   protected readonly digits = computed(() => {
-    const format = new Intl.NumberFormat(this.locale() ?? this.globalLocale.locale(), {
-      useGrouping: false,
-    });
+    const format = new Intl.NumberFormat(
+      resolveLocale(this.locale() || this.globalLocale.locale()),
+      {
+        useGrouping: false,
+      },
+    );
     return Array.from({ length: 10 }, (_, i) => ({ value: String(i), label: format.format(i) }));
   });
   protected readonly display = computed(() =>

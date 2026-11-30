@@ -7,7 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { HyLocale, type HyTone, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import { HyLocale, resolveLocale, type HyTone, ɵnormalizeMeasurement } from '@hyalo/angular/core';
 
 export interface HyMeterSegment {
   readonly id: string;
@@ -54,9 +54,12 @@ export class HyMeterGroup {
     const range = this.range(),
       span = range.max - range.min;
     let remaining = span;
-    const format = new Intl.NumberFormat(this.locale() ?? this.globalLocale.locale(), {
-      maximumFractionDigits: 1,
-    });
+    const format = new Intl.NumberFormat(
+      resolveLocale(this.locale() || this.globalLocale.locale()),
+      {
+        maximumFractionDigits: 1,
+      },
+    );
     return this.values().map((item) => {
       const value = Math.min(remaining, Number.isFinite(item.value) ? Math.max(0, item.value) : 0);
       remaining -= value;

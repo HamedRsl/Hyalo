@@ -4,7 +4,7 @@ export interface HyTickerValueContext {
   readonly $implicit: number;
   readonly formatted: string;
 }
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, resolveLocale } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,7 +35,9 @@ export class HyNumberTicker {
   readonly valueTemplate = input<TemplateRef<HyTickerValueContext>>();
   readonly loadingTemplate = input<TemplateRef<unknown>>();
   private readonly globalLocale = inject(HyLocale);
-  private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
   readonly format = input<Intl.NumberFormatOptions>({ maximumFractionDigits: 0 });
   readonly animate = input(false, { transform: booleanAttribute });
   readonly prefix = input('');
