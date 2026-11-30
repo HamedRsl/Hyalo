@@ -4,8 +4,13 @@ import { provideHyalo } from '@hyalo/angular/core';
 import { HY_SCHEDULER_LOADER, HyScheduler } from './scheduler';
 
 const pending = () => new Promise<never>(() => undefined);
-const render = async (inputs: Record<string, unknown>, loader: () => Promise<unknown> = pending) => {
-  TestBed.configureTestingModule({ providers: [{ provide: HY_SCHEDULER_LOADER, useValue: loader }] });
+const render = async (
+  inputs: Record<string, unknown>,
+  loader: () => Promise<unknown> = pending,
+) => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: HY_SCHEDULER_LOADER, useValue: loader }],
+  });
   const fixture = TestBed.createComponent(HyScheduler);
   fixture.componentRef.setInput('label', 'Team');
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
@@ -57,7 +62,10 @@ describe('scheduler localization', () => {
   it('uses Persian text for the fa locale, inside the calendar too, and keeps explicit options', async () => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
     const { seen, loader } = capture();
-    const { root, texts, names } = await render({ options: { allDayText: 'کل روز' }, emptyLabel: 'خالی' }, loader);
+    const { root, texts, names } = await render(
+      { options: { allDayText: 'کل روز' }, emptyLabel: 'خالی' },
+      loader,
+    );
     expect(texts).toEqual(['قبلی', 'امروز', 'بعدی']);
     expect(names).toEqual(['بازهٔ قبلی تقویم', null, 'بازهٔ بعدی تقویم']);
     expect(root.querySelector('.view-control span')?.textContent).toBe('نما');
@@ -76,7 +84,10 @@ describe('scheduler localization', () => {
 
   it('keeps the text of a FullCalendar locale pack the app registered', async () => {
     const { seen, loader } = capture();
-    await render({ locale: 'fa-IR', options: { locales: [{ code: 'fa', noEventsText: 'هیچ رویدادی' }] } }, loader);
+    await render(
+      { locale: 'fa-IR', options: { locales: [{ code: 'fa', noEventsText: 'هیچ رویدادی' }] } },
+      loader,
+    );
     const options = seen.at(-1)!;
     expect(options.noEventsText).toBeUndefined();
     expect(options.timeHint).toBeUndefined();
@@ -90,7 +101,9 @@ describe('scheduler localization', () => {
       labels: { next: 'جلو', previousRange: 'ماه قبل' },
     });
     expect(root.querySelector('.view-control span')?.textContent).toBe('نمایش');
-    expect(root.querySelector('.view-select .hy-select__value')?.textContent?.trim()).toBe('ماهانه');
+    expect(root.querySelector('.view-select .hy-select__value')?.textContent?.trim()).toBe(
+      'ماهانه',
+    );
     expect(texts).toEqual(['قبلی', 'امروز', 'جلو']);
     expect(names).toEqual(['ماه قبل', null, 'جلو']);
   });

@@ -6,8 +6,13 @@ import { HyRichText, HY_RICH_TEXT_LOADER } from './rich-text';
 import type { createEditor } from './engine';
 
 const pending = () => new Promise<never>(() => undefined);
-const render = async (inputs: Record<string, unknown>, loader: () => Promise<unknown> = pending) => {
-  TestBed.configureTestingModule({ providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: loader }] });
+const render = async (
+  inputs: Record<string, unknown>,
+  loader: () => Promise<unknown> = pending,
+) => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: loader }],
+  });
   const fixture = TestBed.createComponent(HyRichText);
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
   await fixture.whenStable();
@@ -16,7 +21,9 @@ const render = async (inputs: Record<string, unknown>, loader: () => Promise<unk
   const root = fixture.nativeElement as HTMLElement;
   return {
     root,
-    buttons: [...root.querySelectorAll('.toolbar button')].map((button) => button.getAttribute('aria-label')),
+    buttons: [...root.querySelectorAll('.toolbar button')].map((button) =>
+      button.getAttribute('aria-label'),
+    ),
   };
 };
 
