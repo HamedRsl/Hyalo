@@ -1,4 +1,4 @@
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
@@ -51,10 +51,9 @@ export class HyCopy {
   readonly locale = input<string>();
   readonly completed = output<boolean>();
   private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() => {
-    const language = new Intl.Locale(this.locale() ?? this.globalLocale.locale()).language;
-    return COPY_MESSAGES[language === 'fa' ? 'fa' : 'en'];
-  });
+  private readonly messages = computed(() =>
+    pickLocaleMessages(COPY_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
   protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
   protected readonly effectiveCopiedLabel = computed(
     () => this.copiedLabel() ?? this.messages().copiedLabel,

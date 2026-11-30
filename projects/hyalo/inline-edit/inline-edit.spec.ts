@@ -67,4 +67,21 @@ describe('HyInlineEdit', () => {
     const buttons = [...element.querySelectorAll('button')].map((button) => button.textContent!.trim());
     expect(buttons).toEqual(['ثبت', 'لغو']);
   });
+
+  it('shows the required error in Persian and keeps a custom validator message first', async () => {
+    const fixture = TestBed.createComponent(HyInlineEdit);
+    fixture.componentRef.setInput('locale', 'fa');
+    fixture.componentRef.setInput('required', true);
+    fixture.componentInstance.editing.set(true);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const save = () => [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'ذخیره')!.click();
+    save();
+    await fixture.whenStable();
+    expect(element.querySelector('[role=alert]')!.textContent).toBe('یک مقدار وارد کنید.');
+    fixture.componentRef.setInput('validate', () => 'نام لازم است');
+    save();
+    await fixture.whenStable();
+    expect(element.querySelector('[role=alert]')!.textContent).toBe('نام لازم است');
+  });
 });

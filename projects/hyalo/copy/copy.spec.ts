@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HyCopy } from './copy';
 
 describe('HyCopy', () => {
@@ -178,5 +179,13 @@ describe('HyCopy', () => {
     fixture.componentRef.setInput('label', 'کپی نشانی');
     await fixture.whenStable();
     expect(button.getAttribute('aria-label')).toBe('کپی نشانی');
+  });
+
+  it('falls back to English for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'value');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Copy');
   });
 });

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 export interface HyInlineDisplayContext {
@@ -34,6 +34,7 @@ export interface HyInlineEditLabels {
   readonly save: string;
   readonly cancel: string;
   readonly edit: (label: string) => string;
+  readonly required: string;
 }
 
 interface InlineEditMessages extends HyInlineEditLabels {
@@ -49,6 +50,7 @@ const INLINE_EDIT_MESSAGES = {
     save: 'Save',
     cancel: 'Cancel',
     edit: (label) => `Edit ${label}`,
+    required: 'Enter a value.',
   },
   fa: {
     placeholder: 'افزودن متن',
@@ -56,6 +58,7 @@ const INLINE_EDIT_MESSAGES = {
     save: 'ذخیره',
     cancel: 'لغو',
     edit: (label) => `ویرایش ${label}`,
+    required: 'یک مقدار وارد کنید.',
   },
 } satisfies Record<string, InlineEditMessages>;
 
@@ -89,10 +92,9 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
   readonly locale = input<string>();
   readonly labels = input<Partial<HyInlineEditLabels>>({});
   private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() => {
-    const language = new Intl.Locale(this.locale() ?? this.globalLocale.locale()).language;
-    return INLINE_EDIT_MESSAGES[language === 'fa' ? 'fa' : 'en'];
-  });
+  private readonly messages = computed(() =>
+    pickLocaleMessages(INLINE_EDIT_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
   protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
   protected readonly effectivePlaceholder = computed(
     () => this.placeholder() ?? this.messages().placeholder,
@@ -139,7 +141,7 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
     if (this.blocked()) return;
     const error =
       this.validate()(this.draft()) ??
-      (this.required() && !this.draft().trim() ? 'Enter a value.' : '');
+      (this.required() && !this.draft().trim() ? this.text().required : '');
     this.error.set(error);
     if (error) return;
     this.value.set(this.draft());
