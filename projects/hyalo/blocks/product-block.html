@@ -6,7 +6,7 @@
     <p>{{ description() }}</p>
     <strong>{{ price() }}</strong>
     <div class="choices"><ng-content select="[hyBlockOptions]" /></div>
-    <a hyButton [href]="actionHref()">{{ actionLabel() }}</a
+    <a hyButton [href]="actionHref()">{{ actionText() }}</a
     ><ng-content />
   </div>
 </section>
