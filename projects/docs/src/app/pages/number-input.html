@@ -25,13 +25,19 @@
     Arrow Up/Down and the step buttons change the number. Invalid or incomplete drafts never
     silently become another amount; the host owns currency rounding and business validation.
   </p>
+  <h2>Localization</h2>
+  <p>
+    The step buttons and the validation message follow the Hyalo locale, in English or Persian.
+    Numbers keep the English format until you set <code>locale</code>, which then sets both the
+    numbers and the text. Pass <code>labels</code> to replace the button names.
+  </p>
   <h2>API</h2>
   <p>
     validationChange reports parsing failures; the example connects it to Angular validate().
     validationError() exposes the current message, and validationMessage customizes it. Native forms
     also receive custom validity.
   </p>
-  <p><code>value: number | null, locale, currency, min, max, step</code></p>
+  <p><code>value: number | null, locale, labels: Partial&lt;HyNumberInputLabels&gt;, currency, min, max, step</code></p>
   <p>
     All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch,
     and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use

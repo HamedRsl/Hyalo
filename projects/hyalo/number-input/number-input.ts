@@ -4,6 +4,7 @@ import {
   computed,
   afterRenderEffect,
   effect,
+  inject,
   input,
   model,
   output,
@@ -11,7 +12,31 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { parseLocaleNumber } from '@hyalo/angular/core';
+import { HyLocale, parseLocaleNumber, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+
+/** Built-in text of the number input. Pass any subset to `labels` to replace it. */
+export interface HyNumberInputLabels {
+  readonly decrease: string;
+  readonly increase: string;
+}
+
+interface NumberInputMessages extends HyNumberInputLabels {
+  readonly validationMessage: string;
+}
+
+const NUMBER_INPUT_MESSAGES = {
+  en: {
+    decrease: 'Decrease value',
+    increase: 'Increase value',
+    validationMessage: 'Enter a valid number within the allowed range.',
+  },
+  fa: {
+    decrease: 'کاهش مقدار',
+    increase: 'افزایش مقدار',
+    validationMessage: 'یک عدد معتبر در بازهٔ مجاز وارد کنید.',
+  },
+} satisfies Record<string, NumberInputMessages>;
+
 @Component({
   selector: 'hy-number-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,7 +46,16 @@ import { parseLocaleNumber } from '@hyalo/angular/core';
 })
 export class HyNumberInput extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
-  readonly locale = input('en');
+  /** Formats numbers and picks the text. Without it, numbers stay English and the text follows the Hyalo locale. */
+  readonly locale = input<string>();
+  readonly labels = input<Partial<HyNumberInputLabels>>({});
+  private readonly globalLocale = inject(HyLocale);
+  /** Numbers keep the English format when the locale is not set, blank or invalid. */
+  private readonly numberLocale = computed(() => resolveLocale(this.locale()));
+  private readonly messages = computed(() =>
+    pickLocaleMessages(NUMBER_INPUT_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
   readonly currency = input<string>();
   readonly min = input<number>();
   readonly max = input<number>();
@@ -38,7 +72,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   protected readonly formatted = computed(() =>
     this.value() === null
       ? ''
-      : this.formatter()?.(this.value() as number) ?? new Intl.NumberFormat(this.locale(), {
+      : this.formatter()?.(this.value() as number) ?? new Intl.NumberFormat(this.numberLocale(), {
           maximumFractionDigits: this.precision() ?? 12, useGrouping: this.useGrouping(), ...this.formatOptions(),
         }).format(
           this.value() as number,
@@ -49,8 +83,11 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     this.value();
     return false;
   });
-  readonly validationMessage = input('Enter a valid number within the allowed range.');
-  readonly validationError = computed(() => (this.parseError() ? this.validationMessage() : null));
+  /** Defaults to the localized "Enter a valid number within the allowed range." */
+  readonly validationMessage = input<string>();
+  readonly validationError = computed(() =>
+    this.parseError() ? (this.validationMessage() ?? this.messages().validationMessage) : null,
+  );
   readonly validationChange = output<string | null>();
   constructor() {
     super();
@@ -63,7 +100,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   }
   protected readonly currencyLabel = computed(() =>
     this.currency()
-      ? new Intl.NumberFormat(this.locale(), {
+      ? new Intl.NumberFormat(this.numberLocale(), {
           style: 'currency',
           currency: this.currency(),
           currencyDisplay: this.currencyDisplay(),
@@ -76,7 +113,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     if (this.blocked() || ('isComposing' in event && event.isComposing)) return;
     const text = (event.target as HTMLInputElement).value;
     const parser = this.parser();
-    const number = parser ? parser(text) : parseLocaleNumber(text, this.locale());
+    const number = parser ? parser(text) : parseLocaleNumber(text, this.numberLocale());
     const bad =
       !!text.trim() &&
       (number === undefined || !Number.isFinite(number) ||
