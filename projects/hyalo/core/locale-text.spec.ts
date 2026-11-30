@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { HyLocale } from './appearance';
 import { pickLocaleMessages, resolveLocale } from './locale-text';
 
 describe('locale text', () => {
@@ -21,5 +23,17 @@ describe('locale text', () => {
     ['not a locale!', 'Search'],
   ])('picks the text for %s', (locale, expected) => {
     expect(pickLocaleMessages(messages, locale)).toBe(expected);
+  });
+});
+
+describe('HyLocale.setLocale', () => {
+  it.each([
+    ['fa-ir', 'fa-IR'],
+    ['', 'en'],
+    ['not a locale!', 'en'],
+  ])('sets %j as %s without throwing', (value, expected) => {
+    const locale = TestBed.inject(HyLocale);
+    locale.setLocale(value);
+    expect(locale.locale()).toBe(expected);
   });
 });
