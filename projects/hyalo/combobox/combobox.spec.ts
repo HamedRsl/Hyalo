@@ -132,3 +132,22 @@ describe('async selection', () => {
     expect(fixture.componentInstance.value()).toEqual([]);
   });
 });
+
+describe('combobox localization', () => {
+  it('uses Persian text for the fa locale and keeps explicit labels', async () => {
+    const fixture = TestBed.createComponent(HyCombobox<string>);
+    fixture.componentRef.setInput('locale', 'fa');
+    fixture.componentRef.setInput('options', [{ value: 'tehran', label: 'تهران' }]);
+    fixture.componentRef.setInput('value', 'tehran');
+    fixture.componentRef.setInput('labels', { showOptions: 'باز کردن فهرست' });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input')!;
+    expect(input.placeholder).toBe('جست‌وجوی گزینه‌ها');
+    expect(element.querySelector('[aria-label="باز کردن فهرست"]')).not.toBeNull();
+    expect(element.querySelector('[aria-label="پاک کردن انتخاب"]')).not.toBeNull();
+    fixture.componentRef.setInput('placeholder', 'نام شهر');
+    await fixture.whenStable();
+    expect(input.placeholder).toBe('نام شهر');
+  });
+});

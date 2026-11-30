@@ -38,17 +38,22 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
     super();
     this.installOptionKeyboard((value) => this.toggleVirtualValue(value));
     afterRenderEffect(() => {
-      const message = this.required() && !this.value().length ? 'Select at least one option.' : '';
+      const message = this.required() && !this.value().length ? this.text().chooseAtLeastOne : '';
       this.element.querySelector<HTMLInputElement>('input')?.setCustomValidity(message);
     });
   }
   readonly value = model<readonly T[]>([]);
   readonly maxSelected = input<number>();
   readonly showSelectAll = input(false);
-  readonly selectAllLabel = input('Select all');
-  readonly clearAllLabel = input('Clear all');
+  /** The select-all, clear-all and summary text default to localized text. */
+  readonly selectAllLabel = input<string>();
+  readonly clearAllLabel = input<string>();
   readonly maxVisibleChips = input<number>();
-  readonly summary = input<(count: number) => string>((count) => `${count} selected`);
+  readonly summary = input<(count: number) => string>();
+  protected readonly selectAllText = computed(
+    () => this.selectAllLabel() ?? this.text().selectAllLabel,
+  );
+  protected readonly clearAllText = computed(() => this.clearAllLabel() ?? this.text().clearAllLabel);
   readonly selectionChanged = output<readonly T[]>();
   readonly removed = output<T>();
   protected readonly positions = hyDropdownPositions();
