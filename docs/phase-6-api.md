@@ -340,14 +340,15 @@ export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:num
 
 - `HyKanban.columns`: `readonly HyKanbanColumn<T>[]` (default: `required`) - Two-way model; also exposes columnsChange.
 - `HyKanban.lanes`: `readonly HyKanbanLane[]` (default: `[]`) - Input.
-- `HyKanban.label`: `'Kanban board'` (default: `'Kanban board'`) - Input.
+- `HyKanban.label`: `string` - Accessible name of the board. Defaults to the localized "Kanban board".
 - `HyKanban.disabled`: `false` (default: `false`) - Input.
 - `HyKanban.readonly`: `false` (default: `false`) - Input.
 - `HyKanban.loading`: `false` (default: `false`) - Input.
 - `HyKanban.error`: `''` (default: `''`) - Input.
-- `HyKanban.emptyLabel`: `'No cards'` (default: `'No cards'`) - Input.
+- `HyKanban.emptyLabel`: `string` - Shown in an empty column. Defaults to the localized "No cards".
 - `HyKanban.filter`: `''` (default: `''`) - Two-way model; also exposes filterChange.
-- `HyKanban.locale`: `string` - Input.
+- `HyKanban.locale`: `string` - Defaults to the Hyalo locale.
+- `HyKanban.labels`: `Partial<HyKanbanLabels>` (default: `{}`) - Replaces any of the built-in text.
 - `HyKanban.dragDelay`: `150` (default: `150`) - Input.
 - `HyKanban.cardTemplate`: `TemplateRef<HyKanbanCardContext<T>>` - Input.
 - `HyKanban.columnTemplate`: `TemplateRef<{$implicit:HyKanbanColumn<T>}>` - Input.
@@ -385,6 +386,25 @@ export interface HyKanbanCardContext<T>{readonly $implicit:HyKanbanCard<T>;reado
 
 ~~~ts
 export function moveHyKanbanCard<T>(columns:readonly HyKanbanColumn<T>[],id:string,to:string,index:number,lane?:string):readonly HyKanbanColumn<T>[]|null{;
+~~~
+
+~~~ts
+export interface HyKanbanLabels{
+ readonly loading:string;
+ readonly retry:string;
+ readonly drag:(card:string)=>string;
+ readonly dragHint:string;
+ readonly reorder:string;
+ readonly moveEarlier:(card:string)=>string;
+ readonly moveEarlierHint:string;
+ readonly moveLater:(card:string)=>string;
+ readonly moveLaterHint:string;
+ readonly moveToColumn:(card:string)=>string;
+ readonly columnPlaceholder:string;
+ readonly moveToLane:(card:string)=>string;
+ readonly lanePlaceholder:string;
+ readonly moved:(card:string,column:string,position:number)=>string;
+}
 ~~~
 
 ## scheduler
