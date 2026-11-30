@@ -9,12 +9,37 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyCopy } from '@hyalo/angular/copy';
 export interface HyCodeSample {
   readonly code: string;
   readonly language: string;
   readonly label: string;
 }
+
+/** Built-in text of the code block. Pass any subset to `labels` to replace it. */
+export interface HyCodeBlockLabels {
+  readonly languages: string;
+  readonly copy: (label: string) => string;
+}
+
+interface CodeBlockMessages extends HyCodeBlockLabels {
+  readonly label: string;
+}
+
+const CODE_BLOCK_MESSAGES = {
+  en: {
+    label: 'Code sample',
+    languages: 'Code language',
+    copy: (label) => `Copy ${label}`,
+  },
+  fa: {
+    label: 'نمونه کد',
+    languages: 'زبان کد',
+    copy: (label) => `کپی ${label}`,
+  },
+} satisfies Record<string, CodeBlockMessages>;
+
 @Component({
   selector: 'hy-code-block',
   imports: [HyCopy],
@@ -25,16 +50,26 @@ export interface HyCodeSample {
 export class HyCodeBlock {
   readonly code = input.required<string>();
   readonly language = input('text');
-  readonly label = input('Code sample');
+  /** Defaults to the localized "Code sample". */
+  readonly label = input<string>();
   readonly copyable = input(true);
   readonly samples = input<readonly HyCodeSample[]>([]);
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  readonly labels = input<Partial<HyCodeBlockLabels>>({});
+  private readonly globalLocale = inject(HyLocale);
+  private readonly messages = computed(() =>
+    pickLocaleMessages(CODE_BLOCK_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
+  protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
   protected readonly selected = signal(0);
   protected readonly active = computed(
     () =>
       this.samples()[this.selected()] ?? {
         code: this.code(),
         language: this.language(),
-        label: this.label(),
+        label: this.effectiveLabel(),
       },
   );
   protected readonly highlighted = signal<string | null>(null);

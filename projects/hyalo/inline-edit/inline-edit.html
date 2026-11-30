@@ -34,8 +34,8 @@
         (keydown)="keys($event)"
       />
     }
-    <button type="button" [disabled]="blocked()" (click)="save()">Save</button
-    ><button type="button" (click)="cancel()">Cancel</button>
+    <button type="button" [disabled]="blocked()" (click)="save()">{{ text().save }}</button
+    ><button type="button" (click)="cancel()">{{ text().cancel }}</button>
   </div>
   @if (error()) {
     <p class="message error" role="alert">{{ error() }}</p>
@@ -45,7 +45,7 @@
     type="button"
     [id]="id()"
     [disabled]="blocked()"
-    [attr.aria-label]="'Edit ' + (label() || 'text')"
+    [attr.aria-label]="editLabel()"
     [attr.aria-describedby]="describedBy()"
     (click)="begin()"
   >
@@ -55,7 +55,7 @@
         [ngTemplateOutletContext]="{ $implicit: value() }"
       />
     } @else {
-      {{ value() || placeholder() }}
+      {{ value() || effectivePlaceholder() }}
     }
   </button>
 }

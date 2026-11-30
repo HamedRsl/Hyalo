@@ -10,7 +10,7 @@
     [attr.aria-labelledby]="field?.labelId ?? null"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="showsError() || null"
-    [placeholder]="placeholder()"
+    [placeholder]="effectivePlaceholder()"
     [value]="value()"
     [attr.aria-busy]="loading() || null"
     (input)="update($event)"
@@ -19,11 +19,11 @@
     (keydown.enter)="submit($event)"
   />
   @if (value()) {
-    <button type="button" aria-label="Clear search" [disabled]="blocked()" (click)="clear()">
-      Clear
+    <button type="button" [attr.aria-label]="clearName()" [disabled]="blocked()" (click)="clear()">
+      {{ text().clear }}
     </button>
   }
 </div>
 @if (loading()) {
-  <p class="message" role="status">Searching</p>
+  <p class="message" role="status">{{ text().searching }}</p>
 }

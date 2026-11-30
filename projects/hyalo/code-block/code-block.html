@@ -1,14 +1,14 @@
 <figure>
   <figcaption>
     <span
-      >{{ label() }} <small>{{ active().language }}</small></span
+      >{{ effectiveLabel() }} <small>{{ active().language }}</small></span
     >
     @if (copyable()) {
-      <hy-copy [text]="active().code" [label]="'Copy ' + label()" />
+      <hy-copy [text]="active().code" [label]="text().copy(effectiveLabel())" [locale]="locale()" />
     }
   </figcaption>
   @if (samples().length > 1) {
-    <div class="languages" role="group" aria-label="Code language">
+    <div class="languages" role="group" [attr.aria-label]="text().languages">
       @for (sample of samples(); track $index) {
         <button
           type="button"

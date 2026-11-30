@@ -12,7 +12,7 @@
     "build:lib": "ng build hyalo",
     "build:docs": "node tools/sync-example-sources.mjs && ng build docs",
     "size": "node tools/install-packed.mjs && ng build size-check",
-    "test": "node --test tools/sync-example-sources.spec.mjs && ng test hyalo --watch=false && ng test docs --watch=false",
+    "test": "node --test tools/sync-example-sources.spec.mjs tools/ng-add.spec.mjs && ng test hyalo --watch=false && ng test docs --watch=false",
     "lint": "ng lint && node tools/check-logical-css.mjs && node tools/check-prose.mjs && npm run check:architecture",
     "format": "prettier --write .",
     "prepare": "husky",
