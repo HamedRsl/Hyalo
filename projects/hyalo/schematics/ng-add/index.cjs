@@ -1,4 +1,4 @@
-const { updateWorkspace } = require('@schematics/angular/utility');
+const { createRequire } = require('node:module');
 
 const styleDirectory = '@hyalo/angular/styles/';
 const stylesheet = 'node_modules/' + styleDirectory + 'hyalo.css';
@@ -17,6 +17,13 @@ function addStylesheet(options) {
 }
 
 function ngAdd({ project }) {
+  // Resolve through the CLI so its dependencies can stay nested in isolated installs.
+  const cliManifest = require.resolve('@angular/cli/package.json', {
+    paths: [process.cwd(), require.main?.path ?? __dirname],
+  });
+  const requireFromCli = createRequire(cliManifest);
+  const { updateWorkspace } = requireFromCli('@schematics/angular/utility');
+
   return updateWorkspace((workspace) => {
     const applications = [...workspace.projects].filter(
       ([, definition]) => definition.extensions.projectType === 'application',

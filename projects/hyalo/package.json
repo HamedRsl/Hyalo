@@ -105,7 +105,6 @@
     "save": "dependencies"
   },
   "dependencies": {
-    "@schematics/angular": "^22.2.0",
     "tslib": "^2.3.0"
   },
   "sideEffects": [
