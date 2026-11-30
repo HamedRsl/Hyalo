@@ -20,11 +20,19 @@ Phase 3 adds the app shell and data collection: collapsible sidebar, breadcrumb,
 
 ## Install
 
+Requires Angular 22.2 or later. GSAP is optional (see [Motion](#motion)).
+
+```sh
+ng add @hyalo/angular
+```
+
+The schematic adds Hyalo’s global stylesheet before your application styles in `angular.json`. In a workspace with multiple applications, select one with `ng add @hyalo/angular --project my-app`.
+
+### Manual setup
+
 ```sh
 npm install @hyalo/angular
 ```
-
-Requires Angular 22.2 or later. GSAP is optional (see [Motion](#motion)).
 
 Add the stylesheet before your own styles in `angular.json`:
 
