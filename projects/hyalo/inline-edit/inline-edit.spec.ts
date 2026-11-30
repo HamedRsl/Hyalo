@@ -52,4 +52,19 @@ describe('HyInlineEdit', () => {
     expect(host.querySelector<HTMLInputElement>('input')!.value).toBe('Current');
     expect(document.activeElement).toBe(host.querySelector('input'));
   });
+
+  it('uses Persian text for the fa locale and lets labels replace it', async () => {
+    const fixture = TestBed.createComponent(HyInlineEdit);
+    fixture.componentRef.setInput('locale', 'fa');
+    fixture.componentRef.setInput('labels', { save: 'ثبت' });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const open = element.querySelector('button')!;
+    expect(open.getAttribute('aria-label')).toBe('ویرایش متن');
+    expect(open.textContent!.trim()).toBe('افزودن متن');
+    fixture.componentInstance.editing.set(true);
+    await fixture.whenStable();
+    const buttons = [...element.querySelectorAll('button')].map((button) => button.textContent!.trim());
+    expect(buttons).toEqual(['ثبت', 'لغو']);
+  });
 });
