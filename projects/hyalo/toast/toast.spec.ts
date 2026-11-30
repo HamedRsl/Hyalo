@@ -39,14 +39,26 @@ describe('HyToaster', () => {
     const region = document.querySelector('[role="region"]')!;
     expect(region.getAttribute('aria-label')).toBe('اعلان‌ها');
     expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('بستن');
-    toaster.channel('labelled', { labels: { region: 'پیام‌های آپلود' }, locale: 'en' }).show({ message: 'Done' });
+    toaster
+      .channel('labelled', { labels: { region: 'پیام‌های آپلود' }, locale: 'en' })
+      .show({ message: 'Done' });
     TestBed.tick();
     const regions = [...document.querySelectorAll('[role="region"]')];
-    expect(regions.map((item) => item.getAttribute('aria-label'))).toEqual(['اعلان‌ها', 'پیام‌های آپلود']);
-    expect(regions[1]!.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('Dismiss');
+    expect(regions.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'اعلان‌ها',
+      'پیام‌های آپلود',
+    ]);
+    expect(regions[1]!.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe(
+      'Dismiss',
+    );
     toaster.channel('closing', { labels: { dismiss: 'حذف پیام' } }).show({ message: 'Done' });
     TestBed.tick();
-    expect(document.querySelectorAll('[role="region"]')[2]!.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('حذف پیام');
+    expect(
+      document
+        .querySelectorAll('[role="region"]')[2]!
+        .querySelector('.hy-toast__close')!
+        .getAttribute('aria-label'),
+    ).toBe('حذف پیام');
   });
 
   it.each(['', 'not a locale!'])('falls back to English for the locale %j', (locale) => {

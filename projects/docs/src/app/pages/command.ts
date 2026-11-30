@@ -75,7 +75,8 @@ export default class CommandPage {
       name: 'config.labels',
       type: 'Partial<HyCommandLabels>',
       default: '{}',
-      description: 'Replaces built-in text that has no config field, such as close or the result count.',
+      description:
+        'Replaces built-in text that has no config field, such as close or the result count.',
     },
   ];
 }

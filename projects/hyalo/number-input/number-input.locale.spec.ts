@@ -8,10 +8,16 @@ const render = async (inputs: Record<string, unknown>) => {
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  const buttons = [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+  const buttons = [...root.querySelectorAll('button')].map((button) =>
+    button.getAttribute('aria-label'),
+  );
   return { fixture, root, buttons, input: root.querySelector('input')! };
 };
-const type = async (fixture: { whenStable(): Promise<unknown> }, input: HTMLInputElement, text: string) => {
+const type = async (
+  fixture: { whenStable(): Promise<unknown> },
+  input: HTMLInputElement,
+  text: string,
+) => {
   input.value = text;
   input.dispatchEvent(new Event('input'));
   await fixture.whenStable();
@@ -23,16 +29,23 @@ describe('number input localization', () => {
     expect(buttons).toEqual(['Decrease value', 'Increase value']);
     expect(input.value).toBe('1,234.5');
     await type(fixture, input, 'abc');
-    expect(root.querySelector('.message')?.textContent).toBe('Enter a valid number within the allowed range.');
+    expect(root.querySelector('.message')?.textContent).toBe(
+      'Enter a valid number within the allowed range.',
+    );
   });
 
   it('localizes the text under a fa Hyalo locale and keeps the English number format', async () => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
-    const { fixture, root, buttons, input } = await render({ value: 1234.5, labels: { increase: 'بیشتر' } });
+    const { fixture, root, buttons, input } = await render({
+      value: 1234.5,
+      labels: { increase: 'بیشتر' },
+    });
     expect(buttons).toEqual(['کاهش مقدار', 'بیشتر']);
     expect(input.value).toBe('1,234.5');
     await type(fixture, input, 'abc');
-    expect(root.querySelector('.message')?.textContent).toBe('یک عدد معتبر در بازهٔ مجاز وارد کنید.');
+    expect(root.querySelector('.message')?.textContent).toBe(
+      'یک عدد معتبر در بازهٔ مجاز وارد کنید.',
+    );
     fixture.componentRef.setInput('validationMessage', 'عدد نیست');
     await fixture.whenStable();
     expect(root.querySelector('.message')?.textContent).toBe('عدد نیست');

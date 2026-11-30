@@ -16,7 +16,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { HyLocale, pickLocaleMessages, ɵinjectIsBrowser as injectIsBrowser } from '@hyalo/angular/core';
+import {
+  HyLocale,
+  pickLocaleMessages,
+  ɵinjectIsBrowser as injectIsBrowser,
+} from '@hyalo/angular/core';
 import { MOTION } from '@hyalo/angular/motion';
 import { HyToastStack } from './toast-stack';
 
