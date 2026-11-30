@@ -161,7 +161,42 @@ describe('combobox localization', () => {
     expect(input.placeholder).toBe('Search options');
     input.value = 'teh';
     input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.componentInstance.show();
     await fixture.whenStable();
-    expect(fixture.componentInstance.value()).toBeNull();
+    expect([...document.querySelectorAll('[ngOption]')].map((option) => option.textContent!.trim())).toEqual(['Tehran']);
   });
+
+  it('lets an explicit locale input win over the Hyalo locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+    const fixture = TestBed.createComponent(HyCombobox<string>);
+    fixture.componentRef.setInput('options', [{ value: 'a', label: 'A' }]);
+    fixture.componentRef.setInput('locale', 'en');
+    await fixture.whenStable();
+    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder).toBe('Search options');
+  });
+
+  it.each(['combobox', 'multi-select'])(
+    'finds İstanbul for the query istanbul under a Turkish locale (%s)',
+    async (kind) => {
+      TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'tr-TR' })] });
+      const fixture =
+        kind === 'combobox'
+          ? TestBed.createComponent(HyCombobox<string>)
+          : TestBed.createComponent(HyMultiSelect<string>);
+      fixture.componentRef.setInput('options', [
+        { value: 'ist', label: 'İstanbul' },
+        { value: 'ank', label: 'Ankara' },
+      ]);
+      await fixture.whenStable();
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+      input.value = 'istanbul';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.componentInstance.show();
+      await fixture.whenStable();
+      const options = [...document.querySelectorAll('[ngOption]')].map((option) =>
+        option.textContent!.trim(),
+      );
+      expect(options).toEqual(['İstanbul']);
+    },
+  );
 });

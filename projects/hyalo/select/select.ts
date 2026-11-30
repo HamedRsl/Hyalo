@@ -193,15 +193,18 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   /** Return undefined to reject a draft without changing the current selection. */
   readonly createValue = input<(text: string) => T | undefined>();
   readonly customValueRejected = output<{ readonly text: string; readonly error?: unknown }>();
-  /** The custom value and empty labels default to localized text. */
+  /** Defaults to the localized "Add option". */
   readonly customValueLabel = input<string>();
+  /** Defaults to the localized "No options available". */
   readonly emptyLabel = input<string>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
+  /** Replaces the loading and retry text. */
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
+  private readonly effectiveLocale = computed(() => this.locale() || this.globalLocale.locale());
   private readonly messages = computed(() =>
-    pickLocaleMessages(SELECT_MESSAGES, this.locale() || this.globalLocale.locale()),
+    pickLocaleMessages(SELECT_MESSAGES, this.effectiveLocale()),
   );
   protected readonly text = computed(() => {
     const messages = this.messages();
@@ -681,7 +684,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     event.preventDefault();
     event.stopImmediatePropagation();
     this.open();
-    const key = normalizeSearch(event.key);
+    const key = normalizeSearch(event.key, this.effectiveLocale());
     const interval = event.timeStamp - this.lastType;
     const previous = interval <= this.typeaheadDelay() ? this.searchPrefix : '';
     this.searchPrefix = previous + key;
@@ -693,7 +696,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     for (let step = previous && !repeat ? 0 : 1; step <= items.length; step++) {
       const index = (active + step + items.length) % items.length;
       const item = items[index];
-      if (item && !item.disabled && normalizeSearch(this.optionLabel(item.option)).startsWith(query)) {
+      if (item && !item.disabled && normalizeSearch(this.optionLabel(item.option), this.effectiveLocale()).startsWith(query)) {
         this.focusVirtual(index);
         return;
       }

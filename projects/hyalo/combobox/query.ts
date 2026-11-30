@@ -113,12 +113,17 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   readonly filterOption = input<(option: HySelectOption<T>, query: string) => boolean>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  /** The placeholder and status labels default to localized text. */
+  /** Defaults to the localized "Search options". */
   readonly placeholder = input<string>();
+  /** Defaults to the localized "No matching options". */
   readonly emptyLabel = input<string>();
+  /** Defaults to the localized "Loading options". */
   readonly loadingLabel = input<string>();
+  /** Defaults to the localized "Load more options". */
   readonly loadMoreLabel = input<string>();
+  /** Defaults to the localized "Could not load options". */
   readonly errorLabel = input<string>();
+  /** Replaces any other built-in text. */
   readonly labels = input<Partial<HyOptionQueryLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   /** Blank or invalid locales fall back to English, so search never throws. */

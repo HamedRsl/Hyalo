@@ -45,10 +45,12 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
   readonly value = model<readonly T[]>([]);
   readonly maxSelected = input<number>();
   readonly showSelectAll = input(false);
-  /** The select-all, clear-all and summary text default to localized text. */
+  /** Defaults to the localized "Select all". */
   readonly selectAllLabel = input<string>();
+  /** Defaults to the localized "Clear all". */
   readonly clearAllLabel = input<string>();
   readonly maxVisibleChips = input<number>();
+  /** Text for selected items hidden by maxVisibleChips. Defaults to the localized "N selected". */
   readonly summary = input<(count: number) => string>();
   protected readonly selectAllText = computed(
     () => this.selectAllLabel() ?? this.text().selectAllLabel,
