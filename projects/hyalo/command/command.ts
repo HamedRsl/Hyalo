@@ -1,6 +1,5 @@
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
-import { normalizeSearch } from '@hyalo/angular/core';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
@@ -12,7 +11,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { HyLocale, injectId, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/core';
 export interface HyCommandItem<T = unknown> {
   readonly id: string;
   readonly label: string;
@@ -24,8 +23,75 @@ export interface HyCommandItem<T = unknown> {
   readonly disabled?: boolean;
   readonly children?: readonly HyCommandItem<T>[];
 }
+/** Built-in text of the command palette. Pass any subset to `labels` to replace it. */
+export interface HyCommandLabels {
+  /** Accessible name of the dialog. */
+  readonly palette: string;
+  /** Accessible name of the search box. */
+  readonly search: string;
+  /** Accessible name of the result list. */
+  readonly list: string;
+  readonly close: string;
+  readonly results: (count: number) => string;
+  readonly truncated: (shown: number) => string;
+}
+interface CommandMessages extends HyCommandLabels {
+  readonly placeholder: string;
+  readonly emptyLabel: string;
+  readonly backLabel: string;
+  readonly loadingLabel: string;
+  readonly errorLabel: string;
+}
+const COMMAND_MESSAGES = {
+  en: {
+    palette: 'Command palette',
+    search: 'Command search',
+    list: 'Commands',
+    close: 'Close command palette',
+    results: (count) => `${count} results`,
+    truncated: (shown) => `showing the first ${shown}`,
+    placeholder: 'Search pages and actions',
+    emptyLabel: 'No matching commands',
+    backLabel: 'Back',
+    loadingLabel: 'Loading commands',
+    errorLabel: 'Could not load commands',
+  },
+  fa: {
+    palette: 'فهرست فرمان‌ها',
+    search: 'جست‌وجوی فرمان',
+    list: 'فرمان‌ها',
+    close: 'بستن فهرست فرمان‌ها',
+    results: (count) => `${count.toLocaleString('fa')} نتیجه`,
+    truncated: (shown) => `نمایش ${shown.toLocaleString('fa')} مورد اول`,
+    placeholder: 'جست‌وجوی صفحه‌ها و کارها',
+    emptyLabel: 'فرمانی پیدا نشد',
+    backLabel: 'بازگشت',
+    loadingLabel: 'در حال بارگیری فرمان‌ها',
+    errorLabel: 'فرمان‌ها بارگیری نشدند',
+  },
+} satisfies Record<string, CommandMessages>;
+/** Merges the localized text with the config. A `label` names the dialog, search box and list unless `labels` names one of them. */
+function commandText(config: HyCommandConfig, globalLocale: string): CommandMessages {
+  const localized = pickLocaleMessages(COMMAND_MESSAGES, config.locale || globalLocale),
+    labels = config.labels ?? {};
+  const messages = { ...localized, ...labels };
+  return {
+    ...messages,
+    palette: labels.palette ?? config.label ?? localized.palette,
+    search: labels.search ?? config.label ?? localized.search,
+    list: labels.list ?? config.label ?? localized.list,
+    placeholder: config.placeholder ?? messages.placeholder,
+    emptyLabel: config.emptyLabel ?? messages.emptyLabel,
+    backLabel: config.backLabel ?? messages.backLabel,
+    loadingLabel: config.loadingLabel ?? messages.loadingLabel,
+    errorLabel: config.errorLabel ?? messages.errorLabel,
+  };
+}
 export interface HyCommandConfig<T = unknown> {
   readonly items: readonly HyCommandItem<T>[];
+  /** Defaults to the Hyalo locale. */
+  readonly locale?: string;
+  readonly labels?: Partial<HyCommandLabels>;
   readonly label?: string;
   readonly placeholder?: string;
   readonly emptyLabel?: string;
@@ -45,6 +111,8 @@ export class HyCommandPanel {
   protected readonly data = inject(DIALOG_DATA) as HyCommandConfig;
   private readonly ref = inject<DialogRef<HyCommandItem>>(DialogRef);
   protected readonly id = injectId('command');
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly text = computed(() => commandText(this.data, this.globalLocale.locale()));
   protected readonly query = signal('');
   protected readonly pages = signal<readonly (readonly HyCommandItem[])[]>([]);
   private readonly remote = signal<readonly HyCommandItem[]>([]);
@@ -135,10 +203,11 @@ export class HyCommandPanel {
 @Injectable({ providedIn: 'root' })
 export class HyCommand {
   private readonly dialog = inject(Dialog);
+  private readonly globalLocale = inject(HyLocale);
   open<T>(config: HyCommandConfig<T>): DialogRef<HyCommandItem<T>> {
     return this.dialog.open<HyCommandItem<T>>(HyCommandPanel, {
       data: config,
-      ariaLabel: config.label ?? 'Command palette',
+      ariaLabel: commandText(config, this.globalLocale.locale()).palette,
       autoFocus: 'input',
       restoreFocus: true,
       width: '36rem',

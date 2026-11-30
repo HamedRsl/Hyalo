@@ -62,8 +62,20 @@ export default class CommandPage {
     {
       name: 'config.label / placeholder / emptyLabel',
       type: 'string',
-      default: 'English labels',
+      default: 'Localized text',
       description: 'Accessible search label and UI copy.',
+    },
+    {
+      name: 'config.locale',
+      type: 'string',
+      default: 'Hyalo locale',
+      description: 'Picks English or Persian built-in text.',
+    },
+    {
+      name: 'config.labels',
+      type: 'Partial<HyCommandLabels>',
+      default: '{}',
+      description: 'Replaces built-in text that has no config field, such as close or the result count.',
     },
   ];
 }
