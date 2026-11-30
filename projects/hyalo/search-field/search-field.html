@@ -19,7 +19,7 @@
     (keydown.enter)="submit($event)"
   />
   @if (value()) {
-    <button type="button" [attr.aria-label]="text().clearLabel" [disabled]="blocked()" (click)="clear()">
+    <button type="button" [attr.aria-label]="clearName()" [disabled]="blocked()" (click)="clear()">
       {{ text().clear }}
     </button>
   }

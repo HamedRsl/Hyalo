@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, disabled, form, required } from '@angular/forms/signals';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HyField } from '@hyalo/angular/field';
 import { describe, expect, it } from 'vitest';
 import { HySearchField } from './search-field';
@@ -172,6 +172,26 @@ describe('HySearchField', () => {
     fixture.componentRef.setInput('placeholder', 'نام پروژه');
     await fixture.whenStable();
     expect(input.placeholder).toBe('نام پروژه');
+  });
+
+  it('uses a custom visible clear text as the accessible name when clearLabel is not set', async () => {
+    const fixture = TestBed.createComponent(HySearchField);
+    fixture.componentRef.setInput('value', 'query');
+    fixture.componentRef.setInput('labels', { clear: 'Reset' });
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.textContent!.trim()).toBe('Reset');
+    expect(button.getAttribute('aria-label')).toBe('Reset');
+    fixture.componentRef.setInput('labels', { clear: 'Reset', clearLabel: 'Reset the search' });
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-label')).toBe('Reset the search');
+  });
+
+  it('falls back to English for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HySearchField);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('input').placeholder).toBe('Search');
   });
 
   it('does not submit Enter used to finish an IME composition', async () => {

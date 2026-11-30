@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 /** Built-in text of the search field. Pass any subset to `labels` to replace it. */
@@ -46,11 +46,14 @@ export class HySearchField extends HyValueControl implements FormValueControl<st
   readonly labels = input<Partial<HySearchFieldLabels>>({});
   readonly submitted = output<string>();
   private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() => {
-    const language = new Intl.Locale(this.locale() ?? this.globalLocale.locale()).language;
-    return SEARCH_FIELD_MESSAGES[language === 'fa' ? 'fa' : 'en'];
-  });
+  private readonly messages = computed(() =>
+    pickLocaleMessages(SEARCH_FIELD_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
   protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
+  /** A custom visible clear text is also the accessible name unless clearLabel is set. */
+  protected readonly clearName = computed(
+    () => this.labels().clearLabel ?? this.labels().clear ?? this.messages().clearLabel,
+  );
   protected readonly effectivePlaceholder = computed(
     () => this.placeholder() ?? this.messages().placeholder,
   );
