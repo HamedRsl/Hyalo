@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
 import { Component, viewChild, TemplateRef } from '@angular/core';
 import { HyMotion } from '@hyalo/angular';
+import { HyLocale } from '@hyalo/angular/core';
 import { HyToaster, type HyToastContext } from './toaster';
 
 @Component({
@@ -30,11 +31,39 @@ describe('HyToaster', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
   });
 
+  it('localizes the region and close button and keeps channel labels', () => {
+    TestBed.inject(HyLocale).locale.set('fa');
+    const toaster = TestBed.inject(HyToaster);
+    toaster.show({ message: 'ذخیره شد' });
+    TestBed.tick();
+    const region = document.querySelector('[role="region"]')!;
+    expect(region.getAttribute('aria-label')).toBe('اعلان‌ها');
+    expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('بستن');
+    toaster.channel('labelled', { labels: { region: 'پیام‌های آپلود' }, locale: 'en' }).show({ message: 'Done' });
+    TestBed.tick();
+    const regions = [...document.querySelectorAll('[role="region"]')];
+    expect(regions.map((item) => item.getAttribute('aria-label'))).toEqual(['اعلان‌ها', 'پیام‌های آپلود']);
+    expect(regions[1]!.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('Dismiss');
+    toaster.channel('closing', { labels: { dismiss: 'حذف پیام' } }).show({ message: 'Done' });
+    TestBed.tick();
+    expect(document.querySelectorAll('[role="region"]')[2]!.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('حذف پیام');
+  });
+
+  it.each(['', 'not a locale!'])('falls back to English for the locale %j', (locale) => {
+    TestBed.inject(HyLocale).setLocale(locale);
+    TestBed.inject(HyToaster).channel('fallback', { locale }).show({ message: 'Saved' });
+    TestBed.tick();
+    const region = document.querySelector('[role="region"]')!;
+    expect(region.getAttribute('aria-label')).toBe('Notifications');
+    expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('Dismiss');
+  });
+
   it('renders a toast in a labelled region and announces it', () => {
     TestBed.inject(HyToaster).show({ title: 'Saved', message: 'Address updated', tone: 'success' });
     TestBed.tick();
     const region = document.querySelector('[role="region"]')!;
     expect(region.getAttribute('aria-label')).toBe('Notifications');
+    expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('Dismiss');
     expect(region.querySelector('.hy-toast__message')!.textContent).toBe('Address updated');
     expect(announce).toHaveBeenCalledWith('Saved. Address updated', 'polite');
   });

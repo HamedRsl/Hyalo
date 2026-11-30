@@ -35,7 +35,7 @@
       <button
         type="button"
         class="hy-toast__close"
-        aria-label="Dismiss"
+        [attr.aria-label]="toaster.text().dismiss"
         (click)="toaster.dismiss(toast.id)"
       >
         <hy-icon name="x" />
