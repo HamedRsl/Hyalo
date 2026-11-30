@@ -29,7 +29,13 @@ export default class CodeBlockPage {
       name: 'language / label',
       type: 'string',
       default: 'text / Code sample',
-      description: 'Visible language and accessible name.',
+      description: 'Visible language and accessible name. The default label is localized.',
+    },
+    {
+      name: 'locale / labels',
+      type: 'string / Partial<HyCodeBlockLabels>',
+      default: 'Hyalo locale / {}',
+      description: 'Built-in text follows the locale, in English or Persian. labels replaces any of it.',
     },
     {
       name: 'copyable',

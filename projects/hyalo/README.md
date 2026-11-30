@@ -23,6 +23,16 @@ backend actions.
 
 Liquid glass components for Angular, built on Angular Aria and the CDK. Signal based, zoneless, server-render safe, accessible, and ready for RTL.
 
+## Install
+
+```sh
+ng add @hyalo/angular
+```
+
+The schematic adds Hyalo’s global stylesheet before your application styles in `angular.json`. In a workspace with multiple applications, select one with `ng add @hyalo/angular --project my-app`.
+
+### Manual setup
+
 ```sh
 npm install @hyalo/angular
 ```
