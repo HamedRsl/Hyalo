@@ -159,4 +159,24 @@ describe('HyCopy', () => {
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toBe('Result');
     expect(fixture.nativeElement.querySelector('button').getAttribute('title')).toBe('Copy');
   });
+
+  it('uses Persian text for the fa locale and keeps explicit labels', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: Clipboard, useValue: { copy: () => false } }],
+    });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'سلام');
+    fixture.componentRef.setInput('locale', 'fa');
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('کپی');
+    button.click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role=status]').textContent).toBe(
+      'کپی نشد. متن را انتخاب و کپی کنید.',
+    );
+    fixture.componentRef.setInput('label', 'کپی نشانی');
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-label')).toBe('کپی نشانی');
+  });
 });
