@@ -4,6 +4,7 @@
 <hy-field label="Notes"><hy-inline-edit [(value)]="notes" [multiline]="true" /></hy-field>
 </docs-example>
 <h2>Behavior and accessibility</h2><p>Enter commits a single line, Escape discards the draft, and multiline values always use the Save button. Validation keeps an invalid draft open. Leaving focus does not silently commit.</p>
-<h2>API</h2><p><code>value: string, multiline, placeholder, validate: (draft) =&gt; string | undefined, saved: output&lt;string&gt;</code></p>
+<h2>Localization</h2><p>The placeholder, the Save and Cancel buttons and the edit button name follow the Hyalo locale, in English or Persian. Set <code>locale</code> for one editor, or pass <code>labels</code> to replace any of the text.</p>
+<h2>API</h2><p><code>value: string, multiline, placeholder, locale, labels: Partial&lt;HyInlineEditLabels&gt;, validate: (draft) =&gt; string | undefined, saved: output&lt;string&gt;</code></p>
 <p>All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch, and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use Angular Signal Forms. For typed Reactive Forms, wrap your FormControl in Angular's compatForm and bind its resulting field with FormField.</p>
 </docs-page>

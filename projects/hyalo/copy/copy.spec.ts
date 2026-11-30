@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HyCopy } from './copy';
 
 describe('HyCopy', () => {
@@ -158,5 +159,33 @@ describe('HyCopy', () => {
     expect(completed).toHaveBeenCalledExactlyOnceWith(false);
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toBe('Result');
     expect(fixture.nativeElement.querySelector('button').getAttribute('title')).toBe('Copy');
+  });
+
+  it('uses Persian text for the fa locale and keeps explicit labels', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: Clipboard, useValue: { copy: () => false } }],
+    });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'سلام');
+    fixture.componentRef.setInput('locale', 'fa');
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('کپی');
+    button.click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role=status]').textContent).toBe(
+      'کپی نشد. متن را انتخاب و کپی کنید.',
+    );
+    fixture.componentRef.setInput('label', 'کپی نشانی');
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-label')).toBe('کپی نشانی');
+  });
+
+  it('falls back to English for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'value');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Copy');
   });
 });

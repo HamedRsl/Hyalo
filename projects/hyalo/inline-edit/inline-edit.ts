@@ -4,6 +4,7 @@ import {
   TemplateRef,
   computed,
   afterRenderEffect,
+  inject,
   input,
   linkedSignal,
   model,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 export interface HyInlineDisplayContext {
@@ -26,6 +28,39 @@ export interface HyInlineEditorContext {
   readonly readonly: boolean;
   readonly error: string;
 }
+
+/** Built-in text of the inline editor. Pass any subset to `labels` to replace it. */
+export interface HyInlineEditLabels {
+  readonly save: string;
+  readonly cancel: string;
+  readonly edit: (label: string) => string;
+  readonly required: string;
+}
+
+interface InlineEditMessages extends HyInlineEditLabels {
+  readonly placeholder: string;
+  /** Used in the edit button name when the control has no label. */
+  readonly field: string;
+}
+
+const INLINE_EDIT_MESSAGES = {
+  en: {
+    placeholder: 'Add text',
+    field: 'text',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: (label) => `Edit ${label}`,
+    required: 'Enter a value.',
+  },
+  fa: {
+    placeholder: 'افزودن متن',
+    field: 'متن',
+    save: 'ذخیره',
+    cancel: 'لغو',
+    edit: (label) => `ویرایش ${label}`,
+    required: 'یک مقدار وارد کنید.',
+  },
+} satisfies Record<string, InlineEditMessages>;
 
 @Component({
   selector: 'hy-inline-edit',
@@ -51,7 +86,22 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
     error: this.error(),
   }));
   readonly multiline = input(false);
-  readonly placeholder = input('Add text');
+  /** Defaults to the localized "Add text". */
+  readonly placeholder = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  readonly labels = input<Partial<HyInlineEditLabels>>({});
+  private readonly globalLocale = inject(HyLocale);
+  private readonly messages = computed(() =>
+    pickLocaleMessages(INLINE_EDIT_MESSAGES, this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
+  protected readonly effectivePlaceholder = computed(
+    () => this.placeholder() ?? this.messages().placeholder,
+  );
+  protected readonly editLabel = computed(() =>
+    this.text().edit(this.label() || this.messages().field),
+  );
   readonly validate = input<(value: string) => string | undefined>(() => undefined);
   readonly saved = output<string>();
   readonly opened = output<void>();
@@ -91,7 +141,7 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
     if (this.blocked()) return;
     const error =
       this.validate()(this.draft()) ??
-      (this.required() && !this.draft().trim() ? 'Enter a value.' : '');
+      (this.required() && !this.draft().trim() ? this.text().required : '');
     this.error.set(error);
     if (error) return;
     this.value.set(this.draft());
