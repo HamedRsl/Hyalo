@@ -15,7 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HySelect } from '@hyalo/angular/select';
 import type {
   Calendar,
@@ -41,6 +41,92 @@ export interface HySchedulerChange {
   readonly related: readonly EventApi[];
   readonly revert: () => void;
 }
+/** Built-in text of the scheduler. Pass any subset to `labels` to replace it. */
+export interface HySchedulerLabels {
+  readonly previous: string;
+  /** Accessible name of the previous button. Defaults to `previous` when only that is replaced. */
+  readonly previousRange: string;
+  readonly today: string;
+  readonly next: string;
+  /** Accessible name of the next button. Defaults to `next` when only that is replaced. */
+  readonly nextRange: string;
+  readonly loadFailed: string;
+  readonly retry: string;
+}
+interface SchedulerMessages extends HySchedulerLabels {
+  readonly viewLabel: string;
+  readonly views: readonly HySchedulerViewOption[];
+  readonly agendaLabel: string;
+  readonly emptyLabel: string;
+  readonly loadingLabel: string;
+  /** Text inside the calendar. English keeps the FullCalendar defaults. */
+  readonly calendar: Pick<
+    CalendarOptions,
+    | 'allDayText'
+    | 'noEventsText'
+    | 'moreLinkText'
+    | 'moreLinkHint'
+    | 'timeHint'
+    | 'eventHint'
+    | 'closeHint'
+    | 'navLinkHint'
+    | 'weekText'
+    | 'weekTextLong'
+  >;
+}
+const SCHEDULER_MESSAGES = {
+  en: {
+    previous: 'Previous',
+    previousRange: 'Previous calendar range',
+    today: 'Today',
+    next: 'Next',
+    nextRange: 'Next calendar range',
+    loadFailed: 'Calendar could not load.',
+    retry: 'Retry',
+    viewLabel: 'View',
+    views: [
+      { value: 'dayGridMonth', label: 'Month' },
+      { value: 'timeGridWeek', label: 'Week' },
+      { value: 'timeGridDay', label: 'Day' },
+      { value: 'listWeek', label: 'Agenda' },
+    ],
+    agendaLabel: 'Event summary',
+    emptyLabel: 'No events',
+    loadingLabel: 'Loading calendar',
+    calendar: {},
+  },
+  fa: {
+    previous: 'قبلی',
+    previousRange: 'بازهٔ قبلی تقویم',
+    today: 'امروز',
+    next: 'بعدی',
+    nextRange: 'بازهٔ بعدی تقویم',
+    loadFailed: 'تقویم بارگیری نشد.',
+    retry: 'تلاش دوباره',
+    viewLabel: 'نما',
+    views: [
+      { value: 'dayGridMonth', label: 'ماه' },
+      { value: 'timeGridWeek', label: 'هفته' },
+      { value: 'timeGridDay', label: 'روز' },
+      { value: 'listWeek', label: 'فهرست' },
+    ],
+    agendaLabel: 'خلاصهٔ رویدادها',
+    emptyLabel: 'رویدادی وجود ندارد',
+    loadingLabel: 'در حال بارگیری تقویم',
+    calendar: {
+      allDayText: 'تمام روز',
+      noEventsText: 'رویدادی برای نمایش وجود ندارد',
+      moreLinkText: (count: number) => `${count.toLocaleString('fa')} مورد دیگر`,
+      moreLinkHint: (count: number) => `نمایش ${count.toLocaleString('fa')} رویداد دیگر`,
+      timeHint: 'زمان',
+      eventHint: 'رویداد',
+      closeHint: 'بستن',
+      navLinkHint: 'رفتن به $0',
+      weekText: 'هفته',
+      weekTextLong: 'هفته',
+    },
+  },
+} satisfies Record<string, SchedulerMessages>;
 let engine: Promise<typeof import('./engine')> | undefined;
 const loadEngine = (): Promise<typeof import('./engine')> =>
   (engine ??= import('./engine').catch((error: unknown) => {
@@ -64,6 +150,7 @@ export class HyScheduler {
   readonly options = input<CalendarOptions>({});
   readonly view = model<string>('dayGridMonth');
   readonly date = model<string | null>(null);
+  /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly timeZone = input('local');
   readonly direction = input<'ltr' | 'rtl'>();
@@ -72,17 +159,19 @@ export class HyScheduler {
   readonly disabled = input(false);
   readonly height = input<number | string>('auto');
   readonly showToolbar = input(true);
-  readonly viewLabel = input('View');
-  readonly views = input<readonly HySchedulerViewOption[]>([
-    { value: 'dayGridMonth', label: 'Month' },
-    { value: 'timeGridWeek', label: 'Week' },
-    { value: 'timeGridDay', label: 'Day' },
-    { value: 'listWeek', label: 'Agenda' },
-  ]);
+  /** Defaults to the localized "View". */
+  readonly viewLabel = input<string>();
+  /** Defaults to Month, Week, Day and Agenda, localized. */
+  readonly views = input<readonly HySchedulerViewOption[]>();
   readonly showAgenda = input(true);
-  readonly agendaLabel = input('Event summary');
-  readonly emptyLabel = input('No events');
-  readonly loadingLabel = input('Loading calendar');
+  /** Defaults to the localized "Event summary". */
+  readonly agendaLabel = input<string>();
+  /** Defaults to the localized "No events". */
+  readonly emptyLabel = input<string>();
+  /** Defaults to the localized "Loading calendar". */
+  readonly loadingLabel = input<string>();
+  /** Replaces any of the built-in text. */
+  readonly labels = input<Partial<HySchedulerLabels>>({});
   readonly canChange = input<(change: HySchedulerChange) => boolean | Promise<boolean>>(() => true);
   readonly initialized = output<CalendarApi>();
   readonly rangeChanged = output<DatesSetArg>();
@@ -106,14 +195,43 @@ export class HyScheduler {
   protected readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly title = signal('');
   protected readonly viewOptions = computed(() => {
-    const options = this.views();
+    const options = this.text().views;
     const current = this.view();
     return options.some(({ value }) => value === current)
       ? options
       : [{ value: current, label: current }, ...options];
   });
   readonly pending = signal(0);
-  protected readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+  /** Blank or invalid locales fall back to English. */
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  private readonly messages = computed(() =>
+    pickLocaleMessages(SCHEDULER_MESSAGES, this.effectiveLocale()),
+  );
+  /** A FullCalendar locale pack the app registered for this language keeps its own text. */
+  private calendarText(options: CalendarOptions): SchedulerMessages['calendar'] {
+    const language = new Intl.Locale(this.effectiveLocale()).language;
+    const registered = options.locales?.some(
+      (pack) => pack.code.toLowerCase().split('-')[0] === language,
+    );
+    return registered ? {} : this.messages().calendar;
+  }
+  protected readonly text = computed(() => {
+    const messages = this.messages(),
+      labels = this.labels();
+    return {
+      ...messages,
+      ...labels,
+      previousRange: labels.previousRange ?? labels.previous ?? messages.previousRange,
+      nextRange: labels.nextRange ?? labels.next ?? messages.nextRange,
+      viewLabel: this.viewLabel() ?? messages.viewLabel,
+      views: this.views() ?? messages.views,
+      agendaLabel: this.agendaLabel() ?? messages.agendaLabel,
+      emptyLabel: this.emptyLabel() ?? messages.emptyLabel,
+      loadingLabel: this.loadingLabel() ?? messages.loadingLabel,
+    };
+  });
   protected readonly agenda = computed(() =>
     this.events()
       .filter((event) => typeof event.title === 'string')
@@ -132,6 +250,7 @@ export class HyScheduler {
   private readonly calendarOptions = computed<CalendarOptions>(() => {
     const options = this.options();
     return {
+      ...this.calendarText(options),
       ...options,
       events: [...this.events()],
       initialView: this.view(),
