@@ -32,7 +32,7 @@ import {
   type ScrollStrategy,
 } from '@angular/cdk/overlay';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HY_CONFIG, HyFidelity, injectId, normalizeSearch } from '@hyalo/angular/core';
+import { HY_CONFIG, HyFidelity, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HY_FIELD, type HyFieldControl } from '@hyalo/angular/field';
 import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
@@ -58,6 +58,35 @@ export interface HySelectPage<T> {
   readonly options: readonly HySelectOption<T>[];
   readonly hasMore: boolean;
 }
+
+/** Built-in text of the select. Pass any subset to `labels` to replace it. */
+export interface HySelectLabels {
+  readonly loading: string;
+  readonly retry: string;
+}
+
+interface SelectMessages extends HySelectLabels {
+  readonly placeholder: string;
+  readonly customValueLabel: string;
+  readonly emptyLabel: string;
+}
+
+const SELECT_MESSAGES = {
+  en: {
+    placeholder: 'Select',
+    customValueLabel: 'Add option',
+    emptyLabel: 'No options available',
+    loading: 'Loading',
+    retry: 'Retry',
+  },
+  fa: {
+    placeholder: 'انتخاب کنید',
+    customValueLabel: 'افزودن گزینه',
+    emptyLabel: 'گزینه‌ای وجود ندارد',
+    loading: 'در حال بارگیری',
+    retry: 'تلاش دوباره',
+  },
+} satisfies Record<string, SelectMessages>;
 
 /**
  * A single-choice select with a glass dropdown, built on Angular Aria's
@@ -120,8 +149,8 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   readonly options = input.required<readonly HySelectOption<T>[]>();
   /** Selected value. Two-way bindable and works with `[formField]`. */
   readonly value = model<T | undefined>(undefined);
-  /** Text shown while nothing is selected. */
-  readonly placeholder = input('Select');
+  /** Text shown while nothing is selected. Defaults to the localized "Select". */
+  readonly placeholder = input<string>();
   /** Accessible name when the select is used without a field label. */
   readonly label = input('');
   /** Keep the chevron beside the value in compact toolbars. */
@@ -157,8 +186,27 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   /** Return undefined to reject a draft without changing the current selection. */
   readonly createValue = input<(text: string) => T | undefined>();
   readonly customValueRejected = output<{ readonly text: string; readonly error?: unknown }>();
-  readonly customValueLabel = input('Add option');
-  readonly emptyLabel = input('No options available');
+  /** The custom value and empty labels default to localized text. */
+  readonly customValueLabel = input<string>();
+  readonly emptyLabel = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  readonly labels = input<Partial<HySelectLabels>>({});
+  private readonly globalLocale = inject(HyLocale);
+  private readonly messages = computed(() => {
+    const language = new Intl.Locale(this.locale() ?? this.globalLocale.locale()).language;
+    return SELECT_MESSAGES[language === 'fa' ? 'fa' : 'en'];
+  });
+  protected readonly text = computed(() => {
+    const messages = this.messages();
+    return {
+      ...messages,
+      ...this.labels(),
+      placeholder: this.placeholder() ?? messages.placeholder,
+      customValueLabel: this.customValueLabel() ?? messages.customValueLabel,
+      emptyLabel: this.emptyLabel() ?? messages.emptyLabel,
+    };
+  });
   readonly virtualized = input(false);
   readonly itemHeight = input(44);
   readonly viewportHeight = input(264);

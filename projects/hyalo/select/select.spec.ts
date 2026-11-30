@@ -105,3 +105,18 @@ describe('HySelect', () => {
     await expectNoAxeViolations(el);
   });
 });
+
+describe('HySelect localization', () => {
+  it('shows the Persian placeholder for the fa locale and keeps an explicit one', async () => {
+    const fixture = TestBed.createComponent(HySelect<string>);
+    fixture.componentRef.setInput('options', [{ value: 'a', label: 'الف' }]);
+    fixture.componentRef.setInput('locale', 'fa');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('انتخاب کنید');
+    fixture.componentRef.setInput('placeholder', 'یک مورد');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('یک مورد');
+    expect(element.textContent).not.toContain('انتخاب کنید');
+  });
+});
