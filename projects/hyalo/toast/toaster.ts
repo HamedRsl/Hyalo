@@ -12,10 +12,16 @@ import {
   Injectable,
   Injector,
   type TemplateRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
-import { ɵinjectIsBrowser as injectIsBrowser } from '@hyalo/angular/core';
+import {
+  definedLabels,
+  HyLocale,
+  pickLocaleMessages,
+  ɵinjectIsBrowser as injectIsBrowser,
+} from '@hyalo/angular/core';
 import { MOTION } from '@hyalo/angular/motion';
 import { HyToastStack } from './toast-stack';
 
@@ -71,7 +77,24 @@ export interface HyToastBreakpoint extends HyToastPlacement {
   readonly maxWidth: number;
 }
 
+/** Built-in text of the toast stack. Pass any subset to `labels` to replace it. */
+export interface HyToastLabels {
+  /** Accessible name of the stack region. */
+  readonly region: string;
+  /** Accessible name of each close button. */
+  readonly dismiss: string;
+}
+
+const TOAST_MESSAGES = {
+  en: { region: 'Notifications', dismiss: 'Dismiss' },
+  fa: { region: 'اعلان‌ها', dismiss: 'بستن' },
+} satisfies Record<string, HyToastLabels>;
+
 export interface HyToastChannelConfig extends HyToastPlacement {
+  /** Defaults to the Hyalo locale. */
+  readonly locale?: string;
+  /** Replaces the built-in name of the stack region and the close buttons. */
+  readonly labels?: Partial<HyToastLabels>;
   /** CSS-pixel limits. The narrowest matching entry overrides the base placement. */
   readonly breakpoints?: readonly HyToastBreakpoint[];
   readonly maxVisible?: number;
@@ -103,6 +126,12 @@ export class HyToaster {
     return `min(${this.placement().width ?? '24rem'}, calc(100vw - 2rem))`;
   }
   private readonly config = inject(CHANNEL_CONFIG, { optional: true }) ?? {};
+  private readonly globalLocale = inject(HyLocale);
+  /** @internal Text of the stack, from the channel config and the Hyalo locale. */
+  readonly text = computed(() => ({
+    ...pickLocaleMessages(TOAST_MESSAGES, this.config.locale || this.globalLocale.locale()),
+    ...definedLabels(this.config.labels ?? {}),
+  }));
   private readonly placement = signal<HyToastPlacement>(this.config);
   private stopResponsive?: () => void;
   private readonly channels = new Map<string, HyToaster>();

@@ -17,6 +17,7 @@
     /></hy-field>
     <hy-field [label]="text().guests"
       ><hy-number-input
+        [locale]="locale()"
         [value]="value().guests"
         (valueChange)="update('guests', $event)"
         [min]="1"
