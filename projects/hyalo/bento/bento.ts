@@ -11,7 +11,7 @@ import {
   ElementRef,
   inject,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { injectId, inlineArrowStep } from '@hyalo/angular/core';
 @Component({
   selector: 'hy-bento',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,16 +77,12 @@ export class HyBento {
   }
   endDrag(): void { this.dragged = null; }
   key(event: KeyboardEvent, id: string): void {
-    if (
-      !this.reorderable() ||
-      !event.altKey ||
-      !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)
-    )
-      return;
+    if (!this.reorderable() || !event.altKey) return;
+    const step = inlineArrowStep(event.key, this.element);
+    if (step === 0 && event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     const order = this.normalizedOrder();
-    const rtl = getComputedStyle(this.element).direction === 'rtl';
-    const previous = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+    const previous = event.key === 'ArrowUp' || step === -1;
     this.move(id, order.indexOf(id) + (previous ? -1 : 1));
   }
 }
