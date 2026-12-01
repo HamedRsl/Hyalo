@@ -223,6 +223,8 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
     const locale = this.effectiveLocale();
     return pickLocaleMessages(RICH_TEXT_MESSAGES, locale)(new Intl.NumberFormat(locale));
   });
+  /** A plain string, so a new `labels` object with the same name does not reconfigure the running editor. */
+  private readonly accessibleName = computed(() => this.label() || this.text().name);
   /** Persian text is isolated in the counter, so its digits keep their order inside a left-to-right page. */
   protected readonly isolateCount = computed(
     () => new Intl.Locale(this.effectiveLocale()).language === 'fa',
@@ -288,7 +290,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
       this.status();
       const value = this.value(),
         blocked = this.blocked(),
-        label = this.label() || this.text().name,
+        label = this.accessibleName(),
         name = this.name(),
         invalid = this.showsError(),
         describedBy = this.describedBy(),
@@ -397,7 +399,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
                 'aria-multiline': 'true',
                 ...(this.field
                   ? { 'aria-labelledby': this.field.labelId }
-                  : { 'aria-label': this.label() || this.text().name }),
+                  : { 'aria-label': this.accessibleName() }),
                 'aria-readonly': String(this.readonly()),
                 'aria-disabled': String(this.disabled()),
                 'aria-required': String(this.required()),

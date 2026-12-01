@@ -82,7 +82,7 @@ describe('scheduler localization', () => {
     expect(root.querySelector('.view-select .hy-select__value')?.textContent?.trim()).toBe('ماه');
   });
 
-  it('keeps the text of a FullCalendar locale pack the app registered', async () => {
+  it('keeps the text a FullCalendar locale pack defines and fills in the rest', async () => {
     const { seen, loader } = capture();
     await render(
       { locale: 'fa-IR', options: { locales: [{ code: 'fa', noEventsText: 'هیچ رویدادی' }] } },
@@ -90,7 +90,8 @@ describe('scheduler localization', () => {
     );
     const options = seen.at(-1)!;
     expect(options.noEventsText).toBeUndefined();
-    expect(options.timeHint).toBeUndefined();
+    expect(options.timeHint).toBe('زمان');
+    expect(options.closeHint).toBe('بستن');
   });
 
   it('lets explicit views, view label and button names win', async () => {
@@ -133,6 +134,11 @@ describe('scheduler localization', () => {
     const { seen, loader } = capture();
     await render({ locale: 'fa-u-nu-latn' }, loader);
     expect((seen.at(-1)!.moreLinkText as (count: number) => string)(12)).toBe('12 مورد دیگر');
+  });
+
+  it('keeps the built-in text when the labels object is missing', async () => {
+    const { texts } = await render({ labels: undefined });
+    expect(texts).toEqual(['Previous', 'Today', 'Next']);
   });
 
   it('keeps the built-in text for a label that is undefined', async () => {

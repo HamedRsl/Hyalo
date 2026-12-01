@@ -135,6 +135,43 @@ describe('rich text localization', () => {
     expect(root.querySelector('.count')?.textContent).toBe('0 نویسه / 1,200');
   });
 
+  it('keeps the built-in text when the labels object is missing', async () => {
+    const { buttons } = await render({ labels: undefined });
+    expect(buttons.at(-1)).toBe('Link');
+  });
+
+  it('does not reconfigure the editor for an equal labels object', async () => {
+    let configured = 0;
+    const editor = {
+      getText: () => '',
+      isEmpty: true,
+      storage: {},
+      setEditable: () => undefined,
+      setOptions: () => configured++,
+      commands: { setContent: () => true },
+      destroy: () => undefined,
+      isActive: () => false,
+      can: () => ({ undo: () => false, redo: () => false }),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: HY_RICH_TEXT_LOADER,
+          useValue: async () => ({ createEditor: () => editor as unknown as Editor }),
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(HyRichText);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(configured).toBeGreaterThan(0));
+    const before = configured;
+    for (let i = 0; i < 3; i++) {
+      fixture.componentRef.setInput('labels', { link: 'L' });
+      await fixture.whenStable();
+    }
+    expect(configured).toBe(before);
+  });
+
   it('keeps the built-in text for a label that is undefined', async () => {
     const { buttons } = await render({ labels: { link: undefined } });
     expect(buttons.at(-1)).toBe('Link');

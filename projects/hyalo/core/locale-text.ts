@@ -23,9 +23,9 @@ export function pickLocaleMessages<T>(
   return new Intl.Locale(resolveLocale(locale)).language === 'fa' ? messages.fa : messages.en;
 }
 
-/** Drops the keys whose value is `undefined`, so a label that is not ready yet keeps the built-in text instead of erasing it. */
-export function definedLabels<T extends object>(labels: T): Partial<T> {
+/** Drops the keys whose value is `undefined` or `null`, so a label that is not ready yet keeps the built-in text instead of erasing it. A missing labels object counts as empty. */
+export function definedLabels<T extends object>(labels: T | null | undefined): Partial<T> {
   return Object.fromEntries(
-    Object.entries(labels).filter(([, value]) => value !== undefined),
+    Object.entries(labels ?? {}).filter(([, value]) => value !== undefined && value !== null),
   ) as Partial<T>;
 }

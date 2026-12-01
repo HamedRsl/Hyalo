@@ -211,20 +211,25 @@ export class HyScheduler {
     const locale = this.effectiveLocale();
     return pickLocaleMessages(SCHEDULER_MESSAGES, locale)(new Intl.NumberFormat(locale));
   });
-  /** A FullCalendar locale pack for this language passed in `options.locales` keeps its own text. */
+  /** A FullCalendar locale pack for this language passed in `options.locales` keeps the text it defines; Hyalo fills in the rest, such as screen-reader hints. */
   private calendarText(options: CalendarOptions): SchedulerMessages['calendar'] {
     const language = new Intl.Locale(this.effectiveLocale()).language;
-    const registered = options.locales?.some(
-      (pack) => pack.code.toLowerCase().split('-')[0] === language,
+    const pack = options.locales?.find(
+      (item) => item.code.toLowerCase().split('-')[0] === language,
     );
-    return registered ? {} : this.messages().calendar;
+    const text = this.messages().calendar;
+    return pack
+      ? (Object.fromEntries(
+          Object.entries(text).filter(([key]) => !(key in pack)),
+        ) as SchedulerMessages['calendar'])
+      : text;
   }
   protected readonly text = computed(() => {
     const messages = this.messages(),
-      labels = this.labels();
+      labels = definedLabels(this.labels());
     return {
       ...messages,
-      ...definedLabels(labels),
+      ...labels,
       previousRange: labels.previousRange ?? labels.previous ?? messages.previousRange,
       nextRange: labels.nextRange ?? labels.next ?? messages.nextRange,
       viewLabel: this.viewLabel() ?? messages.viewLabel,
