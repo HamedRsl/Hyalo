@@ -759,7 +759,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       name: 'HyKanban.labels',
       type: 'Partial<HyKanbanLabels>',
       default: '{}',
-      description: 'Replaces any of the built-in text.',
+      description:
+        'Replaces the built-in text that has no input of its own. Formatter functions run during rendering and must not throw; only `moved`, which runs after a move is applied, falls back to the built-in text when it throws.',
     },
     { name: 'HyKanban.dragDelay', type: '150', default: '150', description: 'Input.' },
     {

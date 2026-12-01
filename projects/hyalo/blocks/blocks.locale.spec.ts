@@ -270,4 +270,19 @@ describe('block localization', () => {
     await TestBed.inject(ApplicationRef).whenStable();
     expect(english.textContent).toContain('Enter a value.');
   });
+
+  it('passes the booking locale to its guests stepper', async () => {
+    const booking = await render(HyBookingBlock, { locale: 'fa' });
+    expect(
+      [...booking.querySelectorAll('hy-number-input button')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
+    ).toEqual(['کاهش مقدار', 'افزایش مقدار']);
+    const english = await render(HyBookingBlock);
+    expect(
+      [...english.querySelectorAll('hy-number-input button')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Decrease value', 'Increase value']);
+  });
 });

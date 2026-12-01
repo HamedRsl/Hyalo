@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HyLocale } from './appearance';
+import { provideHyalo } from './lib/core/config';
 import { pickLocaleMessages, resolveLocale } from './locale-text';
 
 describe('locale text', () => {
@@ -35,5 +36,17 @@ describe('HyLocale.setLocale', () => {
     const locale = TestBed.inject(HyLocale);
     locale.setLocale(value);
     expect(locale.locale()).toBe(expected);
+  });
+});
+
+describe('HyLocale starting value', () => {
+  it.each([
+    [undefined, 'en'],
+    ['', 'en'],
+    ['not a locale!', 'en'],
+    ['fa-ir', 'fa-IR'],
+  ])('starts %j from provideHyalo as %s', (value, expected) => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: value })] });
+    expect(TestBed.inject(HyLocale).locale()).toBe(expected);
   });
 });

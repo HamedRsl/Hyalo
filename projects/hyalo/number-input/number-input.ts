@@ -12,7 +12,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, parseLocaleNumber, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import {
+  HyLocale,
+  parseLocaleNumber,
+  pickLocaleMessages,
+  resolveLocale,
+} from '@hyalo/angular/core';
 
 /** Built-in text of the number input. Pass any subset to `labels` to replace it. */
 export interface HyNumberInputLabels {
@@ -48,6 +53,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   readonly value = model<number | null>(null);
   /** Formats numbers and picks the text. Without it, numbers stay English and the text follows the Hyalo locale. */
   readonly locale = input<string>();
+  /** Replaces the accessible names of the decrease and increase buttons. */
   readonly labels = input<Partial<HyNumberInputLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   /** Numbers keep the English format when the locale is not set, blank or invalid. */
@@ -72,11 +78,12 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   protected readonly formatted = computed(() =>
     this.value() === null
       ? ''
-      : this.formatter()?.(this.value() as number) ?? new Intl.NumberFormat(this.numberLocale(), {
-          maximumFractionDigits: this.precision() ?? 12, useGrouping: this.useGrouping(), ...this.formatOptions(),
-        }).format(
-          this.value() as number,
-        ),
+      : (this.formatter()?.(this.value() as number) ??
+        new Intl.NumberFormat(this.numberLocale(), {
+          maximumFractionDigits: this.precision() ?? 12,
+          useGrouping: this.useGrouping(),
+          ...this.formatOptions(),
+        }).format(this.value() as number)),
   );
   protected readonly draft = linkedSignal(() => this.formatted());
   protected readonly parseError = linkedSignal(() => {
@@ -116,12 +123,26 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     const number = parser ? parser(text) : parseLocaleNumber(text, this.numberLocale());
     const bad =
       !!text.trim() &&
-      (number === undefined || !Number.isFinite(number) ||
+      (number === undefined ||
+        !Number.isFinite(number) ||
         number < (this.min() ?? -Infinity) ||
         number > (this.max() ?? Infinity));
     const precision = this.precision();
-    const rounded = number === undefined ? null : precision === undefined ? number : Number(number.toFixed(Number.isFinite(precision) ? Math.min(20, Math.max(0, precision)) : 12));
-    this.value.set(bad || rounded === null ? null : Math.min(this.max() ?? Infinity, Math.max(this.min() ?? -Infinity, rounded)));
+    const rounded =
+      number === undefined
+        ? null
+        : precision === undefined
+          ? number
+          : Number(
+              number.toFixed(
+                Number.isFinite(precision) ? Math.min(20, Math.max(0, precision)) : 12,
+              ),
+            );
+    this.value.set(
+      bad || rounded === null
+        ? null
+        : Math.min(this.max() ?? Infinity, Math.max(this.min() ?? -Infinity, rounded)),
+    );
     this.parseError.set(bad);
     this.draft.set(text);
     (event.target as HTMLInputElement).setCustomValidity(this.validationError() ?? '');
@@ -131,7 +152,10 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     const step = this.step();
     if (!Number.isFinite(step) || step <= 0) return;
     const base = this.value() ?? 0;
-    const stepped = this.stepMode() === 'snap' ? (Math.round((base - (this.min() ?? 0)) / step) + direction) * step + (this.min() ?? 0) : base + direction * step;
+    const stepped =
+      this.stepMode() === 'snap'
+        ? (Math.round((base - (this.min() ?? 0)) / step) + direction) * step + (this.min() ?? 0)
+        : base + direction * step;
     const next = Math.min(
       this.max() ?? Infinity,
       Math.max(

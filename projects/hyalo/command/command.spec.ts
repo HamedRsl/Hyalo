@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationRef } from '@angular/core';
-import { provideHyalo } from '@hyalo/angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { firstValueFrom } from 'rxjs';
 import { HyCommand } from './command';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -130,6 +130,16 @@ describe('HyCommand localization', () => {
       expect(pane.querySelector('input')?.placeholder).toBe('Search pages and actions');
     },
   );
+  it('renames the open dialog and its parts when the locale changes', async () => {
+    const pane = await open({ items });
+    TestBed.inject(HyLocale).setLocale('fa');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+      'فهرست فرمان‌ها',
+    );
+    expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('جست‌وجوی فرمان');
+  });
+
   it('lets labels name one part while label names the rest', async () => {
     const pane = await open({ items, label: 'Workspace', labels: { search: 'Find a command' } });
     expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Find a command');

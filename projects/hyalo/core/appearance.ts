@@ -11,7 +11,8 @@ export class HyAppearance {
 
 @Injectable({ providedIn: 'root' })
 export class HyLocale {
-  readonly locale = signal(inject(HY_CONFIG).locale ?? 'en');
+  /** Starts from `provideHyalo({ locale })`; a blank or invalid value starts as English, the same as `setLocale`. */
+  readonly locale = signal(resolveLocale(inject(HY_CONFIG).locale));
   /** A blank or invalid value falls back to English instead of throwing. */
   setLocale(value: string): void {
     this.locale.set(resolveLocale(value));

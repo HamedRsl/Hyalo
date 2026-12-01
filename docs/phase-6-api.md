@@ -417,7 +417,7 @@ export interface HyVirtualScrollerLabels{readonly retry:string;}
 - `HyKanban.emptyLabel`: `string` - Shown in an empty column. Defaults to the localized "No cards".
 - `HyKanban.filter`: `''` (default: `''`) - Two-way model; also exposes filterChange.
 - `HyKanban.locale`: `string` - Defaults to the Hyalo locale.
-- `HyKanban.labels`: `Partial<HyKanbanLabels>` (default: `{}`) - Replaces any of the built-in text.
+- `HyKanban.labels`: `Partial<HyKanbanLabels>` (default: `{}`) - Replaces the built-in text that has no input of its own. Formatter functions run during rendering and must not throw; only `moved`, which runs after a move is applied, falls back to the built-in text when it throws.
 - `HyKanban.dragDelay`: `150` (default: `150`) - Input.
 - `HyKanban.cardTemplate`: `TemplateRef<HyKanbanCardContext<T>>` - Input.
 - `HyKanban.columnTemplate`: `TemplateRef<{$implicit:HyKanbanColumn<T>}>` - Input.

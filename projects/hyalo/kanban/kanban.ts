@@ -84,7 +84,7 @@ export class HyKanban<T>{
  readonly emptyLabel=input<string>();readonly filter=model('');
  /** Defaults to the Hyalo locale. */
  readonly locale=input<string>();
- /** Replaces the built-in text that has no input of its own. */
+ /** Replaces the built-in text that has no input of its own. Formatter functions run during rendering and must not throw; only `moved`, which runs after a move is applied, falls back to the built-in text when it throws. */
  readonly labels=input<Partial<HyKanbanLabels>>({});readonly dragDelay=input(150);
  readonly cardTemplate=input<TemplateRef<HyKanbanCardContext<T>>>();readonly columnTemplate=input<TemplateRef<{$implicit:HyKanbanColumn<T>}>>();
  readonly canMove=input<(move:HyKanbanMove<T>)=>boolean|Promise<boolean>>(()=>true);
@@ -97,10 +97,10 @@ export class HyKanban<T>{
   const messages=pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale());
   return {...messages,...this.labels(),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel};
  });
- /** The move is already committed here, so a custom `moved` formatter that throws is reported to the ErrorHandler and the built-in text is announced instead. */
+ /** The move is already committed here, so a custom `moved` formatter that throws falls back to the built-in text. The error is reported to the ErrorHandler in a microtask, so a handler that rethrows cannot turn the move into a failure. */
  private moveAnnouncement(card:string,column:string,position:number):string{
   try{return this.text().moved(card,column,position);}
-  catch(error){this.errorHandler.handleError(error);return pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position);}
+  catch(error){queueMicrotask(()=>this.errorHandler.handleError(error));return pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position);}
  }
  protected readonly view=computed(()=>{
   const columns=this.columns(),ids=new Set<string>(),keys=new Set<string>(),lanes=this.lanes().length?this.lanes():[{id:'',label:''}],query=normalizeSearch(this.filter(),this.effectiveLocale());

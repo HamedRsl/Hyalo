@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { provideHyalo } from '@hyalo/angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HyNumberInput } from './number-input';
 
 const render = async (inputs: Record<string, unknown>) => {
@@ -64,5 +64,15 @@ describe('number input localization', () => {
     expect(input.value).toBe('12');
     await type(fixture, input, '15');
     expect(fixture.componentInstance.value()).toBe(15);
+  });
+
+  it('follows a locale change after it is shown', async () => {
+    const { fixture, root } = await render({ value: 1234.5 });
+    TestBed.inject(HyLocale).setLocale('fa');
+    await fixture.whenStable();
+    expect(
+      [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['کاهش مقدار', 'افزایش مقدار']);
+    expect(root.querySelector('input')!.value).toBe('1,234.5');
   });
 });

@@ -1,5 +1,5 @@
 
-import {provideHyalo} from '@hyalo/angular/core';
+import {HyLocale,provideHyalo} from '@hyalo/angular/core';
 import {ErrorHandler} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {HyKanban,moveHyKanbanCard} from './kanban';
@@ -87,8 +87,39 @@ describe('Kanban move announcement', () => {
   expect(f.componentInstance.columns()[1]?.cards.map((card) => card.id)).toEqual(['a']);
   expect(moved).toHaveBeenCalledTimes(1);
   expect(moveError).not.toHaveBeenCalled();
+  await Promise.resolve();
   expect(handleError).toHaveBeenCalledWith(failure);
   expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A به Done رفت، جایگاه ۱');
+ });
+
+ it('keeps the move result when the ErrorHandler rethrows', async () => {
+  const rethrown: unknown[] = [];
+  vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => {
+   try { task(); } catch (error) { rethrown.push(error); }
+  });
+  TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => { throw error; } } }] });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('labels', { moved: () => { throw new Error('formatter failed'); } });
+  await f.whenStable();
+  const events: string[] = [];
+  f.componentInstance.moved.subscribe(() => events.push('moved'));
+  f.componentInstance.moveError.subscribe(() => events.push('moveError'));
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  expect(events).toEqual(['moved']);
+  expect(f.componentInstance.columns()[1]?.cards.map((card) => card.id)).toEqual(['a']);
+  expect(rethrown).toHaveLength(1);
+  vi.restoreAllMocks();
+ });
+
+ it('follows a locale change after it is shown', async () => {
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  await f.whenStable();
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  const names = [...(f.nativeElement as HTMLElement).querySelectorAll('[aria-label]')].map((element) => element.getAttribute('aria-label'));
+  expect(names).toEqual(expect.arrayContaining(['تختهٔ کانبان', 'کشیدن A']));
  });
 
  it('announces with a custom formatter that works', async () => {

@@ -31,6 +31,17 @@ describe('HyToaster', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
   });
 
+  it('renames a stack that is already shown when the locale changes', () => {
+    const toaster = TestBed.inject(HyToaster);
+    toaster.show({ message: 'Saved' });
+    TestBed.tick();
+    TestBed.inject(HyLocale).setLocale('fa');
+    TestBed.tick();
+    const region = document.querySelector('[role="region"]')!;
+    expect(region.getAttribute('aria-label')).toBe('اعلان‌ها');
+    expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('بستن');
+  });
+
   it('localizes the region and close button and keeps channel labels', () => {
     TestBed.inject(HyLocale).locale.set('fa');
     const toaster = TestBed.inject(HyToaster);

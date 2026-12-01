@@ -92,6 +92,7 @@ const TOAST_MESSAGES = {
 export interface HyToastChannelConfig extends HyToastPlacement {
   /** Defaults to the Hyalo locale. */
   readonly locale?: string;
+  /** Replaces the built-in name of the stack region and the close buttons. */
   readonly labels?: Partial<HyToastLabels>;
   /** CSS-pixel limits. The narrowest matching entry overrides the base placement. */
   readonly breakpoints?: readonly HyToastBreakpoint[];

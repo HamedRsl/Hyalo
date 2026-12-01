@@ -2,10 +2,12 @@ import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox'
 import { Listbox, Option } from '@angular/aria/listbox';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   Injectable,
   DestroyRef,
+  ElementRef,
   effect,
   computed,
   inject,
@@ -31,8 +33,11 @@ export interface HyCommandLabels {
   readonly search: string;
   /** Accessible name of the result list. */
   readonly list: string;
+  /** Accessible name of the close button. */
   readonly close: string;
+  /** Status text with the number of results. Runs during rendering and must not throw. */
   readonly results: (count: number) => string;
+  /** Status text when only the first results are shown. Runs during rendering and must not throw. */
   readonly truncated: (shown: number) => string;
 }
 interface CommandMessages extends HyCommandLabels {
@@ -91,6 +96,7 @@ export interface HyCommandConfig<T = unknown> {
   readonly items: readonly HyCommandItem<T>[];
   /** Defaults to the Hyalo locale. */
   readonly locale?: string;
+  /** Replaces any of the built-in text. */
   readonly labels?: Partial<HyCommandLabels>;
   readonly label?: string;
   readonly placeholder?: string;
@@ -112,6 +118,7 @@ export class HyCommandPanel {
   private readonly ref = inject<DialogRef<HyCommandItem>>(DialogRef);
   protected readonly id = injectId('command');
   private readonly globalLocale = inject(HyLocale);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly text = computed(() => commandText(this.data, this.globalLocale.locale()));
   protected readonly query = signal('');
   protected readonly pages = signal<readonly (readonly HyCommandItem[])[]>([]);
@@ -119,6 +126,12 @@ export class HyCommandPanel {
   protected readonly loading = signal(false);
   protected readonly failed = signal(false);
   constructor() {
+    // The dialog's name follows the locale while it is open, like the search box and list inside it.
+    // The CDK container keeps the name it was opened with, so the new name is written to its element.
+    afterRenderEffect(() => {
+      const name = this.text().palette;
+      this.host.closest('[role="dialog"]')?.setAttribute('aria-label', name);
+    });
     let generation = 0;
     let controller: AbortController | undefined;
     inject(DestroyRef).onDestroy(() => {
