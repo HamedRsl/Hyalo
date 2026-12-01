@@ -128,4 +128,15 @@ describe('scheduler localization', () => {
     expect(texts[1]).toBe('Today');
     expect(seen.at(-1)!.locale).toBe('en');
   });
+
+  it('uses the digits of the chosen locale inside the calendar', async () => {
+    const { seen, loader } = capture();
+    await render({ locale: 'fa-u-nu-latn' }, loader);
+    expect((seen.at(-1)!.moreLinkText as (count: number) => string)(12)).toBe('12 مورد دیگر');
+  });
+
+  it('keeps the built-in text for a label that is undefined', async () => {
+    const { texts } = await render({ labels: { today: undefined } });
+    expect(texts).toEqual(['Previous', 'Today', 'Next']);
+  });
 });

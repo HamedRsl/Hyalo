@@ -1,4 +1,4 @@
-import { pickLocaleMessages, resolveLocale } from './locale-text';
+import { definedLabels, pickLocaleMessages, resolveLocale } from './locale-text';
 
 describe('locale text', () => {
   const messages = { en: 'Search', fa: 'جست‌وجو' };
@@ -21,5 +21,11 @@ describe('locale text', () => {
     ['not a locale!', 'Search'],
   ])('picks the text for %s', (locale, expected) => {
     expect(pickLocaleMessages(messages, locale)).toBe(expected);
+  });
+});
+
+describe('definedLabels', () => {
+  it('drops undefined values and keeps empty text', () => {
+    expect(definedLabels({ a: 'A', b: undefined, c: '' })).toEqual({ a: 'A', c: '' });
   });
 });

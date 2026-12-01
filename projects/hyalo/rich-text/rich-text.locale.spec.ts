@@ -130,7 +130,54 @@ describe('rich text localization', () => {
     );
   });
 
+  it('uses the digits of the chosen locale in the counter', async () => {
+    const { root } = await render({ locale: 'fa-u-nu-latn', characterLimit: 1200 });
+    expect(root.querySelector('.count')?.textContent).toBe('0 نویسه / 1,200');
+  });
+
+  it('keeps the built-in text for a label that is undefined', async () => {
+    const { buttons } = await render({ labels: { link: undefined } });
+    expect(buttons.at(-1)).toBe('Link');
+  });
+
+  it('rebuilds an editor from a custom loader to show a new placeholder', async () => {
+    const created: string[] = [];
+    const editor = {
+      getText: () => '',
+      isEmpty: true,
+      storage: {},
+      setEditable: () => undefined,
+      setOptions: () => undefined,
+      commands: { setContent: () => true },
+      destroy: () => undefined,
+      isActive: () => false,
+      can: () => ({ undo: () => false, redo: () => false }),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: HY_RICH_TEXT_LOADER,
+          useValue: async () => ({
+            createEditor: (_element: HTMLElement, options: Parameters<typeof createEditor>[1]) => {
+              created.push(options.placeholder);
+              return editor as unknown as Editor;
+            },
+          }),
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(HyRichText);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(created).toEqual(['Write something']));
+    fixture.componentRef.setInput('placeholder', 'Notes here');
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(created).toEqual(['Write something', 'Notes here']));
+  });
+
   describe('with the real editor', () => {
+    // Loading the editor engine can be slow when the whole suite runs, so it is loaded once up front.
+    beforeAll(() => import('./engine'), 30_000);
+
     const start = async () => {
       TestBed.configureTestingModule({
         providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: () => import('./engine') }],
@@ -139,16 +186,12 @@ describe('rich text localization', () => {
       const created: Editor[] = [];
       fixture.componentInstance.initialized.subscribe((editor) => created.push(editor));
       fixture.componentRef.setInput('label', 'Notes');
-      await settle(fixture.whenStable.bind(fixture), () => created.length > 0);
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(created).toHaveLength(1), { timeout: 10_000 });
       return { fixture, created, root: fixture.nativeElement as HTMLElement };
     };
-    const settle = async (stable: () => Promise<unknown>, done: () => boolean = () => true) => {
-      for (let i = 0; i < 20 && !done(); i++) {
-        await stable();
-        await new Promise((resolve) => setTimeout(resolve));
-      }
-      await stable();
-    };
+    const placeholderOf = (root: HTMLElement) =>
+      root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder');
 
     it('keeps the editor, selection and undo history when the locale changes', async () => {
       const { fixture, created } = await start();
@@ -156,7 +199,7 @@ describe('rich text localization', () => {
       editor.commands.insertContent('Hello');
       editor.commands.setTextSelection(3);
       TestBed.inject(HyLocale).setLocale('fa');
-      await settle(fixture.whenStable.bind(fixture));
+      await fixture.whenStable();
       expect(created).toHaveLength(1);
       expect(editor.isDestroyed).toBe(false);
       expect(editor.state.selection.from).toBe(3);
@@ -166,21 +209,14 @@ describe('rich text localization', () => {
 
     it('updates the placeholder of the running editor', async () => {
       const { fixture, created, root } = await start();
-      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
-        'Write something',
-      );
+      expect(placeholderOf(root)).toBe('Write something');
       TestBed.inject(HyLocale).setLocale('fa');
-      await settle(fixture.whenStable.bind(fixture));
-      expect(created).toHaveLength(1);
-      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
-        'چیزی بنویسید',
-      );
+      await fixture.whenStable();
+      expect(placeholderOf(root)).toBe('چیزی بنویسید');
       fixture.componentRef.setInput('placeholder', 'Notes here');
-      await settle(fixture.whenStable.bind(fixture));
+      await fixture.whenStable();
+      expect(placeholderOf(root)).toBe('Notes here');
       expect(created).toHaveLength(1);
-      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
-        'Notes here',
-      );
     });
   });
 });

@@ -15,7 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HySelect } from '@hyalo/angular/select';
 import type {
   Calendar,
@@ -75,7 +75,7 @@ interface SchedulerMessages extends HySchedulerLabels {
   >;
 }
 const SCHEDULER_MESSAGES = {
-  en: {
+  en: (): SchedulerMessages => ({
     previous: 'Previous',
     previousRange: 'Previous calendar range',
     today: 'Today',
@@ -94,8 +94,8 @@ const SCHEDULER_MESSAGES = {
     emptyLabel: 'No events',
     loadingLabel: 'Loading calendar',
     calendar: {},
-  },
-  fa: {
+  }),
+  fa: (digits: Intl.NumberFormat): SchedulerMessages => ({
     previous: 'قبلی',
     previousRange: 'بازهٔ قبلی تقویم',
     today: 'امروز',
@@ -116,8 +116,8 @@ const SCHEDULER_MESSAGES = {
     calendar: {
       allDayText: 'تمام روز',
       noEventsText: 'رویدادی برای نمایش وجود ندارد',
-      moreLinkText: (count: number) => `${count.toLocaleString('fa')} مورد دیگر`,
-      moreLinkHint: (count: number) => `نمایش ${count.toLocaleString('fa')} رویداد دیگر`,
+      moreLinkText: (count: number) => `${digits.format(count)} مورد دیگر`,
+      moreLinkHint: (count: number) => `نمایش ${digits.format(count)} رویداد دیگر`,
       timeHint: 'زمان',
       eventHint: 'رویداد',
       closeHint: 'بستن',
@@ -125,8 +125,8 @@ const SCHEDULER_MESSAGES = {
       weekText: 'هفته',
       weekTextLong: 'هفته',
     },
-  },
-} satisfies Record<string, SchedulerMessages>;
+  }),
+} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => SchedulerMessages>;
 let engine: Promise<typeof import('./engine')> | undefined;
 const loadEngine = (): Promise<typeof import('./engine')> =>
   (engine ??= import('./engine').catch((error: unknown) => {
@@ -206,10 +206,12 @@ export class HyScheduler {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = computed(() =>
-    pickLocaleMessages(SCHEDULER_MESSAGES, this.effectiveLocale()),
-  );
-  /** A FullCalendar locale pack the app registered for this language keeps its own text. */
+  /** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
+  private readonly messages = computed(() => {
+    const locale = this.effectiveLocale();
+    return pickLocaleMessages(SCHEDULER_MESSAGES, locale)(new Intl.NumberFormat(locale));
+  });
+  /** A FullCalendar locale pack for this language passed in `options.locales` keeps its own text. */
   private calendarText(options: CalendarOptions): SchedulerMessages['calendar'] {
     const language = new Intl.Locale(this.effectiveLocale()).language;
     const registered = options.locales?.some(
@@ -222,7 +224,7 @@ export class HyScheduler {
       labels = this.labels();
     return {
       ...messages,
-      ...labels,
+      ...definedLabels(labels),
       previousRange: labels.previousRange ?? labels.previous ?? messages.previousRange,
       nextRange: labels.nextRange ?? labels.next ?? messages.nextRange,
       viewLabel: this.viewLabel() ?? messages.viewLabel,

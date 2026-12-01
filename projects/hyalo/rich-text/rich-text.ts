@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import type { Editor, EditorOptions, Extensions, JSONContent } from '@tiptap/core';
 import type { StarterKitOptions } from '@tiptap/starter-kit';
 export type HyRichTextCommand =
@@ -78,7 +78,7 @@ interface RichTextMessages extends HyRichTextLabels {
   readonly commands: Readonly<Partial<Record<HyRichTextCommand, string>>>;
 }
 const RICH_TEXT_MESSAGES = {
-  en: {
+  en: (): RichTextMessages => ({
     placeholder: 'Write something',
     name: 'Rich text',
     toolbar: 'Text formatting',
@@ -105,8 +105,8 @@ const RICH_TEXT_MESSAGES = {
       redo: 'Redo',
       heading2: 'Heading',
     },
-  },
-  fa: {
+  }),
+  fa: (digits: Intl.NumberFormat): RichTextMessages => ({
     placeholder: 'چیزی بنویسید',
     name: 'ویرایشگر متن',
     toolbar: 'قالب‌بندی متن',
@@ -116,12 +116,13 @@ const RICH_TEXT_MESSAGES = {
     imageUrl: 'نشانی تصویر',
     apply: 'اعمال',
     cancel: 'لغو',
-    invalidUrl: 'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
+    invalidUrl:
+      'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
     loading: 'در حال بارگیری ویرایشگر',
     loadFailed: 'ویرایشگر بارگیری نشد.',
     retry: 'تلاش دوباره',
     characters: (count, limit) =>
-      `${count.toLocaleString('fa')} نویسه${limit !== null ? ' / ' + limit.toLocaleString('fa') : ''}`,
+      `${digits.format(count)} نویسه${limit !== null ? ' / ' + digits.format(limit) : ''}`,
     commands: {
       bold: 'پررنگ',
       italic: 'کج',
@@ -134,8 +135,8 @@ const RICH_TEXT_MESSAGES = {
       redo: 'انجام دوباره',
       heading2: 'عنوان',
     },
-  },
-} satisfies Record<string, RichTextMessages>;
+  }),
+} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => RichTextMessages>;
 export function getHyRichTextText(value: JSONContent | null): string {
   const visit = (node: JSONContent, depth: number): string =>
     depth > 100
@@ -213,16 +214,27 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   readonly failed = output<unknown>();
   private readonly load = inject(HY_RICH_TEXT_LOADER);
   private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed<RichTextMessages>(() =>
-    pickLocaleMessages(RICH_TEXT_MESSAGES, this.locale() || this.globalLocale.locale()),
+  /** Blank or invalid locales fall back to English. */
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
+  /** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
+  private readonly messages = computed<RichTextMessages>(() => {
+    const locale = this.effectiveLocale();
+    return pickLocaleMessages(RICH_TEXT_MESSAGES, locale)(new Intl.NumberFormat(locale));
+  });
+  protected readonly text = computed(() => ({
+    ...this.messages(),
+    ...definedLabels(this.labels()),
+  }));
   private readonly effectivePlaceholder = computed(
     () => this.placeholder() ?? this.messages().placeholder,
   );
   private readonly destroy = inject(DestroyRef);
   private readonly mount = viewChild.required<ElementRef<HTMLElement>>('mount');
   private editor: Editor | undefined;
+  /** The placeholder the running editor shows. */
+  private shownPlaceholder = '';
   private revision = 0;
   private lastValue = '';
   protected readonly ready = signal(false);
@@ -327,13 +339,19 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
       this.editor = undefined;
     });
   }
-  /** Changes the placeholder text of the running editor and redraws it without adding an undo step. An editor from a custom loader without this storage keeps its first placeholder. */
+  /** Changes the placeholder of the running editor without rebuilding it, so the selection and undo history survive. The redraw adds no undo step. An editor from a custom loader without this storage is rebuilt instead, as before. */
   private updatePlaceholder(text: string): void {
-    const storage = (this.editor?.storage as { hyPlaceholderText?: { text: string } } | undefined)
-      ?.hyPlaceholderText;
-    if (!this.editor || !storage || storage.text === text) return;
-    storage.text = text;
-    this.editor.view.dispatch(this.editor.state.tr.setMeta('addToHistory', false));
+    if (!this.editor || text === this.shownPlaceholder) return;
+    const storage = (this.editor.storage as { hyPlaceholderText?: { text: string } })
+      .hyPlaceholderText;
+    if (!storage) {
+      void this.initialize(this.settings());
+      return;
+    }
+    storage.text = this.shownPlaceholder = text;
+    this.editor.view.dispatch(
+      this.editor.state.tr.setMeta('addToHistory', false).setMeta('hyPlaceholder', text),
+    );
   }
   private async initialize(settings: ReturnType<HyRichText['settings']>): Promise<void> {
     const revision = ++this.revision;
@@ -351,7 +369,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         editor = engine.createEditor(this.mount().nativeElement, {
           starterKit: settings.starterKit,
           extensions,
-          placeholder: untracked(this.effectivePlaceholder),
+          placeholder: (this.shownPlaceholder = untracked(this.effectivePlaceholder)),
           limit: settings.limit,
           images: settings.images,
           editor: {
