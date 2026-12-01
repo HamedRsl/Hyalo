@@ -89,8 +89,15 @@ export default class SelectPage {
     {
       name: 'placeholder',
       type: 'string',
-      default: "'Select'",
+      default: "'Select' (localized)",
       description: 'Shown while nothing is selected.',
+    },
+    {
+      name: 'locale / labels',
+      type: 'string / Partial<HySelectLabels>',
+      default: 'Hyalo locale / {}',
+      description:
+        'Built-in text follows the locale, in English or Persian. labels replaces the loading and retry text.',
     },
     {
       name: 'native',

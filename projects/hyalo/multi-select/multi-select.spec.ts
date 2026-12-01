@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import type { HyOptionPageRequest } from '@hyalo/angular/combobox';
+import { HyLocale } from '@hyalo/angular/core';
 import { HyMultiSelect } from './multi-select';
 
 describe('multi-select identity and virtual options', () => {
@@ -138,4 +139,23 @@ it('emits attachment only when the listbox exists and detachment after it is rem
   component.hide();
   await fixture.whenStable();
   expect(events).toEqual(['attached', 'detached']);
+});
+
+describe('multi-select localization', () => {
+  it('follows the Hyalo locale for chips and the hidden-selection summary', async () => {
+    TestBed.inject(HyLocale).setLocale('fa');
+    const fixture = TestBed.createComponent(HyMultiSelect<string>);
+    fixture.componentRef.setInput('options', [
+      { value: 'a', label: 'الف' },
+      { value: 'b', label: 'ب' },
+    ]);
+    fixture.componentRef.setInput('value', ['a', 'b']);
+    fixture.componentRef.setInput('maxVisibleChips', 1);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[aria-label="حذف الف"]')).not.toBeNull();
+    expect(element.querySelector('.hy-multi-select__summary')!.textContent).toBe(
+      '۲ مورد انتخاب شده',
+    );
+  });
 });

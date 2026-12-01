@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import type { ConnectedPosition, ScrollStrategy } from '@angular/cdk/overlay';
 import { HyValueControl } from '@hyalo/angular/field';
-import { normalizeSearch } from '@hyalo/angular/core';
+import { HyLocale, normalizeSearch, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import type { HySelectOption } from '@hyalo/angular/select';
 export type HyOptionLoader<T> = (
   query: string,
@@ -40,6 +40,65 @@ export interface HyOptionRange {
   readonly end: number;
   readonly total: number;
 }
+/** Built-in text of the combobox and multi-select. Pass any subset to `labels` to replace it. */
+export interface HyOptionQueryLabels {
+  readonly showOptions: string;
+  readonly options: string;
+  readonly retry: string;
+  readonly remove: (label: string) => string;
+  readonly chooseOne: string;
+  readonly chooseAtLeastOne: string;
+}
+
+interface OptionQueryMessages extends HyOptionQueryLabels {
+  readonly placeholder: string;
+  readonly emptyLabel: string;
+  readonly loadingLabel: string;
+  readonly loadMoreLabel: string;
+  readonly errorLabel: string;
+  readonly clearLabel: string;
+  readonly selectAllLabel: string;
+  readonly clearAllLabel: string;
+  readonly summary: (count: number) => string;
+}
+
+const OPTION_QUERY_MESSAGES = {
+  en: {
+    placeholder: 'Search options',
+    emptyLabel: 'No matching options',
+    loadingLabel: 'Loading options',
+    loadMoreLabel: 'Load more options',
+    errorLabel: 'Could not load options',
+    clearLabel: 'Clear selection',
+    selectAllLabel: 'Select all',
+    clearAllLabel: 'Clear all',
+    summary: (count) => `${count} selected`,
+    showOptions: 'Show options',
+    options: 'Options',
+    retry: 'Retry',
+    remove: (label) => `Remove ${label}`,
+    chooseOne: 'Choose an option.',
+    chooseAtLeastOne: 'Select at least one option.',
+  },
+  fa: {
+    placeholder: 'جست‌وجوی گزینه‌ها',
+    emptyLabel: 'گزینهٔ مطابقی پیدا نشد',
+    loadingLabel: 'در حال بارگیری گزینه‌ها',
+    loadMoreLabel: 'گزینه‌های بیشتر',
+    errorLabel: 'گزینه‌ها بارگیری نشدند',
+    clearLabel: 'پاک کردن انتخاب',
+    selectAllLabel: 'انتخاب همه',
+    clearAllLabel: 'پاک کردن همه',
+    summary: (count) => `${count.toLocaleString('fa')} مورد انتخاب شده`,
+    showOptions: 'نمایش گزینه‌ها',
+    options: 'گزینه‌ها',
+    retry: 'تلاش دوباره',
+    remove: (label) => `حذف ${label}`,
+    chooseOne: 'یک گزینه انتخاب کنید.',
+    chooseAtLeastOne: 'دست‌کم یک گزینه انتخاب کنید.',
+  },
+} satisfies Record<string, OptionQueryMessages>;
+
 /** Shared cancellable search, identity, presentation and viewport-loading contracts. */
 @Directive()
 export abstract class HyOptionQuery<T> extends HyValueControl {
@@ -52,12 +111,40 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => a === b);
   readonly displayWith = input<(value: T) => string>();
   readonly filterOption = input<(option: HySelectOption<T>, query: string) => boolean>();
-  readonly locale = input('en');
-  readonly placeholder = input('Search options');
-  readonly emptyLabel = input('No matching options');
-  readonly loadingLabel = input('Loading options');
-  readonly loadMoreLabel = input('Load more options');
-  readonly errorLabel = input('Could not load options');
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  /** Defaults to the localized "Search options". */
+  readonly placeholder = input<string>();
+  /** Defaults to the localized "No matching options". */
+  readonly emptyLabel = input<string>();
+  /** Defaults to the localized "Loading options". */
+  readonly loadingLabel = input<string>();
+  /** Defaults to the localized "Load more options". */
+  readonly loadMoreLabel = input<string>();
+  /** Defaults to the localized "Could not load options". */
+  readonly errorLabel = input<string>();
+  /** Replaces any other built-in text. */
+  readonly labels = input<Partial<HyOptionQueryLabels>>({});
+  private readonly globalLocale = inject(HyLocale);
+  /** Blank or invalid locales fall back to English, so search never throws. */
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  private readonly messages = computed(() =>
+    pickLocaleMessages(OPTION_QUERY_MESSAGES, this.effectiveLocale()),
+  );
+  protected readonly text = computed(() => {
+    const messages = this.messages();
+    return {
+      ...messages,
+      ...this.labels(),
+      placeholder: this.placeholder() ?? messages.placeholder,
+      emptyLabel: this.emptyLabel() ?? messages.emptyLabel,
+      loadingLabel: this.loadingLabel() ?? messages.loadingLabel,
+      loadMoreLabel: this.loadMoreLabel() ?? messages.loadMoreLabel,
+      errorLabel: this.errorLabel() ?? messages.errorLabel,
+    };
+  });
   readonly optionTemplate = input<TemplateRef<HyOptionRenderContext<T>>>();
   readonly selectedTemplate = input<TemplateRef<HyOptionRenderContext<T>>>();
   readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();
@@ -162,7 +249,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
     const cache = this.pageCache(),
       remote = !!(this.loadOptions() || this.loadPage());
     const options = remote ? (cache.query === this.query() ? cache.options : []) : this.options();
-    const query = normalizeSearch(this.query(), this.locale());
+    const query = normalizeSearch(this.query(), this.effectiveLocale());
     if (this.query().length < this.minQueryLength()) return [];
     const keys = new Set<string>();
     const filter = this.filterOption();
@@ -172,7 +259,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
           remote ||
           (filter
             ? filter(option, this.query())
-            : normalizeSearch(this.optionLabel(option), this.locale()).includes(query)),
+            : normalizeSearch(this.optionLabel(option), this.effectiveLocale()).includes(query)),
       )
       .map((option, index) => {
         if (option.key === undefined && typeof option.value === 'object' && option.value !== null)

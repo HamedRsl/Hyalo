@@ -5,6 +5,7 @@ import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_TEXT_FIELD } from '@hyalo/angular/field';
 
 import { HyFidelity } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 
 import { HySelect } from './select';
 
@@ -103,5 +104,28 @@ describe('HySelect', () => {
   it('has no axe violations', async () => {
     const { el } = await setup();
     await expectNoAxeViolations(el);
+  });
+});
+
+describe('HySelect localization', () => {
+  it('shows the Persian placeholder for the fa locale and keeps an explicit one', async () => {
+    const fixture = TestBed.createComponent(HySelect<string>);
+    fixture.componentRef.setInput('options', [{ value: 'a', label: 'الف' }]);
+    fixture.componentRef.setInput('locale', 'fa');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('انتخاب کنید');
+    fixture.componentRef.setInput('placeholder', 'یک مورد');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('یک مورد');
+    expect(element.textContent).not.toContain('انتخاب کنید');
+  });
+
+  it('falls back to English for a blank configured locale', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+    const fixture = TestBed.createComponent(HySelect<string>);
+    fixture.componentRef.setInput('options', [{ value: 'a', label: 'A' }]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Select');
   });
 });
