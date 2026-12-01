@@ -12,12 +12,14 @@ class Host {
 }
 
 describe('HySplitText', () => {
-  it('renders accessible text and passes axe', async () => {
+  it('renders accessible text, marks the visual copy aria-hidden, and passes axe', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
 
     const accessible = fixture.nativeElement.querySelector('.accessible') as HTMLElement | null;
+    const visual = fixture.nativeElement.querySelector('.visual') as HTMLElement | null;
     expect(accessible?.textContent?.trim()).toBe('Built for glass');
+    expect(visual?.getAttribute('aria-hidden')).toBe('true');
 
     await expectNoAxeViolations(fixture.nativeElement);
   });

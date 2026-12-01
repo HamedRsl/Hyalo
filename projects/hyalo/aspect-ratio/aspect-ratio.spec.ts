@@ -15,17 +15,23 @@ class Host {
 }
 
 describe('HyAspectRatio', () => {
-  it('applies the aspect ratio input and passes axe', async () => {
+  it('applies the host aspect-ratio style, falls back to 16/9 on invalid ratios, and passes axe', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
 
-    const de = fixture.debugElement.query(By.directive(HyAspectRatio));
-    const comp = de.componentInstance as HyAspectRatio;
-    expect(comp.ratio()).toBeCloseTo(16 / 9, 4);
+    const hostEl = fixture.debugElement.query(By.directive(HyAspectRatio))
+      .nativeElement as HTMLElement;
+    expect(parseFloat(hostEl.style.aspectRatio)).toBeCloseTo(16 / 9, 4);
 
     fixture.componentInstance.ratio.set(4 / 3);
     await fixture.whenStable();
-    expect(comp.ratio()).toBeCloseTo(4 / 3, 4);
+    expect(parseFloat(hostEl.style.aspectRatio)).toBeCloseTo(4 / 3, 4);
+
+    for (const invalidRatio of [0, -2, Number.NaN]) {
+      fixture.componentInstance.ratio.set(invalidRatio);
+      await fixture.whenStable();
+      expect(parseFloat(hostEl.style.aspectRatio)).toBeCloseTo(16 / 9, 4);
+    }
 
     await expectNoAxeViolations(fixture.nativeElement);
   });
