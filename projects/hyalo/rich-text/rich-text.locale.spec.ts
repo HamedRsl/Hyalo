@@ -1,4 +1,4 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Editor } from '@tiptap/core';
 import { HyLocale, provideHyalo } from '@hyalo/angular/core';
@@ -172,6 +172,72 @@ describe('rich text localization', () => {
     fixture.componentRef.setInput('placeholder', 'Notes here');
     await fixture.whenStable();
     await vi.waitFor(() => expect(created).toEqual(['Write something', 'Notes here']));
+  });
+
+  it.each([
+    ['with an empty storage', { storage: {} }],
+    ['without a storage', {}],
+  ])(
+    'keeps an editor from a custom loader %s when only the locale changes',
+    async (_name, extra) => {
+      const created: string[] = [];
+      const handleError = vi.fn();
+      const editor = {
+        ...extra,
+        getText: () => '',
+        isEmpty: true,
+        setEditable: () => undefined,
+        setOptions: () => undefined,
+        commands: { setContent: () => true },
+        destroy: () => undefined,
+        isActive: () => false,
+        can: () => ({ undo: () => false, redo: () => false }),
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: ErrorHandler, useValue: { handleError } },
+          {
+            provide: HY_RICH_TEXT_LOADER,
+            useValue: async () => ({
+              createEditor: (
+                _element: HTMLElement,
+                options: Parameters<typeof createEditor>[1],
+              ) => {
+                created.push(options.placeholder);
+                return editor as unknown as Editor;
+              },
+            }),
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(HyRichText);
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(created).toEqual(['Write something']));
+      TestBed.inject(HyLocale).setLocale('fa');
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(created).toEqual(['Write something']);
+      fixture.componentRef.setInput('placeholder', 'Notes here');
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(created).toEqual(['Write something', 'Notes here']));
+      expect(handleError).not.toHaveBeenCalled();
+    },
+  );
+
+  it('isolates only the Persian counter and renames the toolbar when labels change', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: pending }],
+    });
+    const fixture = TestBed.createComponent(HyRichText);
+    fixture.componentRef.setInput('characterLimit', 10);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.count bdi')).toBeNull();
+    fixture.componentRef.setInput('labels', { toolbar: 'Formatting' });
+    fixture.componentRef.setInput('locale', 'fa');
+    await fixture.whenStable();
+    expect(root.querySelector('.count bdi')?.textContent).toBe('۰ نویسه / ۱۰');
+    expect(root.querySelector('.toolbar')?.getAttribute('aria-label')).toBe('Formatting');
   });
 
   describe('with the real editor', () => {

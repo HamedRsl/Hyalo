@@ -223,6 +223,10 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
     const locale = this.effectiveLocale();
     return pickLocaleMessages(RICH_TEXT_MESSAGES, locale)(new Intl.NumberFormat(locale));
   });
+  /** Persian text is isolated in the counter, so its digits keep their order inside a left-to-right page. */
+  protected readonly isolateCount = computed(
+    () => new Intl.Locale(this.effectiveLocale()).language === 'fa',
+  );
   protected readonly text = computed(() => ({
     ...this.messages(),
     ...definedLabels(this.labels()),
@@ -235,6 +239,8 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   private editor: Editor | undefined;
   /** The placeholder the running editor shows. */
   private shownPlaceholder = '';
+  /** The `placeholder` input the running editor was created with. */
+  private createdPlaceholderInput: string | undefined;
   private revision = 0;
   private lastValue = '';
   protected readonly ready = signal(false);
@@ -342,10 +348,12 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   /** Changes the placeholder of the running editor without rebuilding it, so the selection and undo history survive. The redraw adds no undo step. An editor from a custom loader without this storage is rebuilt instead, as before. */
   private updatePlaceholder(text: string): void {
     if (!this.editor || text === this.shownPlaceholder) return;
-    const storage = (this.editor.storage as { hyPlaceholderText?: { text: string } })
-      .hyPlaceholderText;
+    const storage = (this.editor.storage as { hyPlaceholderText?: { text: string } } | undefined)
+      ?.hyPlaceholderText;
     if (!storage) {
-      void this.initialize(this.settings());
+      // A custom engine cannot change it in place. As before, only a new placeholder input rebuilds it; a locale change does not.
+      if (untracked(this.placeholder) !== this.createdPlaceholderInput)
+        void this.initialize(this.settings());
       return;
     }
     storage.text = this.shownPlaceholder = text;
@@ -365,6 +373,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         typeof settings.extensions === 'function' ? settings.extensions() : settings.extensions,
       ]);
       if (this.destroy.destroyed || revision !== this.revision) return;
+      this.createdPlaceholderInput = untracked(this.placeholder);
       const options = settings.options,
         editor = engine.createEditor(this.mount().nativeElement, {
           starterKit: settings.starterKit,

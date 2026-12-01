@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { Calendar, CalendarOptions } from '@fullcalendar/core';
-import { provideHyalo } from '@hyalo/angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HY_SCHEDULER_LOADER, HyScheduler } from './scheduler';
 
 const pending = () => new Promise<never>(() => undefined);
@@ -138,5 +138,24 @@ describe('scheduler localization', () => {
   it('keeps the built-in text for a label that is undefined', async () => {
     const { texts } = await render({ labels: { today: undefined } });
     expect(texts).toEqual(['Previous', 'Today', 'Next']);
+  });
+
+  it('switches the calendar text at runtime and brings back the FullCalendar defaults', async () => {
+    const { seen, loader } = capture();
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_SCHEDULER_LOADER, useValue: loader }],
+    });
+    const fixture = TestBed.createComponent(HyScheduler);
+    fixture.componentRef.setInput('label', 'Team');
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(seen.length).toBeGreaterThan(0));
+    const locale = TestBed.inject(HyLocale);
+    locale.setLocale('fa');
+    await fixture.whenStable();
+    expect(seen.at(-1)!.noEventsText).toBe('رویدادی برای نمایش وجود ندارد');
+    locale.setLocale('en');
+    await fixture.whenStable();
+    expect('noEventsText' in seen.at(-1)!).toBe(false);
+    expect(seen.at(-1)!.locale).toBe('en');
   });
 });

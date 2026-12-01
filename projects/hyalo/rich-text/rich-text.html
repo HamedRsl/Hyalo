@@ -9,5 +9,5 @@
 <div #mount class="mount" [style.min-block-size]="minHeight()" [style.max-block-size]="maxHeight()"></div>
 @if(status()!=='ready'){<div class="fallback" [attr.aria-label]="label()">{{fallback()}}</div>}
 @if(status()==='loading'){<p class="message" role="status">{{text().loading}}</p>}@if(status()==='error'){<p class="error" role="alert">{{text().loadFailed}} <button type="button" class="icon-action" [attr.aria-label]="text().retry" [title]="text().retry" (click)="retry()"><hy-icon name="reset" size="1.15rem" /></button></p>}
-@if(showCount()){<p class="count message" aria-live="polite"><bdi>{{text().characters(characters(),characterLimit())}}</bdi></p>}
+@if(showCount()){<p class="count message" aria-live="polite">@if(isolateCount()){<bdi>{{text().characters(characters(),characterLimit())}}</bdi>}@else{{{text().characters(characters(),characterLimit())}}}</p>}
 </div>
