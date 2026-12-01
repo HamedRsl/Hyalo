@@ -23,4 +23,27 @@ describe('HyTabBar', () => {
     expect(document.activeElement).toBe(links[0]);
     await expectNoAxeViolations(f.nativeElement);
   });
+  it('moves along the reading direction from the middle tab and wraps at the ends', async () => {
+    const f = TestBed.createComponent(HyTabBar);
+    f.componentRef.setInput('label', 'Main navigation');
+    f.componentRef.setInput('items', [
+      { id: 'a', label: 'A', href: '#a' },
+      { id: 'b', label: 'B', href: '#b' },
+      { id: 'c', label: 'C', href: '#c' },
+    ]);
+    await f.whenStable();
+    const links = [...f.nativeElement.querySelectorAll('a')] as HTMLAnchorElement[];
+    const press = (from: number, key: string) => {
+      links[from]!.focus();
+      links[from]!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      return links.indexOf(document.activeElement as HTMLAnchorElement);
+    };
+    expect([press(1, 'ArrowRight'), press(1, 'ArrowLeft'), press(2, 'ArrowRight')]).toEqual([
+      2, 0, 0,
+    ]);
+    f.nativeElement.setAttribute('dir', 'rtl');
+    expect([press(1, 'ArrowRight'), press(1, 'ArrowLeft'), press(2, 'ArrowLeft')]).toEqual([
+      0, 2, 0,
+    ]);
+  });
 });

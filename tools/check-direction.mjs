@@ -27,9 +27,22 @@ const rules = [
       'left or right arrow key as an object key, use inlineArrowStep from @hyalo/angular/core',
   },
   {
-    pattern:
-      /direction\s*[!=]==?\s*['"`](rtl|ltr)['"`]|:dir\(|getAttribute\(\s*['"`]dir['"`]\s*\)|closest\(\s*['"`][^'"`]*\[dir|\.dir\s*[!=]==?\s*['"`]/,
+    pattern: new RegExp(
+      [
+        /direction\s*[!=]==?\s*['"`](rtl|ltr)['"`]/.source,
+        /['"`](rtl|ltr)['"`]\s*[!=]==?\s*\S*direction/.source,
+        /getComputedStyle\([^)]*\)\.direction/.source,
+        /getPropertyValue\(\s*['"`]direction['"`]/.source,
+        /getAttribute\(\s*['"`]dir['"`]\s*\)/.source,
+        /(closest|matches)\(\s*['"`][^'"`]*(\[dir|:dir\()/.source,
+        /\.dir\s*[!=]==?\s*['"`]/.source,
+      ].join('|'),
+    ),
     message: 'own RTL check, use isRtl from @hyalo/angular/core',
+  },
+  {
+    pattern: /\b(keyCode|which)\s*[!=]==?\s*(37|39)\b/,
+    message: 'left or right arrow key code, use inlineArrowStep from @hyalo/angular/core',
   },
 ];
 
@@ -39,7 +52,10 @@ export function findDirectionProblems(text, file = 'file.ts') {
   const checks = file.endsWith('.html') ? [keyBinding, templateKey] : [...rules, keyBinding];
   const problems = [];
   lines.forEach((line, i) => {
-    if (line.includes('physical-ok') || lines[i - 1]?.includes('physical-ok')) return;
+    // A marker on the line itself, or on a comment line right above it.
+    const previous = lines[i - 1] ?? '';
+    if (line.includes('physical-ok')) return;
+    if (/^\s*\/\/.*physical-ok/.test(previous)) return;
     if (/^\s*(\/\/|\/\*|\*)/.test(line)) return;
     for (const rule of checks) {
       if (rule.pattern.test(line))
