@@ -38,6 +38,50 @@ class Host {
     ((range: HyVirtualRange, signal: AbortSignal) => Promise<void>) | undefined
   >(undefined);
 }
+@Component({
+  imports: [HY_VIRTUAL_LIST],
+  template: `<div [attr.dir]="dir()">
+    <hy-virtual-list
+      #list
+      label="Tiles"
+      [items]="items"
+      [itemKey]="key"
+      [rowHeight]="20"
+      [orientation]="orientation()"
+      [columnCount]="5"
+      [virtual]="false"
+    >
+      <ng-template [hyVirtualItem]="list" let-item>{{ item }}</ng-template>
+    </hy-virtual-list>
+  </div>`,
+})
+class DirectionHost {
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+  readonly orientation = signal<'vertical' | 'horizontal' | 'grid'>('grid');
+  readonly items = Array.from({ length: 20 }, (_, id) => id);
+  readonly key = (item: number): number => item;
+}
+
+/** Focuses item `from` inside a `dir` wrapper, presses `key`, and returns the focused item index. */
+async function itemAfterArrow(
+  dir: 'ltr' | 'rtl',
+  orientation: 'vertical' | 'horizontal' | 'grid',
+  from: number,
+  key: string,
+): Promise<number> {
+  const f = TestBed.createComponent(DirectionHost);
+  f.componentInstance.dir.set(dir);
+  f.componentInstance.orientation.set(orientation);
+  await f.whenStable();
+  const list = f.nativeElement.querySelector('hy-virtual-list') as HTMLElement;
+  (list.querySelector(`[data-hy-virtual-index="${from}"]`) as HTMLElement).focus();
+  list.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  await f.whenStable();
+  const index = Number((document.activeElement as HTMLElement).dataset['hyVirtualIndex']);
+  f.destroy();
+  return index;
+}
+
 describe('HyVirtualList', () => {
   it('renders a bounded slice with item positions and disconnects observers', async () => {
     let resize: ResizeObserverCallback | undefined;
@@ -176,5 +220,18 @@ describe('HyVirtualList', () => {
     host.items.set(host.items().slice(0, 12));
     await fixture.whenStable();
     expect(list.renderedRange()).toEqual({ start: 0, end: 12 });
+  });
+  it.each(['grid', 'horizontal'] as const)(
+    'moves %s focus along the reading direction with left and right arrows',
+    async (orientation) => {
+      expect(await itemAfterArrow('ltr', orientation, 6, 'ArrowRight')).toBe(7);
+      expect(await itemAfterArrow('ltr', orientation, 6, 'ArrowLeft')).toBe(5);
+      expect(await itemAfterArrow('rtl', orientation, 6, 'ArrowRight')).toBe(5);
+      expect(await itemAfterArrow('rtl', orientation, 6, 'ArrowLeft')).toBe(7);
+    },
+  );
+  it('ignores left and right arrows in a vertical list in either direction', async () => {
+    expect(await itemAfterArrow('ltr', 'vertical', 6, 'ArrowRight')).toBe(6);
+    expect(await itemAfterArrow('rtl', 'vertical', 6, 'ArrowLeft')).toBe(6);
   });
 });
