@@ -9,13 +9,66 @@ import {
   model,
   output,
 } from '@angular/core';
-import { HyLocale, type HyAction } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages, resolveLocale, type HyAction } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HY_CARD_STACK } from '@hyalo/angular/card-stack';
 import { HyNumericKeypad } from '@hyalo/angular/keypad';
 import { HySlideConfirm } from '@hyalo/angular/slide-confirm';
 import { HyBottomSheetHost, type HyBottomSheetConfig } from '@hyalo/angular/bottom-sheet';
 import { HySegmentedProgress, type HyProgressStep } from '@hyalo/angular/meter';
+
+interface MobileMessages {
+  readonly walletHeading: string;
+  readonly accounts: string;
+  readonly loadingAccounts: string;
+  readonly noAccounts: string;
+  readonly retry: string;
+  readonly unavailable: string;
+  readonly transferHeading: string;
+  readonly recipient: string;
+  readonly amount: string;
+  readonly confirmTransfer: string;
+  readonly transferComplete: string;
+  readonly sendingTransfer: string;
+  readonly orderHeading: string;
+  readonly updatingOrder: string;
+}
+
+/** Default text of the mobile blocks, picked by locale. Every value can be replaced by its input. */
+const MOBILE_MESSAGES = {
+  en: {
+    walletHeading: 'Wallet',
+    accounts: 'Accounts',
+    loadingAccounts: 'Loading accounts',
+    noAccounts: 'No accounts yet',
+    retry: 'Retry',
+    unavailable: 'Unavailable',
+    transferHeading: 'Send money',
+    recipient: 'Recipient',
+    amount: 'Amount',
+    confirmTransfer: 'Confirm transfer',
+    transferComplete: 'Transfer complete',
+    sendingTransfer: 'Sending transfer',
+    orderHeading: 'Track order',
+    updatingOrder: 'Updating order',
+  },
+  fa: {
+    walletHeading: 'کیف پول',
+    accounts: 'حساب‌ها',
+    loadingAccounts: 'در حال بارگیری حساب‌ها',
+    noAccounts: 'هنوز حسابی وجود ندارد',
+    retry: 'تلاش دوباره',
+    unavailable: 'در دسترس نیست',
+    transferHeading: 'انتقال پول',
+    recipient: 'گیرنده',
+    amount: 'مبلغ',
+    confirmTransfer: 'تأیید انتقال',
+    transferComplete: 'انتقال انجام شد',
+    sendingTransfer: 'در حال انتقال',
+    orderHeading: 'پیگیری سفارش',
+    updatingOrder: 'در حال به‌روزرسانی سفارش',
+  },
+} satisfies Record<string, MobileMessages>;
 
 export interface HyWalletAccount {
   readonly id: string;
@@ -33,26 +86,50 @@ export interface HyWalletAccount {
 })
 export class HyWalletBlock {
   private readonly globalLocale = inject(HyLocale);
-  readonly heading = input('Wallet');
-  readonly accountsLabel = input('Accounts');
+  /** Defaults to the localized "Wallet". */
+  readonly heading = input<string>();
+  /** Accessible name of the card stack. Defaults to the localized "Accounts". */
+  readonly accountsLabel = input<string>();
   readonly accounts = input.required<readonly HyWalletAccount[]>();
   readonly actions = input<readonly HyAction[]>([]);
   readonly activeIndex = model(0);
+  /** Formats balances and picks the default text. Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly loading = input(false);
   readonly error = input('');
-  readonly loadingLabel = input('Loading accounts');
-  readonly emptyLabel = input('No accounts yet');
-  readonly retryLabel = input('Retry');
+  /** Defaults to the localized "Loading accounts". */
+  readonly loadingLabel = input<string>();
+  /** Defaults to the localized "No accounts yet". */
+  readonly emptyLabel = input<string>();
+  /** Defaults to the localized "Retry". */
+  readonly retryLabel = input<string>();
+  /** Shown instead of a balance that is not a finite number. Defaults to the localized "Unavailable". */
+  readonly unavailableLabel = input<string>();
   readonly selected = output<HyAction>();
   readonly retry = output<void>();
+  /** Blank or invalid locales fall back to English, so formatting never throws. */
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly text = computed(() => {
+    const messages = pickLocaleMessages(MOBILE_MESSAGES, this.effectiveLocale());
+    return {
+      heading: this.heading() ?? messages.walletHeading,
+      accounts: this.accountsLabel() ?? messages.accounts,
+      loading: this.loadingLabel() ?? messages.loadingAccounts,
+      empty: this.emptyLabel() ?? messages.noAccounts,
+      retry: this.retryLabel() ?? messages.retry,
+      unavailable: this.unavailableLabel() ?? messages.unavailable,
+    };
+  });
   protected readonly key = (account: HyWalletAccount): string => account.id;
   protected readonly cards = computed(() => {
     const formatters = new Map<string, Intl.NumberFormat>();
+    const unavailable = pickLocaleMessages(MOBILE_MESSAGES, this.effectiveLocale()).unavailable;
     return this.accounts().map((account) => {
       let format = formatters.get(account.currency);
       if (!format) {
-        format = new Intl.NumberFormat(this.locale() ?? this.globalLocale.locale(), {
+        format = new Intl.NumberFormat(this.effectiveLocale(), {
           style: 'currency',
           currency: account.currency,
         });
@@ -62,7 +139,7 @@ export class HyWalletBlock {
         ...account,
         formatted: Number.isFinite(account.balance)
           ? format.format(account.balance)
-          : 'Unavailable',
+          : (this.unavailableLabel() ?? unavailable),
       };
     });
   });
@@ -82,18 +159,40 @@ export interface HyTransferRequest {
   styleUrl: './mobile.css',
 })
 export class HyTransferBlock {
-  readonly heading = input('Send money');
+  /** Defaults to the localized "Send money". */
+  readonly heading = input<string>();
   readonly recipient = model('');
   readonly amount = model('');
   readonly currency = input('USD');
+  /** Sets the keypad digits and picks the default text. Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly state = input<'idle' | 'loading' | 'error' | 'success'>('idle');
   readonly error = input('');
-  readonly recipientLabel = input('Recipient');
-  readonly amountLabel = input('Amount');
-  readonly confirmLabel = input('Confirm transfer');
-  readonly successLabel = input('Transfer complete');
-  readonly loadingLabel = input('Sending transfer');
+  /** Defaults to the localized "Recipient". */
+  readonly recipientLabel = input<string>();
+  /** Defaults to the localized "Amount". */
+  readonly amountLabel = input<string>();
+  /** Defaults to the localized "Confirm transfer". */
+  readonly confirmLabel = input<string>();
+  /** Defaults to the localized "Transfer complete". */
+  readonly successLabel = input<string>();
+  /** Defaults to the localized "Sending transfer". */
+  readonly loadingLabel = input<string>();
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly text = computed(() => {
+    const messages = pickLocaleMessages(
+      MOBILE_MESSAGES,
+      this.locale() || this.globalLocale.locale(),
+    );
+    return {
+      heading: this.heading() ?? messages.transferHeading,
+      recipient: this.recipientLabel() ?? messages.recipient,
+      amount: this.amountLabel() ?? messages.amount,
+      confirm: this.confirmLabel() ?? messages.confirmTransfer,
+      success: this.successLabel() ?? messages.transferComplete,
+      loading: this.loadingLabel() ?? messages.sendingTransfer,
+    };
+  });
   readonly submitted = output<HyTransferRequest>();
   protected readonly confirmed = model(false);
   private readonly confirmation = viewChild(HySlideConfirm);
@@ -126,15 +225,32 @@ export class HyTransferBlock {
 })
 export class HyOrderTrackerBlock {
   readonly open = model(false);
-  readonly heading = input('Track order');
+  /** Defaults to the localized "Track order". */
+  readonly heading = input<string>();
   readonly detail = input('');
   readonly steps = input.required<readonly HyProgressStep[]>();
   readonly options = input<HyBottomSheetConfig>({ breakpoints: [0.5, 1], initialBreakpoint: 0.5 });
   readonly loading = input(false);
   readonly error = input('');
-  readonly loadingLabel = input('Updating order');
-  readonly retryLabel = input('Retry');
+  /** Defaults to the localized "Updating order". */
+  readonly loadingLabel = input<string>();
+  /** Defaults to the localized "Retry". */
+  readonly retryLabel = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
   readonly action = input<HyAction>();
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly text = computed(() => {
+    const messages = pickLocaleMessages(
+      MOBILE_MESSAGES,
+      this.locale() || this.globalLocale.locale(),
+    );
+    return {
+      heading: this.heading() ?? messages.orderHeading,
+      loading: this.loadingLabel() ?? messages.updatingOrder,
+      retry: this.retryLabel() ?? messages.retry,
+    };
+  });
   readonly selected = output<HyAction>();
   readonly retry = output<void>();
 }

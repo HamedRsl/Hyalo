@@ -1,18 +1,18 @@
-<section [attr.aria-label]="heading()" [attr.aria-busy]="loading()">
-  <h2>{{ heading() }}</h2>
+<section [attr.aria-label]="text().heading" [attr.aria-busy]="loading()">
+  <h2>{{ text().heading }}</h2>
   @if (loading()) {
-    <p role="status">{{ loadingLabel() }}</p>
+    <p role="status">{{ text().loading }}</p>
   }
   @if (error()) {
     <p role="alert">{{ error() }}</p>
     <button hyButton type="button" variant="ghost" [disabled]="loading()" (click)="retry.emit()">
-      {{ retryLabel() }}
+      {{ text().retry }}
     </button>
   }
   @if (accounts().length) {
     <hy-card-stack
       #stack
-      [label]="accountsLabel()"
+      [label]="text().accounts"
       [items]="cards()"
       [itemKey]="key"
       [(activeIndex)]="activeIndex"
@@ -31,7 +31,7 @@
       >
     </hy-card-stack>
   } @else if (!loading()) {
-    <p>{{ emptyLabel() }}</p>
+    <p>{{ text().empty }}</p>
   }
   <div class="quick-actions">
     @for (action of actions(); track action.id) {

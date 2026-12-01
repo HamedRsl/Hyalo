@@ -17,6 +17,15 @@ describe('segmented measurements', () => {
     expect(values[1]?.value).toBe(70);
     await expectNoAxeViolations(f.nativeElement);
   });
+  it.each(['', 'not a locale!'])('formats with English for the locale %j', async (locale) => {
+    const f = TestBed.createComponent(HyMeterGroup);
+    f.componentRef.setInput('label', 'Storage');
+    f.componentRef.setInput('values', [{ id: 'a', label: 'Apps', value: 1500 }]);
+    f.componentRef.setInput('max', 2000);
+    f.componentRef.setInput('locale', locale);
+    await f.whenStable();
+    expect(f.nativeElement.textContent).toContain('Apps: 1,500');
+  });
   it('describes each stage in words as well as color', async () => {
     const f = TestBed.createComponent(HySegmentedProgress);
     f.componentRef.setInput('label', 'Delivery');
