@@ -278,7 +278,9 @@ describe('block localization', () => {
         button.getAttribute('aria-label'),
       ),
     ).toEqual(['کاهش مقدار', 'افزایش مقدار']);
+    expect(booking.querySelector<HTMLInputElement>('hy-number-input input')?.value).toBe('۱');
     const english = await render(HyBookingBlock);
+    expect(english.querySelector<HTMLInputElement>('hy-number-input input')?.value).toBe('1');
     expect(
       [...english.querySelectorAll('hy-number-input button')].map((button) =>
         button.getAttribute('aria-label'),

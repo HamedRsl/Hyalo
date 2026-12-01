@@ -131,4 +131,25 @@ describe('Kanban move announcement', () => {
   await f.whenStable();
   expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A → Done');
  });
+
+ it('keeps the built-in text for labels that are undefined', async () => {
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('error', 'Failed');
+  f.componentRef.setInput('labels', { drag: undefined, retry: undefined });
+  await f.whenStable();
+  const root = f.nativeElement as HTMLElement;
+  expect(root.querySelector('[cdkDragHandle]')?.getAttribute('aria-label')).toBe('Drag A');
+  expect(root.querySelector('[role="alert"] button')?.textContent).toBe('Retry');
+ });
+
+ it('uses the digits of the chosen locale in the move announcement', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa-u-nu-latn' })] });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  await f.whenStable();
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A به Done رفت، جایگاه 1');
+ });
 });

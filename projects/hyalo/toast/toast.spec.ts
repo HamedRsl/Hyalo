@@ -31,6 +31,16 @@ describe('HyToaster', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
   });
 
+  it('keeps the built-in names for labels that are undefined', () => {
+    TestBed.inject(HyToaster)
+      .channel('partial', { labels: { region: undefined, dismiss: undefined } })
+      .show({ message: 'Saved' });
+    TestBed.tick();
+    const region = [...document.querySelectorAll('[role="region"]')].at(-1)!;
+    expect(region.getAttribute('aria-label')).toBe('Notifications');
+    expect(region.querySelector('.hy-toast__close')!.getAttribute('aria-label')).toBe('Dismiss');
+  });
+
   it('renames a stack that is already shown when the locale changes', () => {
     const toaster = TestBed.inject(HyToaster);
     toaster.show({ message: 'Saved' });

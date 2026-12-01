@@ -17,6 +17,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  definedLabels,
   HyLocale,
   pickLocaleMessages,
   ɵinjectIsBrowser as injectIsBrowser,
@@ -129,7 +130,7 @@ export class HyToaster {
   /** @internal Text of the stack, from the channel config and the Hyalo locale. */
   readonly text = computed(() => ({
     ...pickLocaleMessages(TOAST_MESSAGES, this.config.locale || this.globalLocale.locale()),
-    ...this.config.labels,
+    ...definedLabels(this.config.labels ?? {}),
   }));
   private readonly placement = signal<HyToastPlacement>(this.config);
   private stopResponsive?: () => void;

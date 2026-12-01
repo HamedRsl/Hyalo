@@ -140,6 +140,17 @@ describe('HyCommand localization', () => {
     expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('جست‌وجوی فرمان');
   });
 
+  it('keeps the built-in text for labels that are undefined', async () => {
+    const pane = await open({ items, labels: { results: undefined, search: undefined } });
+    expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Command search');
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('1 results');
+  });
+
+  it('uses the digits of the chosen locale in the status', async () => {
+    const pane = await open({ items, locale: 'fa-u-nu-latn' });
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('1 نتیجه');
+  });
+
   it('lets labels name one part while label names the rest', async () => {
     const pane = await open({ items, label: 'Workspace', labels: { search: 'Find a command' } });
     expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Find a command');

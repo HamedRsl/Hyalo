@@ -13,7 +13,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { HyLocale, injectId, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/core';
+import {
+  definedLabels,
+  HyLocale,
+  injectId,
+  normalizeSearch,
+  pickLocaleMessages,
+  resolveLocale,
+} from '@hyalo/angular/core';
 export interface HyCommandItem<T = unknown> {
   readonly id: string;
   readonly label: string;
@@ -47,8 +54,9 @@ interface CommandMessages extends HyCommandLabels {
   readonly loadingLabel: string;
   readonly errorLabel: string;
 }
+/** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
 const COMMAND_MESSAGES = {
-  en: {
+  en: (): CommandMessages => ({
     palette: 'Command palette',
     search: 'Command search',
     list: 'Commands',
@@ -60,25 +68,26 @@ const COMMAND_MESSAGES = {
     backLabel: 'Back',
     loadingLabel: 'Loading commands',
     errorLabel: 'Could not load commands',
-  },
-  fa: {
+  }),
+  fa: (digits: Intl.NumberFormat): CommandMessages => ({
     palette: 'فهرست فرمان‌ها',
     search: 'جست‌وجوی فرمان',
     list: 'فرمان‌ها',
     close: 'بستن فهرست فرمان‌ها',
-    results: (count) => `${count.toLocaleString('fa')} نتیجه`,
-    truncated: (shown) => `نمایش ${shown.toLocaleString('fa')} مورد اول`,
+    results: (count) => `${digits.format(count)} نتیجه`,
+    truncated: (shown) => `نمایش ${digits.format(shown)} مورد اول`,
     placeholder: 'جست‌وجوی صفحه‌ها و کارها',
     emptyLabel: 'فرمانی پیدا نشد',
     backLabel: 'بازگشت',
     loadingLabel: 'در حال بارگیری فرمان‌ها',
     errorLabel: 'فرمان‌ها بارگیری نشدند',
-  },
-} satisfies Record<string, CommandMessages>;
+  }),
+} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => CommandMessages>;
 /** Merges the localized text with the config. A `label` names the dialog, search box and list unless `labels` names one of them. */
 function commandText(config: HyCommandConfig, globalLocale: string): CommandMessages {
-  const localized = pickLocaleMessages(COMMAND_MESSAGES, config.locale || globalLocale),
-    labels = config.labels ?? {};
+  const locale = resolveLocale(config.locale || globalLocale),
+    localized = pickLocaleMessages(COMMAND_MESSAGES, locale)(new Intl.NumberFormat(locale)),
+    labels = definedLabels(config.labels ?? {});
   const messages = { ...localized, ...labels };
   return {
     ...messages,

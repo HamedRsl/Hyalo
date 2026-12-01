@@ -13,6 +13,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
 import {
+  definedLabels,
   HyLocale,
   parseLocaleNumber,
   pickLocaleMessages,
@@ -61,7 +62,10 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   private readonly messages = computed(() =>
     pickLocaleMessages(NUMBER_INPUT_MESSAGES, this.locale() || this.globalLocale.locale()),
   );
-  protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
+  protected readonly text = computed(() => ({
+    ...this.messages(),
+    ...definedLabels(this.labels()),
+  }));
   readonly currency = input<string>();
   readonly min = input<number>();
   readonly max = input<number>();

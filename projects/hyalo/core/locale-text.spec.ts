@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HyLocale } from './appearance';
 import { provideHyalo } from './lib/core/config';
-import { pickLocaleMessages, resolveLocale } from './locale-text';
+import { definedLabels, pickLocaleMessages, resolveLocale } from './locale-text';
 
 describe('locale text', () => {
   const messages = { en: 'Search', fa: 'جست‌وجو' };
@@ -48,5 +48,11 @@ describe('HyLocale starting value', () => {
   ])('starts %j from provideHyalo as %s', (value, expected) => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ locale: value })] });
     expect(TestBed.inject(HyLocale).locale()).toBe(expected);
+  });
+});
+
+describe('definedLabels', () => {
+  it('drops undefined values and keeps empty text', () => {
+    expect(definedLabels({ a: 'A', b: undefined, c: '' })).toEqual({ a: 'A', c: '' });
   });
 });

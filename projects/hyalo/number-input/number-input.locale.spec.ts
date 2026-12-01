@@ -75,4 +75,9 @@ describe('number input localization', () => {
     ).toEqual(['کاهش مقدار', 'افزایش مقدار']);
     expect(root.querySelector('input')!.value).toBe('1,234.5');
   });
+
+  it('keeps the built-in name for a label that is undefined', async () => {
+    const { buttons } = await render({ labels: { decrease: undefined } });
+    expect(buttons).toEqual(['Decrease value', 'Increase value']);
+  });
 });
