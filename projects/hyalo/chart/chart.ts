@@ -1,4 +1,4 @@
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, isRtl } from '@hyalo/angular/core';
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
@@ -213,7 +213,7 @@ export class HyChart {
       const colors = [...palette.children].map((element) => view.getComputedStyle(element).color);
       const ink = view.getComputedStyle(palette).color,
         border = view.getComputedStyle(palette).borderBlockStartColor;
-      const rtl = view.getComputedStyle(this.host.nativeElement).direction === 'rtl';
+      const rtl = isRtl(this.host.nativeElement);
       const datasets = data.series.map((series, index) => ({
         label: series.label,
         data:

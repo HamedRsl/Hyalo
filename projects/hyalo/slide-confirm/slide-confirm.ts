@@ -17,6 +17,7 @@ import { HyValueControl } from '@hyalo/angular/field';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
+import { isRtl } from '@hyalo/angular/core';
 @Component({
   selector: 'hy-slide-confirm',
   imports: [HyIcon],
@@ -55,7 +56,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
         limits: () => [0, this.width],
         canStart: (event) => {
           this.measure();
-          this.sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+          this.sign = isRtl(track) ? -1 : 1;
           return this.width > 0 && handle.contains(event.target as Node);
         },
         paint: (value) => {
@@ -93,7 +94,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
       0,
       this.track().nativeElement.clientWidth - this.handle().nativeElement.offsetWidth - 12,
     );
-    this.sign = getComputedStyle(this.track().nativeElement).direction === 'rtl' ? -1 : 1;
+    this.sign = isRtl(this.track().nativeElement) ? -1 : 1;
   }
   confirm(): void {
     if (this.blocked() || this.loading() || this.value()) return;
@@ -102,7 +103,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
       0,
       this.track().nativeElement.clientWidth - this.handle().nativeElement.offsetWidth,
     );
-    this.sign = getComputedStyle(this.track().nativeElement).direction === 'rtl' ? -1 : 1;
+    this.sign = isRtl(this.track().nativeElement) ? -1 : 1;
     this.value.set(true);
     this.touch.emit();
     this.confirmed.emit();
