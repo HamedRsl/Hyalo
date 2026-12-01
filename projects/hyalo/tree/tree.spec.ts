@@ -1,5 +1,6 @@
 
 import {TestBed} from '@angular/core/testing';
+import {provideHyalo} from '@hyalo/angular/core';
 import {HyTree} from './tree';
 describe('HyTree',()=>{
  it.each([
@@ -30,4 +31,49 @@ describe('HyTree',()=>{
  });
  it('selects checkable rather than selectable nodes in checkbox select-all',async()=>{const f=TestBed.createComponent(HyTree);f.componentRef.setInput('nodes',[{key:'a',label:'A',selectable:false},{key:'b',label:'B',checkable:false}]);f.componentRef.setInput('selectionMode','checkbox');await f.whenStable();f.componentInstance.selectAll();expect(f.componentInstance.checkedKeys()).toEqual(['a']);});
  it('ignores lazy children after collapse or destruction',async()=>{const f=TestBed.createComponent(HyTree);let complete:(nodes:readonly {key:string;label:string}[])=>void=()=>undefined;let aborted=false;f.componentRef.setInput('nodes',[{key:'root',label:'Root',leaf:false}]);f.componentRef.setInput('loadChildren',(_node:unknown,signal:AbortSignal)=>{signal.addEventListener('abort',()=>aborted=true);return new Promise(resolve=>complete=resolve);});await f.whenStable();f.componentInstance.toggle('root',true);f.componentInstance.toggle('root',false);complete([{key:'late',label:'Late'}]);await Promise.resolve();expect(aborted).toBe(true);expect(f.componentInstance.resolved()[0]?.children).toBeUndefined();f.destroy();});
+ it('uses Persian text for the fa locale, including load failures', async () => {
+  const f = TestBed.createComponent(HyTree);
+  f.componentRef.setInput('locale', 'fa');
+  f.componentRef.setInput('nodes', [{ key: 'root', label: 'پوشه', leaf: false }]);
+  f.componentRef.setInput('loadChildren', () => Promise.reject(new Error('offline')));
+  f.componentRef.setInput('labels', { retry: 'دوباره' });
+  await f.whenStable();
+  const element = f.nativeElement as HTMLElement;
+  expect(element.querySelector('ul')!.getAttribute('aria-label')).toBe('درخت');
+  expect(element.querySelector('[aria-label="باز کردن پوشه"]')).not.toBeNull();
+  await f.componentInstance.load('root');
+  await f.whenStable();
+  const error = element.querySelector('.error')!;
+  expect(error.textContent).toContain('پوشه بارگیری نشد');
+  expect(error.querySelector('button')!.textContent).toBe('دوباره');
+ });
+ it('filters without throwing for a blank configured locale', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: '' })] });
+  const f = TestBed.createComponent(HyTree);
+  f.componentRef.setInput('nodes', [{ key: 'a', label: 'Alpha' }]);
+  f.componentRef.setInput('filter', 'zzz');
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).textContent).toContain('No matching items');
+ });
+ it('keeps explicit labels under the fa locale and survives a blank locale input', async () => {
+  const f = TestBed.createComponent(HyTree);
+  f.componentRef.setInput('locale', '');
+  f.componentRef.setInput('nodes', [{ key: 'a', label: 'Alpha', children: [{ key: 'b', label: 'Beta' }] }]);
+  f.componentRef.setInput('expandedKeys', ['a']);
+  f.componentRef.setInput('filter', 'alp');
+  await f.whenStable();
+  const element = f.nativeElement as HTMLElement;
+  expect(element.querySelector('[aria-label="Collapse Alpha"]')).not.toBeNull();
+  f.componentRef.setInput('locale', 'fa');
+  f.componentRef.setInput('label', 'پرونده‌ها');
+  f.componentRef.setInput('emptyLabel', 'چیزی نیست');
+  f.componentRef.setInput('filter', 'zzz');
+  f.componentRef.setInput('loading', true);
+  await f.whenStable();
+  expect(element.querySelector('ul')!.getAttribute('aria-label')).toBe('پرونده‌ها');
+  expect(element.querySelector('[role="status"]')!.textContent).toBe('در حال بارگیری درخت');
+  f.componentRef.setInput('loading', false);
+  await f.whenStable();
+  expect(element.querySelector('[role="status"]')!.textContent).toBe('چیزی نیست');
+ });
 });
