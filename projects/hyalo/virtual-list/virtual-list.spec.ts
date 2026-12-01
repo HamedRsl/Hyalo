@@ -63,6 +63,8 @@ class DirectionHost {
 }
 
 /** Focuses item `from` inside a `dir` wrapper, presses `key`, and returns the focused item index. */
+/** Whether the last key pressed by itemAfterArrow was handled (default prevented). */
+let lastKeyPrevented = false;
 async function itemAfterArrow(
   dir: 'ltr' | 'rtl',
   orientation: 'vertical' | 'horizontal' | 'grid',
@@ -75,7 +77,9 @@ async function itemAfterArrow(
   await f.whenStable();
   const list = f.nativeElement.querySelector('hy-virtual-list') as HTMLElement;
   (list.querySelector(`[data-hy-virtual-index="${from}"]`) as HTMLElement).focus();
-  list.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  list.dispatchEvent(event);
+  lastKeyPrevented = event.defaultPrevented;
   await f.whenStable();
   const index = Number((document.activeElement as HTMLElement).dataset['hyVirtualIndex']);
   f.destroy();
@@ -232,6 +236,10 @@ describe('HyVirtualList', () => {
   );
   it('ignores left and right arrows in a vertical list in either direction', async () => {
     expect(await itemAfterArrow('ltr', 'vertical', 6, 'ArrowRight')).toBe(6);
+    expect(lastKeyPrevented).toBe(false);
     expect(await itemAfterArrow('rtl', 'vertical', 6, 'ArrowLeft')).toBe(6);
+    expect(lastKeyPrevented).toBe(false);
+    expect(await itemAfterArrow('rtl', 'grid', 6, 'ArrowLeft')).toBe(7);
+    expect(lastKeyPrevented).toBe(true);
   });
 });

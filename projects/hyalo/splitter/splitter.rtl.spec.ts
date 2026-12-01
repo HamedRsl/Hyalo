@@ -19,6 +19,8 @@ class DirectionHost {
 }
 
 /** Presses `key` on the gutter inside a `dir` wrapper and returns the pane sizes afterwards. */
+/** Whether the last key pressed by sizesAfterKey was handled (default prevented). */
+let lastKeyPrevented = false;
 async function sizesAfterKey(
   dir: 'ltr' | 'rtl',
   orientation: 'horizontal' | 'vertical',
@@ -31,7 +33,9 @@ async function sizesAfterKey(
   const splitter = f.debugElement.query(By.directive(HySplitter))
     .componentInstance as HySplitter<unknown>;
   const gutter = f.nativeElement.querySelector('[role=separator]') as HTMLElement;
-  gutter.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  gutter.dispatchEvent(event);
+  lastKeyPrevented = event.defaultPrevented;
   const sizes = splitter.effectiveSizes();
   f.destroy();
   return sizes;
@@ -48,8 +52,13 @@ describe('HySplitter arrow keys by reading direction', () => {
   it('ignores left and right on a vertical gutter in either direction', async () => {
     for (const dir of ['ltr', 'rtl'] as const) {
       expect(await sizesAfterKey(dir, 'vertical', 'ArrowRight')).toEqual([50, 50]);
+      expect(lastKeyPrevented).toBe(false);
       expect(await sizesAfterKey(dir, 'vertical', 'ArrowLeft')).toEqual([50, 50]);
+      expect(lastKeyPrevented).toBe(false);
       expect(await sizesAfterKey(dir, 'vertical', 'ArrowDown')).toEqual([52, 48]);
+      expect(lastKeyPrevented).toBe(true);
+      await sizesAfterKey(dir, 'horizontal', 'ArrowLeft');
+      expect(lastKeyPrevented).toBe(true);
     }
   });
 });
