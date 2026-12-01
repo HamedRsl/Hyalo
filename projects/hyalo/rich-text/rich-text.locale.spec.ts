@@ -1,7 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Editor } from '@tiptap/core';
-import { provideHyalo } from '@hyalo/angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HyRichText, HY_RICH_TEXT_LOADER } from './rich-text';
 import type { createEditor } from './engine';
 
@@ -128,5 +128,59 @@ describe('rich text localization', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toBe(
       'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
     );
+  });
+
+  describe('with the real editor', () => {
+    const start = async () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: HY_RICH_TEXT_LOADER, useValue: () => import('./engine') }],
+      });
+      const fixture = TestBed.createComponent(HyRichText);
+      const created: Editor[] = [];
+      fixture.componentInstance.initialized.subscribe((editor) => created.push(editor));
+      fixture.componentRef.setInput('label', 'Notes');
+      await settle(fixture.whenStable.bind(fixture), () => created.length > 0);
+      return { fixture, created, root: fixture.nativeElement as HTMLElement };
+    };
+    const settle = async (stable: () => Promise<unknown>, done: () => boolean = () => true) => {
+      for (let i = 0; i < 20 && !done(); i++) {
+        await stable();
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+      await stable();
+    };
+
+    it('keeps the editor, selection and undo history when the locale changes', async () => {
+      const { fixture, created } = await start();
+      const editor = created[0]!;
+      editor.commands.insertContent('Hello');
+      editor.commands.setTextSelection(3);
+      TestBed.inject(HyLocale).setLocale('fa');
+      await settle(fixture.whenStable.bind(fixture));
+      expect(created).toHaveLength(1);
+      expect(editor.isDestroyed).toBe(false);
+      expect(editor.state.selection.from).toBe(3);
+      editor.commands.undo();
+      expect(editor.getText()).toBe('');
+    });
+
+    it('updates the placeholder of the running editor', async () => {
+      const { fixture, created, root } = await start();
+      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
+        'Write something',
+      );
+      TestBed.inject(HyLocale).setLocale('fa');
+      await settle(fixture.whenStable.bind(fixture));
+      expect(created).toHaveLength(1);
+      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
+        'چیزی بنویسید',
+      );
+      fixture.componentRef.setInput('placeholder', 'Notes here');
+      await settle(fixture.whenStable.bind(fixture));
+      expect(created).toHaveLength(1);
+      expect(root.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(
+        'Notes here',
+      );
+    });
   });
 });

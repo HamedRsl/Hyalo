@@ -251,7 +251,6 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   private readonly settings = computed(() => ({
     starterKit: this.starterKit(),
     extensions: this.extensions(),
-    placeholder: this.effectivePlaceholder(),
     limit: this.characterLimit(),
     images: this.images(),
     options: this.editorOptions(),
@@ -317,11 +316,24 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         }
       });
     });
+    // The placeholder follows the locale without rebuilding the editor, so the selection and undo history survive.
+    afterRenderEffect(() => {
+      const placeholder = this.effectivePlaceholder();
+      untracked(() => this.updatePlaceholder(placeholder));
+    });
     this.destroy.onDestroy(() => {
       this.revision++;
       this.editor?.destroy();
       this.editor = undefined;
     });
+  }
+  /** Changes the placeholder text of the running editor and redraws it without adding an undo step. An editor from a custom loader without this storage keeps its first placeholder. */
+  private updatePlaceholder(text: string): void {
+    const storage = (this.editor?.storage as { hyPlaceholderText?: { text: string } } | undefined)
+      ?.hyPlaceholderText;
+    if (!this.editor || !storage || storage.text === text) return;
+    storage.text = text;
+    this.editor.view.dispatch(this.editor.state.tr.setMeta('addToHistory', false));
   }
   private async initialize(settings: ReturnType<HyRichText['settings']>): Promise<void> {
     const revision = ++this.revision;
@@ -339,7 +351,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         editor = engine.createEditor(this.mount().nativeElement, {
           starterKit: settings.starterKit,
           extensions,
-          placeholder: settings.placeholder,
+          placeholder: untracked(this.effectivePlaceholder),
           limit: settings.limit,
           images: settings.images,
           editor: {
