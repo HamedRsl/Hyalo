@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
+import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import type { Editor, EditorOptions, Extensions, JSONContent } from '@tiptap/core';
 import type { StarterKitOptions } from '@tiptap/starter-kit';
 export type HyRichTextCommand =
@@ -53,6 +54,89 @@ export const HY_RICH_TEXT_ACTIONS: readonly HyRichTextAction[] = [
   { command: 'undo', label: 'Undo' },
   { command: 'redo', label: 'Redo' },
 ];
+/** Built-in text of the rich text editor. Pass any subset to `labels` to replace it. */
+export interface HyRichTextLabels {
+  /** Accessible name of the editor when it has no label. */
+  readonly name: string;
+  /** Accessible name of the toolbar. */
+  readonly toolbar: string;
+  readonly link: string;
+  readonly image: string;
+  readonly linkUrl: string;
+  readonly imageUrl: string;
+  readonly apply: string;
+  readonly cancel: string;
+  readonly invalidUrl: string;
+  readonly loading: string;
+  readonly loadFailed: string;
+  readonly retry: string;
+  readonly characters: (count: number, limit: number | null) => string;
+}
+interface RichTextMessages extends HyRichTextLabels {
+  readonly placeholder: string;
+  /** Names of the default toolbar buttons. */
+  readonly commands: Readonly<Partial<Record<HyRichTextCommand, string>>>;
+}
+const RICH_TEXT_MESSAGES = {
+  en: (): RichTextMessages => ({
+    placeholder: 'Write something',
+    name: 'Rich text',
+    toolbar: 'Text formatting',
+    link: 'Link',
+    image: 'Image',
+    linkUrl: 'Link URL',
+    imageUrl: 'Image URL',
+    apply: 'Apply',
+    cancel: 'Cancel',
+    invalidUrl: 'Enter an absolute HTTP or HTTPS URL. Links also accept mailto and tel.',
+    loading: 'Loading editor',
+    loadFailed: 'Editor could not load.',
+    retry: 'Retry',
+    characters: (count, limit) => `${count} characters${limit !== null ? ' / ' + limit : ''}`,
+    commands: {
+      bold: 'Bold',
+      italic: 'Italic',
+      underline: 'Underline',
+      strike: 'Strike through',
+      bulletList: 'Bullet list',
+      orderedList: 'Numbered list',
+      blockquote: 'Quote',
+      undo: 'Undo',
+      redo: 'Redo',
+      heading2: 'Heading',
+    },
+  }),
+  fa: (digits: Intl.NumberFormat): RichTextMessages => ({
+    placeholder: 'چیزی بنویسید',
+    name: 'ویرایشگر متن',
+    toolbar: 'قالب‌بندی متن',
+    link: 'پیوند',
+    image: 'تصویر',
+    linkUrl: 'نشانی پیوند',
+    imageUrl: 'نشانی تصویر',
+    apply: 'اعمال',
+    cancel: 'لغو',
+    invalidUrl:
+      'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
+    loading: 'در حال بارگیری ویرایشگر',
+    loadFailed: 'ویرایشگر بارگیری نشد.',
+    retry: 'تلاش دوباره',
+    characters: (count, limit) =>
+      `${digits.format(count)} نویسه${limit !== null ? ' / ' + digits.format(limit) : ''}`,
+    commands: {
+      bold: 'پررنگ',
+      italic: 'کج',
+      underline: 'زیرخط',
+      strike: 'خط‌خورده',
+      bulletList: 'فهرست نقطه‌ای',
+      orderedList: 'فهرست شماره‌دار',
+      blockquote: 'نقل قول',
+      undo: 'برگرداندن',
+      redo: 'انجام دوباره',
+      heading2: 'عنوان',
+    },
+  }),
+} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => RichTextMessages>;
 export function getHyRichTextText(value: JSONContent | null): string {
   const visit = (node: JSONContent, depth: number): string =>
     depth > 100
@@ -100,10 +184,12 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
     clear: 'text-clear', undo: 'undo', redo: 'redo',
   };
   readonly value = model<JSONContent | null>(null);
-  readonly placeholder = input('Write something');
+  /** Defaults to the localized "Write something". */
+  readonly placeholder = input<string>();
   readonly minHeight = input('12rem');
   readonly maxHeight = input('32rem');
-  readonly toolbar = input<readonly HyRichTextAction[]>(HY_RICH_TEXT_ACTIONS);
+  /** Defaults to `HY_RICH_TEXT_ACTIONS` with localized button names. */
+  readonly toolbar = input<readonly HyRichTextAction[]>();
   readonly showToolbar = input(true);
   readonly showCount = input(true);
   readonly characterLimit = input<number | null>(null);
@@ -112,6 +198,10 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   readonly starterKit = input<Partial<StarterKitOptions>>({});
   readonly extensions = input<Extensions | (() => Promise<Extensions>)>([]);
   readonly editorOptions = input<Partial<EditorOptions>>({});
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  /** Replaces any of the built-in text. */
+  readonly labels = input<Partial<HyRichTextLabels>>({});
   readonly initialized = output<Editor>();
   readonly updated = output<{
     readonly json: JSONContent | null;
@@ -123,9 +213,36 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   readonly blurred = output<void>();
   readonly failed = output<unknown>();
   private readonly load = inject(HY_RICH_TEXT_LOADER);
+  private readonly globalLocale = inject(HyLocale);
+  /** Blank or invalid locales fall back to English. */
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  /** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
+  private readonly messages = computed<RichTextMessages>(() => {
+    const locale = this.effectiveLocale();
+    return pickLocaleMessages(RICH_TEXT_MESSAGES, locale)(new Intl.NumberFormat(locale));
+  });
+  /** A plain string, so a new `labels` object with the same name does not reconfigure the running editor. */
+  private readonly accessibleName = computed(() => this.label() || this.text().name);
+  /** Persian text is isolated in the counter, so its digits keep their order inside a left-to-right page. */
+  protected readonly isolateCount = computed(
+    () => new Intl.Locale(this.effectiveLocale()).language === 'fa',
+  );
+  protected readonly text = computed(() => ({
+    ...this.messages(),
+    ...definedLabels(this.labels()),
+  }));
+  private readonly effectivePlaceholder = computed(
+    () => this.placeholder() ?? this.messages().placeholder,
+  );
   private readonly destroy = inject(DestroyRef);
   private readonly mount = viewChild.required<ElementRef<HTMLElement>>('mount');
   private editor: Editor | undefined;
+  /** The placeholder the running editor shows. */
+  private shownPlaceholder = '';
+  /** The `placeholder` input the running editor was created with. */
+  private createdPlaceholderInput: string | undefined;
   private revision = 0;
   private lastValue = '';
   protected readonly ready = signal(false);
@@ -134,12 +251,18 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   protected readonly characters = signal(0);
   protected readonly urlEditor = signal<'link' | 'image' | null>(null);
   protected readonly url = signal('');
-  protected readonly urlError = signal('');
+  protected readonly urlError = signal(false);
   protected readonly fallback = computed(
-    () => getHyRichTextText(this.value()) || this.placeholder(),
+    () => getHyRichTextText(this.value()) || this.effectivePlaceholder(),
+  );
+  private readonly defaultToolbar = computed(() =>
+    HY_RICH_TEXT_ACTIONS.map((action) => ({
+      ...action,
+      label: this.messages().commands[action.command] ?? action.label,
+    })),
   );
   protected readonly actions = computed(() =>
-    this.toolbar().map((action) => ({
+    (this.toolbar() ?? this.defaultToolbar()).map((action) => ({
       ...action,
       active: this.active(action.command),
       available: this.available(action.command),
@@ -148,7 +271,6 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   private readonly settings = computed(() => ({
     starterKit: this.starterKit(),
     extensions: this.extensions(),
-    placeholder: this.placeholder(),
     limit: this.characterLimit(),
     images: this.images(),
     options: this.editorOptions(),
@@ -168,7 +290,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
       this.status();
       const value = this.value(),
         blocked = this.blocked(),
-        label = this.label(),
+        label = this.accessibleName(),
         name = this.name(),
         invalid = this.showsError(),
         describedBy = this.describedBy(),
@@ -189,7 +311,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
               'aria-multiline': 'true',
               ...(this.field
                 ? { 'aria-labelledby': this.field.labelId }
-                : { 'aria-label': label || 'Rich text' }),
+                : { 'aria-label': label }),
               'aria-readonly': String(this.readonly()),
               'aria-disabled': String(this.disabled()),
               'aria-required': String(required),
@@ -214,11 +336,32 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         }
       });
     });
+    // The placeholder follows the locale without rebuilding the editor, so the selection and undo history survive.
+    afterRenderEffect(() => {
+      const placeholder = this.effectivePlaceholder();
+      untracked(() => this.updatePlaceholder(placeholder));
+    });
     this.destroy.onDestroy(() => {
       this.revision++;
       this.editor?.destroy();
       this.editor = undefined;
     });
+  }
+  /** Changes the placeholder of the running editor without rebuilding it, so the selection and undo history survive. The redraw adds no undo step. An editor from a custom loader without this storage is rebuilt instead, as before. */
+  private updatePlaceholder(text: string): void {
+    if (!this.editor || text === this.shownPlaceholder) return;
+    const storage = (this.editor.storage as { hyPlaceholderText?: { text: string } } | undefined)
+      ?.hyPlaceholderText;
+    if (!storage) {
+      // A custom engine cannot change it in place. As before, only a new placeholder input rebuilds it; a locale change does not.
+      if (untracked(this.placeholder) !== this.createdPlaceholderInput)
+        void this.initialize(this.settings());
+      return;
+    }
+    storage.text = this.shownPlaceholder = text;
+    this.editor.view.dispatch(
+      this.editor.state.tr.setMeta('addToHistory', false).setMeta('hyPlaceholder', text),
+    );
   }
   private async initialize(settings: ReturnType<HyRichText['settings']>): Promise<void> {
     const revision = ++this.revision;
@@ -232,11 +375,12 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         typeof settings.extensions === 'function' ? settings.extensions() : settings.extensions,
       ]);
       if (this.destroy.destroyed || revision !== this.revision) return;
+      this.createdPlaceholderInput = untracked(this.placeholder);
       const options = settings.options,
         editor = engine.createEditor(this.mount().nativeElement, {
           starterKit: settings.starterKit,
           extensions,
-          placeholder: settings.placeholder,
+          placeholder: (this.shownPlaceholder = untracked(this.effectivePlaceholder)),
           limit: settings.limit,
           images: settings.images,
           editor: {
@@ -255,7 +399,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
                 'aria-multiline': 'true',
                 ...(this.field
                   ? { 'aria-labelledby': this.field.labelId }
-                  : { 'aria-label': this.label() || 'Rich text' }),
+                  : { 'aria-label': this.accessibleName() }),
                 'aria-readonly': String(this.readonly()),
                 'aria-disabled': String(this.disabled()),
                 'aria-required': String(this.required()),
@@ -425,7 +569,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   }
   reset(): void {
     this.urlEditor.set(null);
-    this.urlError.set('');
+    this.urlError.set(false);
     if (this.editor) {
       this.editor.commands.setContent(
         this.value() ?? { type: 'doc', content: [{ type: 'paragraph' }] },
@@ -441,14 +585,13 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   protected editUrl(kind: 'link' | 'image'): void {
     this.urlEditor.set(kind);
     this.url.set(kind === 'link' ? String(this.editor?.getAttributes('link')['href'] ?? '') : '');
-    this.urlError.set('');
+    this.urlError.set(false);
   }
   protected applyUrl(): void {
     const applied =
       this.urlEditor() === 'link' ? this.setLink(this.url()) : this.insertImage(this.url());
     if (applied) this.urlEditor.set(null);
-    else
-      this.urlError.set('Enter an absolute HTTP or HTTPS URL. Links also accept mailto and tel.');
+    else this.urlError.set(true);
   }
   protected updateUrl(event: Event): void {
     this.url.set((event.target as HTMLInputElement).value);

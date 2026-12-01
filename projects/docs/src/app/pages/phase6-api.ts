@@ -828,7 +828,11 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: 'null',
       description: 'Two-way model; also exposes dateChange.',
     },
-    { name: 'HyScheduler.locale', type: 'string', description: 'Input.' },
+    {
+      name: 'HyScheduler.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
     {
       name: 'HyScheduler.timeZone',
       type: "'local'",
@@ -848,35 +852,35 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyScheduler.showToolbar', type: 'true', default: 'true', description: 'Input.' },
     {
       name: 'HyScheduler.viewLabel',
-      type: "'View'",
-      default: "'View'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "View".',
     },
     {
       name: 'HyScheduler.views',
       type: 'readonly HySchedulerViewOption[]',
-      default:
-        "[\n    { value: 'dayGridMonth', label: 'Month' },\n    { value: 'timeGridWeek', label: 'Week' },\n    { value: 'timeGridDay', label: 'Day' },\n    { value: 'listWeek', label: 'Agenda' },\n  ]",
-      description: 'Input.',
+      description: 'Defaults to Month, Week, Day and Agenda, localized.',
     },
     { name: 'HyScheduler.showAgenda', type: 'true', default: 'true', description: 'Input.' },
     {
       name: 'HyScheduler.agendaLabel',
-      type: "'Event summary'",
-      default: "'Event summary'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Event summary".',
     },
     {
       name: 'HyScheduler.emptyLabel',
-      type: "'No events'",
-      default: "'No events'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "No events".',
     },
     {
       name: 'HyScheduler.loadingLabel',
-      type: "'Loading calendar'",
-      default: "'Loading calendar'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Loading calendar".',
+    },
+    {
+      name: 'HyScheduler.labels',
+      type: 'Partial<HySchedulerLabels>',
+      default: '{}',
+      description: 'Replaces any of the built-in text.',
     },
     {
       name: 'HyScheduler.canChange',
@@ -1271,9 +1275,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyRichText.placeholder',
-      type: "'Write something'",
-      default: "'Write something'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Write something".',
     },
     {
       name: 'HyRichText.minHeight',
@@ -1290,8 +1293,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyRichText.toolbar',
       type: 'readonly HyRichTextAction[]',
-      default: 'HY_RICH_TEXT_ACTIONS',
-      description: 'Input.',
+      description: 'Defaults to `HY_RICH_TEXT_ACTIONS` with localized button names.',
     },
     { name: 'HyRichText.showToolbar', type: 'true', default: 'true', description: 'Input.' },
     { name: 'HyRichText.showCount', type: 'true', default: 'true', description: 'Input.' },
@@ -1320,6 +1322,17 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       type: 'Partial<EditorOptions>',
       default: '{}',
       description: 'Input.',
+    },
+    {
+      name: 'HyRichText.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
+    {
+      name: 'HyRichText.labels',
+      type: 'Partial<HyRichTextLabels>',
+      default: '{}',
+      description: 'Replaces any of the built-in text.',
     },
     { name: 'HyRichText.initialized', type: 'Editor', description: 'Typed event.' },
     {

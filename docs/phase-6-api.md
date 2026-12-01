@@ -483,7 +483,7 @@ export interface HyKanbanLabels{
 - `HyScheduler.options`: `CalendarOptions` (default: `{}`) - Input.
 - `HyScheduler.view`: `string` (default: `'dayGridMonth'`) - Two-way model; also exposes viewChange.
 - `HyScheduler.date`: `string | null` (default: `null`) - Two-way model; also exposes dateChange.
-- `HyScheduler.locale`: `string` - Input.
+- `HyScheduler.locale`: `string` - Defaults to the Hyalo locale.
 - `HyScheduler.timeZone`: `'local'` (default: `'local'`) - Input.
 - `HyScheduler.direction`: `'ltr' | 'rtl'` - Input.
 - `HyScheduler.editable`: `false` (default: `false`) - Input.
@@ -491,12 +491,13 @@ export interface HyKanbanLabels{
 - `HyScheduler.disabled`: `false` (default: `false`) - Input.
 - `HyScheduler.height`: `number | string` (default: `'auto'`) - Input.
 - `HyScheduler.showToolbar`: `true` (default: `true`) - Input.
-- `HyScheduler.viewLabel`: `'View'` (default: `'View'`) - Input.
-- `HyScheduler.views`: `readonly HySchedulerViewOption[]` (default: `[     { value: 'dayGridMonth', label: 'Month' },     { value: 'timeGridWeek', label: 'Week' },     { value: 'timeGridDay', label: 'Day' },     { value: 'listWeek', label: 'Agenda' },   ]`) - Input.
+- `HyScheduler.viewLabel`: `string` - Defaults to the localized "View".
+- `HyScheduler.views`: `readonly HySchedulerViewOption[]` - Defaults to Month, Week, Day and Agenda, localized.
 - `HyScheduler.showAgenda`: `true` (default: `true`) - Input.
-- `HyScheduler.agendaLabel`: `'Event summary'` (default: `'Event summary'`) - Input.
-- `HyScheduler.emptyLabel`: `'No events'` (default: `'No events'`) - Input.
-- `HyScheduler.loadingLabel`: `'Loading calendar'` (default: `'Loading calendar'`) - Input.
+- `HyScheduler.agendaLabel`: `string` - Defaults to the localized "Event summary".
+- `HyScheduler.emptyLabel`: `string` - Defaults to the localized "No events".
+- `HyScheduler.loadingLabel`: `string` - Defaults to the localized "Loading calendar".
+- `HyScheduler.labels`: `Partial<HySchedulerLabels>` (default: `{}`) - Replaces any of the built-in text.
 - `HyScheduler.canChange`: `(change: HySchedulerChange) => boolean | Promise<boolean>` (default: `() => true`) - Input.
 - `HyScheduler.initialized`: `CalendarApi` - Typed event.
 - `HyScheduler.rangeChanged`: `DatesSetArg` - Typed event.
@@ -536,6 +537,20 @@ export interface HySchedulerChange {
   readonly previous: EventApi;
   readonly related: readonly EventApi[];
   readonly revert: () => void;
+}
+~~~
+
+~~~ts
+export interface HySchedulerLabels {
+  readonly previous: string;
+  /** Accessible name of the previous button. Defaults to `previous` when only that is replaced. */
+  readonly previousRange: string;
+  readonly today: string;
+  readonly next: string;
+  /** Accessible name of the next button. Defaults to `next` when only that is replaced. */
+  readonly nextRange: string;
+  readonly loadFailed: string;
+  readonly retry: string;
 }
 ~~~
 
@@ -714,10 +729,10 @@ export interface HyContextActionEvent<T> {
 ## rich-text
 
 - `HyRichText.value`: `JSONContent | null` (default: `null`) - Two-way model; also exposes valueChange.
-- `HyRichText.placeholder`: `'Write something'` (default: `'Write something'`) - Input.
+- `HyRichText.placeholder`: `string` - Defaults to the localized "Write something".
 - `HyRichText.minHeight`: `'12rem'` (default: `'12rem'`) - Input.
 - `HyRichText.maxHeight`: `'32rem'` (default: `'32rem'`) - Input.
-- `HyRichText.toolbar`: `readonly HyRichTextAction[]` (default: `HY_RICH_TEXT_ACTIONS`) - Input.
+- `HyRichText.toolbar`: `readonly HyRichTextAction[]` - Defaults to `HY_RICH_TEXT_ACTIONS` with localized button names.
 - `HyRichText.showToolbar`: `true` (default: `true`) - Input.
 - `HyRichText.showCount`: `true` (default: `true`) - Input.
 - `HyRichText.characterLimit`: `number | null` (default: `null`) - Input.
@@ -726,6 +741,8 @@ export interface HyContextActionEvent<T> {
 - `HyRichText.starterKit`: `Partial<StarterKitOptions>` (default: `{}`) - Input.
 - `HyRichText.extensions`: `Extensions | (() => Promise<Extensions>)` (default: `[]`) - Input.
 - `HyRichText.editorOptions`: `Partial<EditorOptions>` (default: `{}`) - Input.
+- `HyRichText.locale`: `string` - Defaults to the Hyalo locale.
+- `HyRichText.labels`: `Partial<HyRichTextLabels>` (default: `{}`) - Replaces any of the built-in text.
 - `HyRichText.initialized`: `Editor` - Typed event.
 - `HyRichText.updated`: `{     readonly json: JSONContent | null;     readonly html: string;     readonly text: string;   }` - Typed event.
 - `HyRichText.selectionChanged`: `{ readonly from: number; readonly to: number }` - Typed event.
@@ -798,6 +815,26 @@ HY_RICH_TEXT_ACTIONS: readonly HyRichTextAction[] = [
   { command: 'undo', label: 'Undo' },
   { command: 'redo', label: 'Redo' },
 ]
+~~~
+
+~~~ts
+export interface HyRichTextLabels {
+  /** Accessible name of the editor when it has no label. */
+  readonly name: string;
+  /** Accessible name of the toolbar. */
+  readonly toolbar: string;
+  readonly link: string;
+  readonly image: string;
+  readonly linkUrl: string;
+  readonly imageUrl: string;
+  readonly apply: string;
+  readonly cancel: string;
+  readonly invalidUrl: string;
+  readonly loading: string;
+  readonly loadFailed: string;
+  readonly retry: string;
+  readonly characters: (count: number, limit: number | null) => string;
+}
 ~~~
 
 ~~~ts
