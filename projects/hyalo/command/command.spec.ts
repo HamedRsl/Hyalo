@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { ApplicationRef } from '@angular/core';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { firstValueFrom } from 'rxjs';
 import { HyCommand } from './command';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -68,5 +70,91 @@ describe('HyCommand', () => {
       .querySelector('input')!
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
     expect(await result).toBeUndefined();
+  });
+});
+
+describe('HyCommand localization', () => {
+  afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove()));
+  const open = async (config: Parameters<HyCommand['open']>[0]) => {
+    TestBed.inject(HyCommand).open(config);
+    await TestBed.inject(ApplicationRef).whenStable();
+    return document.querySelector('hy-command-panel')!;
+  };
+  const items = [
+    { id: 'one', label: 'Reports', value: 1, children: [{ id: 'two', label: 'Sales', value: 2 }] },
+  ];
+
+  it('keeps the English text by default', async () => {
+    const pane = await open({ items });
+    const input = pane.querySelector('input')!;
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+      'Command palette',
+    );
+    expect(input.getAttribute('aria-label')).toBe('Command search');
+    expect(input.placeholder).toBe('Search pages and actions');
+    expect(pane.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Commands');
+    expect(pane.querySelector('[aria-label="Close command palette"]')).not.toBeNull();
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('1 results');
+  });
+
+  it('uses Persian text for the fa locale and keeps text set in the config', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+    const pane = await open({ items, labels: { close: 'بستن' }, placeholder: 'چه می‌خواهید؟' });
+    const input = pane.querySelector('input')!;
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+      'فهرست فرمان‌ها',
+    );
+    expect(input.getAttribute('aria-label')).toBe('جست‌وجوی فرمان');
+    expect(input.placeholder).toBe('چه می‌خواهید؟');
+    expect(pane.querySelector('[aria-label="بستن"]')).not.toBeNull();
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('۱ نتیجه');
+    pane.querySelector<HTMLElement>('[role="option"]')!.click();
+    TestBed.tick();
+    expect(pane.querySelector('.search button')?.textContent?.trim()).toBe('بازگشت');
+    input.value = 'zzz';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    TestBed.tick();
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('فرمانی پیدا نشد');
+  });
+
+  it.each(['', 'not a locale!'])(
+    'names the dialog, search box and list with a custom label, and falls back to English for the locale %j',
+    async (locale) => {
+      TestBed.configureTestingModule({ providers: [provideHyalo({ locale })] });
+      const pane = await open({ items, label: 'Workspace', locale });
+      expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+        'Workspace',
+      );
+      expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Workspace');
+      expect(pane.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Workspace');
+      expect(pane.querySelector('input')?.placeholder).toBe('Search pages and actions');
+    },
+  );
+  it('renames the open dialog and its parts when the locale changes', async () => {
+    const pane = await open({ items });
+    TestBed.inject(HyLocale).setLocale('fa');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+      'فهرست فرمان‌ها',
+    );
+    expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('جست‌وجوی فرمان');
+  });
+
+  it('keeps the built-in text for labels that are undefined', async () => {
+    const pane = await open({ items, labels: { results: undefined, search: undefined } });
+    expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Command search');
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('1 results');
+  });
+
+  it('uses the digits of the chosen locale in the status', async () => {
+    const pane = await open({ items, locale: 'fa-u-nu-latn' });
+    expect(pane.querySelector('.status')?.textContent?.trim()).toBe('1 نتیجه');
+  });
+
+  it('lets labels name one part while label names the rest', async () => {
+    const pane = await open({ items, label: 'Workspace', labels: { search: 'Find a command' } });
+    expect(pane.querySelector('input')?.getAttribute('aria-label')).toBe('Find a command');
+    expect(pane.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Workspace');
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Workspace');
   });
 });

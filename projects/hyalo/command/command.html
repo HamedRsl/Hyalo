@@ -1,7 +1,7 @@
 <div class="search">
   @if (pages().length) {
-    <button type="button" [attr.aria-label]="data.backLabel ?? 'Back'" (click)="back()">
-      {{ data.backLabel ?? 'Back' }}
+    <button type="button" [attr.aria-label]="text().backLabel" (click)="back()">
+      {{ text().backLabel }}
     </button>
   }
   <input
@@ -12,12 +12,12 @@
     spellcheck="false"
     [alwaysExpanded]="true"
     (keydown.escape)="dismiss($event)"
-    [attr.aria-label]="data.label ?? 'Command search'"
-    [placeholder]="data.placeholder ?? 'Search pages and actions'"
+    [attr.aria-label]="text().search"
+    [placeholder]="text().placeholder"
     [value]="query()"
     (input)="search($event)"
   />
-  <button type="button" aria-label="Close command palette" (click)="close()">Esc</button>
+  <button type="button" [attr.aria-label]="text().close" (click)="close()">Esc</button>
 </div>
 <ng-template ngComboboxPopup [combobox]="combobox">
   <ul
@@ -29,7 +29,7 @@
     [activeDescendant]="listbox.activeDescendant()"
     [value]="selected()"
     (valueChange)="pick($event)"
-    [attr.aria-label]="data.label ?? 'Commands'"
+    [attr.aria-label]="text().list"
   >
     @for (item of results(); track item.id) {
       <li ngOption [value]="item" [label]="item.label" [disabled]="!!item.disabled">
@@ -51,15 +51,15 @@
 </ng-template>
 <div class="status" role="status">
   @if (loading()) {
-    {{ data.loadingLabel ?? 'Loading commands' }}
+    {{ text().loadingLabel }}
   } @else if (failed()) {
-    {{ data.errorLabel ?? 'Could not load commands' }}
+    {{ text().errorLabel }}
   } @else if (!results().length) {
-    {{ data.emptyLabel ?? 'No matching commands' }}
+    {{ text().emptyLabel }}
   } @else {
-    {{ matches().length }} results
+    {{ text().results(matches().length) }}
     @if (matches().length > 50) {
-      · showing the first 50
+      · {{ text().truncated(50) }}
     }
   }
 </div>

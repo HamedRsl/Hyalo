@@ -215,7 +215,7 @@ export class HyBookingBlock {
   readonly heading = input<string>();
   readonly value = model<HyBookingValue>({ date: null, time: '', guests: 1, phone: '' });
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
-  /** Formats the date picker and picks the text. Without it, dates stay English and the text follows the Hyalo locale. */
+  /** Formats the date picker and the guests count, and picks the text. Without it, dates and numbers stay English and the text follows the Hyalo locale. */
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HyBookingBlockLabels>>({});

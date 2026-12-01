@@ -736,9 +736,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyKanban.label',
-      type: "'Kanban board'",
-      default: "'Kanban board'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Accessible name of the board. Defaults to the localized "Kanban board".',
     },
     { name: 'HyKanban.disabled', type: 'false', default: 'false', description: 'Input.' },
     { name: 'HyKanban.readonly', type: 'false', default: 'false', description: 'Input.' },
@@ -746,9 +745,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyKanban.error', type: "''", default: "''", description: 'Input.' },
     {
       name: 'HyKanban.emptyLabel',
-      type: "'No cards'",
-      default: "'No cards'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Shown in an empty column. Defaults to the localized "No cards".',
     },
     {
       name: 'HyKanban.filter',
@@ -756,7 +754,14 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: "''",
       description: 'Two-way model; also exposes filterChange.',
     },
-    { name: 'HyKanban.locale', type: 'string', description: 'Input.' },
+    { name: 'HyKanban.locale', type: 'string', description: 'Defaults to the Hyalo locale.' },
+    {
+      name: 'HyKanban.labels',
+      type: 'Partial<HyKanbanLabels>',
+      default: '{}',
+      description:
+        'Replaces the built-in text that has no input of its own. Formatter functions run during rendering and must not throw; only `moved`, which runs after a move is applied, falls back to the built-in text when it throws.',
+    },
     { name: 'HyKanban.dragDelay', type: '150', default: '150', description: 'Input.' },
     {
       name: 'HyKanban.cardTemplate',

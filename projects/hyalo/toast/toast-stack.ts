@@ -42,7 +42,7 @@ interface Swipe {
   host: {
     class: 'hy-toast-stack',
     role: 'region',
-    'aria-label': 'Notifications',
+    '[attr.aria-label]': 'toaster.text().region',
     '[style.inline-size]': 'toaster.stackWidth',
     '(pointerenter)': "toaster.pause('hover')",
     '(pointerleave)': "toaster.resume('hover')",
