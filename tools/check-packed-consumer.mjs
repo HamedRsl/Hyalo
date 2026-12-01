@@ -1,16 +1,18 @@
 // Fresh consumer smoke test. No project node_modules or lockfile is modified.
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const root = resolve('.');
-const scratch = process.env.TMPDIR;
-assert.ok(scratch, 'TMPDIR must point to the Hermes scratch directory');
-const dir = mkdtempSync(join(scratch, 'hyalo-consumer-'));
 const npmCli =
   process.env.npm_execpath ?? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
-assert.ok(existsSync(npmCli), 'Run this check with npm run check:consumer so npm_cli is known');
+assert.ok(
+  existsSync(npmCli),
+  'Run this check with npm run check:consumer so npm_execpath is known',
+);
+const dir = mkdtempSync(join(tmpdir(), 'hyalo-consumer-'));
 const run = (command, args) => {
   const result = spawnSync(process.execPath, command === 'npm' ? [npmCli, ...args] : args, {
     cwd: dir,
