@@ -1,5 +1,6 @@
 
 import {provideHyalo} from '@hyalo/angular/core';
+import {ErrorHandler} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {HyKanban,moveHyKanbanCard} from './kanban';
 const columns=[{id:'todo',label:'Todo',cards:[{id:'a',label:'A'},{id:'b',label:'B'}]},{id:'done',label:'Done',limit:1,cards:[]}];
@@ -62,5 +63,41 @@ describe('Kanban localization', () => {
   const root = f.nativeElement as HTMLElement;
   expect([...root.querySelectorAll('.card-title')].map((title) => title.textContent)).toEqual(['Alpha']);
   expect(root.querySelector('section')?.getAttribute('aria-label')).toBe('Kanban board');
+ });
+});
+
+describe('Kanban move announcement', () => {
+ const board = [{ id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A' }] }, { id: 'done', label: 'Done', cards: [] }];
+
+ it('keeps the move result, board and events in agreement when a custom formatter throws', async () => {
+  const failure = new Error('formatter failed');
+  const handleError = vi.fn();
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' }), { provide: ErrorHandler, useValue: { handleError } }] });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('labels', { moved: () => { throw failure; } });
+  await f.whenStable();
+  const moved = vi.fn();
+  const moveError = vi.fn();
+  f.componentInstance.moved.subscribe(moved);
+  f.componentInstance.moveError.subscribe(moveError);
+
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  await f.whenStable();
+  expect(f.componentInstance.columns()[1]?.cards.map((card) => card.id)).toEqual(['a']);
+  expect(moved).toHaveBeenCalledTimes(1);
+  expect(moveError).not.toHaveBeenCalled();
+  expect(handleError).toHaveBeenCalledWith(failure);
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A به Done رفت، جایگاه ۱');
+ });
+
+ it('announces with a custom formatter that works', async () => {
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('labels', { moved: (card: string, column: string) => `${card} → ${column}` });
+  await f.whenStable();
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A → Done');
  });
 });

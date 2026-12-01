@@ -5,7 +5,7 @@ import { HyIcon } from '@hyalo/angular/icon';
 
 import { NgTemplateOutlet } from '@angular/common';
 import { CdkDrag,CdkDragHandle,CdkDropList,CdkDropListGroup,type CdkDragDrop } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,computed,inject,input,model,output,signal } from '@angular/core';
+import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,ErrorHandler,TemplateRef,computed,inject,input,model,output,signal } from '@angular/core';
 import { HyLocale,injectId,normalizeSearch,pickLocaleMessages,resolveLocale,type HyTone } from '@hyalo/angular/core';
 export interface HyKanbanCard<T=unknown>{readonly id:string;readonly label:string;readonly description?:string;readonly data?:T;readonly lane?:string;readonly disabled?:boolean;readonly tone?:HyTone;}
 export interface HyKanbanColumn<T=unknown>{readonly id:string;readonly label:string;readonly cards:readonly HyKanbanCard<T>[];readonly limit?:number;readonly disabled?:boolean;}
@@ -89,7 +89,7 @@ export class HyKanban<T>{
  readonly cardTemplate=input<TemplateRef<HyKanbanCardContext<T>>>();readonly columnTemplate=input<TemplateRef<{$implicit:HyKanbanColumn<T>}>>();
  readonly canMove=input<(move:HyKanbanMove<T>)=>boolean|Promise<boolean>>(()=>true);
  readonly moveStarted=output<HyKanbanMove<T>>();readonly moved=output<HyKanbanMove<T>>();readonly moveRejected=output<HyKanbanMove<T>>();readonly moveError=output<unknown>();readonly cardActivated=output<HyKanbanCard<T>>();readonly retryRequested=output<void>();
- readonly pending=signal(false);protected readonly announcement=signal('');private dragCancelled=false;private epoch=0;private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly destroy=inject(DestroyRef);private readonly globalLocale=inject(HyLocale);private readonly prefix=injectId('kanban');
+ readonly pending=signal(false);protected readonly announcement=signal('');private dragCancelled=false;private epoch=0;private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly destroy=inject(DestroyRef);private readonly globalLocale=inject(HyLocale);private readonly errorHandler=inject(ErrorHandler);private readonly prefix=injectId('kanban');
  protected readonly blocked=computed(()=>this.disabled()||this.readonly()||this.pending());
  /** Blank or invalid locales fall back to English, so filtering never throws. */
  private readonly effectiveLocale=computed(()=>resolveLocale(this.locale()||this.globalLocale.locale()));
@@ -97,6 +97,11 @@ export class HyKanban<T>{
   const messages=pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale());
   return {...messages,...this.labels(),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel};
  });
+ /** The move is already committed here, so a custom `moved` formatter that throws is reported to the ErrorHandler and the built-in text is announced instead. */
+ private moveAnnouncement(card:string,column:string,position:number):string{
+  try{return this.text().moved(card,column,position);}
+  catch(error){this.errorHandler.handleError(error);return pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position);}
+ }
  protected readonly view=computed(()=>{
   const columns=this.columns(),ids=new Set<string>(),keys=new Set<string>(),lanes=this.lanes().length?this.lanes():[{id:'',label:''}],query=normalizeSearch(this.filter(),this.effectiveLocale());
   for(const column of columns){if(ids.has(column.id)||column.limit!==undefined&&(!Number.isInteger(column.limit)||column.limit<0))throw new Error('Invalid kanban column');ids.add(column.id);for(const card of column.cards){if(keys.has(card.id))throw new Error('Duplicate kanban card id: '+card.id);keys.add(card.id);if(this.lanes().length&&!lanes.some(lane=>lane.id===(card.lane??'')))throw new Error('Unknown kanban lane');}}
@@ -110,7 +115,7 @@ export class HyKanban<T>{
   if(this.lanes().length&&!this.lanes().some(item=>item.id===destinationLane))return false;
   const move={card,from:from.id,to,index:position,lane:destinationLane,source},next=moveHyKanbanCard(columns,id,to,position,destinationLane);if(!next){this.moveRejected.emit(move);return false;}
   const epoch=++this.epoch;this.pending.set(true);this.moveStarted.emit(move);
-  try{const allowed=await this.canMove()(move);if(this.destroy.destroyed||epoch!==this.epoch)return false;if(!allowed||this.columns()!==columns||this.disabled()||this.readonly()){this.moveRejected.emit(move);return false;}this.columns.set(next);this.announcement.set(this.text().moved(card.label,target.label,position+1));this.moved.emit(move);if(source==='keyboard')setTimeout(()=>Array.from(this.element.querySelectorAll<HTMLElement>('[data-card-id]')).find(element=>element.dataset['cardId']===id)?.querySelector<HTMLElement>('.card-title')?.focus());return true;}
+  try{const allowed=await this.canMove()(move);if(this.destroy.destroyed||epoch!==this.epoch)return false;if(!allowed||this.columns()!==columns||this.disabled()||this.readonly()){this.moveRejected.emit(move);return false;}this.columns.set(next);this.announcement.set(this.moveAnnouncement(card.label,target.label,position+1));this.moved.emit(move);if(source==='keyboard')setTimeout(()=>Array.from(this.element.querySelectorAll<HTMLElement>('[data-card-id]')).find(element=>element.dataset['cardId']===id)?.querySelector<HTMLElement>('.card-title')?.focus());return true;}
   catch(error){if(!this.destroy.destroyed&&epoch===this.epoch)this.moveError.emit(error);return false;}
   finally{if(!this.destroy.destroyed&&epoch===this.epoch)this.pending.set(false);}
  }
