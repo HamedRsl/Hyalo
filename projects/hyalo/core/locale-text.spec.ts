@@ -52,7 +52,12 @@ describe('HyLocale starting value', () => {
 });
 
 describe('definedLabels', () => {
-  it('drops undefined values and keeps empty text', () => {
-    expect(definedLabels({ a: 'A', b: undefined, c: '' })).toEqual({ a: 'A', c: '' });
+  it('drops undefined and null values and keeps empty text', () => {
+    expect(definedLabels({ a: 'A', b: undefined, c: '', d: null })).toEqual({ a: 'A', c: '' });
+  });
+
+  it('treats a missing labels object as empty', () => {
+    expect(definedLabels(undefined)).toEqual({});
+    expect(definedLabels(null)).toEqual({});
   });
 });

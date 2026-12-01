@@ -94,9 +94,10 @@ describe('Kanban move announcement', () => {
 
  it('keeps the move result when the ErrorHandler rethrows', async () => {
   const rethrown: unknown[] = [];
-  vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => {
+  const microtask = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => {
    try { task(); } catch (error) { rethrown.push(error); }
   });
+  try {
   TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => { throw error; } } }] });
   const f = TestBed.createComponent(HyKanban);
   f.componentRef.setInput('columns', board);
@@ -109,7 +110,9 @@ describe('Kanban move announcement', () => {
   expect(events).toEqual(['moved']);
   expect(f.componentInstance.columns()[1]?.cards.map((card) => card.id)).toEqual(['a']);
   expect(rethrown).toHaveLength(1);
-  vi.restoreAllMocks();
+  } finally {
+   microtask.mockRestore();
+  }
  });
 
  it('follows a locale change after it is shown', async () => {
@@ -130,6 +133,15 @@ describe('Kanban move announcement', () => {
   expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
   await f.whenStable();
   expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A → Done');
+ });
+
+ it('keeps the built-in text when the labels object is missing', async () => {
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  await f.whenStable();
+  f.componentRef.setInput('labels', undefined);
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[cdkDragHandle]')?.getAttribute('aria-label')).toBe('Drag A');
  });
 
  it('keeps the built-in text for labels that are undefined', async () => {

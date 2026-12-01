@@ -76,6 +76,15 @@ describe('number input localization', () => {
     expect(root.querySelector('input')!.value).toBe('1,234.5');
   });
 
+  it('keeps the built-in names when the labels object is missing', async () => {
+    const { fixture, root } = await render({});
+    fixture.componentRef.setInput('labels', undefined);
+    await fixture.whenStable();
+    expect(
+      [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Decrease value', 'Increase value']);
+  });
+
   it('keeps the built-in name for a label that is undefined', async () => {
     const { buttons } = await render({ labels: { decrease: undefined } });
     expect(buttons).toEqual(['Decrease value', 'Increase value']);
