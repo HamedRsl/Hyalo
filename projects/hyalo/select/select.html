@@ -18,7 +18,7 @@
     [selected]="!selectedOption()"
     [attr.selected]="!selectedOption() ? '' : null"
   >
-    {{ placeholder() }}
+    {{ text().placeholder }}
   </option>
   @for (group of groups(); track group.key) {
     @if (group.key) {
@@ -78,7 +78,7 @@
         [ngTemplateOutletContext]="{ $implicit: value(), option: selectedOption() }"
       />
     } @else {
-      {{ selectedLabel() ?? placeholder() }}
+      {{ selectedLabel() ?? text().placeholder }}
     }
   </span>
   <hy-icon class="hy-select__chevron" name="chevron-down" />
@@ -117,11 +117,11 @@
         <input
           class="hy-select__draft"
           type="text"
-          [attr.aria-label]="customValueLabel()"
+          [attr.aria-label]="text().customValueLabel"
           [value]="customText()"
           (input)="customText.set($any($event.target).value)"
           (keydown)="commitCustom($event)"
-        /><button type="button" (click)="commitCustom($event)">{{ customValueLabel() }}</button>
+        /><button type="button" (click)="commitCustom($event)">{{ text().customValueLabel }}</button>
       }
       <!-- Focus remains on the combobox trigger while Aria manages the active option. -->
       <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
@@ -210,13 +210,13 @@
         }
       </div>
       @if (pageBusy()) {
-        <span role="status">Loading</span>
+        <span role="status">{{ text().loading }}</span>
       }
       @if (pageFailed()) {
-        <button type="button" (click)="retry()">Retry</button>
+        <button type="button" (click)="retry()">{{ text().retry }}</button>
       }
       @if (!pageBusy() && !pageFailed() && !keyedOptions().length) {
-        <p role="status">{{ emptyLabel() }}</p>
+        <p role="status">{{ text().emptyLabel }}</p>
       }
       <ng-container [ngTemplateOutlet]="footerTemplate() ?? null" />
     </div>

@@ -1,7 +1,7 @@
-<section [attr.aria-label]="heading()" [attr.aria-busy]="state() === 'loading'">
-  <h2>{{ heading() }}</h2>
+<section [attr.aria-label]="text().heading" [attr.aria-busy]="state() === 'loading'">
+  <h2>{{ text().heading }}</h2>
   <label class="recipient"
-    >{{ recipientLabel()
+    >{{ text().recipient
     }}<input
       type="text"
       autocomplete="off"
@@ -11,7 +11,7 @@
       (input)="recipient.set(recipientInput.value)"
   /></label>
   <hy-numeric-keypad
-    [label]="amountLabel() + ' (' + currency() + ')'"
+    [label]="text().amount + ' (' + currency() + ')'"
     [(value)]="amount"
     [locale]="locale()"
     [decimal]="true"
@@ -21,15 +21,15 @@
     <p role="alert">{{ error() }}</p>
   }
   @if (state() === 'loading') {
-    <p role="status">{{ loadingLabel() }}</p>
+    <p role="status">{{ text().loading }}</p>
   }
   @if (state() === 'success') {
-    <p role="status">{{ successLabel() }}</p>
+    <p role="status">{{ text().success }}</p>
   }
   <hy-slide-confirm
-    [label]="confirmLabel()"
-    [confirmLabel]="confirmLabel()"
-    [completedLabel]="successLabel()"
+    [label]="text().confirm"
+    [confirmLabel]="text().confirm"
+    [completedLabel]="text().success"
     [(value)]="confirmed"
     [disabled]="!valid() || state() === 'success'"
     [loading]="state() === 'loading'"

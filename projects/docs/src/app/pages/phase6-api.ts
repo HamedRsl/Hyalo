@@ -112,7 +112,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyDataGrid.rowLabel',
       type: '(row:T)=>string',
-      default: "()=>'Row'",
+      default: '()=>this.labels().row',
       description: 'Input.',
     },
     {
@@ -177,7 +177,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyDataGrid.saving', type: 'false', description: 'Read-only derived state.' },
     {
       name: 'HyDataGrid.options',
-      type: "()=>{const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
+      type: "()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
       description: 'Read-only derived state.',
     },
     {
@@ -346,7 +346,11 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: 'required',
       description: 'Input.',
     },
-    { name: 'HyTree.label', type: "'Tree'", default: "'Tree'", description: 'Input.' },
+    {
+      name: 'HyTree.label',
+      type: 'string',
+      description: 'Accessible name of the tree. Defaults to the localized "Tree".',
+    },
     { name: 'HyTree.disabled', type: 'false', default: 'false', description: 'Input.' },
     {
       name: 'HyTree.selectionMode',
@@ -385,11 +389,17 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyTree.loading', type: 'false', default: 'false', description: 'Input.' },
     {
       name: 'HyTree.emptyLabel',
-      type: "'No matching items'",
-      default: "'No matching items'",
-      description: 'Input.',
+      type: 'string',
+      description:
+        'Shown when no item matches. Defaults to the localized "No matching items".',
     },
     { name: 'HyTree.loadChildren', type: 'HyTreeLoader<T>', description: 'Input.' },
+    {
+      name: 'HyTree.labels',
+      type: 'Partial<HyTreeLabels>',
+      default: '{}',
+      description: 'Input.',
+    },
     {
       name: 'HyTree.nodeTemplate',
       type: 'TemplateRef<HyTreeNodeContext<T>>',
@@ -539,6 +549,12 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyTreeTable.rowActivated', type: 'HyTreeNode<T>', description: 'Typed event.' },
     { name: 'HyTreeTable.retryRequested', type: 'void', description: 'Typed event.' },
     {
+      name: 'HyTreeTable.labels',
+      type: 'Partial<HyTreeTableLabels>',
+      default: '{}',
+      description: 'Input.',
+    },
+    {
       name: 'HyTreeTable.toggle',
       type: 'toggle(key:HyTreeKey,open?:boolean):void{',
       description: 'Public method.',
@@ -633,9 +649,9 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyVirtualScroller.label',
-      type: "'Scrollable items'",
-      default: "'Scrollable items'",
-      description: 'Input.',
+      type: 'string',
+      description:
+        'Accessible name of the list. Defaults to the localized "Scrollable items".',
     },
     {
       name: 'HyVirtualScroller.loading',
@@ -646,14 +662,23 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyVirtualScroller.error', type: "''", default: "''", description: 'Input.' },
     {
       name: 'HyVirtualScroller.emptyLabel',
-      type: "'No items'",
-      default: "'No items'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "No items".',
     },
     {
       name: 'HyVirtualScroller.loadingLabel',
-      type: "'Loading items'",
-      default: "'Loading items'",
+      type: 'string',
+      description: 'Defaults to the localized "Loading items".',
+    },
+    {
+      name: 'HyVirtualScroller.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
+    {
+      name: 'HyVirtualScroller.labels',
+      type: 'Partial<HyVirtualScrollerLabels>',
+      default: '{}',
       description: 'Input.',
     },
     {

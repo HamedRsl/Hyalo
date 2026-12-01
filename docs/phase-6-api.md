@@ -28,7 +28,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.hiddenColumns`: `readonly string[]` (default: `[]`) - Two-way model; also exposes hiddenColumnsChange.
 - `HyDataGrid.expandedRows`: `readonly HyGridKey[]` (default: `[]`) - Two-way model; also exposes expandedRowsChange.
 - `HyDataGrid.rowDetailTemplate`: `TemplateRef<{$implicit:T}>` - Input.
-- `HyDataGrid.rowLabel`: `(row:T)=>string` (default: `()=>'Row'`) - Input.
+- `HyDataGrid.rowLabel`: `(row:T)=>string` (default: `()=>this.labels().row`) - Input.
 - `HyDataGrid.rowDisabled`: `(row:T)=>boolean` (default: `()=>false`) - Input.
 - `HyDataGrid.rowMetadata`: `(row:T)=>HyGridRowMetadata` (default: `()=>({})`) - Input.
 - `HyDataGrid.treeGrid`: `false` (default: `false`) - Input.
@@ -46,7 +46,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.retryRequested`: `void` - Typed event.
 - `HyDataGrid.cellKeydown`: `{readonly row:T;readonly column:string;readonly originalEvent:KeyboardEvent}` - Typed event.
 - `HyDataGrid.saving`: `false` - Read-only derived state.
-- `HyDataGrid.options`: `()=>{const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}` - Read-only derived state.
+- `HyDataGrid.options`: `()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}` - Read-only derived state.
 - `HyDataGrid.filteredData`: `()=>{   const data=this.data(),seen=new Set<HyGridKey>();for(const row of data){const key=this.rowKey()(row);if(seen.has(key))throw new Error('Duplicate row key: '+key);seen.add(key);}   if(this.lazy())return data;   const columns=new Map(this.columns().map(column=>[column.id,column])),locale=this.effectiveLocale(),query=normalizeSearch(this.search(),locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});   const result=data.filter(row=>this.filters().every(filter=>{const column=columns.get(filter.column);return !!column&&filterHyGridValue(column.cell(row),filter,locale);})&&(!query||this.columns().some(column=>normalizeSearch(String(column.cell(row)??''),locale).includes(query))));   return [...result].sort((a,b)=>{for(const sort of this.sorts()){const column=columns.get(sort.column);if(!column?.sortable)continue;const value=column.compare?column.compare(a,b):compareHyGridValues(column.cell(a),column.cell(b),collator);if(Number.isFinite(value)&&value)return value*(sort.direction==='asc'?1:-1);}return 0;});  }` - Read-only derived state.
 - `HyDataGrid.total`: `()=>this.lazy()?Math.max(0,this.totalRecords()??this.data().length):this.filteredData().length` - Read-only derived state.
 - `HyDataGrid.pageCount`: `()=>Math.max(1,Math.ceil(this.total()/this.size()))` - Read-only derived state.
@@ -83,7 +83,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.refresh`: `refresh():void{t` - Public method.
 
 ~~~ts
-HY_DATA_GRID_DEFAULT_CONFIG:Required<HyGridConfig>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',emptyLabel:'No results',loadingLabel:'Loading rows',errorLabel:'Could not load rows',searchLabel:'Search rows',selectionLabel:'Select rows on this page'}
+HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status}
 ~~~
 
 ~~~ts
@@ -140,7 +140,45 @@ export interface HyGridQuery{readonly page:number;readonly pageSize:number;reado
 ~~~
 
 ~~~ts
+export interface HyGridLabels {
+  readonly reset: string;
+  readonly exportCsv: string;
+  readonly columns: string;
+  readonly earlier: string;
+  readonly later: string;
+  readonly moveEarlier: (label: string) => string;
+  readonly moveLater: (label: string) => string;
+  readonly retry: string;
+  readonly drag: (label: string) => string;
+  readonly reorderColumn: string;
+  readonly resize: (label: string) => string;
+  readonly filter: (label: string) => string;
+  readonly select: (label: string) => string;
+  readonly row: string;
+  readonly emptyGroup: string;
+  readonly expandGroup: (label: string, count: string) => string;
+  readonly collapseGroup: (label: string, count: string) => string;
+  readonly rowCount: (count: string) => string;
+  readonly saving: string;
+  readonly saveEdit: string;
+  readonly cancelEdit: string;
+  readonly invalidNumber: string;
+  readonly rowChanged: string;
+  readonly saveFailed: string;
+  readonly gridPages: string;
+  readonly first: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly last: string;
+  readonly pageReport: (page: string, total: string) => string;
+  readonly rows: string;
+  readonly rowsPerPage: string;
+}
+~~~
+
+~~~ts
 export interface HyGridConfig{
+ readonly labels?: Partial<HyGridLabels>;
  readonly pagination?:boolean;readonly pageSizes?:readonly number[];readonly virtualScroll?:boolean;readonly rowHeight?:number;readonly height?:number;readonly minBufferPx?:number;readonly maxBufferPx?:number;
  readonly selectionMode?:'none'|'single'|'multiple';readonly selectAllMode?:'page'|'filtered';readonly resizeColumns?:boolean;readonly reorderColumns?:boolean;readonly columnPicker?:boolean;readonly showFilters?:boolean;readonly showToolbar?:boolean;
  readonly editMode?:'cell'|'row';readonly emptyLabel?:string;readonly loadingLabel?:string;readonly errorLabel?:string;readonly searchLabel?:string;readonly selectionLabel?:string;
@@ -190,7 +228,7 @@ export function exportHyGridCsv<T>(rows:readonly T[],columns:readonly HyGridColu
 ## tree
 
 - `HyTree.nodes`: `readonly HyTreeNode<T>[]` (default: `required`) - Input.
-- `HyTree.label`: `'Tree'` (default: `'Tree'`) - Input.
+- `HyTree.label`: `string` - Accessible name of the tree. Defaults to the localized "Tree".
 - `HyTree.disabled`: `false` (default: `false`) - Input.
 - `HyTree.selectionMode`: `'none'|'single'|'multiple'|'checkbox'` (default: `'single'`) - Input.
 - `HyTree.selectedKeys`: `readonly HyTreeKey[]` (default: `[]`) - Two-way model; also exposes selectedKeysChange.
@@ -202,8 +240,9 @@ export function exportHyGridCsv<T>(rows:readonly T[],columns:readonly HyGridColu
 - `HyTree.showLines`: `false` (default: `false`) - Input.
 - `HyTree.indent`: `24` (default: `24`) - Input.
 - `HyTree.loading`: `false` (default: `false`) - Input.
-- `HyTree.emptyLabel`: `'No matching items'` (default: `'No matching items'`) - Input.
+- `HyTree.emptyLabel`: `string` - Shown when no item matches. Defaults to the localized "No matching items".
 - `HyTree.loadChildren`: `HyTreeLoader<T>` - Input.
+- `HyTree.labels`: `Partial<HyTreeLabels>` (default: `{}`) - Input.
 - `HyTree.nodeTemplate`: `TemplateRef<HyTreeNodeContext<T>>` - Input.
 - `HyTree.draggable`: `false` (default: `false`) - Input.
 - `HyTree.canDrop`: `(move:HyTreeMove)=>boolean` (default: `()=>true`) - Input.
@@ -268,6 +307,17 @@ export interface HyTreeNodeEvent<T>{readonly node:HyTreeNode<T>;readonly origina
 export type HyTreeLoader<T>=(node:HyTreeNode<T>,signal:AbortSignal)=>Promise<readonly HyTreeNode<T>[]>;
 ~~~
 
+~~~ts
+export interface HyTreeLabels{
+ readonly loadingTree:string;
+ readonly loading:string;
+ readonly retry:string;
+ readonly expand:(label:string)=>string;
+ readonly collapse:(label:string)=>string;
+ readonly loadFailed:(label:string)=>string;
+}
+~~~
+
 ## tree-table
 
 - `HyTreeTable.nodes`: `readonly HyTreeNode<T>[]` (default: `required`) - Two-way model; also exposes nodesChange.
@@ -291,6 +341,7 @@ export type HyTreeLoader<T>=(node:HyTreeNode<T>,signal:AbortSignal)=>Promise<rea
 - `HyTreeTable.editCommitted`: `HyGridEdit<HyTreeNode<T>>` - Typed event.
 - `HyTreeTable.rowActivated`: `HyTreeNode<T>` - Typed event.
 - `HyTreeTable.retryRequested`: `void` - Typed event.
+- `HyTreeTable.labels`: `Partial<HyTreeTableLabels>` (default: `{}`) - Input.
 - `HyTreeTable.toggle`: `toggle(key:HyTreeKey,open?:boolean):void{` - Public method.
 - `HyTreeTable.expandAll`: `expandAll():void{i` - Public method.
 - `HyTreeTable.collapseAll`: `collapseAll():void{i` - Public method.
@@ -298,6 +349,18 @@ export type HyTreeLoader<T>=(node:HyTreeNode<T>,signal:AbortSignal)=>Promise<rea
 - `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string{r` - Public method.
 - `HyTreeTable.saveState`: `saveState():string{c` - Public method.
 - `HyTreeTable.restoreState`: `restoreState(text:string):void{c` - Public method.
+
+~~~ts
+export interface HyTreeTableLabels {
+  readonly search: string;
+  readonly expandAll: string;
+  readonly collapseAll: string;
+  readonly exportCsv: string;
+  readonly loading: string;
+  readonly expand: (label: string) => string;
+  readonly collapse: (label: string) => string;
+}
+~~~
 
 ~~~ts
 export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expanded:boolean;}
@@ -316,11 +379,13 @@ export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expan
 - `HyVirtualScroller.itemTemplate`: `TemplateRef<HyVirtualItemContext<T>>` (default: `required`) - Input.
 - `HyVirtualScroller.itemLabel`: `(item:T)=>string` (default: `required`) - Input.
 - `HyVirtualScroller.trackBy`: `(item:T)=>string|number` (default: `required`) - Input.
-- `HyVirtualScroller.label`: `'Scrollable items'` (default: `'Scrollable items'`) - Input.
+- `HyVirtualScroller.label`: `string` - Accessible name of the list. Defaults to the localized "Scrollable items".
 - `HyVirtualScroller.loading`: `false` (default: `false`) - Input.
 - `HyVirtualScroller.error`: `''` (default: `''`) - Input.
-- `HyVirtualScroller.emptyLabel`: `'No items'` (default: `'No items'`) - Input.
-- `HyVirtualScroller.loadingLabel`: `'Loading items'` (default: `'Loading items'`) - Input.
+- `HyVirtualScroller.emptyLabel`: `string` - Defaults to the localized "No items".
+- `HyVirtualScroller.loadingLabel`: `string` - Defaults to the localized "Loading items".
+- `HyVirtualScroller.locale`: `string` - Defaults to the Hyalo locale.
+- `HyVirtualScroller.labels`: `Partial<HyVirtualScrollerLabels>` (default: `{}`) - Input.
 - `HyVirtualScroller.fallbackCount`: `12` (default: `12`) - Input.
 - `HyVirtualScroller.rangeChanged`: `ListRange` - Typed event.
 - `HyVirtualScroller.indexChanged`: `number` - Typed event.
@@ -334,6 +399,10 @@ export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expan
 
 ~~~ts
 export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
+~~~
+
+~~~ts
+export interface HyVirtualScrollerLabels{readonly retry:string;}
 ~~~
 
 ## kanban

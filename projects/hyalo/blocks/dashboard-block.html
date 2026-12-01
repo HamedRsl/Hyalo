@@ -4,7 +4,7 @@
     class="main"
     [attr.tabindex]="maxHeight() ? 0 : null"
     [attr.role]="maxHeight() ? 'region' : null"
-    [attr.aria-label]="maxHeight() ? contentLabel() : null"
+    [attr.aria-label]="maxHeight() ? contentName() : null"
   >
     <header><ng-content select="[hyBlockToolbar]" /></header>
     <ng-content />
