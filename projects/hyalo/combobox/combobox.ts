@@ -40,7 +40,7 @@ export class HyCombobox<T> extends HyOptionQuery<T> implements FormValueControl<
     afterRenderEffect(() =>
       this.element
         .querySelector<HTMLInputElement>('input')
-        ?.setCustomValidity(this.required() && this.value() === null ? 'Choose an option.' : ''),
+        ?.setCustomValidity(this.required() && this.value() === null ? this.text().chooseOne : ''),
     );
   }
   readonly value = model<T | null>(null);
@@ -49,7 +49,9 @@ export class HyCombobox<T> extends HyOptionQuery<T> implements FormValueControl<
   readonly requireExactMatch = input(false);
   readonly hint = input('');
   readonly clearable = input(true);
-  readonly clearLabel = input('Clear selection');
+  /** Defaults to the localized "Clear selection". */
+  readonly clearLabel = input<string>();
+  protected readonly clearText = computed(() => this.clearLabel() ?? this.text().clearLabel);
   readonly valueCommitted = output<T | null>();
   protected readonly positions = hyDropdownPositions();
   protected readonly selection = computed(() => {

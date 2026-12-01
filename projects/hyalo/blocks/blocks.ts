@@ -1,9 +1,71 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  type Signal,
+} from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyCard } from '@hyalo/angular/card';
 import { HyNumberTicker } from '@hyalo/angular/number-ticker';
 import { HyStat } from '@hyalo/angular/stat';
 import { HyFilterBar, type HyFilterField, type HyFilterToken } from '@hyalo/angular/filter';
+
+interface BlockMessages {
+  readonly heroAction: string;
+  readonly pricingHeading: string;
+  readonly monthly: string;
+  readonly annual: string;
+  readonly billing: string;
+  readonly choose: string;
+  readonly featureHeading: string;
+  readonly testimonialsHeading: string;
+  readonly productAction: string;
+  readonly dashboardContent: string;
+  readonly activityHeading: string;
+  readonly filter: string;
+}
+
+/** Default text of the content blocks, picked by locale. Every value can be replaced by its input. */
+const BLOCK_MESSAGES = {
+  en: {
+    heroAction: 'Get started',
+    pricingHeading: 'Plans for your next chapter',
+    monthly: 'Monthly',
+    annual: 'Annual',
+    billing: 'Billing period',
+    choose: 'Choose',
+    featureHeading: 'Built for the way you work',
+    testimonialsHeading: 'Trusted by thoughtful teams',
+    productAction: 'View product',
+    dashboardContent: 'Dashboard content',
+    activityHeading: 'Recent activity',
+    filter: 'Filter results',
+  },
+  fa: {
+    heroAction: 'شروع کنید',
+    pricingHeading: 'طرحی برای قدم بعدی شما',
+    monthly: 'ماهانه',
+    annual: 'سالانه',
+    billing: 'دورهٔ پرداخت',
+    choose: 'انتخاب',
+    featureHeading: 'ساخته‌شده برای روش کار شما',
+    testimonialsHeading: 'مورد اعتماد تیم‌های حرفه‌ای',
+    productAction: 'مشاهدهٔ محصول',
+    dashboardContent: 'محتوای داشبورد',
+    activityHeading: 'فعالیت‌های اخیر',
+    filter: 'فیلتر نتایج',
+  },
+} satisfies Record<string, BlockMessages>;
+
+/** Gives a block its default text in the input locale, or else the Hyalo locale. */
+function injectBlockText(locale: () => string | undefined): Signal<BlockMessages> {
+  const globalLocale = inject(HyLocale);
+  return computed(() => pickLocaleMessages(BLOCK_MESSAGES, locale() || globalLocale.locale()));
+}
 
 @Component({
   selector: 'hy-hero-block',
@@ -17,7 +79,12 @@ export class HyHeroBlock {
   readonly heading = input.required<string>();
   readonly description = input('');
   readonly actionHref = input('');
-  readonly actionLabel = input('Get started');
+  /** Defaults to the localized "Get started". */
+  readonly actionLabel = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly actionText = computed(() => this.actionLabel() ?? this.messages().heroAction);
 }
 export interface HyPricingPlan {
   readonly id: string;
@@ -37,19 +104,36 @@ export interface HyPricingPlan {
   styleUrl: './pricing-block.css',
 })
 export class HyPricingBlock {
-  readonly heading = input('Plans for your next chapter');
+  /** Defaults to the localized "Plans for your next chapter". */
+  readonly heading = input<string>();
   readonly plans = input.required<readonly HyPricingPlan[]>();
   readonly billing = model<'monthly' | 'annual'>('monthly');
+  /** Formats prices and picks the default text. Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly currencyFormat = input<Intl.NumberFormatOptions>({
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
   });
-  readonly monthlyLabel = input('Monthly');
-  readonly annualLabel = input('Annual');
-  readonly billingLabel = input('Billing period');
-  readonly actionLabel = input('Choose');
+  /** Defaults to the localized "Monthly". */
+  readonly monthlyLabel = input<string>();
+  /** Defaults to the localized "Annual". */
+  readonly annualLabel = input<string>();
+  /** Accessible name of the billing switch. Defaults to the localized "Billing period". */
+  readonly billingLabel = input<string>();
+  /** Defaults to the localized "Choose". */
+  readonly actionLabel = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly text = computed(() => {
+    const messages = this.messages();
+    return {
+      heading: this.heading() ?? messages.pricingHeading,
+      monthly: this.monthlyLabel() ?? messages.monthly,
+      annual: this.annualLabel() ?? messages.annual,
+      billing: this.billingLabel() ?? messages.billing,
+      action: this.actionLabel() ?? messages.choose,
+    };
+  });
 }
 export interface HyFeature {
   readonly id: string;
@@ -64,8 +148,13 @@ export interface HyFeature {
   styleUrl: './feature-block.css',
 })
 export class HyFeatureBlock {
-  readonly heading = input('Built for the way you work');
+  /** Defaults to the localized "Built for the way you work". */
+  readonly heading = input<string>();
   readonly features = input.required<readonly HyFeature[]>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly headingText = computed(() => this.heading() ?? this.messages().featureHeading);
 }
 export interface HyTestimonial {
   readonly id: string;
@@ -81,8 +170,15 @@ export interface HyTestimonial {
   styleUrl: './testimonials-block.css',
 })
 export class HyTestimonialsBlock {
-  readonly heading = input('Trusted by thoughtful teams');
+  /** Defaults to the localized "Trusted by thoughtful teams". */
+  readonly heading = input<string>();
   readonly items = input.required<readonly HyTestimonial[]>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly headingText = computed(
+    () => this.heading() ?? this.messages().testimonialsHeading,
+  );
 }
 @Component({
   selector: 'hy-product-block',
@@ -97,7 +193,14 @@ export class HyProductBlock {
   readonly description = input('');
   readonly price = input.required<string>();
   readonly actionHref = input.required<string>();
-  readonly actionLabel = input('View product');
+  /** Defaults to the localized "View product". */
+  readonly actionLabel = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly actionText = computed(
+    () => this.actionLabel() ?? this.messages().productAction,
+  );
 }
 @Component({
   selector: 'hy-dashboard-block',
@@ -107,7 +210,14 @@ export class HyProductBlock {
 })
 export class HyDashboardBlock {
   readonly maxHeight = input<string>();
-  readonly contentLabel = input('Dashboard content');
+  /** Accessible name of the scrolling content. Defaults to the localized "Dashboard content". */
+  readonly contentLabel = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly contentName = computed(
+    () => this.contentLabel() ?? this.messages().dashboardContent,
+  );
 }
 export interface HyKpi {
   readonly id: string;
@@ -142,8 +252,15 @@ export interface HyActivity {
   styleUrl: './activity-block.css',
 })
 export class HyActivityBlock {
-  readonly heading = input('Recent activity');
+  /** Defaults to the localized "Recent activity". */
+  readonly heading = input<string>();
   readonly items = input.required<readonly HyActivity[]>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly headingText = computed(
+    () => this.heading() ?? this.messages().activityHeading,
+  );
 }
 @Component({
   selector: 'hy-filter-toolbar-block',
@@ -154,5 +271,10 @@ export class HyActivityBlock {
 export class HyFilterToolbarBlock<C extends HyFilterToken> {
   readonly fields = input.required<readonly HyFilterField<C>[]>();
   readonly clauses = model<readonly C[]>([]);
-  readonly label = input('Filter results');
+  /** Defaults to the localized "Filter results". */
+  readonly label = input<string>();
+  /** Defaults to the Hyalo locale. */
+  readonly locale = input<string>();
+  private readonly messages = injectBlockText(this.locale);
+  protected readonly labelText = computed(() => this.label() ?? this.messages().filter);
 }

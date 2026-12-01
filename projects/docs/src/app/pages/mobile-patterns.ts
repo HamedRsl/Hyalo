@@ -127,7 +127,7 @@ export default class MobilePatternsPage {
       type: 'component',
       default: 'accounts required',
       description:
-        'heading, accounts, actions, activeIndex model, locale, loading/error/empty and retry labels; selected and retry outputs. hyWalletContent projects extra content.',
+        'heading, accounts, actions, activeIndex model, locale, loading/error/empty, retry and unavailable labels; selected and retry outputs. hyWalletContent projects extra content.',
     },
     {
       name: 'HyWalletAccount',
@@ -155,7 +155,7 @@ export default class MobilePatternsPage {
       type: 'component',
       default: 'steps required',
       description:
-        'open model, heading, detail, steps, sheet options, loading/error, action and recovery labels; selected and retry outputs.',
+        'open model, heading, detail, steps, sheet options, locale, loading/error, action and recovery labels; selected and retry outputs.',
     },
     {
       name: 'hyOrderRoute',
