@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Tree,TreeItem,TreeItemGroup } from '@angular/aria/tree';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
-import { HyLocale,injectId,normalizeSearch,pickLocaleMessages,resolveLocale } from '@hyalo/angular/core';
+import { HyLocale,injectId,inlineArrowStep,normalizeSearch,pickLocaleMessages,resolveLocale } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { flattenHyTree,setHyTreeChecked,canMoveHyTreeNode,type HyTreeNode,type HyTreeKey,type HyTreeMove } from './tree-model';
 export interface HyTreeNodeContext<T>{readonly $implicit:HyTreeNode<T>;readonly level:number;readonly expanded:boolean;readonly selected:boolean;readonly checked:boolean;readonly indeterminate:boolean;}
@@ -102,16 +102,14 @@ export class HyTree<T>{
  protected dragOver(event:DragEvent,node:HyTreeNode<T>):void{if(this.dragged!==null&&canMoveHyTreeNode(this.resolved(),{key:this.dragged,parent:node.key,index:node.children?.length??0})){event.preventDefault();event.stopPropagation();}}
  protected drop(event:DragEvent,node:HyTreeNode<T>):void{if(this.dragged===null)return;event.preventDefault();event.stopPropagation();this.requestMove({key:this.dragged,parent:node.key,index:node.children?.length??0});this.dragged=null;}
  protected moveKeys(event:KeyboardEvent,node:HyTreeNode<T>):void{
-  if(!event.altKey||!this.draggable()||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
+  if(!event.altKey||!this.draggable())return;
+  const step=inlineArrowStep(event.key,this.element);if(step===0&&event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
   event.preventDefault();event.stopPropagation();const all=flattenHyTree(this.resolved()),entry=all.find(item=>item.node.key===node.key);if(!entry)return;
   const siblings=entry.parent===null?this.resolved():all.find(item=>item.node.key===entry.parent)?.node.children??[],index=siblings.findIndex(item=>item.key===node.key);
-  const rtl = getComputedStyle(this.element).direction === 'rtl';
-  const indentKey = rtl ? 'ArrowLeft' : 'ArrowRight';
-  const outdentKey = rtl ? 'ArrowRight' : 'ArrowLeft';
   if(event.key==='ArrowUp'&&index>0)this.requestMove({key:node.key,parent:entry.parent,index:index-1});
   else if(event.key==='ArrowDown'&&index<siblings.length-1)this.requestMove({key:node.key,parent:entry.parent,index:index+1});
-  else if(event.key===indentKey){const previous=siblings[index-1];if(previous)this.requestMove({key:node.key,parent:previous.key,index:previous.children?.length??0});}
-  else if(event.key===outdentKey&&entry.parent!==null){const parent=all.find(item=>item.node.key===entry.parent);if(parent){const uncles=parent.parent===null?this.resolved():all.find(item=>item.node.key===parent.parent)?.node.children??[];this.requestMove({key:node.key,parent:parent.parent,index:uncles.findIndex(item=>item.key===parent.node.key)+1});}}
+  else if(step===1){const previous=siblings[index-1];if(previous)this.requestMove({key:node.key,parent:previous.key,index:previous.children?.length??0});}
+  else if(step===-1&&entry.parent!==null){const parent=all.find(item=>item.node.key===entry.parent);if(parent){const uncles=parent.parent===null?this.resolved():all.find(item=>item.node.key===parent.parent)?.node.children??[];this.requestMove({key:node.key,parent:parent.parent,index:uncles.findIndex(item=>item.key===parent.node.key)+1});}}
  }
  protected activate(node:HyTreeNode<T>,event:Event):void{if(!this.disabled()&&!node.disabled)this.nodeActivated.emit({node,originalEvent:event});}
  protected context(node:HyTreeNode<T>,event:Event):void{if(!this.disabled()&&!node.disabled)this.nodeContext.emit({node,originalEvent:event});}

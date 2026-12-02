@@ -4,6 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { CdkDrag,CdkDragHandle,type CdkDragEnd } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,afterNextRender,computed,inject,input,model,output,signal } from '@angular/core';
 import { compactHyDashboardLayout,decodeHyDashboardLayout,validateHyDashboardLayout,type HyTileRect } from './layout-model';
+import { inlineArrowStep, isRtl } from '@hyalo/angular/core';
 export interface HyDashboardTile<T=unknown> extends HyTileRect{readonly label:string;readonly data?:T;readonly locked?:boolean;readonly minWidth?:number;readonly maxWidth?:number;readonly minHeight?:number;readonly maxHeight?:number;readonly template?:TemplateRef<HyDashboardTileContext<T>>;}
 export interface HyDashboardTileContext<T>{readonly $implicit:HyDashboardTile<T>;readonly resize:(width:number,height:number)=>boolean;readonly move:(x:number,y:number)=>boolean;}
 export interface HyDashboardChange{readonly id:string;readonly previous:HyTileRect;readonly next:HyTileRect;readonly source:'pointer'|'keyboard'|'api';}
@@ -52,15 +53,15 @@ export class HyDashboardLayout<T>{
  cancelInteractions():void{this.dragCancelled=true;this.activeControls.set(null);this.cancelResize();}
  protected dragStarted(tile:HyDashboardTile<T>):void{this.dragCancelled=false;this.movedPointer=true;const change=this.proposal(tile.id,{},'pointer');if(change)this.changeStarted.emit(change);}
  protected dragEnd(event:CdkDragEnd,tile:HyDashboardTile<T>):void{
-  if(this.dragCancelled||event.event.type==='touchcancel'){event.source.reset();return;}const rect=this.element.getBoundingClientRect(),cell=(rect.width+this.gap())/this.columns(),direction=getComputedStyle(this.element).direction==='rtl'?-1:1;
+  if(this.dragCancelled||event.event.type==='touchcancel'){event.source.reset();return;}const rect=this.element.getBoundingClientRect(),cell=(rect.width+this.gap())/this.columns(),direction=isRtl(this.element)?-1:1;
   event.source.reset();this.moveTile(tile.id,tile.x+Math.round(event.distance.x/cell)*direction,tile.y+Math.round(event.distance.y/(this.rowHeight()+this.gap())),'pointer');
  }
  protected keys(event:KeyboardEvent,tile:HyDashboardTile<T>,resize=false):void{
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopPropagation();const rtl=getComputedStyle(this.element).direction==='rtl',dx=(event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0)*(rtl?-1:1),dy=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
+  const dx=inlineArrowStep(event.key,this.element),dy=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;if(dx===0&&dy===0)return;event.preventDefault();event.stopPropagation();
   if(resize)this.resizeTile(tile.id,tile.width+dx,tile.height+dy,'keyboard');else this.moveTile(tile.id,tile.x+dx,tile.y+dy,'keyboard');
  }
  protected startResize(event:PointerEvent,tile:HyDashboardTile<T>):void{
-  if(this.blocked()||tile.locked||!this.resizable()||event.button!==0||this.gesture)return;this.resizedPointer=false;event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,direction:getComputedStyle(this.element).direction==='rtl'?-1:1,width:this.element.getBoundingClientRect().width,tile,target};this.preview.set(tile);this.changeStarted.emit({id:tile.id,previous:tile,next:tile,source:'pointer'});
+  if(this.blocked()||tile.locked||!this.resizable()||event.button!==0||this.gesture)return;this.resizedPointer=false;event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,direction:isRtl(this.element)?-1:1,width:this.element.getBoundingClientRect().width,tile,target};this.preview.set(tile);this.changeStarted.emit({id:tile.id,previous:tile,next:tile,source:'pointer'});
  }
  protected resizeMove(event:PointerEvent):void{
   const gesture=this.gesture;if(!gesture||gesture.pointer!==event.pointerId)return;if(this.blocked()){this.cancelResize();return;}

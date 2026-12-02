@@ -1,7 +1,7 @@
 
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy,Component,ElementRef,TemplateRef,computed,inject,input,model,output,viewChild } from '@angular/core';
-import { HyLocale,normalizeSearch } from '@hyalo/angular/core';
+import { HyLocale,inlineArrowStep,normalizeSearch } from '@hyalo/angular/core';
 import { HyDataGrid,decodeHyGridState,compareHyGridValues,filterHyGridValue,type HyGridColumn,type HyGridConfig,type HyGridSort,type HyGridFilter,type HyGridEdit,type HyGridCsvOptions,type HyGridCellContext,type HyGridRowMetadata } from '@hyalo/angular/data-grid';
 import { flattenHyTree,type HyTreeNode,type HyTreeKey } from '@hyalo/angular/tree';
 export interface HyTreeTableLabels {
@@ -82,11 +82,9 @@ export class HyTreeTable<T>{
  protected keys(event:{readonly row:HyTreeNode<T>;readonly column:string;readonly originalEvent:KeyboardEvent}):void{
   if(event.column!==this.columns()[0]?.id||event.originalEvent.altKey)return;
   const key=event.originalEvent.key,node=event.row;
-  const rtl = getComputedStyle(this.element).direction === 'rtl';
-  const expandKey = rtl ? 'ArrowLeft' : 'ArrowRight';
-  const collapseKey = rtl ? 'ArrowRight' : 'ArrowLeft';
-  if(key===expandKey&&this.expandable(node)&&!this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,true);}
-  else if(key===collapseKey){const item=this.records().find(item=>item.node.key===node.key);if(this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,false);}else if(item?.parent!==null&&item?.parent!==undefined){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.focusNode(item.parent);}}
+  const step=inlineArrowStep(key,this.element);
+  if(step===1&&this.expandable(node)&&!this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,true);}
+  else if(step===-1){const item=this.records().find(item=>item.node.key===node.key);if(this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,false);}else if(item?.parent!==null&&item?.parent!==undefined){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.focusNode(item.parent);}}
  }
  focusNode(key:HyTreeKey):void{const column=this.columns()[0];if(column)this.grid()?.focusCell(key,column.id);}
  exportCsv(options:HyGridCsvOptions={}):string{return this.grid()?.exportCsv(options)??'';}

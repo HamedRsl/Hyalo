@@ -18,6 +18,7 @@ import { HyButton } from '@hyalo/angular/button';
 import type { HyAction } from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
+import { isRtl } from '@hyalo/angular/core';
 export interface HySwipeActionEvent {
   readonly action: HyAction;
   readonly side: 'start' | 'end';
@@ -72,7 +73,7 @@ export class HySwipeActions {
         motion: () => this.motion.enabled(),
         enabled: () => !this.disabled(),
         canStart: (event) => {
-          this.sign = getComputedStyle(this.element).direction === 'rtl' ? -1 : 1;
+          this.sign = isRtl(this.element) ? -1 : 1;
           return !(event.target as Element).closest(
             'button,input,textarea,select,a,[contenteditable]',
           );
@@ -110,7 +111,7 @@ export class HySwipeActions {
           }
         },
       });
-      this.sign = getComputedStyle(this.element).direction === 'rtl' ? -1 : 1;
+      this.sign = isRtl(this.element) ? -1 : 1;
       this.settle();
       destroy.onDestroy(() => this.drag?.destroy());
     });
@@ -132,8 +133,8 @@ export class HySwipeActions {
     });
   }
   private settle(): void {
-    this.sign = getComputedStyle(this.element).direction === 'rtl' ? -1 : 1;
-    this.sign = getComputedStyle(this.element).direction === 'rtl' ? -1 : 1;
+    this.sign = isRtl(this.element) ? -1 : 1;
+    this.sign = isRtl(this.element) ? -1 : 1;
     const side = this.disabled() ? null : this.open();
     this.drag?.settle(
       side === 'start' ? this.width('start') : side === 'end' ? -this.width('end') : 0,

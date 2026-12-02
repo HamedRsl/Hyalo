@@ -5,7 +5,7 @@ import { Grid,GridRow,GridCell,GridCellWidget } from '@angular/aria/grid';
 import { CdkVirtualScrollViewport,CdkVirtualForOf,CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import { CdkDrag,CdkDragHandle,CdkDropList,type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,InjectionToken,TemplateRef,afterNextRender,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
-import { HyLocale,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
+import { HyLocale,inlineArrowStep,isRtl,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
 import { aggregateHyGrid,compareHyGridValues,filterHyGridValue,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
 import { GRID_MESSAGES } from './grid-labels';
 
@@ -152,13 +152,13 @@ export class HyDataGrid<T>{
   if (value !== undefined) this.setPageSize(value);
  }
  protected widthStart(event:PointerEvent,id:string,width:number):void{
-  if(this.disabled()||event.button!==0||this.columnGesture)return;event.preventDefault();event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.columnGesture={pointer:event.pointerId,id,x:event.clientX,width,direction:getComputedStyle(this.element).direction==='rtl'?-1:1,target,widths:this.columnWidths()};
+  if(this.disabled()||event.button!==0||this.columnGesture)return;event.preventDefault();event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.columnGesture={pointer:event.pointerId,id,x:event.clientX,width,direction:isRtl(this.element)?-1:1,target,widths:this.columnWidths()};
  }
  protected widthMove(event:PointerEvent):void{const gesture=this.columnGesture;if(gesture&&gesture.pointer===event.pointerId)this.resizeColumn(gesture.id,gesture.width+(event.clientX-gesture.x)*gesture.direction);}
  protected widthEnd(event:PointerEvent):void{if(this.columnGesture?.pointer===event.pointerId)this.releaseResize();}
  cancelResize():void{const gesture=this.columnGesture;if(!gesture)return;this.columnWidths.set(gesture.widths);this.releaseResize();}
  private releaseResize():void{const gesture=this.columnGesture;this.columnGesture=null;if(gesture?.target.hasPointerCapture(gesture.pointer))gesture.target.releasePointerCapture(gesture.pointer);}
- protected widthKeys(event:KeyboardEvent,id:string,width:number):void{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();event.stopPropagation();const column=this.columns().find(column=>column.id===id),rtl=getComputedStyle(this.element).direction==='rtl';this.resizeColumn(id,event.key==='Home'?column?.minWidth??80:event.key==='End'?column?.maxWidth??1000:width+(event.key==='ArrowRight'?1:-1)*(rtl?-1:1)*(event.shiftKey?32:8));}
+ protected widthKeys(event:KeyboardEvent,id:string,width:number):void{const step=inlineArrowStep(event.key,this.element);if(step===0&&event.key!=='Home'&&event.key!=='End')return;event.preventDefault();event.stopPropagation();const column=this.columns().find(column=>column.id===id);this.resizeColumn(id,event.key==='Home'?column?.minWidth??80:event.key==='End'?column?.maxWidth??1000:width+step*(event.shiftKey?32:8));}
  protected syncScroll(event:Event):void{const header=this.header();if(header)header.nativeElement.scrollLeft=(event.target as HTMLElement).scrollLeft;}
  exportCsv(options:HyGridCsvOptions={}):string{
   const rows=options.scope==='page'?this.pageData():options.scope==='selected'?this.filteredData().filter(row=>this.selected().includes(this.rowKey()(row))):this.filteredData();

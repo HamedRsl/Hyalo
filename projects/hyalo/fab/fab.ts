@@ -15,7 +15,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HY_CONFIG, type HyAction, type HySize, type HyTone, injectId } from '@hyalo/angular/core';
+import {
+  HY_CONFIG,
+  type HyAction,
+  type HySize,
+  type HyTone,
+  injectId,
+  inlineArrowStep,
+} from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 
@@ -157,12 +164,12 @@ export class HyFab {
     ];
     const index = buttons.indexOf(event.target as HTMLButtonElement);
     if (index < 0) return;
+    const step = inlineArrowStep(event.key, this.element);
     let next: number;
     if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = buttons.length - 1;
-    else if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(event.key)) {
-      const rtl = getComputedStyle(this.element).direction === 'rtl';
-      const forward = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || step !== 0) {
+      const forward = event.key === 'ArrowDown' || step === 1;
       next = (index + (forward ? 1 : -1) + buttons.length) % buttons.length;
     } else return;
     event.preventDefault();

@@ -13,7 +13,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { HyMaterialDirective, type HyNavigationItem } from '@hyalo/angular/core';
+import { HyMaterialDirective, inlineArrowStep, type HyNavigationItem } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { Directionality } from '@angular/cdk/bidi';
 import { HyMotion } from '@hyalo/angular/motion';
@@ -118,7 +118,7 @@ export class HyTabBar {
     ];
     const index = links.indexOf(event.target as HTMLAnchorElement);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    const rtl = getComputedStyle(this.element).direction === 'rtl';
+    const step = inlineArrowStep(event.key, this.element);
     let next: number;
     if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = links.length - 1;
@@ -126,10 +126,8 @@ export class HyTabBar {
       next = (index + 1) % links.length;
     else if (this.orientation() === 'vertical' && event.key === 'ArrowUp')
       next = (index - 1 + links.length) % links.length;
-    else if (this.orientation() === 'horizontal' && event.key === 'ArrowRight')
-      next = (index + (rtl ? -1 : 1) + links.length) % links.length;
-    else if (this.orientation() === 'horizontal' && event.key === 'ArrowLeft')
-      next = (index + (rtl ? 1 : -1) + links.length) % links.length;
+    else if (this.orientation() === 'horizontal' && step !== 0)
+      next = (index + step + links.length) % links.length;
     else return;
     event.preventDefault();
     links[next]?.focus();
