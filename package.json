@@ -21,6 +21,7 @@
     "check:api-browser": "node --test tools/api-audit-browser.spec.mjs",
     "check:consumer": "node tools/check-packed-consumer.mjs",
     "check:browsers": "node tools/check-browser-matrix.mjs",
+    "check:docs-routes": "node tools/check-docs-routes.mjs",
     "check:performance": "node tools/check-scene-performance.mjs",
     "check:package": "node tools/check-package-boundaries.mjs --built",
     "docs:api": "node tools/sync-phase6-api.mjs",
