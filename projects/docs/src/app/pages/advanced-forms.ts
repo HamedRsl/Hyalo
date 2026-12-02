@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal, inject } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import {
+  type HyDateAdapter,
+  type HyDate,
+  HyGregorianDateAdapter,
+  HyJalaliDateAdapter,
+} from '@hyalo/angular/dates';
 import { HyAuthBlock, HyBookingBlock, HySettingsBlock } from '@hyalo/angular/blocks';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
@@ -10,6 +17,13 @@ import { EXAMPLE } from './examples/advanced-forms';
   templateUrl: './advanced-forms.html',
 })
 export default class AdvancedFormsPage {
+  protected readonly demoLocale = inject(HyLocale).locale;
+  protected readonly demoCalendar = computed(() =>
+    pickLocaleMessages<HyDateAdapter<HyDate>>(
+      { en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() },
+      this.demoLocale(),
+    ),
+  );
   protected readonly examples = [EXAMPLE] as const;
   protected readonly notice = signal('');
   protected readonly activeRequest = signal('');
@@ -33,7 +47,7 @@ export default class AdvancedFormsPage {
   protected readonly checkoutQuantity = signal(1);
   protected readonly checkoutState = signal<'idle' | 'pending' | 'error' | 'success'>('idle');
   protected readonly checkoutTotal = computed(() =>
-    new Intl.NumberFormat('en-US', {
+    new Intl.NumberFormat(this.demoLocale(), {
       style: 'currency',
       currency: 'USD',
     }).format(this.checkoutQuantity() * 240),
@@ -66,10 +80,21 @@ export default class AdvancedFormsPage {
     { value: '12:00', disabled: true },
     { value: '14:00' },
   ];
-  protected readonly teams = [
-    { value: 'design', label: 'Design' },
-    { value: 'engineering', label: 'Engineering' },
-  ];
+  protected readonly teams = computed(() =>
+    pickLocaleMessages(
+      {
+        en: [
+          { value: 'design', label: 'Design' },
+          { value: 'engineering', label: 'Engineering' },
+        ],
+        fa: [
+          { value: 'design', label: 'طراحی' },
+          { value: 'engineering', label: 'مهندسی' },
+        ],
+      },
+      this.demoLocale(),
+    ),
+  );
   protected readonly settings = signal({
     name: 'Atelier',
     teams: ['design'] as readonly string[],

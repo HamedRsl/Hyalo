@@ -4,7 +4,7 @@
   ><docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column
     ><div class="demo-stack">
       <hy-field label="Scheduled at" hint="Times are shown in Tehran."
-        ><hy-date-time-picker [(value)]="instant" timeZone="Asia/Tehran" label="Scheduled at"
+        ><hy-date-time-picker [adapter]="demoCalendar()" [locale]="demoLocale()" [(value)]="instant" timeZone="Asia/Tehran" label="Scheduled at"
       /></hy-field>
       <p>Committed epoch milliseconds: {{ instant() ?? 'No appointment' }}</p>
     </div></docs-example

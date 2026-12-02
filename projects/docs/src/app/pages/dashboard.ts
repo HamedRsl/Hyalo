@@ -5,6 +5,7 @@ import {
   type HyDateRangeValue,
 } from '@hyalo/angular/filter';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { Router } from '@angular/router';
 import { HY_SIDEBAR } from '@hyalo/angular/sidebar';
 import { HyBreadcrumb } from '@hyalo/angular/breadcrumb';
@@ -26,6 +27,10 @@ import {
   dateEpoch,
   type HyDateRange,
   HyGregorianDateAdapter,
+
+  type HyDateAdapter,
+  type HyDate,
+  HyJalaliDateAdapter,
 } from '@hyalo/angular/dates';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import { HyCombobox } from '@hyalo/angular/combobox';
@@ -65,6 +70,8 @@ type DashboardFilter = HyFilterClause<{
   styleUrl: './dashboard.css',
 })
 export default class DashboardPage {
+  protected readonly demoLocale = inject(HyLocale).locale;
+  protected readonly demoCalendar = computed(() => pickLocaleMessages<HyDateAdapter<HyDate>>({ en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() }, this.demoLocale()));
   protected readonly collapsed = signal(false);
   protected readonly selectedView = signal('Overview');
   protected selectView(event: MouseEvent, view: string): void {
