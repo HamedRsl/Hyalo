@@ -20,6 +20,19 @@ describe('documentation demo locale', () => {
     expect(normalizeDigits(input.value)).toBe('2026/11/16');
   });
 
+  it('numbers the calendar days in the selected calendar', async () => {
+    const fixture = TestBed.createComponent(HyDatePickerPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const firstDay = () =>
+      root.querySelector('hy-calendar button:not([data-outside]) span')!.textContent;
+    expect(firstDay()).toBe('01');
+
+    TestBed.inject(HyLocale).setLocale('fa');
+    await fixture.whenStable();
+    expect(firstDay()).toBe('۰۱');
+  });
+
   it('switches the visible search example text to Persian', async () => {
     const fixture = TestBed.createComponent(HySearchFieldPage);
     await fixture.whenStable();

@@ -42,7 +42,7 @@
     (selected)="date.set($event)"
   />
   <ng-template #dayContent let-date let-comparison="comparison">
-    <span>{{ date.slice(-2) }}</span>
+    <span>{{ demoCalendar().format(date, demoLocale(), { day: '2-digit' }) }}</span>
     @if (comparison) { <span class="comparison-mark" aria-hidden="true">·</span> }
   </ng-template>
   <p role="status">Calendar selection {{ date() }}</p>
