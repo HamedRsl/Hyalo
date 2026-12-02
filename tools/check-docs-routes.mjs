@@ -50,9 +50,15 @@ async function findRoutes(dir) {
 // index.html of a route, then the client-side shell for any other route.
 function serve() {
   const server = createServer(async (request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    let path;
+    try {
+      path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    } catch {
+      response.writeHead(400).end();
+      return;
+    }
     const file = resolve(root, '.' + path);
-    if (!file.startsWith(root)) {
+    if (file !== root && !file.startsWith(root + sep)) {
       response.writeHead(403).end();
       return;
     }
@@ -72,32 +78,56 @@ function serve() {
   return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)));
 }
 
-// Records everything that went wrong on a page while `run` was active.
+// Records everything that went wrong on a page, under the route open at that moment, and
+// counts the requests still in flight so each route can be given time to settle.
 function watch(page, problems, label) {
   const add = (kind, text) => problems.push({ route: label(), kind, text: text.slice(0, 300) });
+  const traffic = { open: 0, last: Date.now() };
+  const done = () => {
+    traffic.open = Math.max(0, traffic.open - 1);
+    traffic.last = Date.now();
+  };
   page.on('pageerror', (error) => add('page error', String(error)));
   page.on('console', (message) => {
     if (message.type() === 'error') add('console error', message.text());
   });
+  page.on('request', () => {
+    traffic.open += 1;
+    traffic.last = Date.now();
+  });
+  page.on('requestfinished', done);
   page.on('requestfailed', (request) => {
+    done();
     // A request the page itself cancels while navigating is not a failure.
     if (request.failure()?.errorText !== 'net::ERR_ABORTED') add('failed request', request.url());
   });
   page.on('response', (response) => {
     if (response.status() >= 400) add('failed request', `${response.status()} ${response.url()}`);
   });
+  return traffic;
+}
+
+// Waits until no request has been in flight for half a second and at least a second has
+// passed, so errors from timers, effects and late requests land under the route that caused
+// them. Playwright's networkidle cannot do this: inside the app it is reached only once.
+async function settle(page, traffic) {
+  const start = Date.now();
+  while (Date.now() - start < 15000) {
+    const quiet = traffic.open === 0 && Date.now() - traffic.last >= 500;
+    if (quiet && Date.now() - start >= 1000) return;
+    await page.waitForTimeout(100);
+  }
+  throw new Error('requests still in flight after 15 s');
 }
 
 // Waits until the route has rendered a new heading and the page has settled. A route that never
 // gets there is reported, and the check moves on to the next one. The old heading is marked
 // first, because inside the app the URL changes before the new page renders.
-async function waitForPage(page, route, problems, label) {
+async function waitForPage(page, traffic, route, problems, label) {
   try {
     await page.waitForFunction((path) => location.pathname === path, route, { timeout: 15000 });
     await page.locator('h1:not([data-route-check])').first().waitFor({ timeout: 15000 });
-    await page.waitForLoadState('networkidle', { timeout: 15000 });
-    // Leave time for errors thrown after the first render, such as in timers or effects.
-    await page.waitForTimeout(300);
+    await settle(page, traffic);
   } catch (error) {
     const where = await page.evaluate(() => location.pathname).catch(() => '?');
     problems.push({
@@ -111,43 +141,60 @@ async function waitForPage(page, route, problems, label) {
   );
 }
 
-const routes = (await findRoutes(root)).sort((a, b) => a.path.localeCompare(b.path));
-if (!routes.length) throw new Error(`No prerendered routes in ${root}. Run npm run build first.`);
+function report(opened, problems) {
+  console.log(`Opened ${opened.ltr} routes in English (LTR) and ${opened.rtl} in Persian (RTL).`);
+  if (!problems.length) {
+    console.log('No page errors, console errors or failed requests.');
+    return;
+  }
+  for (const { route, kind, text } of problems) console.error(`${route}: ${kind}: ${text}`);
+  console.error(`${problems.length} problem(s).`);
+  process.exitCode = 1;
+}
+
+const found = (await findRoutes(root)).sort((a, b) => a.path.localeCompare(b.path));
+if (!found.length) throw new Error(`No prerendered routes in ${root}. Run npm run build first.`);
+const home = { path: '/', end: '/' };
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 const problems = [];
 let current = '';
+const opened = { ltr: 0, rtl: 0 };
 
 try {
   // English, left to right: a full page load per route, so prerendering and hydration are covered.
   const ltr = await browser.newPage();
-  watch(ltr, problems, () => `ltr ${current}`);
-  for (const { path, end } of [{ path: '/', end: '/' }, ...routes]) {
+  const ltrTraffic = watch(ltr, problems, () => `ltr ${current}`);
+  for (const { path, end } of [home, ...found]) {
     current = path;
     await ltr.goto(base + path);
-    await waitForPage(ltr, end, problems, `ltr ${path}`);
+    await waitForPage(ltr, ltrTraffic, end, problems, `ltr ${path}`);
+    opened.ltr += 1;
   }
+  await ltr.close();
 
   // Persian, right to left: choose both in the display settings once, then move through the
-  // routes inside the app, because a full reload resets the settings.
+  // routes inside the app, because a full reload resets the settings. Home comes last, so it
+  // is also rendered fresh in Persian.
   const rtl = await browser.newPage();
-  current = '/';
-  watch(rtl, problems, () => `rtl ${current}`);
+  current = '/ (setup)';
+  const rtlTraffic = watch(rtl, problems, () => `rtl ${current}`);
   await rtl.goto(base + '/');
-  await waitForPage(rtl, '/', problems, 'rtl /');
+  await waitForPage(rtl, rtlTraffic, '/', problems, 'rtl / (setup)');
   await rtl.getByRole('button', { name: 'Display settings' }).click();
   await rtl.locator('hy-segmented[aria-label="Direction"] label', { hasText: 'RTL' }).click();
   await rtl.getByRole('combobox', { name: 'Locale' }).click();
   await rtl.getByRole('option', { name: 'فارسی' }).click();
   await rtl.keyboard.press('Escape');
-  for (const { path, end } of routes) {
+  for (const { path, end } of [...found, home]) {
     current = path;
     await rtl.evaluate((to) => {
       history.pushState(null, '', to);
       dispatchEvent(new PopStateEvent('popstate'));
     }, path);
-    await waitForPage(rtl, end, problems, `rtl ${path}`);
+    await waitForPage(rtl, rtlTraffic, end, problems, `rtl ${path}`);
+    opened.rtl += 1;
     const html = await rtl.evaluate(() => [
       document.documentElement.dir,
       document.documentElement.lang,
@@ -155,17 +202,11 @@ try {
     if (html.join() !== 'rtl,fa')
       problems.push({ route: `rtl ${path}`, kind: 'setting lost', text: html.join() });
   }
+} catch (error) {
+  // A step outside a route, such as choosing the settings, failed: the run is incomplete.
+  problems.push({ route: `stopped at ${current}`, kind: 'check stopped', text: String(error) });
 } finally {
   await browser.close();
   server.close();
+  report(opened, problems);
 }
-
-console.log(
-  `Opened ${routes.length + 1} routes in English (LTR) and ${routes.length} in Persian (RTL).`,
-);
-if (problems.length) {
-  for (const { route, kind, text } of problems) console.error(`${route}: ${kind}: ${text}`);
-  console.error(`${problems.length} problem(s).`);
-  process.exit(1);
-}
-console.log('No page errors, console errors or failed requests.');
