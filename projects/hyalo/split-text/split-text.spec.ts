@@ -15,13 +15,14 @@ class Host {
 
 describe('HySplitText', () => {
   beforeEach(() => {
-    // Pin the tier so motion is on and the reveal path runs on every machine.
+    // Pin the tier so motion is on, whatever the number of cores.
     TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     TestBed.inject(HyMotion).setReduced(false);
   });
 
   afterEach(() => {
     TestBed.inject(HyMotion).setReduced(null);
+    vi.unstubAllGlobals();
   });
 
   it('renders accessible text, marks the visual copy aria-hidden, and passes axe', async () => {
@@ -32,7 +33,7 @@ describe('HySplitText', () => {
     const visual = fixture.nativeElement.querySelector('.visual') as HTMLElement | null;
     expect(accessible?.textContent?.trim()).toBe('Built for glass');
     expect(visual?.getAttribute('aria-hidden')).toBe('true');
-    // The visible copy shows the same words and is revealed.
+    // The visible copy shows the same words. jsdom has no IntersectionObserver, so it is shown at once.
     expect(visual?.textContent?.trim()).toBe('Built for glass');
     const host = fixture.nativeElement.querySelector('hy-split-text') as HTMLElement;
     expect(host.getAttribute('data-shown')).toBe('true');
@@ -50,5 +51,26 @@ describe('HySplitText', () => {
     const copies = fixture.nativeElement.querySelectorAll('.accessible, .visual');
     expect(copies.length).toBe(2);
     for (const copy of copies) expect(copy.textContent?.trim()).toBe('Made to be seen');
+  });
+
+  it('waits for the viewport before revealing, unless motion is off', async () => {
+    // An observer that never reports the headline as visible.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement.querySelector('hy-split-text') as HTMLElement;
+    expect(host.getAttribute('data-shown')).toBe('false');
+    expect(fixture.nativeElement.querySelectorAll('.visual .line').length).toBeGreaterThan(0);
+
+    TestBed.inject(HyMotion).setReduced(true);
+    await fixture.whenStable();
+    expect(host.getAttribute('data-shown')).toBe('true');
   });
 });
