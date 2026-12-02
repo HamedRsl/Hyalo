@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HyLocale, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/core';
 import { Overlay, type ConnectedPosition } from '@angular/cdk/overlay';
 import { HyField } from '@hyalo/angular/field';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
@@ -28,8 +29,10 @@ export default class HyMultiSelectPage {
   }) => {
     await new Promise<void>((resolve) => setTimeout(resolve, 150));
     signal.throwIfAborted();
-    const matching = this.options.filter((team) =>
-      team.label.toLowerCase().includes(query.toLowerCase()),
+    const locale = this.locale();
+    const search = normalizeSearch(query, locale);
+    const matching = this.options().filter((team) =>
+      normalizeSearch(team.label, locale).includes(search),
     );
     return {
       options: matching.slice(offset, offset + limit),
@@ -37,10 +40,24 @@ export default class HyMultiSelectPage {
     };
   };
   protected readonly values = signal<readonly string[]>(['design']);
-  protected readonly options = [
-    { value: 'design', label: 'Design' },
-    { value: 'engineering', label: 'Engineering' },
-    { value: 'research', label: 'Research' },
-    { value: 'legal', label: 'Legal', disabled: true },
-  ];
+  private readonly locale = inject(HyLocale).locale;
+  protected readonly options = computed(() =>
+    pickLocaleMessages(
+      {
+        en: [
+          { value: 'design', label: 'Design' },
+          { value: 'engineering', label: 'Engineering' },
+          { value: 'research', label: 'Research' },
+          { value: 'legal', label: 'Legal', disabled: true },
+        ],
+        fa: [
+          { value: 'design', label: 'طراحی' },
+          { value: 'engineering', label: 'مهندسی' },
+          { value: 'research', label: 'پژوهش' },
+          { value: 'legal', label: 'حقوقی', disabled: true },
+        ],
+      },
+      this.locale(),
+    ),
+  );
 }

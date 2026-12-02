@@ -9,7 +9,7 @@
     [cssCode]="examples[0].css"
     column
   >
-    <hy-booking-block
+    <hy-booking-block [adapter]="demoCalendar()" [locale]="demoLocale()"
       [(value)]="booking"
       [slots]="slots"
       referenceDate="2026-11-16"
@@ -25,7 +25,7 @@
     </hy-booking-block>
     <hy-settings-block
       [(value)]="settings"
-      [teams]="teams"
+      [teams]="teams()"
       [pending]="formPending()"
       [error]="formError()"
       (requested)="request('settings')"

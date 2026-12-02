@@ -1,5 +1,7 @@
 import { EXAMPLE } from './examples/date-time-picker';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { type HyDateAdapter, type HyDate, HyGregorianDateAdapter, HyJalaliDateAdapter } from '@hyalo/angular/dates';
 import { HyDateTimePicker } from '@hyalo/angular/date-time-picker';
 import { HyField } from '@hyalo/angular/field';
 import { DocsPage } from '../shared/page';
@@ -15,6 +17,8 @@ import { DocsTokens } from '../shared/tokens-table';
   styleUrl: './additions.css',
 })
 export default class DateTimePickerPage {
+  protected readonly demoLocale = inject(HyLocale).locale;
+  protected readonly demoCalendar = computed(() => pickLocaleMessages<HyDateAdapter<HyDate>>({ en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() }, this.demoLocale()));
   protected readonly example = EXAMPLE;
   protected readonly rows: ApiRow[] = [
     {

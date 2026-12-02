@@ -15,7 +15,12 @@ import { HyErrorState } from '@hyalo/angular/state';
 import { HyDateTimePicker } from '@hyalo/angular/date-time-picker';
 import { HY_VIRTUAL_LIST } from '@hyalo/angular/virtual-list';
 import { HyBorderBeam } from '@hyalo/angular/border-beam';
-import { HyDatePicker, HyDateRangePicker } from '@hyalo/angular/dates';
+import { HyDatePicker, HyDateRangePicker,
+  type HyDateAdapter,
+  type HyDate,
+  HyGregorianDateAdapter,
+  HyJalaliDateAdapter,
+} from '@hyalo/angular/dates';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
@@ -50,7 +55,8 @@ import { HyHoverCard } from '@hyalo/angular/hover-card';
 import { HyDescriptionList } from '@hyalo/angular/description-list';
 import { HyKbd } from '@hyalo/angular/kbd';
 import { HyCodeBlock } from '@hyalo/angular/code-block';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { RouterLink } from '@angular/router';
 import { HY_ACCORDION } from '@hyalo/angular/accordion';
 import { HyButton } from '@hyalo/angular/button';
@@ -306,6 +312,8 @@ export const COMPONENT_CATALOG = (NAV.find((g) => g.title === 'Components')?.ite
   styleUrls: ['./components.css', './phase3-previews.css'],
 })
 export default class ComponentsPage {
+  protected readonly demoLocale = inject(HyLocale).locale;
+  protected readonly demoCalendar = computed(() => pickLocaleMessages<HyDateAdapter<HyDate>>({ en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() }, this.demoLocale()));
   protected readonly mobileNavigation = [
     { id: 'home', label: 'Home', href: '/components', icon: 'home' },
     { id: 'messages', label: 'Messages', href: '/components/chat', icon: 'message-circle' },

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HyLocale, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/core';
 import { Overlay, type ConnectedPosition } from '@angular/cdk/overlay';
 import { HyField } from '@hyalo/angular/field';
 import { HyCombobox, type HyOptionLoader } from '@hyalo/angular/combobox';
@@ -24,12 +25,28 @@ export default class HyComboboxPage {
     await new Promise<void>((resolve) => setTimeout(resolve, 280));
     signal.throwIfAborted();
     if (query.toLowerCase() === 'unavailable') throw new Error('Search unavailable');
-    return this.options.filter((city) => city.label.toLowerCase().includes(query.toLowerCase()));
+    const locale = this.locale();
+    const search = normalizeSearch(query, locale);
+    return this.options().filter((city) => normalizeSearch(city.label, locale).includes(search));
   };
-  protected readonly options = [
-    { value: 'tehran', label: 'Tehran' },
-    { value: 'shiraz', label: 'Shiraz' },
-    { value: 'isfahan', label: 'Isfahan' },
-    { value: 'tabriz', label: 'Tabriz', disabled: true },
-  ];
+  private readonly locale = inject(HyLocale).locale;
+  protected readonly options = computed(() =>
+    pickLocaleMessages(
+      {
+        en: [
+          { value: 'tehran', label: 'Tehran' },
+          { value: 'shiraz', label: 'Shiraz' },
+          { value: 'isfahan', label: 'Isfahan' },
+          { value: 'tabriz', label: 'Tabriz', disabled: true },
+        ],
+        fa: [
+          { value: 'tehran', label: 'تهران' },
+          { value: 'shiraz', label: 'شیراز' },
+          { value: 'isfahan', label: 'اصفهان' },
+          { value: 'tabriz', label: 'تبریز', disabled: true },
+        ],
+      },
+      this.locale(),
+    ),
+  );
 }

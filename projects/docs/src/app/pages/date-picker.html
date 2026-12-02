@@ -9,7 +9,7 @@
     column
   >
     <hy-field label="Appointment date"
-      ><hy-date-picker #appointment [(value)]="date" referenceDate="2026-11-16"
+      ><hy-date-picker [adapter]="demoCalendar()" [locale]="demoLocale()" #appointment [(value)]="date" referenceDate="2026-11-16"
         [touchUi]="appointmentTouch()"
         (openedPanel)="appointmentStatus.set('Calendar attached')"
         (closedPanel)="appointmentStatus.set('Calendar detached')"
@@ -30,13 +30,13 @@
       /></hy-field>
     </div>
     <hy-field label="Stay dates"
-      ><hy-date-range [(value)]="range" referenceDate="2026-11-16"
+      ><hy-date-range [adapter]="demoCalendar()" [locale]="demoLocale()" [(value)]="range" referenceDate="2026-11-16"
     /></hy-field>
   </docs-example>
   <h2>Calendar presentation</h2>
   <button type="button" (click)="outside.set('visible')">Show adjacent dates</button>
   <button type="button" (click)="outside.set('hidden')">Hide adjacent dates</button>
-  <hy-calendar
+  <hy-calendar [adapter]="demoCalendar()" [locale]="demoLocale()"
     referenceDate="2026-11-16" [months]="2" [outsideDays]="outside()"
     [comparisonRange]="comparison" [cellTemplate]="dayContent"
     (selected)="date.set($event)"
