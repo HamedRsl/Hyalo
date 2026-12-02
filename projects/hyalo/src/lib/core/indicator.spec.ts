@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { Component, ElementRef, signal, viewChild, viewChildren } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { trackIndicator } from './indicator';
@@ -22,12 +23,18 @@ class Host {
   );
 }
 
-/** jsdom has no layout, so each item reports a 50px box at 50px * index. */
+/**
+ * jsdom has no layout, so each item reports a 50px box at 50px * index,
+ * counted from the right edge when the page is right to left.
+ */
 function stubLayout(): void {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    const index = this.tagName === 'SPAN' ? [...this.parentElement!.children].indexOf(this) : 0;
+    const siblings = this.parentElement?.children.length ?? 1;
+    const order = this.tagName === 'SPAN' ? [...this.parentElement!.children].indexOf(this) : 0;
+    const rtl = document.documentElement.dir === 'rtl';
+    const index = rtl && this.tagName === 'SPAN' ? siblings - 1 - order : order;
     const left = this.tagName === 'SPAN' ? 10 + index * 50 : 10;
     return { left, width: this.tagName === 'SPAN' ? 50 : 150 } as DOMRect;
   });
@@ -41,6 +48,7 @@ describe('trackIndicator', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('dir');
   });
 
   it('places the indicator under the selected item and turns ready', async () => {
@@ -84,5 +92,24 @@ describe('trackIndicator', () => {
     const row: HTMLElement = fixture.nativeElement.querySelector('div');
     expect(row.style.getPropertyValue('--hy-ind-x')).toBe('');
     expect(fixture.componentInstance.ready()).toBe(false);
+  });
+
+  it('moves with the item when the direction changes', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.selected.set(0);
+    await fixture.whenStable();
+    const row: HTMLElement = fixture.nativeElement.querySelector('div');
+    expect(row.style.getPropertyValue('--hy-ind-x')).toBe('0px');
+
+    // The row keeps its width, so only the direction can trigger a new measure.
+    document.documentElement.dir = 'rtl';
+    TestBed.inject(Directionality).valueSignal.set('rtl');
+    await fixture.whenStable();
+    expect(row.style.getPropertyValue('--hy-ind-x')).toBe('100px');
+
+    document.documentElement.dir = 'ltr';
+    TestBed.inject(Directionality).valueSignal.set('ltr');
+    await fixture.whenStable();
+    expect(row.style.getPropertyValue('--hy-ind-x')).toBe('0px');
   });
 });
