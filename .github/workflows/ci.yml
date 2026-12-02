@@ -18,6 +18,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:docs-smoke
       - run: npm run check:package
       - run: npm run docs:check-sources
       - run: npm run size
