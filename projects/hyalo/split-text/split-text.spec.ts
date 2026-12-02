@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HySplitText } from './split-text';
 import { expectNoAxeViolations } from '../src/testing/axe';
 
@@ -12,6 +14,16 @@ class Host {
 }
 
 describe('HySplitText', () => {
+  beforeEach(() => {
+    // Pin the tier so motion is on and the reveal path runs on every machine.
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    TestBed.inject(HyMotion).setReduced(false);
+  });
+
+  afterEach(() => {
+    TestBed.inject(HyMotion).setReduced(null);
+  });
+
   it('renders accessible text, marks the visual copy aria-hidden, and passes axe', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
@@ -20,7 +32,23 @@ describe('HySplitText', () => {
     const visual = fixture.nativeElement.querySelector('.visual') as HTMLElement | null;
     expect(accessible?.textContent?.trim()).toBe('Built for glass');
     expect(visual?.getAttribute('aria-hidden')).toBe('true');
+    // The visible copy shows the same words and is revealed.
+    expect(visual?.textContent?.trim()).toBe('Built for glass');
+    const host = fixture.nativeElement.querySelector('hy-split-text') as HTMLElement;
+    expect(host.getAttribute('data-shown')).toBe('true');
 
     await expectNoAxeViolations(fixture.nativeElement);
+  });
+
+  it('updates both copies when the text changes', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+
+    fixture.componentInstance.headline.set('Made to be seen');
+    await fixture.whenStable();
+
+    const copies = fixture.nativeElement.querySelectorAll('.accessible, .visual');
+    expect(copies.length).toBe(2);
+    for (const copy of copies) expect(copy.textContent?.trim()).toBe('Made to be seen');
   });
 });
