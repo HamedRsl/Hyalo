@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,19 @@ import {
   signal,
 } from '@angular/core';
 import { HyMotion, injectHyVisibility } from '@hyalo/angular/motion';
+
+const LOCALE_MESSAGES = {
+  en: {
+    pauseLabel: 'Pause background',
+    playLabel: 'Play background',
+    disabledLabel: 'Animation disabled',
+  },
+  fa: {
+    pauseLabel: 'توقف پویانمایی پس‌زمینه',
+    playLabel: 'پخش پویانمایی پس‌زمینه',
+    disabledLabel: 'پویانمایی غیرفعال است',
+  },
+};
 /** Ambient backdrop. Content stays in a separate, stationary layer. */
 @Component({
   selector: 'hy-mesh',
@@ -17,12 +31,13 @@ import { HyMotion, injectHyVisibility } from '@hyalo/angular/motion';
   styleUrl: './mesh.css',
 })
 export class HyMesh {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly visible = injectHyVisibility();
   readonly animated = input(false, { transform: booleanAttribute });
-  readonly pauseLabel = input('Pause background');
-  readonly playLabel = input('Play background');
-  readonly disabledLabel = input('Animation disabled');
+  readonly pauseLabel = input<string>();
+  readonly playLabel = input<string>();
+  readonly disabledLabel = input<string>();
   protected readonly paused = signal(false);
   protected readonly allowed = computed(() => this.motion.enabled());
   protected readonly moving = computed(

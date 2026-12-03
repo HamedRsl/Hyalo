@@ -17,7 +17,20 @@ import { HyValueControl } from '@hyalo/angular/field';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
-import { isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    confirmLabel: 'Confirm',
+    completedLabel: 'Confirmed',
+    loadingLabel: 'Confirming',
+  },
+  fa: {
+    confirmLabel: 'تأیید',
+    completedLabel: 'تأیید شد',
+    loadingLabel: 'در حال تأیید',
+  },
+};
 @Component({
   selector: 'hy-slide-confirm',
   imports: [HyIcon],
@@ -27,6 +40,7 @@ import { isRtl } from '@hyalo/angular/core';
   host: { '(focusout)': 'leave($event)' },
 })
 export class HySlideConfirm extends HyValueControl implements FormValueControl<boolean> {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly gestures = inject(HY_GESTURE_CONFIG);
   private readonly destroy = inject(DestroyRef);
@@ -35,9 +49,9 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
   readonly value = model(false);
   readonly loading = input(false, { transform: booleanAttribute });
   readonly threshold = input(0.9);
-  readonly confirmLabel = input('Confirm');
-  readonly completedLabel = input('Confirmed');
-  readonly loadingLabel = input('Confirming');
+  readonly confirmLabel = input<string>();
+  readonly completedLabel = input<string>();
+  readonly loadingLabel = input<string>();
   readonly confirmed = output<void>();
   private drag?: HyDragController;
   private width = 0;

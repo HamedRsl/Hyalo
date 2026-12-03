@@ -24,7 +24,18 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { HyIcon } from '@hyalo/angular/icon';
-import { HyMaterialDirective } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyMaterialDirective } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Context actions',
+    selected: 'Selected',
+  },
+  fa: {
+    label: 'اقدام‌های زمینه‌ای',
+    selected: 'انتخاب شده',
+  },
+};
 export interface HyContextAction<T = unknown> {
   readonly id: string;
   readonly label: string;
@@ -196,9 +207,10 @@ export class HyContextMenuTrigger {
   styleUrl: './context-menu.css',
 })
 export class HyContextMenu<T = unknown> {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly items = input<readonly HyContextAction<T>[]>([]);
   readonly context = input<T | null>(null);
-  readonly label = input('Context actions');
+  readonly label = input<string>();
   readonly itemTemplate =
     input<TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>>();
   readonly activated = output<HyContextActionEvent<T>>();

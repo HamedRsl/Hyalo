@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,6 +14,19 @@ import {
 } from '@angular/core';
 import { HySidebarItem } from './sidebar-item';
 import { HySidebarGroup, HySidebarGroups } from './sidebar-group';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Main navigation',
+    collapseLabel: 'Collapse navigation',
+    expandLabel: 'Expand navigation',
+  },
+  fa: {
+    label: 'ناوبری اصلی',
+    collapseLabel: 'جمع کردن ناوبری',
+    expandLabel: 'باز کردن ناوبری',
+  },
+};
 export { HySidebarItem } from './sidebar-item';
 export * from './sidebar-group';
 
@@ -55,6 +69,7 @@ type SidebarState = 'expanded' | 'compact' | 'collapsed';
   },
 })
 export class HySidebar {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly collapsed = model(false);
   readonly tag = input<string>();
   readonly docked = input(false);
@@ -66,9 +81,9 @@ export class HySidebar {
   }
   /** No queries are active by default. Viewport changes never write to `collapsed`. */
   readonly responsive = input<HySidebarResponsive | null>(null);
-  readonly label = input('Main navigation');
-  readonly collapseLabel = input('Collapse navigation');
-  readonly expandLabel = input('Expand navigation');
+  readonly label = input<string>();
+  readonly collapseLabel = input<string>();
+  readonly expandLabel = input<string>();
   private readonly compactMatch = signal(false);
   private readonly collapseMatch = signal(false);
   private readonly expandOverride = signal(false);

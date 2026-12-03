@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +13,15 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Timeline',
+  },
+  fa: {
+    label: 'خط زمانی',
+  },
+};
+
 export type HyTimelineOrientation = 'vertical' | 'horizontal';
 export type HyTimelineAlignment = 'start' | 'end' | 'alternate';
 
@@ -20,7 +30,7 @@ export type HyTimelineAlignment = 'start' | 'end' | 'alternate';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'list',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-label]': '(label() ?? localeMessages().label)',
     '[attr.data-orientation]': 'orientation()',
     '[attr.data-alignment]': 'alignment()',
     '[attr.data-reverse]': 'reverse()',
@@ -30,7 +40,8 @@ export type HyTimelineAlignment = 'start' | 'end' | 'alternate';
   styleUrl: './timeline.css',
 })
 export class HyTimeline {
-  readonly label = input('Timeline');
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  readonly label = input<string>();
   readonly orientation = input<HyTimelineOrientation>('vertical');
   readonly alignment = input<HyTimelineAlignment>('start');
   readonly reverse = input(false, { transform: booleanAttribute });

@@ -1,15 +1,15 @@
 <div class="controls">
   <button hyButton type="button" variant="ghost" (click)="ref.close()">
-    {{ data().closeLabel ?? 'Close gallery' }}
+    {{ data().closeLabel ?? localeMessages().closeLabel }}
   </button>
   <button hyButton type="button" variant="ghost" (click)="zoomIn()">
-    {{ data().zoomInLabel ?? 'Zoom in' }}
+    {{ data().zoomInLabel ?? localeMessages().zoomInLabel }}
   </button>
   <button hyButton type="button" variant="ghost" (click)="zoomOut()">
-    {{ data().zoomOutLabel ?? 'Zoom out' }}
+    {{ data().zoomOutLabel ?? localeMessages().zoomOutLabel }}
   </button>
   <button hyButton type="button" variant="ghost" (click)="rotate()">
-    {{ data().rotateLabel ?? 'Rotate image' }}
+    {{ data().rotateLabel ?? localeMessages().rotateLabel }}
   </button>
   <button
     hyButton
@@ -18,7 +18,7 @@
     (click)="flipHorizontal()"
     [attr.aria-pressed]="transform().flipX"
   >
-    {{ data().flipHorizontalLabel ?? 'Flip horizontally' }}
+    {{ data().flipHorizontalLabel ?? localeMessages().flipHorizontalLabel }}
   </button>
   <button
     hyButton
@@ -27,10 +27,10 @@
     (click)="flipVertical()"
     [attr.aria-pressed]="transform().flipY"
   >
-    {{ data().flipVerticalLabel ?? 'Flip vertically' }}
+    {{ data().flipVerticalLabel ?? localeMessages().flipVerticalLabel }}
   </button>
   <button hyButton type="button" variant="ghost" (click)="resetTransform()">
-    {{ data().resetLabel ?? 'Reset image' }}
+    {{ data().resetLabel ?? localeMessages().resetLabel }}
   </button>
   <button
     hyButton
@@ -41,7 +41,7 @@
     (click)="playing() ? pause() : play()"
   >
     {{
-      playing() ? (data().pauseLabel ?? 'Pause slideshow') : (data().playLabel ?? 'Play slideshow')
+      playing() ? (data().pauseLabel ?? localeMessages().pauseLabel) : (data().playLabel ?? localeMessages().playLabel)
     }}
   </button>
 </div>
@@ -51,7 +51,7 @@
       #stage
       class="stage"
       role="group"
-      [attr.aria-label]="data().panLabel ?? 'Pan zoomed image with arrow keys'"
+      [attr.aria-label]="data().panLabel ?? localeMessages().panLabel"
       [attr.tabindex]="transform().scale > 1 ? 0 : null"
       [attr.data-zoomed]="transform().scale > 1 || null"
       [attr.data-dragging]="dragging() || null"
@@ -86,7 +86,7 @@
 }
 <div class="controls">
   <button hyButton type="button" variant="glass" [disabled]="index() === 0" (click)="move(-1)">
-    {{ data().previousLabel ?? 'Previous image' }}
+    {{ data().previousLabel ?? localeMessages().previousLabel }}
   </button>
   <span aria-live="polite" aria-atomic="true">{{ index() + 1 }} / {{ data().images.length }}</span>
   <button
@@ -96,6 +96,6 @@
     [disabled]="index() === data().images.length - 1"
     (click)="move(1)"
   >
-    {{ data().nextLabel ?? 'Next image' }}
+    {{ data().nextLabel ?? localeMessages().nextLabel }}
   </button>
 </div>

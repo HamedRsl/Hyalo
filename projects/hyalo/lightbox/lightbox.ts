@@ -19,7 +19,42 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { HY_DIALOG_DATA, HyDialog, HyDialogRef } from '@hyalo/angular/dialog';
 import { HyButton } from '@hyalo/angular/button';
-import { inlineArrowStep } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, inlineArrowStep } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Image gallery',
+    openLabel: 'Open image',
+    closeLabel: 'Close gallery',
+    zoomInLabel: 'Zoom in',
+    zoomOutLabel: 'Zoom out',
+    rotateLabel: 'Rotate image',
+    flipHorizontalLabel: 'Flip horizontally',
+    flipVerticalLabel: 'Flip vertically',
+    resetLabel: 'Reset image',
+    pauseLabel: 'Pause slideshow',
+    playLabel: 'Play slideshow',
+    panLabel: 'Pan zoomed image with arrow keys',
+    previousLabel: 'Previous image',
+    nextLabel: 'Next image',
+  },
+  fa: {
+    label: 'گالری تصاویر',
+    openLabel: 'باز کردن تصویر',
+    closeLabel: 'بستن گالری',
+    zoomInLabel: 'بزرگ‌نمایی',
+    zoomOutLabel: 'کوچک‌نمایی',
+    rotateLabel: 'چرخاندن تصویر',
+    flipHorizontalLabel: 'وارونه کردن افقی',
+    flipVerticalLabel: 'وارونه کردن عمودی',
+    resetLabel: 'بازنشانی تصویر',
+    pauseLabel: 'توقف نمایش اسلایدی',
+    playLabel: 'پخش نمایش اسلایدی',
+    panLabel: 'تصویر بزرگ‌شده را با کلیدهای جهت‌نما جابجا کنید',
+    previousLabel: 'تصویر قبل',
+    nextLabel: 'تصویر بعد',
+  },
+};
 
 export interface HyGalleryImage {
   readonly src: string;
@@ -124,6 +159,7 @@ interface GalleryData extends HyLightboxOptions {
   styleUrl: './lightbox.css',
 })
 export class HyLightboxView {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly initialData = inject(HY_DIALOG_DATA) as GalleryData;
   private readonly configuration = signal<GalleryData>(this.initialData);
   protected readonly data = this.configuration.asReadonly();
@@ -278,7 +314,7 @@ export class HyLightboxView {
     if (restart) this.pause();
     this.configuration.set({ ...(options ?? previous), images });
     if (options && options.label !== previous.label) {
-      this.ref.containerElement?.setAttribute('aria-label', options.label ?? 'Image gallery');
+      this.ref.containerElement?.setAttribute('aria-label', options.label ?? this.localeMessages().label);
     }
     if (oldImage?.src !== images[next]?.src || this.index() !== next) this.resetTransform();
     if (this.index() !== next) {
@@ -327,13 +363,14 @@ export class HyLightboxView {
 /** Opens a gallery using the kit dialog's focus trap, Escape handling and focus restore. */
 @Injectable({ providedIn: 'root' })
 export class HyLightbox {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly dialog = inject(HyDialog);
   open(images: readonly HyGalleryImage[], options: HyLightboxOptions = {}): HyLightboxRef | null {
     if (!images.length) return null;
     let view: HyLightboxView | undefined;
     const ref = this.dialog.open(HyLightboxView, {
       size: 'full',
-      label: options.label ?? 'Image gallery',
+      label: options.label ?? this.localeMessages().label,
       data: {
         ...options,
         images,
@@ -389,10 +426,11 @@ export class HyLightbox {
   styleUrl: './gallery.css',
 })
 export class HyGallery {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly lightbox = inject(HyLightbox);
   readonly images = input.required<readonly HyGalleryImage[]>();
-  readonly label = input('Image gallery');
-  readonly openLabel = input('Open image');
+  readonly label = input<string>();
+  readonly openLabel = input<string>();
   readonly thumbnailTemplate = input<TemplateRef<HyGalleryThumbnailContext>>();
   /** Minimum column width. The grid adds a column when the container can fit it. */
   readonly thumbnailMinWidth = input('10rem');
@@ -411,7 +449,7 @@ export class HyGallery {
       const active = this.active();
       const images = this.images();
       const options = this.options();
-      const label = this.label();
+      const label = (this.label() ?? this.localeMessages().label);
       untracked(() => {
         if (!visible) {
           active?.close();

@@ -1,5 +1,5 @@
 @if (open() && mask()) {
-  <button class="mask" type="button" [attr.aria-label]="closeLabel()" (click)="close()"></button>
+  <button class="mask" type="button" [attr.aria-label]="(closeLabel() ?? localeMessages().closeLabel)" (click)="close()"></button>
 }
 <div class="dial" role="group" tabindex="-1" [attr.aria-label]="label()" (keydown)="keys($event)">
   <button

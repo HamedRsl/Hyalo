@@ -2,7 +2,7 @@
   <div class="brand"><ng-content select="[hySidebarBrand]" /></div>
   <button
     type="button"
-    [attr.aria-label]="isCollapsed() ? expandLabel() : collapseLabel()"
+    [attr.aria-label]="isCollapsed() ? (expandLabel() ?? localeMessages().expandLabel) : (collapseLabel() ?? localeMessages().collapseLabel)"
     [attr.aria-expanded]="!isCollapsed()"
     (click)="toggle()"
   >
@@ -20,5 +20,5 @@
     </svg>
   </button>
 </header>
-<nav [attr.aria-label]="label()"><ng-content /></nav>
+<nav [attr.aria-label]="(label() ?? localeMessages().label)"><ng-content /></nav>
 <footer><ng-content select="[hySidebarFooter]" /></footer>

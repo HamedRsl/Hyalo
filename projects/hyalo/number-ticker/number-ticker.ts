@@ -4,7 +4,7 @@ export interface HyTickerValueContext {
   readonly $implicit: number;
   readonly formatted: string;
 }
-import { HyLocale, resolveLocale } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, resolveLocale } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,6 +19,15 @@ import {
   untracked,
 } from '@angular/core';
 import { HyMotion, HySpring, injectHyVisibility } from '@hyalo/angular/motion';
+
+const LOCALE_MESSAGES = {
+  en: {
+    loadingLabel: 'Loading',
+  },
+  fa: {
+    loadingLabel: 'در حال بارگیری',
+  },
+};
 @Component({
   selector: 'hy-number-ticker',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,10 +37,11 @@ import { HyMotion, HySpring, injectHyVisibility } from '@hyalo/angular/motion';
   styleUrl: './number-ticker.css',
 })
 export class HyNumberTicker {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
   readonly value = input.required<number>();
   readonly locale = input<string>();
   readonly loading = input(false, { transform: booleanAttribute });
-  readonly loadingLabel = input('Loading');
+  readonly loadingLabel = input<string>();
   readonly valueTemplate = input<TemplateRef<HyTickerValueContext>>();
   readonly loadingTemplate = input<TemplateRef<unknown>>();
   private readonly globalLocale = inject(HyLocale);

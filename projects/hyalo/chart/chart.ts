@@ -1,4 +1,4 @@
-import { HyLocale, isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, isRtl } from '@hyalo/angular/core';
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
@@ -31,6 +31,25 @@ import type {
   ActiveElement,
   Plugin,
 } from 'chart.js';
+
+const LOCALE_MESSAGES = {
+  en: {
+    tableLabel: 'View chart data',
+    unavailable: 'Chart unavailable. The data is available below.',
+    retry: 'Retry chart',
+    labelColumn: 'Label',
+    dataSuffix: 'data',
+    dataPrefix: '',
+  },
+  fa: {
+    tableLabel: 'نمایش داده‌های نمودار',
+    unavailable: 'نمودار در دسترس نیست. داده‌ها در پایین صفحه آمده‌اند.',
+    retry: 'تلاش دوباره برای نمایش نمودار',
+    labelColumn: 'برچسب',
+    dataSuffix: 'داده‌ها',
+    dataPrefix: 'داده‌های ',
+  },
+};
 function mergeChartOptions(base: ChartOptions, override: ChartOptions): ChartOptions {
   const merge = (
     left: Record<string, unknown>,
@@ -86,6 +105,7 @@ export const HY_CHART_LOADER = new InjectionToken<() => Promise<typeof import('.
   styleUrl: './chart.css',
 })
 export class HyChart {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
   readonly data = input.required<HyChartData>();
   readonly type = input<HyChartType>('line');
   readonly label = input.required<string>();
@@ -96,7 +116,7 @@ export class HyChart {
   readonly dataPointSelected = output<{ event: ChartEvent; elements: readonly ActiveElement[] }>();
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  readonly tableLabel = input('View chart data');
+  readonly tableLabel = input<string>();
   protected readonly error = signal(false);
   protected readonly tooltip = signal<{
     x: number;

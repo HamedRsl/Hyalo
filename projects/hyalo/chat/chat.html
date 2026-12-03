@@ -15,14 +15,14 @@
         variant="ghost"
         type="button"
         [loading]="loadingOlder()"
-        [attr.aria-label]="loadOlderLabel()"
+        [attr.aria-label]="(loadOlderLabel() ?? localeMessages().loadOlderLabel)"
         (click)="olderRequested.emit()"
       >
-        {{ loadOlderLabel() }}
+        {{ (loadOlderLabel() ?? localeMessages().loadOlderLabel) }}
       </button>
     }
     @if (!messages().length) {
-      <p>{{ emptyLabel() }}</p>
+      <p>{{ (emptyLabel() ?? localeMessages().emptyLabel) }}</p>
     }
     <ol>
       @for (message of messages(); track message.id; let index = $index) {
@@ -41,7 +41,7 @@
               (attachmentActivated)="attachmentActivated.emit({ message, attachment: $event })"
               [locale]="locale()"
               [timeZone]="timeZone()"
-              [retryLabel]="retryLabel()"
+              [retryLabel]="(retryLabel() ?? localeMessages().retryLabel)"
               [statusLabels]="statusLabels()"
               (retry)="retry.emit($event)"
             />
@@ -52,7 +52,7 @@
   </div>
   @if (unseen()) {
     <button hyButton type="button" variant="soft" (click)="scrollToEnd()">
-      {{ newMessagesLabel() }} ({{ unseen() }})
+      {{ (newMessagesLabel() ?? localeMessages().newMessagesLabel) }} ({{ unseen() }})
     </button>
   }
   <ng-content select="[hyChatComposer], hy-chat-composer" />

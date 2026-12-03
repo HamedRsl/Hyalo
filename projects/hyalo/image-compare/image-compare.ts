@@ -8,7 +8,16 @@ import {
   numberAttribute,
   output,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, injectId } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Reveal before image',
+  },
+  fa: {
+    label: 'نمایش تصویر پیش از تغییر',
+  },
+};
 /** Native range input provides pointer, touch, keyboard and screen reader controls. */
 @Component({
   selector: 'hy-image-compare',
@@ -17,11 +26,12 @@ import { injectId } from '@hyalo/angular/core';
   styleUrl: './image-compare.css',
 })
 export class HyImageCompare {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly before = input.required<string>();
   readonly after = input.required<string>();
   readonly beforeAlt = input.required<string>();
   readonly afterAlt = input.required<string>();
-  readonly label = input('Reveal before image');
+  readonly label = input<string>();
   readonly value = model(50);
   readonly min = input(0, { transform: numberAttribute });
   readonly max = input(100, { transform: numberAttribute });

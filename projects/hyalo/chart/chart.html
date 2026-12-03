@@ -10,14 +10,14 @@
     <canvas #canvas role="img" [attr.aria-label]="label()">{{ summary() }}</canvas>
     @if (error()) {
       <div class="fallback">
-        <p>Chart unavailable. The data is available below.</p>
-        <button type="button" (click)="retry()">Retry chart</button>
+        <p>{{ localeMessages().unavailable }}</p>
+        <button type="button" (click)="retry()">{{ localeMessages().retry }}</button>
       </div>
     }
   </div>
   <details>
-    <summary>{{ tableLabel() }}</summary>
-    <div class="table" tabindex="0" role="region" [attr.aria-label]="label() + ' data'">
+    <summary>{{ (tableLabel() ?? localeMessages().tableLabel) }}</summary>
+    <div class="table" tabindex="0" role="region" [attr.aria-label]="localeMessages().dataPrefix ? localeMessages().dataPrefix + label() : label() + ' ' + localeMessages().dataSuffix">
       <table>
         <caption>
           {{
@@ -26,7 +26,7 @@
         </caption>
         <thead>
           <tr>
-            <th scope="col">Label</th>
+            <th scope="col">{{ localeMessages().labelColumn }}</th>
             @for (series of data().series; track $index) {
               <th scope="col">{{ series.label }}</th>
             }

@@ -25,7 +25,7 @@
       [disabled]="disabled() || !items().length || (!loop() && current() === 0)"
       (click)="move(-1)"
     >
-      {{ previousLabel() }}</button
+      {{ (previousLabel() ?? localeMessages().previousLabel) }}</button
     ><span role="status">{{ items().length ? current() + 1 : 0 }} / {{ items().length }}</span
     ><button
       hyButton
@@ -34,7 +34,7 @@
       [disabled]="disabled() || !items().length || (!loop() && current() >= items().length - 1)"
       (click)="move(1)"
     >
-      {{ nextLabel() }}
+      {{ (nextLabel() ?? localeMessages().nextLabel) }}
     </button>
   </div>
 </section>

@@ -1,5 +1,5 @@
-<nav [attr.aria-label]="label()">
-  <span class="heading" aria-hidden="true">{{ label() }}</span>
+<nav [attr.aria-label]="(label() ?? localeMessages().label)">
+  <span class="heading" aria-hidden="true">{{ (label() ?? localeMessages().label) }}</span>
   <span
     class="thread"
     aria-hidden="true"

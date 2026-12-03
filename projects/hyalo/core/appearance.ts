@@ -1,7 +1,7 @@
 import { HY_CONFIG } from './lib/core/config';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
 import type { HyMaterial } from './lib/core/axes';
-import { resolveLocale } from './locale-text';
+import { pickLocaleMessages, resolveLocale } from './locale-text';
 
 /** Scoped preview override; null preserves each component's own material choice. */
 @Injectable({ providedIn: 'root' })
@@ -17,4 +17,13 @@ export class HyLocale {
   setLocale(value: string): void {
     this.locale.set(resolveLocale(value));
   }
+}
+
+/** @internal Resolve labels for one entry point without loading other entry points. */
+export function ɵinjectLocaleMessages<T>(
+  messages: { readonly en: T; readonly fa: T },
+  locale?: () => string | undefined,
+): Signal<T> {
+  const globalLocale = inject(HyLocale);
+  return computed(() => pickLocaleMessages(messages, locale?.() || globalLocale.locale()));
 }
