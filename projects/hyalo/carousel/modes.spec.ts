@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { HyFidelity, HyMotion } from '@hyalo/angular';
+import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
 import { HY_CAROUSEL, HyCarousel, type HyCarouselMode } from './carousel';
 import { expectNoAxeViolations } from '../src/testing/axe';
 
@@ -20,6 +20,7 @@ class Host {
 
 describe('HyCarousel modes', () => {
   it('does not publish intermediate scroll positions during a commanded smooth navigation', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.mode.set('slide');
     await fixture.whenStable();

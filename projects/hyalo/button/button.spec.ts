@@ -21,6 +21,7 @@ class Host {
 
 describe('HyButton', () => {
   it('reflects variant, size and tone defaults', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
@@ -40,7 +41,9 @@ describe('HyButton', () => {
   });
 
   it('follows the configured material and goes solid on the low tier', async () => {
-    TestBed.configureTestingModule({ providers: [provideHyalo({ material: 'clear' })] });
+    TestBed.configureTestingModule({
+      providers: [provideHyalo({ fidelity: 'high', material: 'clear' })],
+    });
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
