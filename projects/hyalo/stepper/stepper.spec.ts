@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { HyLocale, provideHyalo } from '@hyalo/angular';
 import { HY_STEPPER, HyStepper } from './stepper';
 
 @Component({
@@ -42,6 +43,18 @@ async function headerAfterArrow(dir: 'ltr' | 'rtl', from: number, key: string): 
 }
 
 describe('stepper header keys', () => {
+  it('localizes step numbers and updates them when the locale changes', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+    const fixture = TestBed.createComponent(DirectionHost);
+    await fixture.whenStable();
+    const indicators = [
+      ...fixture.nativeElement.querySelectorAll('nav button span'),
+    ] as HTMLElement[];
+    expect(indicators.map((indicator) => indicator.textContent.trim())).toEqual(['۱', '۲', '۳']);
+    TestBed.inject(HyLocale).setLocale('en');
+    await fixture.whenStable();
+    expect(indicators.map((indicator) => indicator.textContent.trim())).toEqual(['1', '2', '3']);
+  });
   it('moves header focus along the reading direction with left and right arrows', async () => {
     expect(await headerAfterArrow('ltr', 1, 'ArrowRight')).toBe(2);
     expect(await headerAfterArrow('ltr', 1, 'ArrowLeft')).toBe(0);
@@ -60,8 +73,12 @@ describe('stepper form gating', () => {
     const panels = fixture.nativeElement.querySelectorAll('hy-step') as NodeListOf<HTMLElement>;
     let finishFirst!: () => void;
     let rejectSecond!: (reason: Error) => void;
-    const first = new Promise<void>((resolve) => { finishFirst = resolve; });
-    const second = new Promise<void>((_resolve, reject) => { rejectSecond = reject; });
+    const first = new Promise<void>((resolve) => {
+      finishFirst = resolve;
+    });
+    const second = new Promise<void>((_resolve, reject) => {
+      rejectSecond = reject;
+    });
     const cancel = vi.fn(() => rejectSecond(new Error('canceled')));
     Object.defineProperty(panels[1]!, 'animate', {
       value: vi.fn(() => ({ finished: second, cancel })),

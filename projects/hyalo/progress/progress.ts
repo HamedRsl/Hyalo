@@ -13,7 +13,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
-import { injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import { HyLocale, injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
 @Component({
   selector: 'hy-progress',
   imports: [NgTemplateOutlet],
@@ -116,6 +116,14 @@ export class HyProgress {
     ),
   );
   readonly amount = computed(() => (this.value() === null ? null : this.reading().fraction * 100));
+  private readonly locale = inject(HyLocale);
+  private readonly percentFormat = computed(
+    () =>
+      new Intl.NumberFormat(this.locale.locale(), { style: 'percent', maximumFractionDigits: 2 }),
+  );
+  protected readonly localizedPercent = computed(() =>
+    this.percentFormat().format(this.reading().fraction),
+  );
   readonly offset = computed(() => 100 - (this.amount() ?? 25));
 }
 @Component({

@@ -1,8 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { HyMotion } from '@hyalo/angular';
+import { HyLocale, HyMotion, provideHyalo } from '@hyalo/angular';
 import { HyProgress, HySpinner } from './progress';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyProgress', () => {
+  it('localizes the visible percentage without changing the numeric ARIA value', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+    const fixture = TestBed.createComponent(HyProgress);
+    fixture.componentRef.setInput('label', 'بارگذاری');
+    fixture.componentRef.setInput('showLabel', true);
+    fixture.componentRef.setInput('value', 40);
+    await fixture.whenStable();
+    const label = fixture.nativeElement.querySelector('.value-label');
+    expect(label.textContent.trim()).toBe('۴۰٪');
+    expect(fixture.nativeElement.getAttribute('aria-valuenow')).toBe('40');
+    TestBed.inject(HyLocale).setLocale('en');
+    await fixture.whenStable();
+    expect(label.textContent.trim()).toBe('40%');
+  });
   it('renders success progress, segments and a contextual value label', async () => {
     const fixture = TestBed.createComponent(HyProgress);
     for (const [key, value] of Object.entries({
