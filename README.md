@@ -19,9 +19,9 @@
   <img src=".github/assets/hyalo-teaser.gif" alt="Hyalo components in use: status island, glass dialog, bottom sheet, notifications and a switch between light and dark" width="840" />
 </p>
 
-Hyalo brings the liquid glass look to Angular without the usual cost. Surfaces blur and bend what sits behind them and light catches their edges, yet every component still works with a keyboard, a screen reader and a right-to-left language. On a slow device the glass quietly turns solid, so your app stays smooth.
+Hyalo brings the liquid glass look to Angular without the usual cost. Surfaces blur what sits behind them, and light catches their edges, yet every component still works with a keyboard, a screen reader and a right-to-left language. On a slow device the glass quietly turns solid, so your app stays smooth.
 
-- **Glass that feels real.** Choose a material for each surface, from clear to solid, or use the refraction surface that bends content on the GPU.
+- **Glass that feels real.** Choose a material for each surface, from clear to solid. For GPU refraction, pass a scene image URL to the `src` input of `HyRefraction`.
 - **Everything you need.** Forms, dialogs, sheets, data grids, charts, mobile patterns and ready building blocks such as pricing, sign-in and checkout.
 - **Modern Angular.** Signals, zoneless, server rendering and Signal Forms. Every component is standalone, so a lazy route only loads what it uses.
 - **Built for everyone.** WCAG 2.2 AA, full RTL, Persian labels, Jalali dates, and light and dark themes.
@@ -69,7 +69,9 @@ Import each one from `@hyalo/angular/<name>`.
 | **Mobile**             | `fab` `keypad` `slide-confirm` `swipe-actions` `swipe-deck` `pull-refresh`                                                                                                                                                                         |
 | **Building blocks**    | `blocks`: hero, pricing, features, testimonials, product, dashboard, sign-in, booking, settings, wallet, transfer and order tracker                                                                                                                |
 
-Heavy engines are optional, so install one only when you use it: `chart.js` for charts, `jalaali-js` for Jalali dates, FullCalendar for the scheduler, TipTap for rich text, `highlight.js` for code blocks and `gsap` for pointer effects. They load lazily and never enter your initial bundle.
+Chart.js, FullCalendar and Luxon, TipTap, and Highlight.js are optional peers that Hyalo loads on demand for charts, the scheduler, rich text, and code blocks. See the [scheduler and rich-text dependency lists](docs/phase-6.md#optional-engines). If you want GSAP-driven pointer effects, install `gsap` and pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
+
+Install `jalaali-js` when you use `@hyalo/angular/dates`. The date adapter imports it statically, so an eagerly loaded date adapter can include `jalaali-js` in your initial bundle.
 
 ## Theming
 
@@ -81,7 +83,19 @@ Every colour, radius, space and duration is a `--hy-` CSS variable:
 }
 ```
 
-Dark mode follows the system, or set `data-hy-theme="dark"` on `<html>`. Six ready palettes switch at runtime with `HyPalette`. For right-to-left pages, `dir="rtl"` is all you need.
+Dark mode follows the system, or set `data-hy-theme="dark"` on `<html>`. For right-to-left pages, set `dir="rtl"`.
+
+To use a bundled palette with `HyPalette`, add its CSS to your app’s build `styles` array in `angular.json`.
+
+```json
+{
+  "input": "node_modules/@hyalo/angular/styles/palettes/ocean.css",
+  "bundleName": "palette-ocean",
+  "inject": false
+}
+```
+
+Import `HyPalette` from `@hyalo/angular/theme`, inject it, and call `palette.use('ocean')` to load and apply the stylesheet. Use the same pattern for `aurora`, `ember`, `orchid`, `rose`, and `graphite`.
 
 ## Contributing
 
