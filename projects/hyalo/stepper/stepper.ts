@@ -20,7 +20,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { injectId, inlineArrowStep } from '@hyalo/angular/core';
+import { HyLocale, injectId, inlineArrowStep } from '@hyalo/angular/core';
 
 export interface HyStepControl {
   readonly valid: boolean;
@@ -120,6 +120,10 @@ export class HyStepper {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   readonly label = input('Steps');
+  private readonly locale = inject(HyLocale);
+  protected readonly stepNumber = computed(
+    () => new Intl.NumberFormat(this.locale.locale(), { useGrouping: false }),
+  );
   readonly linear = input(true, { transform: booleanAttribute });
   readonly selected = model(0);
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');

@@ -17,7 +17,7 @@
           <span aria-hidden="true">
             @if (step.indicatorTemplate(); as indicator) {
               <ng-container [ngTemplateOutlet]="indicator.template" [ngTemplateOutletContext]="{ $implicit: i, active: activeIndex() === i, completed: step.isComplete() }" />
-            } @else { {{ step.icon() || (step.isComplete() ? '✓' : progress() === 'dot' ? '•' : i + 1) }} }
+            } @else { {{ step.icon() || (step.isComplete() ? '✓' : progress() === 'dot' ? '•' : stepNumber().format(i + 1)) }} }
           </span>
           <div>
             @if (step.labelTemplate(); as label) { <ng-container [ngTemplateOutlet]="label.template" /> }
