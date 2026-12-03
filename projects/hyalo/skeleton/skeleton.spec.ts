@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { HyFidelity, HyMotion } from '@hyalo/angular';
+import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
 import { HySkeleton } from './skeleton';
 
 describe('HySkeleton animation modes', () => {
   it('supports pulse and static modes while honoring motion and fidelity', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(HySkeleton);
     await fixture.whenStable();
     fixture.componentRef.setInput('animation', 'pulse');

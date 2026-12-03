@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideHyalo } from '@hyalo/angular';
 import { HY_CAROUSEL, HyCarousel } from './carousel';
 
 @Component({
@@ -130,6 +131,7 @@ describe('carousel autoplay policy', () => {
     expect(completed).toHaveBeenCalledTimes(1);
   });
   it('completes fade only at the active slide opacity boundary', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const { fixture, carousel, viewport } = await setup();
     fixture.componentInstance.mode.set('fade');
     await fixture.whenStable();
@@ -154,6 +156,7 @@ describe('carousel autoplay policy', () => {
     expect(completed).toHaveBeenCalledExactlyOnceWith(1);
   });
   it('settles a fade even when the browser omits the opacity transition event', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const { fixture, carousel, viewport } = await setup();
     fixture.componentInstance.mode.set('fade');
     await fixture.whenStable();

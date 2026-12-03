@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { HyFidelity, HyMotion } from '@hyalo/angular';
+import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
 import { HyAspectRatio } from '@hyalo/angular/aspect-ratio';
 import { HY_AVATAR } from '@hyalo/angular/avatar';
 import { HyBadge } from '@hyalo/angular/badge';
@@ -318,6 +318,7 @@ describe('phase 2 effects and fallbacks', () => {
     expect(heading.hasAttribute('tabindex')).toBe(false);
   });
   it('renders repeated marquee templates with an inert duplicate and a pause control', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(EffectsHost);
     await fixture.whenStable();
     const marquee: HTMLElement = fixture.nativeElement.querySelector('hy-marquee');
