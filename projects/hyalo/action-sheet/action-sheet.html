@@ -28,7 +28,7 @@
         [disabled]="pending() !== null || disabled()"
         (click)="open.set(false)"
       >
-        {{ cancelLabel() }}
+        {{ (cancelLabel() ?? localeMessages().cancelLabel) }}
       </button>
     }
   </div>

@@ -4,7 +4,7 @@
     class="viewport"
     tabindex="0"
     role="group"
-    [attr.aria-label]="label()"
+    [attr.aria-label]="(label() ?? localeMessages().label)"
     (scroll)="onScroll()"
     (scrollend)="onScrollEnd()"
     (transitionend)="onFadeEnd($event)"
@@ -35,20 +35,20 @@
           type="button"
           [variant]="navPosition() === 'below' ? 'glass' : 'solid'"
           [iconOnly]="navigation() === 'icons'"
-          [attr.aria-label]="previousLabel()"
+          [attr.aria-label]="(previousLabel() ?? localeMessages().previousLabel)"
           [disabled]="!canPrevious()"
           (click)="movePage(-1)"
         >
           @if (navigation() === 'icons') {
             <hy-icon class="previous-icon" name="chevron-end" />
           } @else {
-            {{ previousLabel() }}
+            {{ (previousLabel() ?? localeMessages().previousLabel) }}
           }
         </button>
       }
     }
     @if (pagination() === 'dots') {
-      <div class="dots" role="group" [attr.aria-label]="paginationLabel()">
+      <div class="dots" role="group" [attr.aria-label]="(paginationLabel() ?? localeMessages().paginationLabel)">
         @for (slide of positions(); track slide; let i = $index) {
           <button
             type="button"
@@ -71,14 +71,14 @@
         type="button"
         [variant]="navPosition() === 'below' ? 'glass' : 'solid'"
         [iconOnly]="navigation() === 'icons'"
-        [attr.aria-label]="nextLabel()"
+        [attr.aria-label]="(nextLabel() ?? localeMessages().nextLabel)"
         [disabled]="!canNext()"
         (click)="movePage(1)"
       >
         @if (navigation() === 'icons') {
           <hy-icon name="chevron-end" />
         } @else {
-          {{ nextLabel() }}
+          {{ (nextLabel() ?? localeMessages().nextLabel) }}
         }
       </button>
     }

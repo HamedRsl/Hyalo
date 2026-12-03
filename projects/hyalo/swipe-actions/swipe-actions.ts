@@ -18,7 +18,18 @@ import { HyButton } from '@hyalo/angular/button';
 import type { HyAction } from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
-import { isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    actionsLabel: 'Actions',
+    closeLabel: 'Close actions',
+  },
+  fa: {
+    actionsLabel: 'اقدام‌ها',
+    closeLabel: 'بستن اقدام‌ها',
+  },
+};
 export interface HySwipeActionEvent {
   readonly action: HyAction;
   readonly side: 'start' | 'end';
@@ -32,6 +43,7 @@ export interface HySwipeActionEvent {
   host: { '[style.--hy-swipe-action-width]': 'safeActionWidth() + "px"' },
 })
 export class HySwipeActions {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -44,8 +56,8 @@ export class HySwipeActions {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly autoClose = input(true, { transform: booleanAttribute });
   readonly fullSwipe = input(false, { transform: booleanAttribute });
-  readonly actionsLabel = input('Actions');
-  readonly closeLabel = input('Close actions');
+  readonly actionsLabel = input<string>();
+  readonly closeLabel = input<string>();
   readonly actionWidth = input(88);
   readonly closeOnSelect = input(true, { transform: booleanAttribute });
   readonly fullSwipeThreshold = input(1.5);

@@ -1,6 +1,6 @@
-<section [attr.aria-label]="heading()" [attr.aria-busy]="loading() || loadingMore()">
+<section [attr.aria-label]="(heading() ?? localeMessages().heading)" [attr.aria-busy]="loading() || loadingMore()">
   <header>
-    <h2 tabindex="-1">{{ heading() }}</h2>
+    <h2 tabindex="-1">{{ (heading() ?? localeMessages().heading) }}</h2>
     <span>{{ unread() }}</span>
   </header>
   <div class="actions">
@@ -12,7 +12,7 @@
       [attr.aria-pressed]="filter() === 'all'"
       (click)="filter.set('all')"
     >
-      {{ allLabel() }}</button
+      {{ (allLabel() ?? localeMessages().allLabel) }}</button
     ><button
       hyButton
       type="button"
@@ -21,11 +21,11 @@
       [attr.aria-pressed]="filter() === 'unread'"
       (click)="filter.set('unread')"
     >
-      {{ unreadLabel() }}
+      {{ (unreadLabel() ?? localeMessages().unreadLabel) }}
     </button>
   </div>
   @if (loading()) {
-    <p role="status">{{ loadingLabel() }}</p>
+    <p role="status">{{ (loadingLabel() ?? localeMessages().loadingLabel) }}</p>
   }
   @if (error()) {
     <p role="alert">{{ error() }}</p>
@@ -35,7 +35,7 @@
       [disabled]="disabled() || loading()"
       (click)="retryRequested.emit()"
     >
-      {{ retryLabel() }}
+      {{ (retryLabel() ?? localeMessages().retryLabel) }}
     </button>
   }
   @if (visible().length) {
@@ -54,8 +54,8 @@
               [dateFormat]="dateFormat()"
               [locale]="locale()"
               [timeZone]="timeZone()"
-              [readLabel]="readLabel()"
-              [dismissLabel]="dismissLabel()"
+              [readLabel]="(readLabel() ?? localeMessages().readLabel)"
+              [dismissLabel]="(dismissLabel() ?? localeMessages().dismissLabel)"
               (readRequested)="request($event, 'read')"
               (dismissed)="request($event, 'dismiss')"
               (action)="action.emit($event)"
@@ -65,7 +65,7 @@
       }
     </ul>
   } @else if (!loading() && !error()) {
-    <hy-empty-state [heading]="emptyLabel()" [headingLevel]="3" />
+    <hy-empty-state [heading]="(emptyLabel() ?? localeMessages().emptyLabel)" [headingLevel]="3" />
   }
   @if (hasMore()) {
     <button
@@ -75,7 +75,7 @@
       [loading]="loadingMore()"
       (click)="requestMore()"
     >
-      {{ loadMoreLabel() }}
+      {{ (loadMoreLabel() ?? localeMessages().loadMoreLabel) }}
     </button>
   }
   <footer class="actions">
@@ -86,7 +86,7 @@
       [disabled]="disabled() || loading() || !unread()"
       (click)="requestMarkAllRead()"
     >
-      {{ markAllLabel() }}</button
+      {{ (markAllLabel() ?? localeMessages().markAllLabel) }}</button
     ><button
       hyButton
       type="button"
@@ -94,7 +94,7 @@
       [disabled]="disabled() || loading() || !notifications().length"
       (click)="requestClear()"
     >
-      {{ clearLabel() }}
+      {{ (clearLabel() ?? localeMessages().clearLabel) }}
     </button>
   </footer>
 </section>

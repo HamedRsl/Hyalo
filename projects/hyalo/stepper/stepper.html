@@ -1,4 +1,4 @@
-<nav [attr.aria-label]="label()">
+<nav [attr.aria-label]="(label() ?? localeMessages().label)">
   <ol>
     @for (step of steps(); track step; let i = $index) {
       @if (!step.hidden()) { <li>

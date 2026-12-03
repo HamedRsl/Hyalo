@@ -32,12 +32,12 @@
     }
     @if (!notification().read) {
       <button hyButton type="button" variant="ghost" [disabled]="disabled()" (click)="markRead()">
-        {{ readLabel() }}
+        {{ (readLabel() ?? localeMessages().readLabel) }}
       </button>
     }
     @if (notification().dismissible !== false) {
       <button hyButton type="button" variant="ghost" [disabled]="disabled()" (click)="dismiss()">
-        {{ dismissLabel() }}
+        {{ (dismissLabel() ?? localeMessages().dismissLabel) }}
       </button>
     }
   </div>

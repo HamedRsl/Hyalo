@@ -10,13 +10,26 @@ import {
 } from '@angular/core';
 import { HyButton } from '@hyalo/angular/button';
 
-import { HyFidelity, type HyTone } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyFidelity, type HyTone } from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 
 import { HY_DIALOG_DATA, HyDialogRef } from './dialog-ref';
 import { HY_DIALOG_PARTS } from './dialog-parts';
 import { openSurface, type HySurfaceConfig } from './open-surface';
 import { HyDialogRegistry } from './dialog-registry';
+
+const LOCALE_MESSAGES = {
+  en: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    error: 'The action could not be completed. Try again.',
+  },
+  fa: {
+    cancel: 'لغو',
+    confirm: 'تأیید',
+    error: 'انجام این اقدام ممکن نبود. دوباره تلاش کنید.',
+  },
+};
 
 /** Dialog width. `full` fills the screen on small viewports. */
 export type HyDialogSize = 'sm' | 'md' | 'lg' | 'full';
@@ -54,6 +67,7 @@ export interface HyConfirmOptions {
   templateUrl: './dialog.html',
 })
 class HyConfirmDialog {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   protected readonly data = inject(HY_DIALOG_DATA) as HyConfirmOptions;
   protected readonly ref = inject(HyDialogRef<boolean>);
   protected readonly pending = signal(false);

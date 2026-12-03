@@ -7,7 +7,7 @@
       />
     </div>
   } @else {
-    <p>{{ emptyLabel() }}</p>
+    <p>{{ (emptyLabel() ?? localeMessages().emptyLabel) }}</p>
   }
   <div class="actions">
     <button
@@ -17,14 +17,14 @@
       [disabled]="disabled() || busy() || current() === undefined"
       (click)="choose('start')"
     >
-      {{ startLabel() }}</button
+      {{ (startLabel() ?? localeMessages().startLabel) }}</button
     ><button
       hyButton
       type="button"
       [disabled]="disabled() || busy() || current() === undefined"
       (click)="choose('end')"
     >
-      {{ endLabel() }}
+      {{ (endLabel() ?? localeMessages().endLabel) }}
     </button>
   </div>
   <button
@@ -34,7 +34,7 @@
     [disabled]="disabled() || busy() || !allowUndo() || position() <= 0"
     (click)="undo()"
   >
-    {{ undoLabel() }}
+    {{ (undoLabel() ?? localeMessages().undoLabel) }}
   </button>
   <span class="sr" role="status">{{ announcement() }}</span>
 </section>

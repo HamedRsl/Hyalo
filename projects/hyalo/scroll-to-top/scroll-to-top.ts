@@ -9,9 +9,18 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { ɵinjectIsBrowser } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, ɵinjectIsBrowser } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HyMotion } from '@hyalo/angular/motion';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Back to top',
+  },
+  fa: {
+    label: 'بازگشت به بالای صفحه',
+  },
+};
 @Component({
   selector: 'hy-scroll-to-top',
   imports: [NgTemplateOutlet],
@@ -20,11 +29,12 @@ import { HyMotion } from '@hyalo/angular/motion';
   styleUrl: './scroll-to-top.css',
 })
 export class HyScrollToTop {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly document = inject(DOCUMENT);
   private readonly motion = inject(HyMotion);
   private readonly browser = ɵinjectIsBrowser();
   readonly iconTemplate = input<TemplateRef<unknown>>();
-  readonly label = input('Back to top');
+  readonly label = input<string>();
   readonly threshold = input(400);
   readonly behavior = input<ScrollBehavior>('smooth');
   /** Focus this heading or landmark after scrolling, so keyboard users return too. */

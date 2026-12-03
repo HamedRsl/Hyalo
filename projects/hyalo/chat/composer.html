@@ -1,6 +1,6 @@
 <form
   class="composer"
-  [attr.aria-label]="label()"
+  [attr.aria-label]="(label() ?? localeMessages().label)"
   [attr.aria-busy]="pending()"
   (submit)="send($event)"
 >
@@ -9,8 +9,8 @@
     [cdkAutosizeMinRows]="1"
     [cdkAutosizeMaxRows]="5"
     rows="1"
-    [attr.aria-label]="label()"
-    [placeholder]="placeholder()"
+    [attr.aria-label]="(label() ?? localeMessages().label)"
+    [placeholder]="(placeholder() ?? localeMessages().placeholder)"
     [value]="message()"
     [disabled]="disabled() || pending()"
     (input)="edit($event)"
@@ -18,7 +18,7 @@
   ></textarea>
   @if (allowAttachments()) {
     <label
-      >{{ attachLabel()
+      >{{ (attachLabel() ?? localeMessages().attachLabel)
       }}<input
         type="file"
         multiple
@@ -37,10 +37,10 @@
             variant="ghost"
             type="button"
             [disabled]="disabled() || pending()"
-            [attr.aria-label]="removeLabel() + ': ' + file.name"
+            [attr.aria-label]="(removeLabel() ?? localeMessages().removeLabel) + ': ' + file.name"
             (click)="removeFile(index)"
           >
-            {{ removeLabel() }}
+            {{ (removeLabel() ?? localeMessages().removeLabel) }}
           </button>
         </li>
       }
@@ -51,8 +51,8 @@
     type="submit"
     [disabled]="!canSend()"
     [loading]="pending()"
-    [attr.aria-label]="sendLabel()"
+    [attr.aria-label]="(sendLabel() ?? localeMessages().sendLabel)"
   >
-    {{ sendLabel() }}
+    {{ (sendLabel() ?? localeMessages().sendLabel) }}
   </button>
 </form>

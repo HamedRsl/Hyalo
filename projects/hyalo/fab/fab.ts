@@ -15,7 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
+import { ɵinjectLocaleMessages,
   HY_CONFIG,
   type HyAction,
   type HySize,
@@ -25,6 +25,15 @@ import {
 } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
+
+const LOCALE_MESSAGES = {
+  en: {
+    closeLabel: 'Close actions',
+  },
+  fa: {
+    closeLabel: 'بستن اقدام‌ها',
+  },
+};
 
 export interface HyFabItemContext {
   readonly $implicit: HyAction;
@@ -39,6 +48,7 @@ export interface HyFabItemContext {
   host: { '[attr.data-direction]': 'direction()', '[attr.data-layout]': 'layout()' },
 })
 export class HyFab {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly config = inject(HY_CONFIG);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -52,7 +62,7 @@ export class HyFab {
   readonly hidden = output<void>();
   private wasOpen = false;
   private focusLast = false;
-  readonly closeLabel = input('Close actions');
+  readonly closeLabel = input<string>();
   readonly actions = input<readonly HyAction[]>([]);
   readonly open = model(false);
   readonly disabled = input(false, { transform: booleanAttribute });

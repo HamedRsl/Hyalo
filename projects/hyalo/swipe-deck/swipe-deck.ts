@@ -20,7 +20,22 @@ import {
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 
-import { isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    startLabel: 'Pass',
+    endLabel: 'Keep',
+    undoLabel: 'Undo',
+    emptyLabel: 'No more cards',
+  },
+  fa: {
+    startLabel: 'رد کردن',
+    endLabel: 'نگه داشتن',
+    undoLabel: 'واگرد',
+    emptyLabel: 'کارت دیگری وجود ندارد',
+  },
+};
 export interface HySwipeContext<T> {
   readonly $implicit: T;
   readonly index: number;
@@ -49,6 +64,7 @@ export class HySwipeItem<T> {
   styleUrl: './swipe-deck.css',
 })
 export class HySwipeDeck<T> {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly config = inject(HY_GESTURE_CONFIG);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');
@@ -59,10 +75,10 @@ export class HySwipeDeck<T> {
   readonly label = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly threshold = input(this.config.swipeThreshold);
-  readonly startLabel = input('Pass');
-  readonly endLabel = input('Keep');
-  readonly undoLabel = input('Undo');
-  readonly emptyLabel = input('No more cards');
+  readonly startLabel = input<string>();
+  readonly endLabel = input<string>();
+  readonly undoLabel = input<string>();
+  readonly emptyLabel = input<string>();
   readonly decided = output<HySwipeDecision<T>>();
   readonly allowUndo = input(true, { transform: booleanAttribute });
   readonly undone = output<{ readonly item: T; readonly index: number }>();
@@ -140,7 +156,7 @@ export class HySwipeDeck<T> {
       this.decided.emit({ item, index, direction });
       this.index.set(index + 1);
       if (index + 1 >= this.items().length) this.finished.emit();
-      this.announcement.set(direction === 'start' ? this.startLabel() : this.endLabel());
+      this.announcement.set(direction === 'start' ? (this.startLabel() ?? this.localeMessages().startLabel) : (this.endLabel() ?? this.localeMessages().endLabel));
     };
     if (animate && this.drag)
       this.drag.settle(

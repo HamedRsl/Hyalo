@@ -4,10 +4,10 @@
 }
 <div hyDialogActions>
   <button hyButton variant="ghost" tone="neutral" [hyDialogClose]="false" [disabled]="pending()">
-    {{ data.cancelLabel ?? 'Cancel' }}
+    {{ data.cancelLabel ?? localeMessages().cancel }}
   </button>
   <button hyButton [tone]="data.tone ?? 'primary'" [disabled]="pending()" [attr.aria-busy]="pending() || null" (click)="confirm()">
-    {{ data.confirmLabel ?? 'Confirm' }}
+    {{ data.confirmLabel ?? localeMessages().confirm }}
   </button>
 </div>
-@if (failed()) { <p role="alert">{{ data.errorMessage ?? 'The action could not be completed. Try again.' }}</p> }
+@if (failed()) { <p role="alert">{{ data.errorMessage ?? localeMessages().error }}</p> }

@@ -1,9 +1,19 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 import type { HyAction } from '@hyalo/angular/core';
 import { HyBottomSheetHost, type HyBottomSheetConfig } from '@hyalo/angular/bottom-sheet';
 import { DestroyRef, effect, inject, model, signal } from '@angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    cancelLabel: 'Cancel',
+  },
+  fa: {
+    cancelLabel: 'لغو',
+  },
+};
 
 export interface HySheetAction extends HyAction {
   readonly role?: 'default' | 'destructive' | 'cancel';
@@ -18,6 +28,7 @@ export interface HySheetAction extends HyAction {
   styleUrl: './action-sheet.css',
 })
 export class HyActionSheet {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly open = model(false);
   readonly heading = input.required<string>();
   readonly description = input('');
@@ -27,7 +38,7 @@ export class HyActionSheet {
     initialBreakpoint: 1,
     size: 'min(32rem, 85dvh)',
   });
-  readonly cancelLabel = input('Cancel');
+  readonly cancelLabel = input<string>();
   readonly disabled = input(false);
   readonly closeOnSelect = input(true);
   readonly pending = signal<string | null>(null);

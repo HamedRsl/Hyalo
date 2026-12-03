@@ -13,7 +13,16 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
-import { HyLocale, injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Loading',
+  },
+  fa: {
+    label: 'در حال بارگیری',
+  },
+};
 @Component({
   selector: 'hy-progress',
   imports: [NgTemplateOutlet],
@@ -130,17 +139,18 @@ export class HyProgress {
   selector: 'hy-spinner',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:
-    '<hy-progress variant="circle" [label]="label()" [thickness]="thickness()" [duration]="duration()" />',
+    '<hy-progress variant="circle" [label]="(label() ?? localeMessages().label)" [thickness]="thickness()" [duration]="duration()" />',
   host: { '[style.inline-size]': 'size()', '[style.block-size]': 'size()' },
   imports: [HyProgress],
   styles:
     ':host{display:inline-flex;inline-size:1.5rem;block-size:1.5rem}hy-progress{inline-size:100%;block-size:100%}',
 })
 export class HySpinner {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly size = input('1.5rem');
   readonly thickness = input(3);
   readonly duration = input(1000);
-  readonly label = input('Loading');
+  readonly label = input<string>();
 }
 export interface HyProgressLabelContext {
   readonly $implicit: number | null;

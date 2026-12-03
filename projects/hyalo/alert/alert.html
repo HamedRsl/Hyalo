@@ -8,7 +8,7 @@
       <div><ng-content /></div>
     </div>
     @if (dismissible()) {
-      <button type="button" [attr.aria-label]="dismissLabel()" (click)="dismiss()">
+      <button type="button" [attr.aria-label]="(dismissLabel() ?? localeMessages().dismissLabel)" (click)="dismiss()">
         <ng-content select="[hyAlertCloseIcon]"><span aria-hidden="true">×</span></ng-content>
       </button>
     }

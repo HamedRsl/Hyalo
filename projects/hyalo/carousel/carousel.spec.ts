@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HY_CAROUSEL, HyCarousel } from './carousel';
@@ -89,4 +90,14 @@ describe('HyCarousel audit', () => {
     expect(next.disabled).toBe(true);
     expect(element.querySelectorAll('.dots button')).toHaveLength(1);
   });
+});
+
+it('localizes control names without translating caller-supplied slide labels', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa', fidelity: 'high' })] });
+  const { element, next } = await setup();
+  expect(element.getAttribute('aria-roledescription')).toBe('گردونه');
+  expect(element.getAttribute('aria-label')).toBe('گالری');
+  expect(next.getAttribute('aria-label')).toBe('اسلاید بعد');
+  expect(element.querySelector('hy-slide')?.getAttribute('aria-label')).toBe('One');
+  expect(element.querySelector('hy-slide')?.getAttribute('aria-roledescription')).toBe('اسلاید');
 });

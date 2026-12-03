@@ -1,5 +1,5 @@
 <div #indicator class="indicator" aria-hidden="true">
-  {{ refreshing() ? refreshingLabel() : ready() ? releaseLabel() : pullLabel() }}
+  {{ refreshing() ? (refreshingLabel() ?? localeMessages().refreshingLabel) : ready() ? (releaseLabel() ?? localeMessages().releaseLabel) : (pullLabel() ?? localeMessages().pullLabel) }}
 </div>
 <div #content class="content"><ng-content /></div>
 <button
@@ -8,11 +8,11 @@
   variant="ghost"
   [disabled]="disabled()"
   [loading]="refreshing()"
-  [attr.aria-label]="refreshLabel()"
+  [attr.aria-label]="(refreshLabel() ?? localeMessages().refreshLabel)"
   (click)="request()"
 >
-  {{ refreshLabel() }}
+  {{ (refreshLabel() ?? localeMessages().refreshLabel) }}
 </button>
 <span class="sr" role="status">{{
-  refreshing() ? refreshingLabel() : ready() ? releaseLabel() : ''
+  refreshing() ? (refreshingLabel() ?? localeMessages().refreshingLabel) : ready() ? (releaseLabel() ?? localeMessages().releaseLabel) : ''
 }}</span>

@@ -1,6 +1,24 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { HyButton } from '@hyalo/angular/button';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Message',
+    placeholder: 'Write a message',
+    sendLabel: 'Send',
+    attachLabel: 'Attach files',
+    removeLabel: 'Remove attachment',
+  },
+  fa: {
+    label: 'پیام',
+    placeholder: 'پیامی بنویسید',
+    sendLabel: 'ارسال',
+    attachLabel: 'پیوست فایل‌ها',
+    removeLabel: 'حذف پیوست',
+  },
+};
 
 export interface HyChatSubmission {
   readonly text: string;
@@ -18,15 +36,16 @@ export interface HyChatFileRejection {
   styleUrl: './chat.css',
 })
 export class HyChatComposer {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly message = model('');
   readonly files = model<readonly File[]>([]);
   readonly disabled = input(false);
   readonly pending = input(false);
-  readonly label = input('Message');
-  readonly placeholder = input('Write a message');
-  readonly sendLabel = input('Send');
-  readonly attachLabel = input('Attach files');
-  readonly removeLabel = input('Remove attachment');
+  readonly label = input<string>();
+  readonly placeholder = input<string>();
+  readonly sendLabel = input<string>();
+  readonly attachLabel = input<string>();
+  readonly removeLabel = input<string>();
   readonly allowAttachments = input(false);
   readonly accept = input('');
   readonly maxFiles = input(10);

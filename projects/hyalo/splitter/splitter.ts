@@ -1,17 +1,29 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,computed,inject,input,model,output,signal } from '@angular/core';
-import { injectId, inlineArrowStep, isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, injectId, inlineArrowStep, isRtl } from '@hyalo/angular/core';
 import { constrainHyPaneSizes,resizeHyPanes } from './sizes';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Resizable panes',
+    resize: 'Resize',
+  },
+  fa: {
+    label: 'پنل‌های تغییراندازه‌پذیر',
+    resize: 'تغییر اندازهٔ',
+  },
+};
 export interface HySplitterPane<T=unknown>{readonly id:string;readonly label:string;readonly data?:T;readonly size?:number;readonly min?:number;readonly max?:number;readonly collapsible?:boolean;readonly template?:TemplateRef<HySplitterContext<T>>;}
 export interface HySplitterContext<T>{readonly $implicit:HySplitterPane<T>;readonly index:number;readonly collapsed:boolean;}
 export interface HySplitterResizeEvent{readonly index:number;readonly sizes:readonly number[];readonly source:'pointer'|'keyboard'|'api';}
 interface SplitGesture{readonly pointer:number;readonly index:number;readonly coordinate:number;readonly dimension:number;readonly direction:number;readonly sizes:readonly number[];readonly target:HTMLElement;}
 @Component({selector:'hy-splitter',imports:[NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancel()'},templateUrl:'./splitter.html',styleUrl:'./splitter.css'})
 export class HySplitter<T>{
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
  readonly panes=input.required<readonly HySplitterPane<T>[]>();
  readonly sizes=model<readonly number[]>([]);readonly collapsed=model<readonly string[]>([]);
  readonly orientation=input<'horizontal'|'vertical'>('horizontal');readonly disabled=input(false);readonly gutterSize=input(12);readonly keyboardStep=input(2);readonly minPaneSize=input(0);
- readonly label=input('Resizable panes');readonly paneTemplate=input<TemplateRef<HySplitterContext<T>>>();readonly height=input<string>('24rem');
+ readonly label = input<string>();readonly paneTemplate=input<TemplateRef<HySplitterContext<T>>>();readonly height=input<string>('24rem');
  readonly resizeStarted=output<HySplitterResizeEvent>();readonly resized=output<HySplitterResizeEvent>();readonly resizeEnded=output<HySplitterResizeEvent>();readonly resizeCancelled=output<HySplitterResizeEvent>();
  readonly paneCollapsed=output<{readonly id:string;readonly collapsed:boolean}>();
  private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly destroy=inject(DestroyRef);private readonly prefix=injectId('splitter');

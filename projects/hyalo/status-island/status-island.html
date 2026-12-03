@@ -5,11 +5,11 @@
   [disabled]="disabled()"
   [tone]="current()?.tone ?? 'neutral'"
   [hyPopover]="details"
-  [popoverLabel]="label()"
+  [popoverLabel]="(label() ?? localeMessages().label)"
   [(popoverOpen)]="expanded"
   #popover="hyPopover"
 >
-  {{ current()?.label ?? emptyLabel() }}
+  {{ current()?.label ?? (emptyLabel() ?? localeMessages().emptyLabel) }}
 </button>
 <span class="sr" [attr.aria-live]="live()" aria-atomic="true">{{ current()?.label ?? '' }}</span>
 <ng-template #details
@@ -41,14 +41,14 @@
       }
       @if (item.dismissible !== false) {
         <button hyButton type="button" variant="ghost" [disabled]="disabled()" (click)="dismiss()">
-          {{ dismissLabel() }}
+          {{ (dismissLabel() ?? localeMessages().dismissLabel) }}
         </button>
       }
     } @else {
-      <p>{{ emptyLabel() }}</p>
+      <p>{{ (emptyLabel() ?? localeMessages().emptyLabel) }}</p>
     }
     <button hyButton type="button" variant="ghost" (click)="popover.close()">
-      {{ closeLabel() }}
+      {{ (closeLabel() ?? localeMessages().closeLabel) }}
     </button>
   </div></ng-template
 >

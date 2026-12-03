@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +10,15 @@ import {
   afterNextRender,
   signal,
 } from '@angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    dismissLabel: 'Dismiss message',
+  },
+  fa: {
+    dismissLabel: 'بستن پیام',
+  },
+};
 @Component({
   selector: 'hy-alert',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,11 +27,12 @@ import {
   host: { '[hidden]': '!visible()', '[attr.data-tone]': 'tone()', '[attr.data-banner]': 'banner() || null' },
 })
 export class HyAlert {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly heading = input('');
   readonly tone = input<'info' | 'success' | 'warning' | 'danger'>('info');
   readonly announce = input(false, { transform: booleanAttribute });
   readonly dismissible = input(false, { transform: booleanAttribute });
-  readonly dismissLabel = input('Dismiss message');
+  readonly dismissLabel = input<string>();
   readonly visible = model(true);
   readonly dismissed = output<void>();
   readonly duration = input(0);

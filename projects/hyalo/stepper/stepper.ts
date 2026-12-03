@@ -20,7 +20,16 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { HyLocale, injectId, inlineArrowStep } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, injectId, inlineArrowStep } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Steps',
+  },
+  fa: {
+    label: 'مراحل',
+  },
+};
 
 export interface HyStepControl {
   readonly valid: boolean;
@@ -117,9 +126,10 @@ export class HyStep {
   host: { '[attr.data-orientation]': 'orientation()' },
 })
 export class HyStepper {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  readonly label = input('Steps');
+  readonly label = input<string>();
   private readonly locale = inject(HyLocale);
   protected readonly stepNumber = computed(
     () => new Intl.NumberFormat(this.locale.locale(), { useGrouping: false }),

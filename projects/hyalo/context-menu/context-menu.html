@@ -1,4 +1,4 @@
-<div cdkMenu [attr.aria-label]="label()">
+<div cdkMenu [attr.aria-label]="(label() ?? localeMessages().label)">
   @for (item of items(); track item.id) {
     @if (!item.hidden) {
       @if (item.separator) {
@@ -39,7 +39,7 @@
             }
             {{ item.label }}
           </span>
-          <span aria-hidden="true">{{ item.checked ? 'Selected' : '' }}</span>
+          <span aria-hidden="true">{{ item.checked ? localeMessages().selected : '' }}</span>
         </button>
       } @else if (item.role === 'radio') {
         <button

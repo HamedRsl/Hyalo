@@ -8,7 +8,16 @@ import {
   model,
   output,
 } from '@angular/core';
-import { HY_CONFIG, HyMaterialDirective, type HySize, type HyTone } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HY_CONFIG, HyMaterialDirective, type HySize, type HyTone } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    removeLabel: 'Remove',
+  },
+  fa: {
+    removeLabel: 'حذف',
+  },
+};
 @Component({
   selector: 'hy-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,11 +27,12 @@ import { HY_CONFIG, HyMaterialDirective, type HySize, type HyTone } from '@hyalo
   styleUrl: './badge.css',
 })
 export class HyBadge {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly config = inject(HY_CONFIG);
   readonly tone = input<HyTone>(this.config.tone);
   readonly size = input<HySize>(this.config.size);
   readonly removable = input(false, { transform: booleanAttribute });
-  readonly removeLabel = input('Remove');
+  readonly removeLabel = input<string>();
   readonly removed = output<void>();
 }
 /** A native toggle button for selectable filters. */
