@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { provideHyalo } from '@hyalo/angular';
 import { TestBed } from '@angular/core/testing';
 import { FormField, disabled, form, required } from '@angular/forms/signals';
 import { describe, expect, it } from 'vitest';
@@ -340,4 +341,24 @@ describe('HyTimePicker', () => {
     expect(input.value).toBe('12:30');
     expect(fixture.componentInstance.fields.time().touched()).toBe(false);
   });
+});
+
+it('localizes manual time, slots and confirmation labels while preserving overrides', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const fixture = TestBed.createComponent(HyTimePicker);
+  fixture.componentRef.setInput('hourFormat', '12');
+  fixture.componentRef.setInput('hourLabel', 'ساعت دلخواه');
+  fixture.componentRef.setInput('confirmSelection', true);
+  fixture.componentRef.setInput('slots', [{ value: '10:00' }]);
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  expect(element.querySelector('[aria-label="زمان"]')).not.toBeNull();
+  expect(element.querySelector('[aria-label="بازه‌های زمانی"]')).not.toBeNull();
+  expect(element.querySelector('select[aria-label="ساعت دلخواه"]')).not.toBeNull();
+  expect(element.querySelector('select[aria-label="نیمهٔ روز"] option')?.textContent?.trim()).toBe(
+    'قبل از ظهر',
+  );
+  expect(Array.from(element.querySelectorAll('button'), (button) => button.textContent?.trim())).toContain(
+    'تأیید',
+  );
 });

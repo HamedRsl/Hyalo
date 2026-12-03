@@ -1,3 +1,4 @@
+import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import {
   ChangeDetectionStrategy,
@@ -20,6 +21,27 @@ import { HyValueControl } from '@hyalo/angular/field';
 import { hyDropdownPositions } from '@hyalo/angular/overlay';
 import { HyCalendar, type HyCalendarOptions } from './calendar';
 import { HY_DATE_ADAPTER, type HyDate, type HyDateAdapter } from './date-adapter';
+const DATE_PICKER_MESSAGES = {
+  en: {
+    calendarLabel: 'Calendar',
+    applyLabel: 'Apply',
+    cancelLabel: 'Cancel',
+    closeLabel: 'Close calendar',
+    dialogLabel: 'Choose date',
+    validationMessage: 'Enter an available date as YYYY/MM/DD.',
+    placeholder: 'YYYY/MM/DD',
+  },
+  fa: {
+    calendarLabel: 'تقویم',
+    applyLabel: 'اعمال',
+    cancelLabel: 'لغو',
+    closeLabel: 'بستن تقویم',
+    dialogLabel: 'انتخاب تاریخ',
+    validationMessage: 'یک تاریخ مجاز با قالب سال/ماه/روز وارد کنید.',
+    placeholder: 'سال/ماه/روز',
+  },
+};
+
 @Component({
   selector: 'hy-date-picker',
   imports: [HyIcon, HyCalendar, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus],
@@ -31,26 +53,26 @@ import { HY_DATE_ADAPTER, type HyDate, type HyDateAdapter } from './date-adapter
 export class HyDatePicker extends HyValueControl implements FormValueControl<HyDate | null> {
   readonly value = model<HyDate | null>(null);
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
-  readonly locale = input('en');
-  readonly calendarLabel = input('Calendar');
+  private readonly globalLocale = inject(HyLocale);
+  readonly locale = input<string>();
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly messages = computed(() =>
+    pickLocaleMessages(DATE_PICKER_MESSAGES, this.effectiveLocale()),
+  );
+  readonly calendarLabel = input<string>();
   readonly min = input<HyDate>();
   readonly max = input<HyDate>();
   readonly referenceDate = input<HyDate>('2026-01-01');
   readonly isDateDisabled = input<(date: HyDate) => boolean>(() => false);
   readonly calendarOptions = input<HyCalendarOptions>({});
   protected readonly defaultCellClass = (): string => '';
-  protected readonly defaultCalendarLabels = {
-    previous: 'Previous month',
-    next: 'Next month',
-    chooseMonth: 'Choose month',
-    chooseYear: 'Choose year',
-    week: 'Week',
-  };
   readonly touchUi = input(false);
   /** Opt-in calendar transaction; typed input retains its existing immediate behavior. */
   readonly confirmation = input(false);
-  readonly applyLabel = input('Apply');
-  readonly cancelLabel = input('Cancel');
+  readonly applyLabel = input<string>();
+  readonly cancelLabel = input<string>();
   protected readonly pendingDate = linkedSignal({
     source: () => ({ value: this.value(), open: this.opened() }),
     computation: ({ value }) => value,
@@ -74,8 +96,8 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
   cancel(): void {
     this.close();
   }
-  readonly closeLabel = input('Close calendar');
-  readonly dialogLabel = input('Choose date');
+  readonly closeLabel = input<string>();
+  readonly dialogLabel = input<string>();
   readonly opened = model(false);
   readonly opening = output<void>();
   readonly openedPanel = output<void>();
@@ -112,14 +134,14 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
     this.value();
     return '';
   });
-  readonly validationMessage = input('Enter an available date as YYYY/MM/DD.');
+  readonly validationMessage = input<string>();
   readonly validationError = computed(() => this.error() || null);
   readonly validationChange = output<string | null>();
   protected readonly draft = linkedSignal(() =>
-    this.value() ? this.adapter().inputText(this.value() as HyDate, this.locale()) : '',
+    this.value() ? this.adapter().inputText(this.value() as HyDate, this.effectiveLocale()) : '',
   );
   protected readonly display = computed(() =>
-    this.value() ? this.adapter().format(this.value() as HyDate, this.locale()) : '',
+    this.value() ? this.adapter().format(this.value() as HyDate, this.effectiveLocale()) : '',
   );
   protected edit(event: Event): void {
     if (this.blocked() || ('isComposing' in event && event.isComposing)) return;
@@ -141,7 +163,7 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
       this.error.set('');
     } else {
       this.value.set(null);
-      this.error.set(this.validationMessage());
+      this.error.set(this.validationMessage() ?? this.messages().validationMessage);
     }
     this.draft.set(text);
     (event.target as HTMLInputElement).setCustomValidity(this.error());
@@ -205,7 +227,7 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
     this.open.set(false);
     this.error.set('');
     this.draft.set(
-      this.value() ? this.adapter().inputText(this.value() as HyDate, this.locale()) : '',
+      this.value() ? this.adapter().inputText(this.value() as HyDate, this.effectiveLocale()) : '',
     );
   }
 }

@@ -10,7 +10,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { injectId } from '@hyalo/angular/core';
+import { HyLocale, injectId, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import {
   HY_DATE_ADAPTER,
@@ -21,6 +21,27 @@ import {
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { possibleInstants, zonedDateTime } from './time-zone';
+
+const DATE_TIME_PICKER_MESSAGES = {
+  en: {
+    dateLabel: 'Date',
+    calendarLabel: 'Calendar',
+    timeLabel: 'Time',
+    applyLabel: 'Apply',
+    cancelLabel: 'Cancel',
+    clearLabel: 'Clear',
+    validationMessage: 'Choose an available date and time in this time zone.',
+  },
+  fa: {
+    dateLabel: 'تاریخ',
+    calendarLabel: 'تقویم',
+    timeLabel: 'زمان',
+    applyLabel: 'اعمال',
+    cancelLabel: 'لغو',
+    clearLabel: 'پاک کردن',
+    validationMessage: 'تاریخ و زمان مجازی در این منطقهٔ زمانی انتخاب کنید.',
+  },
+};
 
 export type HyDateTimeDisambiguation = 'earlier' | 'later' | 'reject';
 interface Draft {
@@ -39,7 +60,14 @@ interface Draft {
 export class HyDateTimePicker extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
-  readonly locale = input('en');
+  private readonly globalLocale = inject(HyLocale);
+  readonly locale = input<string>();
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly messages = computed(() =>
+    pickLocaleMessages(DATE_TIME_PICKER_MESSAGES, this.effectiveLocale()),
+  );
   /** UTC is deterministic during SSR; supply the reader's IANA zone explicitly. */
   readonly timeZone = input('UTC');
   readonly disambiguation = input<HyDateTimeDisambiguation>('earlier');
@@ -61,13 +89,13 @@ export class HyDateTimePicker extends HyValueControl implements FormValueControl
   readonly isSecondDisabled = input<(hour: number, minute: number, second: number) => boolean>(
     () => false,
   );
-  readonly dateLabel = input('Date');
-  readonly calendarLabel = input('Calendar');
-  readonly timeLabel = input('Time');
-  readonly applyLabel = input('Apply');
-  readonly cancelLabel = input('Cancel');
-  readonly clearLabel = input('Clear');
-  readonly validationMessage = input('Choose an available date and time in this time zone.');
+  readonly dateLabel = input<string>();
+  readonly calendarLabel = input<string>();
+  readonly timeLabel = input<string>();
+  readonly applyLabel = input<string>();
+  readonly cancelLabel = input<string>();
+  readonly clearLabel = input<string>();
+  readonly validationMessage = input<string>();
   readonly applied = output<number>();
   readonly cancelled = output<void>();
   readonly validationChange = output<string | null>();
@@ -101,7 +129,7 @@ export class HyDateTimePicker extends HyValueControl implements FormValueControl
     return candidate === null ||
       (min !== undefined && (!Number.isFinite(min) || candidate < min)) ||
       (max !== undefined && (!Number.isFinite(max) || candidate > max))
-      ? this.validationMessage()
+      ? (this.validationMessage() ?? this.messages().validationMessage)
       : null;
   });
   protected readonly descriptions = computed(

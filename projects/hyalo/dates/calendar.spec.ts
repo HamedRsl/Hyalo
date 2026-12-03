@@ -1,3 +1,4 @@
+import { HyLocale, provideHyalo } from '@hyalo/angular';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HyCalendar } from './calendar';
@@ -151,4 +152,20 @@ describe('calendar interaction', () => {
     await fixture.whenStable();
     expect(input.value).toBe('2026/12/01');
   });
+});
+
+it('localizes calendar controls from HyLocale and preserves per-instance labels', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const fixture = TestBed.createComponent(HyCalendar);
+  fixture.componentRef.setInput('showWeekNumbers', true);
+  fixture.componentRef.setInput('labels', { chooseYear: 'سال دلخواه' });
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  expect(element.querySelector('button[aria-label="ماه قبل"]')).not.toBeNull();
+  expect(element.querySelector('button[aria-label="سال دلخواه"]')).not.toBeNull();
+  expect(element.querySelector('th')?.textContent?.trim()).toBe('هفته');
+  TestBed.inject(HyLocale).setLocale('en');
+  await fixture.whenStable();
+  expect(element.querySelector('button[aria-label="Previous month"]')).not.toBeNull();
+  expect(element.querySelector('button[aria-label="سال دلخواه"]')).not.toBeNull();
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Component, signal } from '@angular/core';
+import { provideHyalo } from '@hyalo/angular';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { form, FormField } from '@angular/forms/signals';
@@ -138,4 +139,23 @@ describe('HyDateTimePicker', () => {
     expect(f.componentInstance.value()).toBe(Date.UTC(2026, 10, 16, 8, 30));
     await expectNoAxeViolations(f.nativeElement);
   });
+});
+
+it('localizes the picker and its nested date and time controls without overriding custom labels', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const fixture = TestBed.createComponent(HyDateTimePicker);
+  fixture.componentRef.setInput('label', 'قرار ملاقات');
+  fixture.componentRef.setInput('hourFormat', '24');
+  fixture.componentRef.setInput('cancelLabel', 'انصراف');
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  const actions = () =>
+    Array.from(element.querySelectorAll('.actions button'), (button) => button.textContent?.trim());
+  expect(actions()).toEqual(['اعمال', 'انصراف', 'پاک کردن']);
+  expect(element.querySelector('button[aria-label="تقویم"]')).not.toBeNull();
+  expect(element.querySelector('select[aria-label="ساعت"]')).not.toBeNull();
+  fixture.componentRef.setInput('locale', 'en');
+  await fixture.whenStable();
+  expect(actions()).toEqual(['Apply', 'انصراف', 'Clear']);
+  expect(element.querySelector('select[aria-label="Hour"]')).not.toBeNull();
 });
