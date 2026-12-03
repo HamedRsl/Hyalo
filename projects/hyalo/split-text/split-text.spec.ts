@@ -53,8 +53,50 @@ describe('HySplitText', () => {
     for (const copy of copies) expect(copy.textContent?.trim()).toBe('Made to be seen');
   });
 
-  it('waits for the viewport before revealing, unless motion is off', async () => {
-    // An observer that never reports the headline as visible.
+  it('reveals only after the headline enters the viewport when motion is enabled', async () => {
+    let reportIntersection: IntersectionObserverCallback | undefined;
+    const observe = vi.fn<(target: Element) => void>();
+    let observer: IntersectionObserver | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          reportIntersection = callback;
+          observer = this as unknown as IntersectionObserver;
+        }
+        observe = observe;
+        disconnect(): void {}
+      },
+    );
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement.querySelector('hy-split-text') as HTMLElement;
+    expect(observe).toHaveBeenCalledWith(host);
+    expect(host.getAttribute('data-shown')).toBe('false');
+    expect(fixture.nativeElement.querySelectorAll('.visual .line').length).toBeGreaterThan(0);
+
+    if (!reportIntersection || !observer)
+      throw new Error('IntersectionObserver was not initialized');
+    const entry = (isIntersecting: boolean): IntersectionObserverEntry => ({
+      target: host,
+      isIntersecting,
+      boundingClientRect: host.getBoundingClientRect(),
+      intersectionRect: new DOMRect(),
+      rootBounds: null,
+      intersectionRatio: isIntersecting ? 1 : 0,
+      time: 0,
+    });
+    reportIntersection([entry(false)], observer);
+    await fixture.whenStable();
+    expect(host.getAttribute('data-shown')).toBe('false');
+
+    reportIntersection([entry(true)], observer);
+    await fixture.whenStable();
+    expect(host.getAttribute('data-shown')).toBe('true');
+  });
+
+  it('reveals outside the viewport when motion is reduced', async () => {
     vi.stubGlobal(
       'IntersectionObserver',
       class {
@@ -67,7 +109,6 @@ describe('HySplitText', () => {
 
     const host = fixture.nativeElement.querySelector('hy-split-text') as HTMLElement;
     expect(host.getAttribute('data-shown')).toBe('false');
-    expect(fixture.nativeElement.querySelectorAll('.visual .line').length).toBeGreaterThan(0);
 
     TestBed.inject(HyMotion).setReduced(true);
     await fixture.whenStable();
