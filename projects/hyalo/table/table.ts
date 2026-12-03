@@ -1,4 +1,4 @@
-import { HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
+import { pickLocaleMessages, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, input, inject, model, output, signal, untracked, viewChild, ElementRef, DestroyRef } from '@angular/core';
 export type HyRowKey = string | number;
@@ -33,14 +33,34 @@ function rowAtOffset(offsets: readonly number[], offset: number): number {
   return first;
 }
 
+const TABLE_MESSAGES = {
+  en: {
+    emptyLabel: 'No results',
+    loadingLabel: 'Loading',
+    selectionLabel: 'Select all visible rows',
+    rowLabel: 'Select row',
+    expandLabel: 'Toggle row details',
+    width: 'Width:',
+  },
+  fa: {
+    emptyLabel: 'نتیجه‌ای یافت نشد',
+    loadingLabel: 'در حال بارگیری',
+    selectionLabel: 'انتخاب همهٔ ردیف‌های قابل مشاهده',
+    rowLabel: 'انتخاب ردیف',
+    expandLabel: 'نمایش یا پنهان کردن جزئیات ردیف',
+    width: 'عرض:',
+  },
+};
+
 @Component({ selector: 'hy-table', imports: [NgTemplateOutlet], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './table.html', styleUrl: './table.css' })
 export class HyTable<T> {
   readonly data = input.required<readonly T[]>(); readonly columns = input.required<readonly HyTableColumn<T>[]>();
   readonly rowKey = input.required<(row: T) => HyRowKey>(); readonly caption = input.required<string>(); readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale); private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+  protected readonly messages = computed(() => pickLocaleMessages(TABLE_MESSAGES, this.effectiveLocale()));
   readonly selectable = input(false, { transform: booleanAttribute }); readonly stickyHeader = input(false, { transform: booleanAttribute });
-  readonly loading = input(false, { transform: booleanAttribute }); readonly emptyLabel = input('No results'); readonly loadingLabel = input('Loading');
-  readonly selectionLabel = input('Select all visible rows'); readonly rowLabel = input<(row: T) => string>(() => 'Select row');
+  readonly loading = input(false, { transform: booleanAttribute }); readonly emptyLabel = input<string>(); readonly loadingLabel = input<string>();
+  readonly selectionLabel = input<string>(); readonly rowLabel = input<(row: T) => string>();
   readonly selected = model<readonly HyRowKey[]>([]); readonly sort = model<HyTableSort | null>(null);
   readonly sorts = model<readonly HyTableSort[]>([]); readonly sortMode = input<'single' | 'multiple'>('single');
   readonly sortCycle = input<readonly ('asc' | 'desc' | null)[]>(['asc', 'desc', null]);
@@ -52,7 +72,7 @@ export class HyTable<T> {
   readonly columnOrder = model<readonly string[]>([]); readonly columnWidths = model<Readonly<Record<string, number>>>({});
   readonly resizableColumns = input(false); readonly reorderableColumns = input(false); readonly reorderableRows = input(false);
   readonly rowsReordered = output<readonly T[]>(); readonly expanded = model<readonly HyRowKey[]>([]);
-  readonly rowTemplate = input<TemplateRef<HyTableRowContext<T>>>(); readonly expandLabel = input('Toggle row details');
+  readonly rowTemplate = input<TemplateRef<HyTableRowContext<T>>>(); readonly expandLabel = input<string>();
   readonly groupBy = input<(row: T) => string>(); readonly groupTemplate = input<TemplateRef<{ $implicit: string; rows: readonly T[] }>>();
   readonly editing = model<{ readonly key: HyRowKey; readonly column?: string } | null>(null);
   readonly editStart = output<{ readonly row: T; readonly column?: string }>(); readonly editCommit = output<{ readonly row: T; readonly value: unknown; readonly column?: string }>(); readonly editCancel = output<HyRowKey>();
@@ -257,7 +277,7 @@ export class HyTable<T> {
         row,
         key,
         index,
-        label: this.rowLabel()(row),
+        label: this.rowLabel()?.(row) ?? this.messages().rowLabel,
         selectable: this.rowSelectable()(row),
         selected: this.selectedSet().has(key),
         group,

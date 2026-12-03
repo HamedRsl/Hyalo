@@ -1,10 +1,29 @@
 import { HySelect } from '@hyalo/angular/select';
-import { HyLocale, normalizeDigits } from '@hyalo/angular/core';
+import { pickLocaleMessages, HyLocale, normalizeDigits } from '@hyalo/angular/core';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input, model } from '@angular/core';
 import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 const positive = (value: number): number =>
   Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.floor(value))) : 1;
+const PAGINATION_MESSAGES = {
+  en: {
+    pageSizeLabel: 'Items per page',
+    jumpLabel: 'Go to page',
+    page: 'Page',
+    label: 'Pagination',
+    previousLabel: 'Previous page',
+    nextLabel: 'Next page',
+  },
+  fa: {
+    pageSizeLabel: 'تعداد در هر صفحه',
+    jumpLabel: 'رفتن به صفحه',
+    page: 'صفحه',
+    label: 'صفحه‌بندی',
+    previousLabel: 'صفحهٔ قبل',
+    nextLabel: 'صفحهٔ بعد',
+  },
+};
+
 @Component({
   selector: 'hy-pagination',
   imports: [NgTemplateOutlet, HySelect],
@@ -25,17 +44,21 @@ export class HyPagination {
     if (value !== undefined) this.changePageSize(value);
   }
   readonly showJump = input(false); readonly showFirstLast = input(true); readonly showLinks = input(true); readonly siblingCount = input(1);
-  readonly pageSizeLabel = input('Items per page'); readonly jumpLabel = input('Go to page');
-  readonly pageLabel = input<(page: string) => string>(page => 'Page ' + page);
+  readonly pageSizeLabel = input<string>(); readonly jumpLabel = input<string>();
+  readonly pageLabel = input<(page: string) => string>();
+  protected pageDescription(page: string): string {
+    return this.pageLabel()?.(page) ?? this.messages().page + ' ' + page;
+  }
   readonly reportTemplate = input<TemplateRef<HyPaginationReport>>();
   readonly report = computed<HyPaginationReport>(() => ({ $implicit: this.current(), page: this.current(), pageCount: this.pageCount(), total: Math.max(0,this.total()), first: this.total() > 0 ? (this.current()-1)*positive(this.pageSize())+1 : 0, last: Math.min(Math.max(0,this.total()),this.current()*positive(this.pageSize())) }));
   changePageSize(size: number): void { if (this.disabled() || !Number.isFinite(size) || size < 1) return; const first = (this.current()-1)*positive(this.pageSize()); this.pageSize.set(positive(size)); this.page.set(Math.floor(first/positive(size))+1); }
   readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  readonly label = input('Pagination');
-  readonly previousLabel = input('Previous page');
-  readonly nextLabel = input('Next page');
+  protected readonly messages = computed(() => pickLocaleMessages(PAGINATION_MESSAGES, this.effectiveLocale()));
+  readonly label = input<string>();
+  readonly previousLabel = input<string>();
+  readonly nextLabel = input<string>();
   readonly pageCount = computed(() =>
     Math.max(
       1,
