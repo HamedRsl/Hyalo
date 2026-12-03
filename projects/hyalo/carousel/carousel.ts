@@ -22,7 +22,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ɵinjectIsBrowser } from '@hyalo/angular/core';
+import { inlineArrowStep, isRtl, ɵinjectIsBrowser } from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -295,7 +295,7 @@ export class HyCarousel {
   }
 
   private slideDelta(viewport: HTMLElement, slide: Element): number {
-    const rtl = viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl';
+    const rtl = isRtl(viewport);
     const frame = viewport.getBoundingClientRect();
     const item = slide.getBoundingClientRect();
     if (this.orientation() === 'vertical') return item.y - frame.y;
@@ -378,16 +378,11 @@ export class HyCarousel {
 
   protected onKey(event: KeyboardEvent): void {
     if (event.target !== this.viewport().nativeElement) return;
-    const rtl =
-      this.viewport().nativeElement.ownerDocument.defaultView?.getComputedStyle(
-        this.viewport().nativeElement,
-      ).direction === 'rtl';
+    const step = inlineArrowStep(event.key, this.viewport().nativeElement);
     if (this.orientation() === 'vertical' && event.key === 'ArrowDown') this.movePage(1, false);
     else if (this.orientation() === 'vertical' && event.key === 'ArrowUp') this.movePage(-1, false);
-    else if (this.orientation() === 'vertical' && ['ArrowRight', 'ArrowLeft'].includes(event.key))
-      return;
-    else if (event.key === 'ArrowRight') this.movePage(rtl ? -1 : 1, false);
-    else if (event.key === 'ArrowLeft') this.movePage(rtl ? 1 : -1, false);
+    else if (this.orientation() === 'vertical' && step !== 0) return;
+    else if (step !== 0) this.movePage(step, false);
     else if (event.key === 'Home') this.goTo(0, false);
     else if (event.key === 'End') this.goTo(this.lastIndex(), false);
     else return;
@@ -445,7 +440,7 @@ export class HyCarousel {
     viewport.style.removeProperty('scroll-snap-type');
     if (!drag.moved) return;
     this.suppressClick = true;
-    const rtl = viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl';
+    const rtl = isRtl(viewport);
     const vertical = this.orientation() === 'vertical';
     const distance =
       ((vertical ? event.clientY : event.clientX) - drag.x) * (!vertical && rtl ? -1 : 1);

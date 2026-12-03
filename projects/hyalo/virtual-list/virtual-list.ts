@@ -19,6 +19,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { inlineArrowStep, isRtl } from '@hyalo/angular/core';
 import { rowWindow } from './window';
 
 export type HyVirtualKey = string | number;
@@ -352,14 +353,6 @@ export class HyVirtualList<T> {
       columns;
     let next: number;
     switch (event.key) {
-      case 'ArrowRight':
-        if (this.orientation() === 'vertical') return;
-        next = index < 0 ? firstVisible : index + (this.rtl() ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        if (this.orientation() === 'vertical') return;
-        next = index < 0 ? firstVisible : index + (this.rtl() ? 1 : -1);
-        break;
       case 'ArrowDown':
         next = index < 0 ? firstVisible : index + this.columns();
         break;
@@ -378,8 +371,11 @@ export class HyVirtualList<T> {
       case 'PageUp':
         next = (index < 0 ? firstVisible : index) - page;
         break;
-      default:
-        return;
+      default: {
+        const step = inlineArrowStep(event.key, this.element);
+        if (step === 0 || this.orientation() === 'vertical') return;
+        next = index < 0 ? firstVisible : index + step;
+      }
     }
     if (!items.length || this.safeRowHeight() === 0) return;
     event.preventDefault();
@@ -449,7 +445,7 @@ export class HyVirtualList<T> {
     this.requestRange(loader, this.renderedRange());
   }
   private rtl(): boolean {
-    return this.document.defaultView?.getComputedStyle(this.element).direction === 'rtl';
+    return isRtl(this.element);
   }
   private requestRange(
     loader: NonNullable<ReturnType<typeof this.loadRange>>,

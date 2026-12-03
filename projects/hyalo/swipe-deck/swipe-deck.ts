@@ -20,6 +20,7 @@ import {
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 
+import { isRtl } from '@hyalo/angular/core';
 export interface HySwipeContext<T> {
   readonly $implicit: T;
   readonly index: number;
@@ -88,7 +89,7 @@ export class HySwipeDeck<T> {
       this.drag?.destroy();
       this.drag = undefined;
       if (!element) return;
-      this.sign = getComputedStyle(element).direction === 'rtl' ? -1 : 1;
+      this.sign = isRtl(element) ? -1 : 1;
       element.style.transform = '';
       this.drag = new HyDragController(element, {
         axis: 'x',

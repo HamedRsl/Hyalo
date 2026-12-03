@@ -1,3 +1,4 @@
+import { inlineArrowStep } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -327,15 +328,9 @@ export class HyCalendar {
       ),
     ];
     const index = buttons.indexOf(event.target as HTMLButtonElement);
-    const rtl = this.element.closest('[dir="rtl"]') !== null;
+    const step = inlineArrowStep(event.key, this.element);
     let next: number;
     switch (event.key) {
-      case 'ArrowRight':
-        next = index + (rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = index + (rtl ? 1 : -1);
-        break;
       case 'ArrowDown':
         next = index + 4;
         break;
@@ -349,7 +344,8 @@ export class HyCalendar {
         next = buttons.length - 1;
         break;
       default:
-        return;
+        if (step === 0) return;
+        next = index + step;
     }
     event.preventDefault();
     buttons[Math.max(0, Math.min(buttons.length - 1, next))]?.focus();
@@ -398,15 +394,9 @@ export class HyCalendar {
   }
   protected keys(event: KeyboardEvent, date: HyDate): void {
     const adapter = this.adapter(),
-      rtl = this.element.closest('[dir="rtl"]') !== null;
+      step = inlineArrowStep(event.key, this.element);
     let next: HyDate;
     switch (event.key) {
-      case 'ArrowRight':
-        next = adapter.addDays(date, rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = adapter.addDays(date, rtl ? 1 : -1);
-        break;
       case 'ArrowUp':
         next = adapter.addDays(date, -7);
         break;
@@ -426,7 +416,8 @@ export class HyCalendar {
         next = adapter.addMonths(date, event.shiftKey ? 12 : 1);
         break;
       default:
-        return;
+        if (step === 0) return;
+        next = adapter.addDays(date, step);
     }
     event.preventDefault();
     if (next < (this.min() ?? adapter.min) || next > (this.max() ?? adapter.max)) return;

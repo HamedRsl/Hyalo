@@ -19,6 +19,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { HY_DIALOG_DATA, HyDialog, HyDialogRef } from '@hyalo/angular/dialog';
 import { HyButton } from '@hyalo/angular/button';
+import { inlineArrowStep } from '@hyalo/angular/core';
 
 export interface HyGalleryImage {
   readonly src: string;
@@ -242,6 +243,7 @@ export class HyLightboxView {
       event.metaKey
     )
       return;
+    // physical-ok: panning moves the zoomed image the way the key points, in any reading direction.
     const x = event.key === 'ArrowLeft' ? -32 : event.key === 'ArrowRight' ? 32 : 0;
     const y = event.key === 'ArrowUp' ? -32 : event.key === 'ArrowDown' ? 32 : 0;
     if (!x && !y) return;
@@ -315,16 +317,10 @@ export class HyLightboxView {
       )
     )
       return;
-    const rtl =
-      (event.currentTarget as HTMLElement).ownerDocument.defaultView?.getComputedStyle(
-        event.currentTarget as HTMLElement,
-      ).direction === 'rtl';
-    if (event.key === 'ArrowRight') {
+    const step = inlineArrowStep(event.key, event.currentTarget as HTMLElement);
+    if (step !== 0) {
       event.preventDefault();
-      this.move(rtl ? -1 : 1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      this.move(rtl ? 1 : -1);
+      this.move(step);
     }
   }
 }

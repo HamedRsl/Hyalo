@@ -20,6 +20,7 @@ export {
 export { trackIndicator as ɵtrackIndicator } from './lib/core/indicator';
 export * from './appearance';
 export * from './digits';
+export * from './direction';
 export * from './search';
 export * from './locale-number';
 export * from './locale-text';

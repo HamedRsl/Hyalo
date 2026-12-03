@@ -64,7 +64,7 @@
             (valueChange)="changeStatuses($event)"
         /></hy-field>
         <hy-field label="Updated between" hint="UTC dates; end date includes the whole day."
-          ><hy-date-range
+          ><hy-date-range [adapter]="demoCalendar()" [locale]="demoLocale()"
             [value]="absoluteRange()"
             (valueChange)="changeRange($event)"
             referenceDate="2026-11-16"

@@ -12,7 +12,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { injectId, inlineArrowStep } from '@hyalo/angular/core';
 import { copyText } from './copy-text';
 
 export type DocsCodeLanguage = 'html' | 'ts' | 'css';
@@ -66,10 +66,9 @@ export class DocsExample {
     this.selected.set(language);
   }
   protected keydown(event: KeyboardEvent, index: number): void {
-    const rtl = this.document.defaultView?.getComputedStyle(this.element).direction === 'rtl';
+    const step = inlineArrowStep(event.key, this.element);
     let next = index;
-    if (event.key === 'ArrowRight') next += rtl ? -1 : 1;
-    else if (event.key === 'ArrowLeft') next += rtl ? 1 : -1;
+    if (step !== 0) next += step;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = this.snippets().length - 1;
     else return;

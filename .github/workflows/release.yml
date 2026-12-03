@@ -3,9 +3,10 @@ name: Release
 # Publishes @hyalo/angular when a version tag such as v0.1.0 is pushed.
 # The tag must match the version in projects/hyalo/package.json.
 #
-# Auth: set up trusted publishing for this repo and workflow on npmjs.com
-# (package settings, Trusted Publisher). Until the package exists there, add
-# an NPM_TOKEN repository secret for the first publish instead.
+# On npmjs.com, add a GitHub Actions trusted publisher for @hyalo/angular.
+# Owner: HamedRsl. Repository: Hyalo. Workflow filename: release.yml.
+# Enable npm publish and leave Environment blank. Set it up just before
+# the first release because npm requires a successful publish within two days.
 
 on:
   push:
@@ -13,7 +14,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing and provenance
+  id-token: write
 
 jobs:
   publish:
@@ -23,8 +24,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Install the pinned npm CLI
+        run: |
+          npm_spec=$(node -p "require('./package.json').packageManager")
+          npm install --global "$npm_spec"
       - run: npm ci
       - name: Check the tag matches the package version
         run: |
@@ -40,5 +45,3 @@ jobs:
       - name: Publish
         working-directory: dist/hyalo
         run: npm publish --provenance --tag "$(case "$GITHUB_REF_NAME" in *-*) echo next ;; *) echo latest ;; esac)"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,computed,inject,input,model,output,signal } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { injectId, inlineArrowStep, isRtl } from '@hyalo/angular/core';
 import { constrainHyPaneSizes,resizeHyPanes } from './sizes';
 export interface HySplitterPane<T=unknown>{readonly id:string;readonly label:string;readonly data?:T;readonly size?:number;readonly min?:number;readonly max?:number;readonly collapsible?:boolean;readonly template?:TemplateRef<HySplitterContext<T>>;}
 export interface HySplitterContext<T>{readonly $implicit:HySplitterPane<T>;readonly index:number;readonly collapsed:boolean;}
@@ -36,7 +36,7 @@ export class HySplitter<T>{
  protected start(event:PointerEvent,index:number):void{
   if(this.disabled()||event.button!==0||this.gesture)return;
   const target=event.currentTarget as HTMLElement,rect=this.element.getBoundingClientRect(),horizontal=this.orientation()==='horizontal';const dimension=horizontal?rect.width:rect.height;if(dimension<=0)return;
-  event.preventDefault();target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,index,coordinate:horizontal?event.clientX:event.clientY,dimension,direction:horizontal&&getComputedStyle(this.element).direction==='rtl'?-1:1,sizes:[...this.effectiveSizes()],target};this.dragging.set(true);this.resizeStarted.emit({index,sizes:this.effectiveSizes(),source:'pointer'});
+  event.preventDefault();target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,index,coordinate:horizontal?event.clientX:event.clientY,dimension,direction:horizontal&&isRtl(this.element)?-1:1,sizes:[...this.effectiveSizes()],target};this.dragging.set(true);this.resizeStarted.emit({index,sizes:this.effectiveSizes(),source:'pointer'});
  }
  protected move(event:PointerEvent):void{
   const gesture=this.gesture;if(!gesture||gesture.pointer!==event.pointerId)return;if(this.disabled()){this.cancel();return;}
@@ -47,8 +47,8 @@ export class HySplitter<T>{
  cancel():void{const gesture=this.gesture;if(!gesture)return;this.sizes.set(gesture.sizes);this.release();this.resizeCancelled.emit({index:gesture.index,sizes:gesture.sizes,source:'pointer'});}
  private release():void{const gesture=this.gesture;this.gesture=null;this.dragging.set(false);if(gesture?.target.hasPointerCapture(gesture.pointer))gesture.target.releasePointerCapture(gesture.pointer);}
  protected keys(event:KeyboardEvent,index:number):void{
-  if(this.disabled())return;const horizontal=this.orientation()==='horizontal',rtl=getComputedStyle(this.element).direction==='rtl';let delta:number;
-  if(event.key==='Home')delta=-100;else if(event.key==='End')delta=100;else if(event.key===(horizontal?'ArrowRight':'ArrowDown'))delta=this.keyboardStep()*(horizontal&&rtl?-1:1);else if(event.key===(horizontal?'ArrowLeft':'ArrowUp'))delta=-this.keyboardStep()*(horizontal&&rtl?-1:1);else if(event.key==='Enter'){event.preventDefault();const id=this.panes()[index]?.id;if(id)this.togglePane(id);return;}else return;
+  if(this.disabled())return;const step=this.orientation()==='horizontal'?inlineArrowStep(event.key,this.element):event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;let delta:number;
+  if(event.key==='Home')delta=-100;else if(event.key==='End')delta=100;else if(step!==0)delta=this.keyboardStep()*step;else if(event.key==='Enter'){event.preventDefault();const id=this.panes()[index]?.id;if(id)this.togglePane(id);return;}else return;
   event.preventDefault();this.resizeStarted.emit({index,sizes:this.effectiveSizes(),source:'keyboard'});this.resize(index,delta,'keyboard');this.resizeEnded.emit({index,sizes:this.effectiveSizes(),source:'keyboard'});
  }
 }

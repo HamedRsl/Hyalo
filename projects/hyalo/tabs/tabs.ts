@@ -26,7 +26,7 @@ import { Router } from '@angular/router';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { HyIcon } from '@hyalo/angular/icon';
 
-import { ɵtrackIndicator as trackIndicator } from '@hyalo/angular/core';
+import { ɵtrackIndicator as trackIndicator, isRtl } from '@hyalo/angular/core';
 
 @Directive({ selector: 'ng-template[hyTabContent]' })
 export class HyTabContent {
@@ -329,7 +329,7 @@ export class HyTabs {
     if (vertical) {
       list.scrollBy({ top: direction * list.clientHeight, behavior });
     } else {
-      const rtl = view?.getComputedStyle(list).direction === 'rtl';
+      const rtl = isRtl(list);
       list.scrollBy({ left: direction * list.clientWidth * (rtl ? -1 : 1), behavior });
     }
   }
