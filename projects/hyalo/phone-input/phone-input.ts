@@ -2,12 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   model,
   output,
   signal,
 } from '@angular/core';
-import { normalizeDigits, normalizeSearch } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages, normalizeDigits, normalizeSearch } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
 import {
@@ -34,6 +35,19 @@ const IRAN: HyPhoneCountry = {
   example: 'Iranian mobile number, for example 0912 345 6789. +98 and Persian digits are accepted.',
   normalize: normalizeIranianPhone,
 };
+const PHONE_INPUT_MESSAGES = {
+  en: {
+    countrySearchLabel: 'Search countries',
+    countryLabel: 'Country',
+    example: 'Iranian mobile number, for example 0912 345 6789. +98 and Persian digits are accepted.',
+  },
+  fa: {
+    countrySearchLabel: 'جست‌وجوی کشورها',
+    countryLabel: 'کشور',
+    example: 'شمارهٔ همراه ایران، برای نمونه ۰۹۱۲ ۳۴۵ ۶۷۸۹. پیش‌شمارهٔ ‎+۹۸ و ارقام فارسی پذیرفته می‌شوند.',
+  },
+};
+
 @Component({
   selector: 'hy-phone-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,13 +56,15 @@ const IRAN: HyPhoneCountry = {
   styleUrl: './phone-input.css',
 })
 export class HyPhoneInput extends HyValueControl implements FormValueControl<string> {
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly messages = computed(() => pickLocaleMessages(PHONE_INPUT_MESSAGES, this.globalLocale.locale()));
   readonly value = model('');
   /** Supply supported countries and their numbering policies; Iran remains the default. */
   readonly countries = input<readonly HyPhoneCountry[]>([]);
   readonly country = model('IR');
   readonly valueFormat = input<'national' | 'international'>('national');
-  readonly countrySearchLabel = input('Search countries');
-  readonly countryLabel = input('Country');
+  readonly countrySearchLabel = input<string>();
+  readonly countryLabel = input<string>();
   readonly countryChanged = output<HyPhoneCountry>();
   protected readonly countryQuery = signal('');
   protected readonly currentCountry = computed(
@@ -66,6 +82,7 @@ export class HyPhoneInput extends HyValueControl implements FormValueControl<str
   protected readonly display = computed(() =>
     formatMask(this.national(this.value()), this.currentCountry().mask),
   );
+  protected readonly defaultCountry = IRAN;
   protected readonly countryPattern = computed(() => this.currentCountry().pattern ?? '');
   private national(value: string): string {
     const country = this.currentCountry(),

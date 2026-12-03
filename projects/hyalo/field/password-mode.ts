@@ -1,6 +1,18 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, Directive, ElementRef, inject, input, signal } from '@angular/core';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HyInput } from './input';
+
+const FIELD_MESSAGES = {
+  en: {
+    showLabel: 'Show password',
+    hideLabel: 'Hide password',
+  },
+  fa: {
+    showLabel: 'نمایش رمز عبور',
+    hideLabel: 'پنهان کردن رمز عبور',
+  },
+};
 
 /** Password mode for a native Hyalo field input. */
 @Directive({
@@ -42,11 +54,15 @@ export class HyPasswordMode {
   styleUrl: './password-mode.css',
 })
 export class HyPasswordToggle {
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly messages = computed(() => pickLocaleMessages(FIELD_MESSAGES, this.globalLocale.locale()));
   readonly target = input.required<HyPasswordMode>({ alias: 'hyPasswordToggle' });
-  readonly showLabel = input('Show password');
-  readonly hideLabel = input('Hide password');
+  readonly showLabel = input<string>();
+  readonly hideLabel = input<string>();
 
   protected label(): string {
-    return this.target().revealed() ? this.hideLabel() : this.showLabel();
+    return this.target().revealed()
+      ? this.hideLabel() ?? this.messages().hideLabel
+      : this.showLabel() ?? this.messages().showLabel;
   }
 }

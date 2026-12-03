@@ -1,7 +1,7 @@
-<nav [attr.aria-label]="label()">
+<nav [attr.aria-label]="(label() ?? messages().label)">
   <button
     type="button"
-    [attr.aria-label]="previousLabel()"
+    [attr.aria-label]="(previousLabel() ?? messages().previousLabel)"
     [disabled]="disabled() || current() === 1"
     (click)="go(current() - 1)"
   >
@@ -12,7 +12,7 @@
     @if (item) {
       <button
         type="button"
-        [attr.aria-label]="pageLabel()(item.label)"
+        [attr.aria-label]="pageDescription(item.label)"
         [disabled]="disabled()"
         [attr.aria-current]="item.value === current() ? 'page' : null"
         (click)="go(item.value)"
@@ -26,14 +26,14 @@
   }
   <button
     type="button"
-    [attr.aria-label]="nextLabel()"
+    [attr.aria-label]="(nextLabel() ?? messages().nextLabel)"
     [disabled]="disabled() || current() === pageCount()"
     (click)="go(current() + 1)"
   >
     <span aria-hidden="true" class="arrow">›</span>
   </button>
-  @if (pageSizes().length) { <span>{{ pageSizeLabel() }}</span><hy-select compact [label]="pageSizeLabel()" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="selectPageSize($event)" /> }
-  @if (showJump()) { <label>{{ jumpLabel() }}<input #jump type="text" inputmode="numeric" [value]="current()" [disabled]="disabled()" (change)="jumpToPage(jump)" /></label> }
+  @if (pageSizes().length) { <span>{{ (pageSizeLabel() ?? messages().pageSizeLabel) }}</span><hy-select compact [label]="(pageSizeLabel() ?? messages().pageSizeLabel)" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="selectPageSize($event)" /> }
+  @if (showJump()) { <label>{{ (jumpLabel() ?? messages().jumpLabel) }}<input #jump type="text" inputmode="numeric" [value]="current()" [disabled]="disabled()" (change)="jumpToPage(jump)" /></label> }
   @if (reportTemplate(); as template) { <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="report()" /> }
   <ng-content select="[hyPaginationEnd]" />
 </nav>

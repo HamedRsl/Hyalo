@@ -8,8 +8,27 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
+import { pickLocaleMessages, HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
+
+const KEYPAD_MESSAGES = {
+  en: {
+    clearLabel: 'Clear',
+    backspaceLabel: 'Delete last digit',
+    decimalLabel: 'Decimal separator',
+    signLabel: 'Change sign',
+    amount: 'Amount',
+    keypad: 'Numeric keypad',
+  },
+  fa: {
+    clearLabel: 'پاک کردن',
+    backspaceLabel: 'حذف آخرین رقم',
+    decimalLabel: 'جداکنندهٔ اعشار',
+    signLabel: 'تغییر علامت',
+    amount: 'مقدار',
+    keypad: 'صفحه‌کلید عددی',
+  },
+};
 
 @Component({
   selector: 'hy-numeric-keypad',
@@ -22,6 +41,7 @@ export class HyNumericKeypad extends HyValueControl implements FormValueControl<
   private readonly globalLocale = inject(HyLocale);
   readonly value = model('');
   readonly locale = input<string>();
+  protected readonly messages = computed(() => pickLocaleMessages(KEYPAD_MESSAGES, this.locale() || this.globalLocale.locale()));
   readonly decimal = input(false);
   readonly allowNegative = input(false);
   readonly masked = input(false);
@@ -30,10 +50,10 @@ export class HyNumericKeypad extends HyValueControl implements FormValueControl<
   readonly layout = input<'telephone' | 'calculator'>('telephone');
   readonly decimalSeparator = input('.');
   readonly autocomplete = input('off');
-  readonly clearLabel = input('Clear');
-  readonly backspaceLabel = input('Delete last digit');
-  readonly decimalLabel = input('Decimal separator');
-  readonly signLabel = input('Change sign');
+  readonly clearLabel = input<string>();
+  readonly backspaceLabel = input<string>();
+  readonly decimalLabel = input<string>();
+  readonly signLabel = input<string>();
   readonly submitLabel = input('');
   readonly submitted = output<string>();
   protected readonly digits = computed(() => {

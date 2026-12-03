@@ -3,6 +3,7 @@ import {
   Component,
   TemplateRef,
   computed,
+  inject,
   input,
   model,
   signal,
@@ -18,10 +19,38 @@ export interface HyPasswordStrengthContext {
 export interface HyPasswordVisibilityContext {
   readonly $implicit: boolean;
 }
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
 
 /** @deprecated Use hyInput with hyPassword and a field action instead. */
+const PASSWORD_MESSAGES = {
+  en: {
+    showLabel: 'Show password',
+    hideLabel: 'Hide password',
+    strengthPrefix: 'Strength estimate:',
+    strengthDisclaimer: 'This is not a security guarantee.',
+    show: 'Show',
+    hide: 'Hide',
+    empty: 'No password entered',
+    short: 'Too short',
+    variety: 'Add variety',
+    stronger: 'Stronger',
+  },
+  fa: {
+    showLabel: 'نمایش رمز عبور',
+    hideLabel: 'پنهان کردن رمز عبور',
+    strengthPrefix: 'قدرت تقریبی رمز عبور:',
+    strengthDisclaimer: 'این برآورد امنیت رمز عبور را تضمین نمی‌کند.',
+    show: 'نمایش',
+    hide: 'پنهان کردن',
+    empty: 'رمز عبور وارد نشده است',
+    short: 'خیلی کوتاه',
+    variety: 'از نویسه‌های متنوع‌تری استفاده کنید',
+    stronger: 'قوی‌تر',
+  },
+};
+
 @Component({
   selector: 'hy-password',
   imports: [NgTemplateOutlet],
@@ -31,23 +60,20 @@ import { HyValueControl } from '@hyalo/angular/field';
   styleUrl: './password.css',
 })
 export class HyPassword extends HyValueControl implements FormValueControl<string> {
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly messages = computed(() => pickLocaleMessages(PASSWORD_MESSAGES, this.globalLocale.locale()));
   readonly value = model('');
   readonly autocomplete = input('new-password');
   readonly minLength = input<number | undefined>(12);
   readonly showStrength = input(true);
   readonly strengthPolicy = input<(value: string) => HyPasswordStrength>();
-  readonly strengthMessages = input<Readonly<Record<HyPasswordStrength, string>>>({
-    empty: 'No password entered',
-    short: 'Too short',
-    variety: 'Add variety',
-    stronger: 'Stronger',
-  });
+  readonly strengthMessages = input<Readonly<Partial<Record<HyPasswordStrength, string>>>>();
   readonly strengthTemplate = input<TemplateRef<HyPasswordStrengthContext>>();
   readonly visibilityTemplate = input<TemplateRef<HyPasswordVisibilityContext>>();
-  readonly showLabel = input('Show password');
-  readonly hideLabel = input('Hide password');
-  readonly strengthPrefix = input('Strength estimate:');
-  readonly strengthDisclaimer = input('This is not a security guarantee.');
+  readonly showLabel = input<string>();
+  readonly hideLabel = input<string>();
+  readonly strengthPrefix = input<string>();
+  readonly strengthDisclaimer = input<string>();
   protected readonly revealed = signal(false);
   protected readonly strengthLevel = computed<HyPasswordStrength>(() => {
     const value = this.value();
@@ -60,7 +86,7 @@ export class HyPassword extends HyValueControl implements FormValueControl<strin
     ).length;
     return groups >= 3 ? 'stronger' : 'variety';
   });
-  protected readonly strength = computed(() => this.strengthMessages()[this.strengthLevel()]);
+  protected readonly strength = computed(() => this.strengthMessages()?.[this.strengthLevel()] ?? this.messages()[this.strengthLevel()]);
   protected readonly strengthContext = computed<HyPasswordStrengthContext>(() => ({
     $implicit: this.strength(),
     value: this.value(),
