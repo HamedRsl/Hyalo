@@ -1,47 +1,101 @@
 name: Release
 
-# Publishes @hyalo/angular when a version tag such as v0.1.0 is pushed.
-# The tag must match the version in projects/hyalo/package.json.
-#
-# On npmjs.com, add a GitHub Actions trusted publisher for @hyalo/angular.
-# Owner: HamedRsl. Repository: Hyalo. Workflow filename: release.yml.
-# Enable npm publish and leave Environment blank. Set it up just before
-# the first release because npm requires a successful publish within two days.
+# This workflow is the npm Trusted Publisher for @hyalo/angular.
+# npm config: HamedRsl / Hyalo / release.yml, with npm publish enabled
+# and the npm-release environment, which only admits the main branch.
+# Configure npm shortly before the first release.
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
+
+concurrency:
+  group: hyalo-npm-release
+  queue: max
 
 jobs:
-  publish:
+  prepare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+      npm: ${{ steps.version.outputs.npm }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - run: node --test tools/npm-release.spec.mjs
+      - name: Check package version and registry
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node tools/npm-release.mjs "$BEFORE"
+      - name: Install the pinned npm CLI and dependencies
+        if: steps.version.outputs.publish == 'true'
+        env:
+          NPM_SPEC: ${{ steps.version.outputs.npm }}
+        run: |
+          npm install --global "$NPM_SPEC"
+          npm ci
+      - if: steps.version.outputs.publish == 'true'
+        run: |
+          npm run lint
+          npm test
+          npm run build
+          npm run size
+      - name: Pack the library
+        if: steps.version.outputs.publish == 'true'
+        working-directory: dist/hyalo
+        run: |
+          mkdir -p "$RUNNER_TEMP/hyalo-release"
+          npm pack --pack-destination "$RUNNER_TEMP/hyalo-release"
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.publish == 'true'
+        with:
+          name: hyalo-release
+          path: ${{ runner.temp }}/hyalo-release/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    environment: npm-release
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
       - name: Install the pinned npm CLI
+        env:
+          NPM_SPEC: ${{ needs.prepare.outputs.npm }}
+        run: npm install --global "$NPM_SPEC"
+      - uses: actions/download-artifact@v4
+        with:
+          name: hyalo-release
+          path: ${{ runner.temp }}/hyalo-release
+      - name: Publish with npm Trusted Publishing
+        env:
+          DIST_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          npm_spec=$(node -p "require('./package.json').packageManager")
-          npm install --global "$npm_spec"
-      - run: npm ci
-      - name: Check the tag matches the package version
-        run: |
-          version=$(node -p "require('./projects/hyalo/package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package version $version"
+          shopt -s nullglob
+          packages=("$RUNNER_TEMP"/hyalo-release/*.tgz)
+          if [[ ${#packages[@]} -ne 1 ]]; then
+            echo "Expected exactly one package archive" >&2
             exit 1
           fi
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      - run: npm run size
-      - name: Publish
-        working-directory: dist/hyalo
-        run: npm publish --provenance --tag "$(case "$GITHUB_REF_NAME" in *-*) echo next ;; *) echo latest ;; esac)"
+          npm publish "${packages[0]}" --provenance --tag "$DIST_TAG"
