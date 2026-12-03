@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyDatePicker } from './date-picker';
 import { HyCalendar, type HyCalendarOptions, type HyRangeStrategy } from './calendar';
@@ -19,6 +20,19 @@ import {
   type HyDateAdapter,
   type HyDateRange,
 } from './date-adapter';
+const DATE_RANGE_MESSAGES = {
+  en: {
+    startLabel: 'Start date',
+    endLabel: 'End date',
+    rangeLabel: 'Date range',
+  },
+  fa: {
+    startLabel: 'تاریخ شروع',
+    endLabel: 'تاریخ پایان',
+    rangeLabel: 'بازهٔ تاریخ',
+  },
+};
+
 export interface HyDateRangePreset {
   readonly label: string;
   readonly range: HyDateRange;
@@ -37,11 +51,18 @@ export class HyDateRangePicker
 {
   readonly value = model<HyDateRange | null>(null);
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
-  readonly locale = input('en');
+  private readonly globalLocale = inject(HyLocale);
+  readonly locale = input<string>();
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly messages = computed(() =>
+    pickLocaleMessages(DATE_RANGE_MESSAGES, this.effectiveLocale()),
+  );
   readonly minDate = input<HyDate>();
   readonly maxDate = input<HyDate>();
-  readonly startLabel = input('Start date');
-  readonly endLabel = input('End date');
+  readonly startLabel = input<string>();
+  readonly endLabel = input<string>();
   readonly referenceDate = input<HyDate>('2026-01-01');
   readonly isDateDisabled = input<(date: HyDate) => boolean>(() => false);
   readonly presets = input<readonly HyDateRangePreset[]>([]);
@@ -67,13 +88,6 @@ export class HyDateRangePicker
   readonly touchUi = input(false);
   readonly calendarOptions = input<HyCalendarOptions>({});
   protected readonly defaultCellClass = (): string => '';
-  protected readonly defaultCalendarLabels = {
-    previous: 'Previous month',
-    next: 'Next month',
-    chooseMonth: 'Choose month',
-    chooseYear: 'Choose year',
-    week: 'Week',
-  };
   readonly minRangeDays = input(1);
   readonly maxRangeDays = input<number>();
   readonly rangeStrategy = input<HyRangeStrategy>();

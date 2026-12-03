@@ -8,7 +8,7 @@
     <div class="calendar-heading">
       <button
         type="button"
-        [attr.aria-label]="labels().previous"
+        [attr.aria-label]="localizedLabels().previous"
         [disabled]="disabled() || previousDisabled()"
         (click)="moveMonth(-1)"
       >
@@ -17,7 +17,7 @@
       <strong aria-live="polite">{{ heading() }}</strong>
       <button
         type="button"
-        [attr.aria-label]="labels().chooseMonth" [title]="labels().chooseMonth"
+        [attr.aria-label]="localizedLabels().chooseMonth" [title]="localizedLabels().chooseMonth"
         [disabled]="disabled()"
         (click)="showView('year')"
       >
@@ -25,7 +25,7 @@
       </button>
       <button
         type="button"
-        [attr.aria-label]="labels().chooseYear" [title]="labels().chooseYear"
+        [attr.aria-label]="localizedLabels().chooseYear" [title]="localizedLabels().chooseYear"
         [disabled]="disabled()"
         (click)="showView('multi-year')"
       >
@@ -33,7 +33,7 @@
       </button>
       <button
         type="button"
-        [attr.aria-label]="labels().next"
+        [attr.aria-label]="localizedLabels().next"
         [disabled]="disabled() || nextDisabled()"
         (click)="moveMonth(1)"
       >
@@ -42,7 +42,7 @@
     </div>
   }
   @if (view() === 'multi-year') {
-    <div class="calendar-choices" role="group" [attr.aria-label]="labels().chooseYear">
+    <div class="calendar-choices" role="group" [attr.aria-label]="localizedLabels().chooseYear">
       @for (year of yearChoices(); track year.year) {
         <button
           type="button"
@@ -55,7 +55,7 @@
       }
     </div>
   } @else if (view() === 'year') {
-    <div class="calendar-choices" role="group" [attr.aria-label]="labels().chooseMonth">
+    <div class="calendar-choices" role="group" [attr.aria-label]="localizedLabels().chooseMonth">
       @for (month of monthChoices(); track month.date) {
         <button
           type="button"
@@ -78,7 +78,7 @@
             <thead>
               <tr>
                 @if (showWeekNumbers()) {
-                  <th scope="col">{{ labels().week }}</th>
+                  <th scope="col">{{ localizedLabels().week }}</th>
                 }
                 @for (day of weekdays(); track day.key) {
                   <th scope="col">{{ day.label }}</th>

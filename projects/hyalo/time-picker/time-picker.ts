@@ -3,6 +3,7 @@ import {
   Component,
   TemplateRef,
   computed,
+  inject,
   input,
   linkedSignal,
   model,
@@ -10,7 +11,31 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
+const TIME_PICKER_MESSAGES = {
+  en: {
+    hourLabel: 'Hour',
+    minuteLabel: 'Minute',
+    secondLabel: 'Second',
+    meridianLabel: 'Period',
+    confirmLabel: 'Confirm',
+    meridianLabels: ['AM', 'PM'] as readonly [string, string],
+    time: 'Time',
+    timeSlots: 'Time slots',
+  },
+  fa: {
+    hourLabel: 'ساعت',
+    minuteLabel: 'دقیقه',
+    secondLabel: 'ثانیه',
+    meridianLabel: 'نیمهٔ روز',
+    confirmLabel: 'تأیید',
+    meridianLabels: ['قبل از ظهر', 'بعد از ظهر'] as readonly [string, string],
+    time: 'زمان',
+    timeSlots: 'بازه‌های زمانی',
+  },
+};
+
 export interface HyTimeSlot {
   readonly value: string;
   readonly label?: string;
@@ -26,6 +51,14 @@ export interface HyTimeSlot {
 })
 export class HyTimePicker extends HyValueControl implements FormValueControl<string> {
   readonly value = model('');
+  private readonly globalLocale = inject(HyLocale);
+  readonly locale = input<string>();
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly messages = computed(() =>
+    pickLocaleMessages(TIME_PICKER_MESSAGES, this.effectiveLocale()),
+  );
   readonly min = input<string | undefined>('00:00');
   readonly max = input<string | undefined>('23:59');
   readonly step = input(900);
@@ -40,13 +73,13 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
   readonly isSecondDisabled = input<(hour: number, minute: number, second: number) => boolean>(
     () => false,
   );
-  readonly meridianLabels = input<readonly [string, string]>(['AM', 'PM']);
-  readonly hourLabel = input('Hour');
-  readonly minuteLabel = input('Minute');
-  readonly secondLabel = input('Second');
-  readonly meridianLabel = input('Period');
+  readonly meridianLabels = input<readonly [string, string]>();
+  readonly hourLabel = input<string>();
+  readonly minuteLabel = input<string>();
+  readonly secondLabel = input<string>();
+  readonly meridianLabel = input<string>();
   readonly confirmSelection = input(false);
-  readonly confirmLabel = input('Confirm');
+  readonly confirmLabel = input<string>();
   readonly footerTemplate = input<TemplateRef<{ $implicit: HyTimePicker; draft: string }>>();
   readonly confirmed = output<string>();
   protected readonly draft = linkedSignal(() => this.value());
