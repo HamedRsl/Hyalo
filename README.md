@@ -1,30 +1,27 @@
 <p align="center">
-  <img src=".github/assets/hyalo-logo.jpg" alt="Hyalo" width="280" />
+  <img src=".github/assets/hyalo-teaser.gif" alt="Hyalo components in use: status island, glass dialog, bottom sheet, notifications and a switch between light and dark" width="840" />
 </p>
 
 <h1 align="center">Hyalo</h1>
 
 <p align="center">
-  <strong>Real liquid glass for Angular.</strong><br />
-  Over 100 components that look like glass, feel native and stay fast on any device.
+  <strong>Liquid glass UI for Angular.</strong><br />
+  Over 100 standalone components for building accessible web apps.
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@hyalo/angular"><img src="https://img.shields.io/npm/v/@hyalo/angular?color=4f5dff&label=npm" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4f5dff" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/Angular-22.2%2B-dd0031" alt="Angular 22.2 or later" />
+  <a href="https://www.npmjs.com/package/@hyalo/angular"><img src="https://img.shields.io/npm/dm/@hyalo/angular" alt="Monthly npm downloads" /></a>
+  <a href="https://github.com/HamedRsl/Hyalo/actions/workflows/ci.yml?query=branch%3Adevelop"><img src="https://github.com/HamedRsl/Hyalo/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI on develop" /></a>
 </p>
 
-<p align="center">
-  <img src=".github/assets/hyalo-teaser.gif" alt="Hyalo components in use: status island, glass dialog, bottom sheet, notifications and a switch between light and dark" width="840" />
-</p>
+Hyalo is an Angular UI kit built on Angular Aria and the CDK. It covers form controls, overlays, navigation, data grids and charts, plus app layouts and mobile patterns.
 
-Hyalo brings the liquid glass look to Angular without the usual cost. Surfaces blur what sits behind them, and light catches their edges, yet every component still works with a keyboard, a screen reader and a right-to-left language. On a slow device the glass quietly turns solid, so your app stays smooth.
-
-- **Glass that feels real.** Choose a material for each surface, from clear to solid. For GPU refraction, pass a scene image URL to the `src` input of `HyRefraction`.
-- **Everything you need.** Forms, dialogs, sheets, data grids, charts, mobile patterns and ready building blocks such as pricing, sign-in and checkout.
-- **Modern Angular.** Signals, zoneless, server rendering and Signal Forms. Every component is standalone, so a lazy route only loads what it uses.
-- **Built for everyone.** WCAG 2.2 AA, full RTL, Persian labels, Jalali dates, and light and dark themes.
+- Choose a glass material per surface. Hyalo can fall back to solid surfaces when device capabilities or user preferences call for it. For GPU refraction, pass a scene image URL to `HyRefraction` through its `src` input.
+- Import standalone components through dedicated entry points. Hyalo supports signals, Signal Forms, zoneless apps, and server-side rendering.
+- Build with keyboard navigation, screen-reader support, light and dark themes, and RTL layouts. Date controls support both Gregorian and Jalali calendars.
 
 ## Quick start
 
@@ -32,9 +29,14 @@ Hyalo brings the liquid glass look to Angular without the usual cost. Surfaces b
 ng add @hyalo/angular
 ```
 
-This adds the Hyalo stylesheet to your app. Then import the components you need:
+Hyalo requires Angular 22.2 or later. The schematic adds Hyalo’s stylesheet to `angular.json`. In a workspace with several apps, select one with `--project my-app`.
+
+For manual setup, run `npm install @hyalo/angular` and add `node_modules/@hyalo/angular/styles/hyalo.css` before your app stylesheet.
+
+Import the components you need:
 
 ```ts
+import { Component } from '@angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HY_CARD } from '@hyalo/angular/card';
 
@@ -51,7 +53,7 @@ import { HY_CARD } from '@hyalo/angular/card';
 export class Product {}
 ```
 
-Set app-wide defaults with `provideHyalo({ material: 'frosted', size: 'md', locale: 'en' })` in `app.config.ts`.
+Import `provideHyalo` from `@hyalo/angular/core` and add `provideHyalo({ material: 'frosted', size: 'md', locale: 'en' })` to the providers in `app.config.ts` to set app-wide defaults.
 
 ## Components
 
@@ -69,13 +71,24 @@ Import each one from `@hyalo/angular/<name>`.
 | **Mobile**             | `fab` `keypad` `slide-confirm` `swipe-actions` `swipe-deck` `pull-refresh`                                                                                                                                                                         |
 | **Building blocks**    | `blocks`: hero, pricing, features, testimonials, product, dashboard, sign-in, booking, settings, wallet, transfer and order tracker                                                                                                                |
 
-Chart.js, FullCalendar and Luxon, TipTap, and Highlight.js are optional peers that Hyalo loads on demand for charts, the scheduler, rich text, and code blocks. See the [scheduler and rich-text dependency lists](docs/phase-6.md#optional-engines). If you want GSAP-driven pointer effects, install `gsap` and pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
+## Optional dependencies
 
-Install `jalaali-js` when you use `@hyalo/angular/dates`. The date adapter imports it statically, so an eagerly loaded date adapter can include `jalaali-js` in your initial bundle.
+Install the optional peers for the features you use. Hyalo loads the chart, scheduler, rich-text and syntax-highlighting engines on demand.
+
+| Feature | Packages |
+| --- | --- |
+| Charts | `chart.js` |
+| Scheduler | `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/list`, `@fullcalendar/interaction`, `@fullcalendar/luxon3`, `luxon` |
+| Rich text | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count` |
+| Code highlighting | `highlight.js` |
+| Date adapter | `jalaali-js` |
+| GSAP pointer effects | `gsap` |
+
+The `@hyalo/angular/dates` adapter imports `jalaali-js` statically. For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
 
 ## Theming
 
-Every colour, radius, space and duration is a `--hy-` CSS variable:
+Use `--hy-` CSS variables to customize colors, corner radii, spacing and motion. For example, set the primary color in your global stylesheet:
 
 ```css
 :root {
