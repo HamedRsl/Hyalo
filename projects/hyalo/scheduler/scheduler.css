@@ -21,3 +21,41 @@ button:active:not(:disabled),button[aria-pressed=true]{background:var(--hy-prima
   gap: var(--hy-space-2);
   max-inline-size: 100%;
 }
+
+
+.agenda > summary {
+  display: list-item;
+  min-block-size: 2.75rem;
+  padding-block: 0.6rem;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+}
+.agenda > summary:focus-visible {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: 2px;
+}
+.agenda > ul {
+  margin-block: 0;
+  padding-inline-start: 1.75rem;
+  padding-inline-end: 0.75rem;
+}
+.agenda-event bdi {
+  overflow-wrap: anywhere;
+}
+.agenda-event time {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  color: var(--hy-ink-2);
+}
+@media (max-width: 36rem) {
+  .agenda-event time {
+    display: block;
+    margin-inline-end: 0;
+  }
+}
+
+.agenda-day {
+  font-size: var(--hy-step-0);
+  margin-block: 0.75rem 0.25rem;
+  margin-inline: 0.75rem;
+}

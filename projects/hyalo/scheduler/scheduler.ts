@@ -18,7 +18,6 @@ import {
 import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HySelect } from '@hyalo/angular/select';
 import type {
-  Calendar,
   CalendarApi,
   CalendarOptions,
   EventInput,
@@ -29,6 +28,14 @@ import type {
   EventApi,
 } from '@fullcalendar/core';
 import type { DateClickArg, EventResizeDoneArg } from '@fullcalendar/interaction';
+import { SchedulerEngine } from './internal/scheduler-engine';
+import {
+  agendaGroups,
+  agendaRows,
+  inputAgendaRows,
+  eventFingerprints,
+} from './internal/scheduler-events';
+import type { AgendaGroup } from './internal/scheduler-events';
 export type HySchedulerView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
 export interface HySchedulerViewOption {
   readonly value: string;
@@ -186,11 +193,27 @@ export class HyScheduler {
   private readonly load = inject(HY_SCHEDULER_LOADER);
   private readonly destroy = inject(DestroyRef);
   private readonly mount = viewChild.required<ElementRef<HTMLElement>>('mount');
-  private calendar: Calendar | undefined;
-  private enginePlugins: NonNullable<CalendarOptions['plugins']> = [];
+  private readonly engine = new SchedulerEngine();
   private revision = 0;
-  private readonly pendingChanges = new Map<string, number>();
   private request = 0;
+  private readonly resolvedEvents = signal<readonly EventApi[] | null>(null);
+  private readonly range = signal<DatesSetArg | null>(null);
+  private pendingInput:
+    | {
+        readonly events: EventInput[];
+        readonly ids: ReadonlySet<string>;
+        readonly fingerprint: string;
+      }
+    | undefined;
+  private readonly suppliedEvents = computed(() => [...this.events()]);
+  private readonly inputEvents = computed(() => {
+    const events = this.suppliedEvents();
+    const pending = this.pending() ? this.pendingInput : undefined;
+    // Keep an unchanged affected source in place until the proposal settles.
+    if (pending && eventFingerprints(events, pending.ids) === pending.fingerprint)
+      return pending.events;
+    return events;
+  });
   protected readonly ready = signal(false);
   protected readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly title = signal('');
@@ -239,81 +262,83 @@ export class HyScheduler {
       loadingLabel: this.loadingLabel() ?? messages.loadingLabel,
     };
   });
-  protected readonly agenda = computed(() =>
-    this.events()
-      .filter((event) => typeof event.title === 'string')
-      .map((event, index) => ({
-        id: event.id ?? String(index),
-        title: event.title ?? '',
-        start:
-          typeof event.start === 'string'
-            ? event.start
-            : event.start instanceof Date
-              ? event.start.toISOString()
-              : '',
-        allDay: !!event.allDay,
-      })),
-  );
+  protected readonly agenda = computed<readonly AgendaGroup[]>(() => {
+    const events = this.resolvedEvents();
+    const locale = this.effectiveLocale();
+    const rows =
+      events === null ? inputAgendaRows(this.events()) : agendaRows(events, this.range(), locale);
+    return agendaGroups(rows, locale);
+  });
+  private readonly callbacks: CalendarOptions = {
+    datesSet: (arg) =>
+      untracked(() => {
+        this.range.set(arg);
+        this.title.set(arg.view.title);
+        this.view.set(arg.view.type);
+        if (this.engine.calendar) this.date.set(this.engine.calendar.getDate().toISOString());
+        this.rangeChanged.emit(arg);
+        this.options().datesSet?.(arg);
+      }),
+    eventsSet: (events) =>
+      untracked(() => {
+        this.resolvedEvents.set([...events]);
+        this.options().eventsSet?.(events);
+      }),
+    eventAllow: (drop, event) =>
+      !this.disabled() &&
+      this.pending() === 0 &&
+      (this.options().eventAllow?.(drop, event) ?? true),
+    dateClick: (arg) => {
+      if (!this.disabled()) {
+        this.dateClicked.emit(arg);
+        this.options().dateClick?.(arg);
+      }
+    },
+    eventClick: (arg) => {
+      if (!this.disabled()) {
+        this.eventClicked.emit(arg);
+        this.options().eventClick?.(arg);
+      }
+    },
+    select: (arg) => {
+      if (!this.disabled()) {
+        this.selected.emit(arg);
+        this.options().select?.(arg);
+      }
+    },
+    eventDrop: (arg) => {
+      void this.changed('drop', arg);
+      this.options().eventDrop?.(arg);
+    },
+    eventResize: (arg) => {
+      void this.changed('resize', arg);
+      this.options().eventResize?.(arg);
+    },
+    loading: (loading) => {
+      this.loadingChanged.emit(loading);
+      this.options().loading?.(loading);
+    },
+    eventSourceFailure: (error) => {
+      this.failed.emit(error);
+      if (this.engine.calendar)
+        return this.options().eventSourceFailure?.call(this.engine.calendar, error);
+    },
+  };
   private readonly calendarOptions = computed<CalendarOptions>(() => {
     const options = this.options();
+    const enabled = !this.disabled() && this.pending() === 0;
     return {
       ...this.calendarText(options),
       ...options,
-      events: [...this.events()],
-      initialView: this.view(),
-      initialDate: this.date() ?? undefined,
+      ...this.callbacks,
+      events: this.inputEvents(),
       locale: this.effectiveLocale(),
       timeZone: this.timeZone(),
       direction: this.direction(),
-      editable: this.editable() && !this.disabled() && this.pending() === 0,
-      selectable: this.selectable() && !this.disabled() && this.pending() === 0,
+      editable: this.editable() && enabled,
+      selectable: this.selectable() && enabled,
       height: this.height(),
       headerToolbar: false,
-      datesSet: (arg) => {
-        untracked(() => {
-          this.title.set(arg.view.title);
-          this.view.set(arg.view.type);
-          if (this.calendar) this.date.set(this.calendar.getDate().toISOString());
-          this.rangeChanged.emit(arg);
-          options.datesSet?.(arg);
-        });
-      },
-      eventAllow: (drop, event) =>
-        !this.disabled() && this.pending() === 0 && (options.eventAllow?.(drop, event) ?? true),
-      dateClick: (arg) => {
-        if (!this.disabled()) {
-          this.dateClicked.emit(arg);
-          options.dateClick?.(arg);
-        }
-      },
-      eventClick: (arg) => {
-        if (!this.disabled()) {
-          this.eventClicked.emit(arg);
-          options.eventClick?.(arg);
-        }
-      },
-      select: (arg) => {
-        if (!this.disabled()) {
-          this.selected.emit(arg);
-          options.select?.(arg);
-        }
-      },
-      eventDrop: (arg) => {
-        void this.changed('drop', arg);
-        options.eventDrop?.(arg);
-      },
-      eventResize: (arg) => {
-        void this.changed('resize', arg);
-        options.eventResize?.(arg);
-      },
-      loading: (loading) => {
-        this.loadingChanged.emit(loading);
-        options.loading?.(loading);
-      },
-      eventSourceFailure: (error) => {
-        this.failed.emit(error);
-        if (this.calendar) return options.eventSourceFailure?.call(this.calendar, error);
-      },
     };
   });
   constructor() {
@@ -323,50 +348,38 @@ export class HyScheduler {
     });
     afterRenderEffect(() => {
       const options = this.calendarOptions();
-      if (!this.ready()) return;
-      untracked(() => {
-        if (!this.calendar) return;
-        const current = this.calendar;
-        current.resetOptions({
-          ...options,
-          plugins: [...new Set([...this.enginePlugins, ...(options.plugins ?? [])])],
-        });
-        if (current.view.type !== this.view()) current.changeView(this.view());
-        const date = this.date();
-        if (date && current.getDate().getTime() !== new Date(date).getTime())
-          current.gotoDate(date);
-        current.updateSize();
-      });
+      const view = this.view();
+      const date = this.date();
+      if (this.status() !== 'ready') return;
+      untracked(() => this.engine.update(options, view, date));
     });
     this.destroy.onDestroy(() => {
       this.revision++;
-      this.pendingChanges.clear();
-      this.calendar?.destroy();
-      this.calendar = undefined;
+      this.request++;
+      this.engine.destroy();
     });
   }
   private async initialize(): Promise<void> {
     const revision = ++this.revision;
     this.status.set('loading');
     try {
-      const engine = await this.load();
+      const module = await this.load();
       if (this.destroy.destroyed || revision !== this.revision) return;
-      const options = this.calendarOptions(),
-        calendar = engine.createCalendar(this.mount().nativeElement, options);
-      this.calendar = calendar;
-      this.enginePlugins =
-        engine.plugins ??
-        (calendar.getOption('plugins') ?? []).filter(
-          (plugin) => !options.plugins?.includes(plugin),
-        );
-      calendar.render();
+      const calendar = this.engine.mount(
+        module,
+        this.mount().nativeElement,
+        this.calendarOptions(),
+        this.view(),
+        this.date(),
+      );
       this.status.set('ready');
       this.title.set(calendar.view.title);
       this.initialized.emit(calendar);
     } catch (error) {
       if (!this.destroy.destroyed && revision === this.revision) {
-        this.calendar?.destroy();
-        this.calendar = undefined;
+        this.engine.destroy();
+        this.resolvedEvents.set(null);
+        this.range.set(null);
         this.status.set('error');
         this.failed.emit(error);
       }
@@ -386,69 +399,73 @@ export class HyScheduler {
       );
       return;
     }
-    const events = this.events();
-    const proposal = {
-        kind,
-        event: arg.event,
-        previous: arg.oldEvent,
-        related: arg.relatedEvents,
-        revert: arg.revert,
-      },
-      key = arg.event.id || arg.event.startStr,
-      request = ++this.request;
-    this.pendingChanges.set(key, request);
-    this.pending.set(this.pendingChanges.size);
+    const proposal: HySchedulerChange = {
+      kind,
+      event: arg.event,
+      previous: arg.oldEvent,
+      related: arg.relatedEvents,
+      revert: arg.revert,
+    };
+    const ids = new Set([arg.event, ...arg.relatedEvents].map(({ id }) => id));
+    const inputStamp = eventFingerprints(this.events(), ids);
+    const resolvedStamp = eventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+    const request = ++this.request;
+    this.pendingInput = { events: this.inputEvents(), ids, fingerprint: inputStamp };
+    this.pending.set(1);
+    const active = (): boolean => !this.destroy.destroyed && this.request === request;
+    const stale = (): boolean =>
+      inputStamp !== eventFingerprints(this.events(), ids) ||
+      resolvedStamp !== eventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
     try {
-      const allowed = !this.disabled() && (await this.canChange()(proposal));
-      if (this.destroy.destroyed || this.pendingChanges.get(key) !== request) return;
-      if (this.events() !== events) {
-        arg.revert();
-        return;
-      }
-      if (!allowed) {
+      const accepted = !this.disabled() && (await this.canChange()(proposal));
+      if (!active()) return;
+      // Refetched or replacement data for an affected event takes precedence over a stale proposal.
+      if (stale()) return;
+      if (!accepted || this.disabled()) {
         arg.revert();
         this.changeRejected.emit(proposal);
-      } else this.eventChanged.emit(proposal);
-    } catch (error) {
-      if (!this.destroy.destroyed && this.pendingChanges.get(key) === request) {
-        arg.revert();
-        this.failed.emit(error);
+      } else {
+        this.eventChanged.emit(proposal);
       }
+    } catch (error) {
+      if (!active()) return;
+      if (!stale()) arg.revert();
+      this.failed.emit(error);
     } finally {
-      if (!this.destroy.destroyed && this.pendingChanges.get(key) === request) {
-        this.pendingChanges.delete(key);
-        this.pending.set(this.pendingChanges.size);
+      if (active()) {
+        this.pendingInput = undefined;
+        this.pending.set(0);
       }
     }
   }
   getApi(): CalendarApi | undefined {
-    return this.calendar;
+    return this.engine.calendar;
   }
   next(): void {
-    if (!this.disabled()) this.calendar?.next();
+    if (!this.disabled()) this.engine.calendar?.next();
   }
   previous(): void {
-    if (!this.disabled()) this.calendar?.prev();
+    if (!this.disabled()) this.engine.calendar?.prev();
   }
   today(): void {
-    if (!this.disabled()) this.calendar?.today();
+    if (!this.disabled()) this.engine.calendar?.today();
   }
   gotoDate(date: string): void {
     if (this.disabled()) return;
     this.date.set(date);
-    this.calendar?.gotoDate(date);
+    this.engine.calendar?.gotoDate(date);
   }
   changeView(view: string, date?: string): void {
     if (this.disabled()) return;
     this.view.set(view);
     if (date) this.date.set(date);
-    this.calendar?.changeView(view, date);
+    this.engine.calendar?.changeView(view, date);
   }
   refetchEvents(): void {
-    this.calendar?.refetchEvents();
+    this.engine.calendar?.refetchEvents();
   }
   updateSize(): void {
-    this.calendar?.updateSize();
+    this.engine.calendar?.updateSize();
   }
   protected chooseView(view: string | undefined): void {
     if (view !== undefined) this.changeView(view);

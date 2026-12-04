@@ -1,0 +1,134 @@
+import type { DatesSetArg, EventApi, EventInput } from '@fullcalendar/core';
+
+export interface AgendaRow {
+  id: string;
+  title: string;
+  dateTime: string;
+  start: string;
+  day?: string;
+}
+export interface AgendaGroup {
+  key: string;
+  day?: string;
+  label?: string;
+  rows: AgendaRow[];
+}
+
+export function agendaGroups(rows: readonly AgendaRow[], locale: string): AgendaGroup[] {
+  const format = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+    calendar: 'gregory',
+  });
+  const groups = new Map<string, AgendaGroup>();
+  for (const row of rows) {
+    const key = row.day ?? '';
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        day: row.day,
+        label: row.day ? format.format(new Date(row.day + 'T00:00:00Z')) : undefined,
+        rows: [],
+      };
+      groups.set(key, group);
+    }
+    group.rows.push(row);
+  }
+  return [...groups.values()];
+}
+
+export function inputAgendaRows(events: readonly EventInput[]): AgendaRow[] {
+  return events.flatMap((event, index) => {
+    if (typeof event.title !== 'string') return [];
+    const start =
+      typeof event.start === 'string'
+        ? event.start
+        : event.start instanceof Date && Number.isFinite(event.start.getTime())
+          ? event.start.toISOString()
+          : '';
+    return [{ id: String(index), title: event.title, dateTime: start, start }];
+  });
+}
+
+export function agendaRows(
+  events: readonly EventApi[],
+  range: DatesSetArg | null,
+  locale: string,
+): AgendaRow[] {
+  const clock = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  return events
+    .filter((event) => {
+      if (
+        !event.start ||
+        !event.title ||
+        event.display === 'background' ||
+        event.display === 'inverse-background' ||
+        event.display === 'none'
+      )
+        return false;
+      if (!range?.start || !range.end) return true;
+      return (
+        event.start < range.end &&
+        (event.end ? event.end > range.start : event.start >= range.start)
+      );
+    })
+    .sort((left, right) => (left.start?.getTime() ?? 0) - (right.start?.getTime() ?? 0))
+    .map((event, index) => {
+      const day = event.startStr.slice(0, 10);
+      // FullCalendar's string preserves its configured wall-clock date and time zone.
+      const hour = Number(event.startStr.slice(11, 13));
+      const minute = Number(event.startStr.slice(14, 16));
+      return {
+        id: JSON.stringify([event.id, event.startStr, index]),
+        title: event.title,
+        dateTime: event.startStr,
+        day,
+        start: event.allDay ? '' : clock.format(hour) + ':' + clock.format(minute),
+      };
+    });
+}
+
+function stamp(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (value instanceof Date) return value.toJSON();
+  if (typeof value !== 'object' || value === null)
+    return typeof value === 'bigint' ? String(value) : value;
+  if (seen.has(value)) return '[Circular]';
+  seen.add(value);
+  const normalized = Array.isArray(value)
+    ? value.map((item) => stamp(item, seen))
+    : Object.fromEntries(
+        Object.entries(value)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([key, item]) => [key, stamp(item, seen)]),
+      );
+  seen.delete(value);
+  return normalized;
+}
+
+export function eventFingerprints(
+  events: readonly (EventApi | EventInput)[],
+  ids: ReadonlySet<string>,
+): string {
+  return JSON.stringify(
+    events
+      .flatMap((event) => {
+        if (!ids.has(String(event.id ?? ''))) return [];
+        return [
+          JSON.stringify([
+            event.id,
+            stamp(event.start),
+            stamp(event.end),
+            event.allDay,
+            event.title,
+            event.groupId,
+            event.startEditable,
+            event.durationEditable,
+            event.display,
+            stamp(event.extendedProps),
+          ]),
+        ];
+      })
+      .sort(),
+  );
+}
