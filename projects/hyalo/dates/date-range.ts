@@ -9,7 +9,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyDatePicker } from './date-picker';
 import { HyCalendar, type HyCalendarOptions, type HyRangeStrategy } from './calendar';
@@ -20,7 +20,7 @@ import {
   type HyDateAdapter,
   type HyDateRange,
 } from './date-adapter';
-const DATE_RANGE_MESSAGES = {
+export const HY_DATE_RANGE_MESSAGES = {
   en: {
     startLabel: 'Start date',
     endLabel: 'End date',
@@ -56,8 +56,8 @@ export class HyDateRangePicker
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(DATE_RANGE_MESSAGES, this.effectiveLocale()),
+  protected readonly messages = ɵinjectLocaleMessages(HY_DATE_RANGE_MESSAGES, () =>
+    this.effectiveLocale(),
   );
   readonly minDate = input<HyDate>();
   readonly maxDate = input<HyDate>();

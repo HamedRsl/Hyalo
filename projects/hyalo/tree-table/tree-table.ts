@@ -1,7 +1,7 @@
 
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy,Component,ElementRef,TemplateRef,computed,inject,input,model,output,viewChild } from '@angular/core';
-import { HyLocale,inlineArrowStep,normalizeSearch } from '@hyalo/angular/core';
+import { HyLocale,inlineArrowStep,normalizeSearch,ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyDataGrid,decodeHyGridState,compareHyGridValues,filterHyGridValue,type HyGridColumn,type HyGridConfig,type HyGridSort,type HyGridFilter,type HyGridEdit,type HyGridCsvOptions,type HyGridCellContext,type HyGridRowMetadata } from '@hyalo/angular/data-grid';
 import { flattenHyTree,type HyTreeNode,type HyTreeKey } from '@hyalo/angular/tree';
 export interface HyTreeTableLabels {
@@ -14,7 +14,7 @@ export interface HyTreeTableLabels {
   readonly collapse: (label: string) => string;
 }
 
-const TREE_TABLE_LABELS = {
+export const HY_TREE_TABLE_MESSAGES = {
  en: {
   search: 'Search hierarchy',
   expandAll: 'Expand all',
@@ -50,8 +50,9 @@ export class HyTreeTable<T>{
  private readonly globalLocale=inject(HyLocale);readonly grid=viewChild(HyDataGrid<HyTreeNode<T>>);protected readonly hierarchy=viewChild.required<TemplateRef<HyGridCellContext<HyTreeNode<T>>>>('hierarchy');
  readonly labels = input<Partial<HyTreeTableLabels>>({});
  private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+ private readonly messages = ɵinjectLocaleMessages(HY_TREE_TABLE_MESSAGES, () => this.effectiveLocale());
  protected readonly text = computed(() => ({
-  ...TREE_TABLE_LABELS[new Intl.Locale(this.effectiveLocale()).language === 'fa' ? 'fa' : 'en'],
+  ...this.messages(),
   ...this.labels(),
  }));
  protected readonly options=computed(()=>({...this.config(),pagination:false,showToolbar:false}));

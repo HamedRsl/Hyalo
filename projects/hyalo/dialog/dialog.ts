@@ -18,7 +18,7 @@ import { HY_DIALOG_PARTS } from './dialog-parts';
 import { openSurface, type HySurfaceConfig } from './open-surface';
 import { HyDialogRegistry } from './dialog-registry';
 
-const LOCALE_MESSAGES = {
+export const HY_DIALOG_MESSAGES = {
   en: {
     cancel: 'Cancel',
     confirm: 'Confirm',
@@ -67,7 +67,7 @@ export interface HyConfirmOptions {
   templateUrl: './dialog.html',
 })
 class HyConfirmDialog {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_DIALOG_MESSAGES);
   protected readonly data = inject(HY_DIALOG_DATA) as HyConfirmOptions;
   protected readonly ref = inject(HyDialogRef<boolean>);
   protected readonly pending = signal(false);

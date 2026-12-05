@@ -20,7 +20,7 @@ import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/mo
 
 import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_SWIPE_ACTIONS_MESSAGES = {
   en: {
     actionsLabel: 'Actions',
     closeLabel: 'Close actions',
@@ -43,7 +43,7 @@ export interface HySwipeActionEvent {
   host: { '[style.--hy-swipe-action-width]': 'safeActionWidth() + "px"' },
 })
 export class HySwipeActions {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SWIPE_ACTIONS_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');

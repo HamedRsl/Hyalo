@@ -16,7 +16,7 @@ import { ɵinjectLocaleMessages, HyLocale, type HyTone } from '@hyalo/angular/co
 import { HyButton } from '@hyalo/angular/button';
 import { HyEmptyState } from '@hyalo/angular/empty-state';
 
-const LOCALE_MESSAGES = {
+export const HY_NOTIFICATION_CENTER_MESSAGES = {
   en: {
     heading: 'Notifications',
     loadingLabel: 'Loading notifications',
@@ -70,7 +70,9 @@ export interface HyNotification {
   },
 })
 export class HyNotificationCard {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NOTIFICATION_CENTER_MESSAGES, () =>
+    this.locale(),
+  );
   private readonly globalLocale = inject(HyLocale);
   readonly notification = input.required<HyNotification>();
   readonly locale = input<string>();
@@ -120,7 +122,9 @@ export class HyNotificationCard {
   styleUrl: './notification-center.css',
 })
 export class HyNotificationCenter {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NOTIFICATION_CENTER_MESSAGES, () =>
+    this.locale(),
+  );
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly focusRecovery = signal<number | null>(null);
   constructor() {

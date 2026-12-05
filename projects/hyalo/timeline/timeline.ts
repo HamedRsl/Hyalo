@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
-const LOCALE_MESSAGES = {
+export const HY_TIMELINE_MESSAGES = {
   en: {
     label: 'Timeline',
   },
@@ -40,7 +40,7 @@ export type HyTimelineAlignment = 'start' | 'end' | 'alternate';
   styleUrl: './timeline.css',
 })
 export class HyTimeline {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_TIMELINE_MESSAGES);
   readonly label = input<string>();
   readonly orientation = input<HyTimelineOrientation>('vertical');
   readonly alignment = input<HyTimelineAlignment>('start');

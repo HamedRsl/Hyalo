@@ -15,7 +15,7 @@ import {
 import { HySidebarItem } from './sidebar-item';
 import { HySidebarGroup, HySidebarGroups } from './sidebar-group';
 
-const LOCALE_MESSAGES = {
+export const HY_SIDEBAR_MESSAGES = {
   en: {
     label: 'Main navigation',
     collapseLabel: 'Collapse navigation',
@@ -69,7 +69,7 @@ type SidebarState = 'expanded' | 'compact' | 'collapsed';
   },
 })
 export class HySidebar {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SIDEBAR_MESSAGES);
   readonly collapsed = model(false);
   readonly tag = input<string>();
   readonly docked = input(false);

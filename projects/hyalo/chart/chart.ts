@@ -32,7 +32,7 @@ import type {
   Plugin,
 } from 'chart.js';
 
-const LOCALE_MESSAGES = {
+export const HY_CHART_MESSAGES = {
   en: {
     tableLabel: 'View chart data',
     unavailable: 'Chart unavailable. The data is available below.',
@@ -105,7 +105,7 @@ export const HY_CHART_LOADER = new InjectionToken<() => Promise<typeof import('.
   styleUrl: './chart.css',
 })
 export class HyChart {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CHART_MESSAGES, () => this.locale());
   readonly data = input.required<HyChartData>();
   readonly type = input<HyChartType>('line');
   readonly label = input.required<string>();

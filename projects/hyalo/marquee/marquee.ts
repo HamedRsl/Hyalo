@@ -14,7 +14,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { HyMotion } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_MARQUEE_MESSAGES = {
   en: {
     label: 'Partners',
     pauseLabel: 'Pause animation',
@@ -44,7 +44,7 @@ export class HyMarqueeItem {
   styleUrl: './marquee.css',
 })
 export class HyMarquee {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_MARQUEE_MESSAGES);
   private readonly motion = inject(HyMotion);
   readonly label = input<string>();
   readonly duration = input('30s');

@@ -1,4 +1,4 @@
-import { pickLocaleMessages, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, input, inject, model, output, signal, untracked, viewChild, ElementRef, DestroyRef } from '@angular/core';
 export type HyRowKey = string | number;
@@ -33,7 +33,7 @@ function rowAtOffset(offsets: readonly number[], offset: number): number {
   return first;
 }
 
-const TABLE_MESSAGES = {
+export const HY_TABLE_MESSAGES = {
   en: {
     emptyLabel: 'No results',
     loadingLabel: 'Loading',
@@ -57,7 +57,7 @@ export class HyTable<T> {
   readonly data = input.required<readonly T[]>(); readonly columns = input.required<readonly HyTableColumn<T>[]>();
   readonly rowKey = input.required<(row: T) => HyRowKey>(); readonly caption = input.required<string>(); readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale); private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  protected readonly messages = computed(() => pickLocaleMessages(TABLE_MESSAGES, this.effectiveLocale()));
+  protected readonly messages = ɵinjectLocaleMessages(HY_TABLE_MESSAGES, () => this.effectiveLocale());
   readonly selectable = input(false, { transform: booleanAttribute }); readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute }); readonly emptyLabel = input<string>(); readonly loadingLabel = input<string>();
   readonly selectionLabel = input<string>(); readonly rowLabel = input<(row: T) => string>();

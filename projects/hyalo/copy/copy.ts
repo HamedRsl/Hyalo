@@ -1,4 +1,4 @@
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
@@ -18,7 +18,7 @@ interface CopyMessages {
   readonly failedLabel: string;
 }
 
-const COPY_MESSAGES = {
+export const HY_COPY_MESSAGES = {
   en: {
     label: 'Copy',
     copiedLabel: 'Copied',
@@ -50,10 +50,7 @@ export class HyCopy {
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly completed = output<boolean>();
-  private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() =>
-    pickLocaleMessages(COPY_MESSAGES, this.locale() || this.globalLocale.locale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(HY_COPY_MESSAGES, () => this.locale());
   protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
   protected readonly effectiveCopiedLabel = computed(
     () => this.copiedLabel() ?? this.messages().copiedLabel,

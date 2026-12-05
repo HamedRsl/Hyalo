@@ -2,12 +2,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, afterNextRender, afterRenderEffect, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CdkVirtualForOf, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import type { ListRange } from '@angular/cdk/collections';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
 /** Built-in text of the virtual scroller. Pass any subset to `labels` to replace it. */
 export interface HyVirtualScrollerLabels{readonly retry:string;}
 interface VirtualScrollerMessages extends HyVirtualScrollerLabels{readonly label:string;readonly emptyLabel:string;readonly loadingLabel:string;}
-const VIRTUAL_SCROLLER_MESSAGES={
+export const HY_VIRTUAL_SCROLLER_MESSAGES={
  en:{label:'Scrollable items',emptyLabel:'No items',loadingLabel:'Loading items',retry:'Retry'},
  fa:{label:'فهرست قابل پیمایش',emptyLabel:'موردی وجود ندارد',loadingLabel:'در حال بارگیری موارد',retry:'تلاش دوباره'},
 } satisfies Record<string,VirtualScrollerMessages>;
@@ -40,8 +40,7 @@ export class HyVirtualScroller<T>{
  readonly indexChanged=output<number>();
  readonly retryRequested=output<void>();
  private readonly destroy=inject(DestroyRef);
- private readonly globalLocale=inject(HyLocale);
- private readonly messages=computed(()=>pickLocaleMessages(VIRTUAL_SCROLLER_MESSAGES,this.locale()||this.globalLocale.locale()));
+ private readonly messages=ɵinjectLocaleMessages(HY_VIRTUAL_SCROLLER_MESSAGES, () => this.locale());
  protected readonly text=computed(()=>{
   const messages=this.messages();
   return {...messages,...this.labels(),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel,loadingLabel:this.loadingLabel()??messages.loadingLabel};

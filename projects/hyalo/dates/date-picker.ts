@@ -1,4 +1,4 @@
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import {
   ChangeDetectionStrategy,
@@ -21,7 +21,7 @@ import { HyValueControl } from '@hyalo/angular/field';
 import { hyDropdownPositions } from '@hyalo/angular/overlay';
 import { HyCalendar, type HyCalendarOptions } from './calendar';
 import { HY_DATE_ADAPTER, type HyDate, type HyDateAdapter } from './date-adapter';
-const DATE_PICKER_MESSAGES = {
+export const HY_DATE_PICKER_MESSAGES = {
   en: {
     calendarLabel: 'Calendar',
     applyLabel: 'Apply',
@@ -58,8 +58,8 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(DATE_PICKER_MESSAGES, this.effectiveLocale()),
+  protected readonly messages = ɵinjectLocaleMessages(HY_DATE_PICKER_MESSAGES, () =>
+    this.effectiveLocale(),
   );
   readonly calendarLabel = input<string>();
   readonly min = input<HyDate>();
