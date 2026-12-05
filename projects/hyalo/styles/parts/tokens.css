@@ -140,7 +140,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-hy-motion='full']) {
+  :root {
     --hy-dur-quick: 1ms;
     --hy-dur-settle: 1ms;
     --hy-dur-scene: 1ms;
