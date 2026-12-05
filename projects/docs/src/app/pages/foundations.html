@@ -81,8 +81,8 @@
     the browser read the same providers, so a prerendered page hydrates with the same text.
   </p>
   <p>
-    Toasts read only the app-wide provider. A blank or invalid locale in
-    <code>localeMessages()</code> throws, so a typo shows up at startup. Command, data grid
+    Toasts read only the app-wide provider. An entry with a blank or invalid locale is ignored,
+    with a console warning during development. Command, data grid
     (including the grid inside a tree table), Kanban, rich text and scheduler do not take app
     text yet; set their own <code>labels</code> for now.
   </p>

@@ -1,3 +1,5 @@
+import { isDevMode } from '@angular/core';
+
 const resolvedLocales = new Map<string, string>();
 /** The cache is emptied at this size, so a long-running server that receives many different locale strings keeps a small one. */
 const maxResolvedLocales = 100;
@@ -49,8 +51,8 @@ export function definedLabels<T extends object>(labels: T | null | undefined): P
 /**
  * Adds a language to one component, or changes some of its built-in text, for
  * `provideHyalo({ messages })`. Keys left out of a `de-CH` entry come from the `de`
- * entries, then from English; Persian keeps its built-in text. Throws for a blank or
- * invalid locale, which no component could match.
+ * entries, then from English; Persian keeps its built-in text. An entry with a blank or
+ * invalid locale is ignored, like everywhere else in the kit, with a warning in dev mode.
  *
  * ```ts
  * localeMessages('de', HY_COPY_MESSAGES, { label: 'Kopieren', copiedLabel: 'Kopiert' })
@@ -61,5 +63,13 @@ export function localeMessages<T extends object>(
   defaults: HyLocaleMessages<T>,
   text: NoInfer<Partial<T>>,
 ): HyLocaleMessagesEntry {
-  return { locale: new Intl.Locale(locale).toString(), defaults, text: definedLabels(text) };
+  let tag = '';
+  try {
+    tag = new Intl.Locale(locale).toString();
+  } catch {
+    if (isDevMode())
+      console.warn(`[hyalo] Ignored locale messages for "${locale}", which is not a valid locale.`); // eslint-disable-line no-console
+  }
+  // An empty tag never equals a resolved locale, so the entry matches no component.
+  return { locale: tag, defaults, text: definedLabels(text) };
 }

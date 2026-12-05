@@ -70,6 +70,8 @@ describe('app locale messages', () => {
   };
   const otherMessages = { en: { search: 'Find' }, fa: { search: 'یافتن' } };
 
+  afterEach(() => vi.restoreAllMocks());
+
   function resolve(...entries: ReturnType<typeof localeMessages>[]) {
     TestBed.configureTestingModule({ providers: [provideHyalo({ messages: entries })] });
     return TestBed.runInInjectionContext(() => ɵinjectLocaleMessages(messages));
@@ -161,10 +163,12 @@ describe('app locale messages', () => {
     expect(text()).toEqual({ search: 'Suchen', clear: 'Clear', close: 'Zu' });
   });
 
-  it.each(['', 'not a locale!'])(
-    'throws for the locale %j, which no component could match',
-    (tag) => {
-      expect(() => localeMessages(tag, messages, {})).toThrow(RangeError);
-    },
-  );
+  it.each(['', 'not a locale!', 'de_CH'])('ignores the locale %j and warns in dev mode', (tag) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const text = resolve(localeMessages(tag, messages, { search: 'Suchen' }));
+    expect(warn).toHaveBeenCalledOnce();
+    expect(text()).toEqual(messages.en);
+    TestBed.inject(HyLocale).setLocale(tag);
+    expect(text()).toEqual(messages.en);
+  });
 });
