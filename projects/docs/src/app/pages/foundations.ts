@@ -46,18 +46,28 @@ palette.use(null);          // back to the built-in palette`;
   selector: 'app-checkout',
   providers: [provideHyalo({ material: 'solid', size: 'lg' })],
 })`;
-  protected readonly localeCode = `// app.config.ts
+  protected readonly localeCode = `// app.config.ts: text that every page uses
 import { localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { HY_COPY_MESSAGES } from '@hyalo/angular/copy';
-import { HY_SEARCH_FIELD_MESSAGES } from '@hyalo/angular/search-field';
 
 provideHyalo({
   locale: 'de',
   messages: [
     localeMessages('de', HY_COPY_MESSAGES, { label: 'Kopieren', copiedLabel: 'Kopiert' }),
-    localeMessages('de', HY_SEARCH_FIELD_MESSAGES, { placeholder: 'Suchen' }),
   ],
-});`;
+});
+
+// search-page.ts, loaded lazily: its text stays in its own chunk
+import { HY_SEARCH_FIELD_MESSAGES } from '@hyalo/angular/search-field';
+
+@Component({
+  providers: [
+    provideHyalo({
+      messages: [localeMessages('de', HY_SEARCH_FIELD_MESSAGES, { placeholder: 'Suchen' })],
+    }),
+  ],
+})
+export class SearchPage {}`;
   protected readonly configRows: ApiRow[] = [
     {
       name: 'material',

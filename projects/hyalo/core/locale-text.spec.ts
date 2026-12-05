@@ -129,13 +129,25 @@ describe('app locale messages', () => {
     expect(text()).toEqual({ search: 'جست‌وجو', clear: 'پاک کردن', close: 'تمام' });
   });
 
-  it('lets a later entry win and skips text that is not ready yet', () => {
+  it('lets a later entry win and skips text that is missing or blank', () => {
     const text = resolve(
       localeMessages('de', messages, { search: 'Suche', clear: 'Leeren' }),
-      localeMessages('de', messages, { search: 'Suchen', clear: undefined }),
+      localeMessages('de', messages, { search: 'Suchen', clear: undefined, close: '' }),
+      localeMessages('de', messages, { clear: '  ' }),
     );
     TestBed.inject(HyLocale).setLocale('de');
     expect(text()).toEqual({ search: 'Suchen', clear: 'Leeren', close: 'Close' });
+  });
+
+  it('keeps blank text where the built-in English is blank too', () => {
+    const chart = { en: { prefix: '', suffix: 'data' }, fa: { prefix: 'داده‌های ', suffix: '' } };
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({ messages: [localeMessages('fa', chart, { prefix: '', suffix: 'جدول' })] }),
+      ],
+    });
+    const text = TestBed.runInInjectionContext(() => ɵinjectLocaleMessages(chart, () => 'fa'));
+    expect(text()).toEqual({ prefix: '', suffix: 'جدول' });
   });
 
   it('follows a locale passed by the component', () => {
@@ -161,6 +173,26 @@ describe('app locale messages', () => {
     TestBed.inject(HyLocale).setLocale('de');
     const text = runInInjectionContext(child, () => ɵinjectLocaleMessages(messages));
     expect(text()).toEqual({ search: 'Suchen', clear: 'Clear', close: 'Zu' });
+  });
+
+  it('puts a parent region entry over a nearer language entry', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({ messages: [localeMessages('de-CH', messages, { search: 'Suche' })] }),
+      ],
+    });
+    const section = Injector.create({
+      providers: [
+        provideHyalo({ messages: [localeMessages('de', messages, { search: 'Finden' })] }),
+      ],
+      parent: TestBed.inject(Injector),
+    });
+    const text = runInInjectionContext(section, () => ɵinjectLocaleMessages(messages));
+    const locale = TestBed.inject(HyLocale);
+    locale.setLocale('de-CH');
+    expect(text().search).toBe('Suche');
+    locale.setLocale('de-AT');
+    expect(text().search).toBe('Finden');
   });
 
   it.each(['', 'not a locale!', 'de_CH'])('ignores the locale %j and warns in dev mode', (tag) => {

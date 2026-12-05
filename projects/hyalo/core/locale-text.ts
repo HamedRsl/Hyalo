@@ -51,8 +51,11 @@ export function definedLabels<T extends object>(labels: T | null | undefined): P
 /**
  * Adds a language to one component, or changes some of its built-in text, for
  * `provideHyalo({ messages })`. Keys left out of a `de-CH` entry come from the `de`
- * entries, then from English; Persian keeps its built-in text. An entry with a blank or
- * invalid locale is ignored, like everywhere else in the kit, with a warning in dev mode.
+ * entries, then from English; Persian keeps its built-in text. Blank text is skipped unless the
+ * built-in English for that key is blank too. An
+ * entry with a blank or invalid locale is ignored, like everywhere else in the kit, with a
+ * warning in dev mode. The most specific tag wins over provider nesting, so a section that
+ * changes `de` text must also change any `de-CH` text the app sets.
  *
  * ```ts
  * localeMessages('de', HY_COPY_MESSAGES, { label: 'Kopieren', copiedLabel: 'Kopiert' })
@@ -70,6 +73,12 @@ export function localeMessages<T extends object>(
     if (isDevMode())
       console.warn(`[hyalo] Ignored locale messages for "${locale}", which is not a valid locale.`); // eslint-disable-line no-console
   }
+  // Blank text would leave a control without an accessible name, so it keeps the built-in
+  // text, unless the built-in English is blank too, as for a chart's optional prefix.
+  const english = new Map(Object.entries(defaults.en));
+  const filled = Object.entries(definedLabels(text)).filter(
+    ([key, value]) => typeof value !== 'string' || value.trim() || english.get(key) === '',
+  );
   // An empty tag never equals a resolved locale, so the entry matches no component.
-  return { locale: tag, defaults, text: definedLabels(text) };
+  return { locale: tag, defaults, text: Object.fromEntries(filled) };
 }
