@@ -110,10 +110,24 @@
 
 .hy-field__error {
   color: var(--hy-danger);
+  transition:
+    opacity var(--hy-dur-quick) var(--hy-ease-out),
+    translate var(--hy-dur-quick) var(--hy-ease-out);
 }
 
 .hy-field__error:empty {
   display: none;
+}
+
+/*
+ * A new error fades in under the box. Only its paint animates: the text,
+ * aria-invalid and the layout change at once, so screen readers hear it right
+ * away and the input does not move. Reduced motion shortens the tokens to
+ * nothing, which leaves the static reveal.
+ */
+:host(:not([data-invalid])) .hy-field__error {
+  opacity: 0;
+  translate: 0 calc(-0.25rem * var(--hy-move));
 }
 
 @media (forced-colors: active) {

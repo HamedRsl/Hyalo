@@ -78,6 +78,64 @@ for (const [engine, type, width] of [
 }
 
 for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`${engine} field errors fade in without moving the focused input`, async () => {
+    const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
+    try {
+      const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
+      await page.goto(base + '/components/text-field', { waitUntil: 'networkidle' });
+      const input = page.getByRole('textbox', { name: 'Email', exact: true });
+      await input.focus();
+      await input.blur();
+      await expect(input).toHaveAttribute('aria-invalid', 'true');
+      await input.focus();
+
+      // Types a value and records the first frame that shows the error.
+      const reveal = (value) => input.evaluate((element, value) => new Promise((resolve) => {
+        const error = element.closest('hy-field').querySelector('.hy-field__error');
+        const top = element.getBoundingClientRect().top;
+        element.value = value;
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        requestAnimationFrame(function sample() {
+          if (!error.textContent.trim()) return requestAnimationFrame(sample);
+          resolve({
+            announced: element.getAttribute('aria-describedby') === error.id
+              && element.getAttribute('aria-invalid') === 'true',
+            focused: document.activeElement === element,
+            moved: element.getBoundingClientRect().top - top,
+            opacity: Number(getComputedStyle(error).opacity),
+            durations: error.getAnimations().map((animation) => animation.effect.getTiming().duration),
+          });
+        });
+      }, value));
+      const hide = async () => {
+        await input.fill('ada@example.com');
+        await expect(input).not.toHaveAttribute('aria-invalid');
+      };
+
+      for (const value of ['ada', 'ad', 'a']) {
+        await hide();
+        const shown = await reveal(value);
+        assert.deepEqual(
+          [shown.announced, shown.focused, shown.moved],
+          [true, true, 0],
+          JSON.stringify(shown),
+        );
+        assert.ok(shown.opacity < 1 && shown.durations.length === 2 && Math.min(...shown.durations) > 100, JSON.stringify(shown));
+      }
+      await expect(page.locator('.hy-field__error').first()).toHaveCSS('opacity', '1');
+
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await hide();
+      assert.ok((await reveal('ada')).durations.every((duration) => duration <= 1));
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => document.documentElement.setAttribute('data-hy-motion', 'reduced'));
+      await hide();
+      assert.ok((await reveal('ada')).durations.every((duration) => duration <= 1));
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(`${engine} chat composer grows with drafts and compacts above the scrolled history`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
