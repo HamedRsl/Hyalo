@@ -94,6 +94,16 @@ describe('app locale messages', () => {
     expect(text()).toEqual({ search: 'Suchen', clear: 'Leeren', close: 'Done' });
   });
 
+  it.each([
+    ['de-CH-u-ca-gregory', 'de-CH', 'Suche'],
+    ['zh-Hant-TW', 'zh-Hant', '搜尋'],
+    ['fa-IR-u-nu-latn', 'fa-IR', 'جستجو'],
+  ])('uses the entry for the base of %s', (tag, entry, search) => {
+    const text = resolve(localeMessages(entry, messages, { search }));
+    TestBed.inject(HyLocale).setLocale(tag);
+    expect(text().search).toBe(search);
+  });
+
   it('keeps the built-in English and Persian text when nothing matches', () => {
     const text = resolve(
       localeMessages('de', messages, { search: 'Suchen' }),

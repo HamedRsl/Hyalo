@@ -71,7 +71,7 @@
   <p>
     Components ship English and Persian text and follow <code>HyLocale</code>, which starts from the
     <code>locale</code> option. For any other language, the app adds the text itself, so the kit
-    never bundles a translation you do not use. Each entry point exports its built-in text, such as
+    never bundles a translation you do not use. Entry points export their built-in text, such as
     <code>HY_COPY_MESSAGES</code>, and <code>localeMessages()</code> checks your keys against it.
   </p>
   <pre><code>{{ localeCode }}</code></pre>
@@ -79,6 +79,12 @@
     A key you leave out falls back to English. Entries for a region such as <code>de-CH</code> go
     over the ones for <code>de</code>, and a label input on one component still wins. The server and
     the browser read the same providers, so a prerendered page hydrates with the same text.
+  </p>
+  <p>
+    Toasts read only the app-wide provider. A blank or invalid locale in
+    <code>localeMessages()</code> throws, so a typo shows up at startup. Command, data grid
+    (including the grid inside a tree table), Kanban, rich text and scheduler do not take app
+    text yet; set their own <code>labels</code> for now.
   </p>
   <docs-locale-demo />
 

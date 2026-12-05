@@ -21,8 +21,8 @@ export class HyLocale {
 
 /**
  * @internal Resolve labels for one entry point without loading other entry points.
- * The app's `messages` for that locale go over the built-in text: English entries first
- * (except for Persian, which has full built-in text), then the language, then the exact tag.
+ * The app's `messages` go over the built-in text from broad to narrow: English (skipped for
+ * Persian, which has full built-in text), the language, its script or region, then the tag.
  */
 export function ɵinjectLocaleMessages<T>(
   messages: HyLocaleMessages<T>,
@@ -34,8 +34,15 @@ export function ɵinjectLocaleMessages<T>(
     const tag = resolveLocale(locale?.() || globalLocale.locale());
     const builtIn = pickLocaleMessages(messages, tag);
     if (!entries.length) return builtIn;
-    const language = new Intl.Locale(tag).language;
-    const layers = new Set(language === 'fa' ? [language, tag] : ['en', language, tag]);
+    const { language, script, region, baseName } = new Intl.Locale(tag);
+    const layers = new Set([
+      language === 'fa' ? language : 'en',
+      language,
+      script && `${language}-${script}`,
+      region && `${language}-${region}`,
+      baseName,
+      tag,
+    ]);
     const text = [...layers].flatMap((layer) =>
       entries.filter((entry) => entry.locale === layer).map((entry) => entry.text),
     );
