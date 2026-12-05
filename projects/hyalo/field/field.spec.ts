@@ -89,6 +89,21 @@ describe('HyField', () => {
     );
   });
 
+  it('keeps the error region rendered and hides it only with paint until an error shows', async () => {
+    const { fixture, notesField } = await setup();
+    const error = notesField.querySelector<HTMLElement>('.hy-field__error')!;
+    let style = getComputedStyle(error);
+    expect([style.display, style.opacity, style.translate]).toEqual([
+      'block',
+      '0',
+      '0 calc(-0.25rem * var(--hy-move))',
+    ]);
+    fixture.componentInstance.serverError.set('Too long');
+    await fixture.whenStable();
+    style = getComputedStyle(error);
+    expect([style.display, style.opacity]).toEqual(['block', '1']);
+  });
+
   it('shows an explicit error without a form', async () => {
     const { fixture, notesField } = await setup();
     fixture.componentInstance.serverError.set('Too long');
