@@ -235,7 +235,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
         const rows = this.rows();
         const next = (rows[index] ?? rows[index - 1])?.nativeElement;
         (
-          next?.querySelector<HTMLElement>(':scope > .hy-upload-remove') ??
+          next?.querySelector<HTMLElement>(':scope > .hy-upload-actions > .hy-upload-remove') ??
           this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
         )?.focus();
       },
@@ -312,8 +312,9 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       }),
     );
   }
-  // The shown result control changes in place, so focus follows it. After a success the
-  // status text takes focus, so a late Enter cannot land on Remove.
+  // The shown result control changes in place, so focus follows it. Focus lands on the
+  // progress bar rather than Cancel, and on the status text after a success, so a repeated
+  // Enter cannot cancel the upload or remove the file.
   private keepResultFocus(file: File): void {
     const active = this.element.ownerDocument.activeElement;
     if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
@@ -322,8 +323,9 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       () => {
         const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
         (
-          row?.querySelector<HTMLElement>(':scope > .hy-upload-result > .shown button') ??
-          row?.querySelector<HTMLElement>(':scope > .hy-upload-name > .hy-upload-status')
+          row?.querySelector<HTMLElement>(
+            ':scope > .hy-upload-actions > .hy-upload-result > .shown :is(progress, button)',
+          ) ?? row?.querySelector<HTMLElement>(':scope > .hy-upload-name > .hy-upload-status')
         )?.focus();
       },
       { injector: this.injector },

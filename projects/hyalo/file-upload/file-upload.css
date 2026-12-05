@@ -103,7 +103,10 @@ label:has(input:checked) {
   border-color: var(--hy-primary);
   background: var(--hy-primary-wash);
 }
-/* The name column gives up space, so the controls after it keep their place. */
+/*
+ * The name column gives up space, so the controls keep their place. The
+ * controls wrap as one group, aligned to the end of the row.
+ */
 .hy-upload-files {
   list-style: none;
   padding: 0;
@@ -116,22 +119,35 @@ label:has(input:checked) {
   overflow-wrap: anywhere;
   margin-block: 0.5rem;
 }
-.hy-upload-files > li > :not(.hy-upload-name) {
-  flex: none;
+.hy-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  align-items: center;
+  gap: var(--hy-space-2);
+  margin-inline-start: auto;
 }
 .hy-upload-name {
   flex: 1 1 8rem;
   min-inline-size: 0;
 }
-/* Always one line tall, so the row does not grow when the status appears. */
+/*
+ * Always exactly one line, so the row does not grow when the status appears.
+ * Size containment keeps a long label from widening the whole control.
+ */
 .hy-upload-status {
   display: block;
+  contain: inline-size;
   min-block-size: 1lh;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--hy-step--1);
   color: var(--hy-ink-3);
   border-radius: var(--hy-radius-s);
 }
-.hy-upload-status:focus-visible {
+.hy-upload-status:focus-visible,
+.hy-upload-result progress:focus-visible {
   outline: 2px solid var(--hy-primary);
   outline-offset: 3px;
 }
@@ -165,7 +181,7 @@ label:has(input:checked) {
   opacity: 1;
 }
 .hy-upload-result progress {
-  inline-size: 5rem;
+  inline-size: 4rem;
 }
 .done {
   color: var(--hy-success);

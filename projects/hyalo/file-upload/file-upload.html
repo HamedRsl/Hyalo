@@ -57,7 +57,16 @@
           {{ file.name }} ({{ file.size }} bytes)
         }
         @if (uploader() || uploadState.status !== 'idle') {
-          <span role="status" class="hy-upload-status" tabindex="-1">
+          <span
+            role="status"
+            class="hy-upload-status"
+            tabindex="-1"
+            [attr.aria-label]="
+              uploadState.status === 'idle'
+                ? null
+                : statusLabel(uploadState.status) + ' ' + file.name
+            "
+          >
             @if (uploadState.status !== 'idle') {
               {{ statusLabel(uploadState.status) }}
               <span class="sr-only">{{ file.name }}</span>
@@ -65,82 +74,85 @@
           </span>
         }
       </div>
-      @if (uploader() || uploadState.status !== 'idle') {
-        <span
-          class="hy-upload-result"
-          (focusin)="focusedResult = file"
-          (focusout)="focusedResult = undefined"
+      <div class="hy-upload-actions">
+        @if (uploader() || uploadState.status !== 'idle') {
+          <span
+            class="hy-upload-result"
+            (focusin)="focusedResult = file"
+            (focusout)="focusedResult = undefined"
+          >
+            @if (uploader()) {
+              <span [class.shown]="shown === 'upload'" [inert]="shown !== 'upload'">
+                <button
+                  type="button"
+                  [disabled]="blocked() || shown !== 'upload'"
+                  (click)="upload(file)"
+                >
+                  {{ labels().upload ?? 'Upload' }}
+                </button>
+              </span>
+            }
+            <span [class.shown]="shown === 'progress'" [inert]="shown !== 'progress'">
+              <progress
+                max="100"
+                tabindex="-1"
+                [attr.value]="uploadState.progress"
+                [attr.aria-label]="labels().progress?.(file) ?? 'Upload progress for ' + file.name"
+              ></progress>
+              <button
+                type="button"
+                [disabled]="blocked() || shown !== 'progress'"
+                (click)="cancel(file)"
+              >
+                {{ labels().cancel ?? 'Cancel upload' }}
+              </button>
+            </span>
+            <span class="done" [class.shown]="shown === 'done'" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            @if (uploader()) {
+              <span [class.shown]="shown === 'retry'" [inert]="shown !== 'retry'">
+                <button
+                  type="button"
+                  [disabled]="blocked() || shown !== 'retry'"
+                  (click)="upload(file)"
+                >
+                  {{ labels().retry ?? 'Retry upload' }}
+                </button>
+              </span>
+            }
+          </span>
+        }
+        @if (previewFile()) {
+          <button type="button" (click)="preview(file)">{{ labels().preview ?? 'Preview' }}</button>
+        }
+        @if (downloadFile()) {
+          <button type="button" (click)="download(file)">
+            {{ labels().download ?? 'Download' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="hy-upload-remove"
+          [disabled]="blocked()"
+          [attr.aria-label]="(labels().remove ?? 'Remove') + ' ' + file.name"
+          (click)="remove($index)"
         >
-          @if (uploader()) {
-            <span [class.shown]="shown === 'upload'" [inert]="shown !== 'upload'">
-              <button
-                type="button"
-                [disabled]="blocked() || shown !== 'upload'"
-                (click)="upload(file)"
-              >
-                {{ labels().upload ?? 'Upload' }}
-              </button>
-            </span>
-          }
-          <span [class.shown]="shown === 'progress'" [inert]="shown !== 'progress'">
-            <progress
-              max="100"
-              [attr.value]="uploadState.progress"
-              [attr.aria-label]="labels().progress?.(file) ?? 'Upload progress for ' + file.name"
-            ></progress>
-            <button
-              type="button"
-              [disabled]="blocked() || shown !== 'progress'"
-              (click)="cancel(file)"
-            >
-              {{ labels().cancel ?? 'Cancel upload' }}
-            </button>
-          </span>
-          <span class="done" [class.shown]="shown === 'done'" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </span>
-          @if (uploader()) {
-            <span [class.shown]="shown === 'retry'" [inert]="shown !== 'retry'">
-              <button
-                type="button"
-                [disabled]="blocked() || shown !== 'retry'"
-                (click)="upload(file)"
-              >
-                {{ labels().retry ?? 'Retry upload' }}
-              </button>
-            </span>
-          }
-        </span>
-      }
+          {{ labels().remove ?? 'Remove' }}
+        </button>
+      </div>
       @if (uploadState.previewUrl; as url) {
         <img [src]="url" [alt]="file.name" />
       }
-      @if (previewFile()) {
-        <button type="button" (click)="preview(file)">{{ labels().preview ?? 'Preview' }}</button>
-      }
-      @if (downloadFile()) {
-        <button type="button" (click)="download(file)">
-          {{ labels().download ?? 'Download' }}
-        </button>
-      }
-      <button
-        type="button"
-        class="hy-upload-remove"
-        [disabled]="blocked()"
-        [attr.aria-label]="(labels().remove ?? 'Remove') + ' ' + file.name"
-        (click)="remove($index)"
-      >
-        {{ labels().remove ?? 'Remove' }}
-      </button>
     </li>
   }
 </ul>

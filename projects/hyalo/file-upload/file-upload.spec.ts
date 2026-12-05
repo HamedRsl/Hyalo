@@ -365,21 +365,24 @@ describe('upload result', () => {
     expect(button(0, 'Remove')).toBe(remove);
   });
 
-  it('moves focus to the control that replaces the focused one', async () => {
-    const { fixture, requests, button, status, settle } = await setup(['report.pdf']);
+  it('moves focus to the control that replaces the focused one, never onto Cancel or Remove', async () => {
+    const { fixture, requests, row, button, status, settle } = await setup(['report.pdf']);
+    const progress = row(0).querySelector('progress');
     button(0, 'Upload').focus();
     button(0, 'Upload').click();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(button(0, 'Cancel upload'));
+    expect(document.activeElement).toBe(progress);
+    button(0, 'Cancel upload').focus();
     button(0, 'Cancel upload').click();
     await fixture.whenStable();
     expect(document.activeElement).toBe(button(0, 'Retry upload'));
     button(0, 'Retry upload').click();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(button(0, 'Cancel upload'));
+    expect(document.activeElement).toBe(progress);
     requests[1]!.resolve('ok');
     await settle();
     expect(document.activeElement).toBe(status(0));
+    expect(status(0).getAttribute('aria-label')).toBe('Completed report.pdf');
   });
 
   it('leaves focus alone when it is not on the result controls', async () => {
@@ -474,8 +477,7 @@ it('finds its own rows when templates render lists and look-alike classes', asyn
   second.querySelector<HTMLButtonElement>('button')!.focus();
   second.querySelector<HTMLButtonElement>('button')!.click();
   await fixture.whenStable();
-  expect(document.activeElement?.textContent?.trim()).toBe('Cancel upload');
-  expect(second.contains(document.activeElement)).toBe(true);
+  expect(document.activeElement).toBe(second.querySelector('progress'));
   const removes = host.querySelectorAll<HTMLButtonElement>('.hy-upload-remove');
   removes[0]!.focus();
   removes[0]!.click();
