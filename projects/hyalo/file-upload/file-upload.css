@@ -107,6 +107,47 @@ li {
   overflow-wrap: anywhere;
   margin-block: 0.5rem;
 }
+/*
+ * A slot stacks all its states in one grid cell, so it keeps the size of the
+ * widest one and nothing after it moves when the state changes. The status
+ * text swaps at once over hidden copies of every label. The result controls
+ * crossfade: the old one fades out, then becomes hidden. Reduced motion
+ * shortens the duration token, which leaves an instant swap.
+ */
+.slot {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-inline-start: var(--hy-space-2);
+}
+.slot > * {
+  grid-area: 1 / 1;
+}
+.slot > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.result > * {
+  display: flex;
+  align-items: center;
+  gap: var(--hy-space-2);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--hy-dur-quick) var(--hy-ease-out),
+    visibility 0s linear var(--hy-dur-quick);
+}
+.result > .shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--hy-dur-quick) var(--hy-ease-out);
+}
+.done {
+  color: var(--hy-success);
+  border-radius: var(--hy-radius-s);
+}
+.done:focus-visible {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: 3px;
+}
 
 input[type='file']::file-selector-button {
   margin-inline-end: .65rem; padding: .4rem .75rem;

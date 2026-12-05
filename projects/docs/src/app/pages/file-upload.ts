@@ -13,12 +13,20 @@ import { EXAMPLE } from './examples/file-upload';
 export default class HyFileUploadPage {
   protected readonly examples = [EXAMPLE] as const;
   protected readonly files = signal<readonly File[]>([]);
+  private readonly tried = new WeakSet<File>();
+  private newFiles = 0;
+  // The first try of every second file fails halfway, so the retry can be seen to recover.
   protected readonly simulate: HyUploader = (file, { signal, progress }) =>
-    new Promise((resolve) => {
+    new Promise((resolve, reject) => {
+      const fails = !this.tried.has(file) && this.newFiles++ % 2 === 1;
+      this.tried.add(file);
       let chunks = 0;
       const tick = setInterval(() => {
         progress(++chunks, 4);
-        if (chunks === 4) {
+        if (fails && chunks === 2) {
+          clearInterval(tick);
+          reject(new Error('Network error'));
+        } else if (chunks === 4) {
           clearInterval(tick);
           resolve({ name: file.name });
         }

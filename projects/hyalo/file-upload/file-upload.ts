@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -54,6 +56,13 @@ export interface HyUploadToolbarContext {
   readonly $implicit: readonly File[];
   readonly upload: (file?: File) => Promise<void>;
 }
+const RESULT_LAYER = {
+  idle: 'upload',
+  uploading: 'progress',
+  success: 'done',
+  error: 'retry',
+  cancelled: 'retry',
+} as const satisfies Record<HyUploadState['status'], string>;
 const UPLOAD_STATUS: Readonly<Record<HyUploadState['status'], string>> = {
   idle: 'Ready',
   uploading: 'Uploading',
@@ -97,6 +106,8 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   readonly previewRequested = output<File>();
   readonly states = signal<readonly HyUploadState[]>([]);
   readonly preparing = signal(false);
+  protected readonly resultLayer = RESULT_LAYER;
+  protected readonly resultStatuses = ['uploading', 'success', 'error', 'cancelled'] as const;
   protected readonly runUpload = (file?: File): Promise<void> => this.upload(file);
   protected readonly readyFiles = computed(() =>
     this.value().filter((file) => {
@@ -104,6 +115,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       return status !== 'uploading' && status !== 'success';
     }),
   );
+  private readonly injector = inject(Injector);
   private readonly requests = new Map<File, AbortController>();
   private preparation: AbortController | undefined;
   private traversal?: AbortController;
@@ -207,9 +219,19 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       }
     }
   }
-  protected remove(index: number): void {
+  protected async remove(index: number): Promise<void> {
     const file = this.value()[index];
-    if (file) void this.removeFile(file);
+    if (!file || !(await this.removeFile(file))) return;
+    // Focus fell to the page with the row, so it moves to the Remove button that took its place.
+    afterNextRender(
+      () => {
+        const active = this.element.ownerDocument.activeElement;
+        if (active && active !== this.element.ownerDocument.body) return;
+        const buttons = this.element.querySelectorAll<HTMLElement>(':scope > ul > li > .remove');
+        (buttons[index] ?? buttons[index - 1] ?? this.element.querySelector('input'))?.focus();
+      },
+      { injector: this.injector },
+    );
   }
   async removeFile(file: File): Promise<boolean> {
     if (this.blocked()) return false;
@@ -230,6 +252,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     );
   }
   private update(file: File, patch: Partial<HyUploadState>): HyUploadState {
+    if (patch.status && patch.status !== this.state(file).status) this.keepResultFocus(file);
     const state = { ...this.state(file), ...patch, file };
     this.states.update((states) => [...states.filter((item) => item.file !== file), state]);
     return state;
@@ -278,6 +301,17 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
           if (this.requests.get(item) === controller) this.requests.delete(item);
         }
       }),
+    );
+  }
+  // The result slot swaps its control in place, so focus moves with it instead of being lost.
+  // After a success the checkmark takes focus, so a late Enter cannot hit Remove.
+  private keepResultFocus(file: File): void {
+    const row = this.element.querySelectorAll(':scope > ul > li')[this.value().indexOf(file)];
+    const slot = row?.querySelector(':scope > .result');
+    if (this.destroyed || !slot?.contains(slot.ownerDocument.activeElement)) return;
+    afterNextRender(
+      () => slot.querySelector<HTMLElement>('.shown button, .done.shown')?.focus(),
+      { injector: this.injector },
     );
   }
   cancel(file: File): void {

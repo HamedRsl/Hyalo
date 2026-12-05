@@ -86,11 +86,11 @@ describe('file validation', () => {
     const failure = new Error('offline');
     reject[1]?.(failure);
     await fixture.whenStable();
-    expect(host.textContent).toContain('Error de carga');
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('Error de carga');
     button('Reintentar').click();
     resolve[2]?.({ id: 'success' });
     await fixture.whenStable();
-    expect(host.textContent).toContain('Listo');
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('Listo');
     expect(events).toEqual([
       ['started', file],
       ['progress', 25],
@@ -301,4 +301,105 @@ it('traverses nested directory drops across batches and preserves relative paths
   await vi.waitFor(() => expect(fixture.componentInstance.value().map((file) => file.webkitRelativePath)).toEqual([
     'folder/notes.txt', 'folder/nested/notes.txt',
   ]));
+});
+
+describe('upload result', () => {
+  async function setup(names: readonly string[]) {
+    const fixture = TestBed.createComponent(HyFileUpload);
+    const files = names.map((name) => new File(['data'], name));
+    const requests: { resolve: (value: unknown) => void; reject: (error: unknown) => void }[] = [];
+    fixture.componentRef.setInput('value', files);
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput(
+      'uploader',
+      () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
+    );
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const row = (index: number) => host.querySelectorAll('li')[index]!;
+    const button = (index: number, text: string) =>
+      [...row(index).querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!;
+    // Lets an uploader result reach the component before the view settles.
+    const settle = async () => {
+      await new Promise((done) => setTimeout(done));
+      await fixture.whenStable();
+    };
+    return { fixture, files, requests, host, row, button, settle };
+  }
+
+  it('keeps every status and result control in fixed slots and shows only the current one', async () => {
+    const { fixture, files, requests, row, button } = await setup(['report.pdf']);
+    const upload = fixture.componentInstance;
+    const slot = row(0).querySelector('.result')!;
+    const status = row(0).querySelector('[role="status"]')!;
+    const remove = button(0, 'Remove');
+    expect(status.textContent).toBe('');
+    expect(status.parentElement?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4);
+    const shown = () => [...slot.children].filter((layer) => !(layer as HTMLElement).inert);
+    expect(slot.children).toHaveLength(4);
+    expect(shown()).toEqual([slot.querySelector('.shown')]);
+    expect(shown()[0]!.textContent?.trim()).toBe('Upload');
+    const first = upload.upload(files[0]);
+    await fixture.whenStable();
+    expect(shown()[0]!.querySelector('progress')).not.toBeNull();
+    requests[0]!.reject(new Error('offline'));
+    await first;
+    await fixture.whenStable();
+    expect(status.textContent).toBe('Upload failed');
+    expect(shown()[0]!.textContent?.trim()).toBe('Retry upload');
+    const second = upload.upload(files[0]);
+    requests[1]!.resolve('ok');
+    await second;
+    await fixture.whenStable();
+    expect(status.textContent).toBe('Completed');
+    expect(shown()).toEqual([slot.querySelector('.done')]);
+    expect(row(0).querySelector('.done')?.getAttribute('aria-label')).toBe('Completed');
+    expect(row(0).querySelector('.result')).toBe(slot);
+    expect(row(0).querySelector('[role="status"]')).toBe(status);
+    expect(button(0, 'Remove')).toBe(remove);
+    expect(slot.children).toHaveLength(4);
+  });
+
+  it('moves focus to the control that replaces the focused one', async () => {
+    const { fixture, requests, row, button, settle } = await setup(['report.pdf']);
+    button(0, 'Upload').focus();
+    button(0, 'Upload').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button(0, 'Cancel upload'));
+    button(0, 'Cancel upload').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button(0, 'Retry upload'));
+    button(0, 'Retry upload').click();
+    requests[1]!.resolve('ok');
+    await settle();
+    expect(document.activeElement).toBe(row(0).querySelector('.done'));
+  });
+
+  it('gives each file its own row, so removal leaves no state behind', async () => {
+    const { fixture, files, requests, host, row, button, settle } = await setup([
+      'a.pdf',
+      'b.pdf',
+      'c.pdf',
+    ]);
+    button(0, 'Upload').click();
+    requests[0]!.resolve('ok');
+    await settle();
+    expect(row(0).querySelector('.shown.done')).not.toBeNull();
+    const second = row(1);
+    button(0, 'Remove').focus();
+    button(0, 'Remove').click();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual(files.slice(1));
+    expect(row(0)).toBe(second);
+    expect(row(0).querySelector('.shown')?.textContent?.trim()).toBe('Upload');
+    expect(document.activeElement).toBe(button(0, 'Remove'));
+    button(1, 'Remove').focus();
+    button(1, 'Remove').click();
+    await settle();
+    expect(document.activeElement).toBe(button(0, 'Remove'));
+    button(0, 'Remove').focus();
+    button(0, 'Remove').click();
+    await settle();
+    expect(document.activeElement).toBe(host.querySelector('input'));
+  });
 });
