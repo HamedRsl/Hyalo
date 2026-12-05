@@ -1,0 +1,12 @@
+/*
+ * Runs consumer specs against the packed library in node_modules, like the
+ * size build. Empty paths drop the root mapping to source.
+ */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"],
+    "paths": {}
+  },
+  "include": ["src/**/*.spec.ts"]
+}

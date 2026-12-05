@@ -26,3 +26,4 @@ jobs:
       - run: npm run check:package
       - run: npm run docs:check-sources
       - run: npm run size
+      - run: npm run test:packed

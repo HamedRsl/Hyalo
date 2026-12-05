@@ -17,6 +17,7 @@ npm start
 
 - `projects/hyalo/src`: the primary entry point, `@hyalo/angular`. Only the foundations every component needs: config, fidelity, motion, material and shared helpers. It never imports another entry point.
 - `projects/hyalo/<name>`: one secondary entry point per component or concern, such as `button` for `@hyalo/angular/button`, each with an `ng-package.json`, a `public-api.ts` and specs next to the code. Import other entry points by package path, never with `../`, or the build gets a second copy of them. ESLint checks this.
+- `projects/hyalo/<name>/testing`: an optional entry point for test harnesses, such as `@hyalo/angular/select/testing`. The specs in `projects/size-check` run them against the packed package: `npm run size`, then `npm run test:packed`.
 - `projects/hyalo/styles`: global CSS. The public files are `hyalo.css`, `hyalo-core.css`, `overlays/` and `palettes/`. The rest sits in `parts/`: tokens, themes, glass, motion, and styles for anything that renders outside a component (overlays, projected slots). Parts are unlayered on their own, so they are only ever imported by the public files and are left out of the package exports.
 - `projects/docs`: the documentation site. Each page is in `src/app/pages`.
 - `tools`: small checks run by `npm run lint`.

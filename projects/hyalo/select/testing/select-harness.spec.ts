@@ -1,0 +1,177 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { FormField, form, required } from '@angular/forms/signals';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
+import { HY_TEXT_FIELD } from '@hyalo/angular/field';
+import { HySelect } from '@hyalo/angular/select';
+import { HySelectHarness } from '@hyalo/angular/select/testing';
+
+@Component({
+  imports: [HY_TEXT_FIELD, HySelect, FormField],
+  template: `
+    <hy-field label="Strap">
+      <hy-select [options]="straps" [formField]="f.strap" placeholder="Choose a strap" />
+    </hy-field>
+    <hy-field label="کشور">
+      <hy-select [options]="countries" [disabled]="countryDisabled()" />
+    </hy-field>
+    <hy-select label="Size" [options]="sizes" value="40" nativeOnLowFidelity />
+    <hy-select native label="Native size" [options]="sizes" />
+    <hy-select label="Year" [options]="years" [virtualized]="true" />
+    <hy-field hint="No label">
+      <hy-select [options]="sizes" />
+    </hy-field>
+    <hy-field label="Band">
+      <hy-select label="width" [options]="sizes" />
+    </hy-field>
+  `,
+})
+class Host {
+  readonly countryDisabled = signal(false);
+  readonly model = signal({ strap: '' });
+  readonly f = form(this.model, (p) => required(p.strap));
+  readonly straps = [
+    { value: 'leather', label: 'Leather' },
+    { value: 'steel', label: 'Steel' },
+    { value: 'rubber', label: 'Rubber', disabled: true },
+  ];
+  readonly countries = [
+    { value: 'ir', label: 'ایران' },
+    { value: 'de', label: 'آلمان' },
+  ];
+  readonly years = Array.from({ length: 100 }, (_, i) => ({
+    value: 1990 + i,
+    label: String(1990 + i),
+  }));
+  readonly sizes = [
+    { value: '38', label: '38 mm' },
+    { value: '40', label: '40 mm' },
+  ];
+}
+
+describe('HySelectHarness', () => {
+  async function setup() {
+    // The detected tier follows the machine's cores, and Size falls back to native on low.
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const fixture = TestBed.createComponent(Host);
+    return { fixture, loader: TestbedHarnessEnvironment.loader(fixture) };
+  }
+
+  it('finds themed selects by their field or standalone label', async () => {
+    const { loader } = await setup();
+    const selects = await loader.getAllHarnesses(HySelectHarness);
+    expect(await Promise.all(selects.map((select) => select.getLabel()))).toEqual([
+      'Strap',
+      'کشور',
+      'Size',
+      'Year',
+      '',
+      'Band width',
+    ]);
+    expect(await loader.getAllHarnesses(HySelectHarness.with({ label: /^Band/ }))).toHaveLength(1);
+    expect(await (await loader.getHarness(HySelectHarness.with({ label: 'کشور' }))).isEmpty()).toBe(
+      true,
+    );
+  });
+
+  it('reads the placeholder, value text and required state', async () => {
+    const { loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    const size = await loader.getHarness(HySelectHarness.with({ label: 'Size' }));
+    expect(await strap.getValueText()).toBe('Choose a strap');
+    expect(await strap.isEmpty()).toBe(true);
+    expect(await strap.isRequired()).toBe(true);
+    expect(await size.getValueText()).toBe('40 mm');
+    expect(await size.isEmpty()).toBe(false);
+    expect(await size.isRequired()).toBe(false);
+  });
+
+  it('marks the form field as touched on blur', async () => {
+    const { fixture, loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    await strap.focus();
+    expect(await strap.isFocused()).toBe(true);
+    await strap.blur();
+    expect(fixture.componentInstance.f.strap().touched()).toBe(true);
+  });
+
+  it('selects an option and writes it to the form', async () => {
+    const { fixture, loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    await strap.selectOption({ text: 'Steel' });
+    expect(fixture.componentInstance.model().strap).toBe('steel');
+    expect(await strap.isOpen()).toBe(false);
+    expect(await strap.getValueText()).toBe('Steel');
+  });
+
+  it('lists only the options of its own open dropdown', async () => {
+    const { loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    const size = await loader.getHarness(HySelectHarness.with({ label: 'Size' }));
+    await expect(strap.getOptions()).rejects.toThrow(/open the select/);
+    await strap.open();
+    await size.open();
+    expect(await strap.isOpen()).toBe(false);
+    const options = await size.getOptions();
+    expect(await Promise.all(options.map((option) => option.getText()))).toEqual([
+      '38 mm',
+      '40 mm',
+    ]);
+    expect(await (await size.getOptions({ selected: true }))[0]!.getText()).toBe('40 mm');
+  });
+
+  it('reports disabled options and leaves the value alone when one is clicked', async () => {
+    const { fixture, loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    await strap.open();
+    const [rubber] = await strap.getOptions({ disabled: true });
+    expect(await rubber!.getText()).toBe('Rubber');
+    await rubber!.click();
+    expect(fixture.componentInstance.model().strap).toBe('');
+    expect(await strap.isOpen()).toBe(true);
+  });
+
+  it('closes with Escape and keeps focus on the trigger', async () => {
+    const { loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    await strap.open();
+    await strap.close();
+    expect(await strap.isOpen()).toBe(false);
+    expect(await strap.isFocused()).toBe(true);
+  });
+
+  it('filters by disabled state', async () => {
+    const { fixture, loader } = await setup();
+    fixture.componentInstance.countryDisabled.set(true);
+    const disabled = await loader.getAllHarnesses(HySelectHarness.with({ disabled: true }));
+    expect(disabled.length).toBe(1);
+    expect(await disabled[0]!.getLabel()).toBe('کشور');
+    await expect(disabled[0]!.selectOption()).rejects.toThrow(/disabled/);
+  });
+
+  it('stops driving a select that switches to the native picker', async () => {
+    const { loader } = await setup();
+    const size = await loader.getHarness(HySelectHarness.with({ label: 'Size' }));
+    TestBed.inject(HyFidelity).setTier('low');
+    await expect(size.getValueText()).rejects.toThrow(/native picker/);
+    expect((await loader.getAllHarnesses(HySelectHarness)).length).toBe(5);
+  });
+
+  it('finds only the rendered options of a virtualized select', async () => {
+    const { loader } = await setup();
+    const year = await loader.getHarness(HySelectHarness.with({ label: 'Year' }));
+    await year.open();
+    const options = await year.getOptions();
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.length).toBeLessThan(100);
+    await year.selectOption({ text: '1992' });
+    expect(await year.getValueText()).toBe('1992');
+  });
+
+  it('fails clearly when no option matches', async () => {
+    const { loader } = await setup();
+    const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+    await expect(strap.selectOption({ text: 'Gold' })).rejects.toThrow(/Gold/);
+  });
+});

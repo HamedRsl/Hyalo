@@ -7,6 +7,7 @@ import {
   TemplateRef,
   afterNextRender,
   ElementRef,
+  PendingTasks,
   booleanAttribute,
   computed,
   effect,
@@ -142,6 +143,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly ready = signal(false);
   private pendingNativeKey: string | undefined;
   protected readonly field = inject(HY_FIELD, { optional: true });
@@ -715,10 +717,16 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   }
 
   protected scheduleMode(): void {
+    // Tracked so whenStable() also waits for the first switch away from the native picker.
+    const finished = this.pendingTasks.add();
     queueMicrotask(() => {
-      if (this.destroy.destroyed || !this.ready()) return;
-      if (this.expanded() || this.host.contains(this.document.activeElement)) return;
-      this.useNative.set(this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'));
+      try {
+        if (this.destroy.destroyed || !this.ready()) return;
+        if (this.expanded() || this.host.contains(this.document.activeElement)) return;
+        this.useNative.set(this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'));
+      } finally {
+        finished();
+      }
     });
   }
 
