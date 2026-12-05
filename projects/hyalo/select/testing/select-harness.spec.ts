@@ -99,7 +99,7 @@ describe('HySelectHarness', () => {
   it('selects an option and writes it to the form', async () => {
     const { fixture, loader } = await setup();
     const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
-    await strap.selectOption({ text: 'Steel' });
+    await strap.clickOptions({ text: 'Steel' });
     expect(fixture.componentInstance.model().strap).toBe('steel');
     expect(await strap.isOpen()).toBe(false);
     expect(await strap.getValueText()).toBe('Steel');
@@ -118,7 +118,7 @@ describe('HySelectHarness', () => {
       '38 mm',
       '40 mm',
     ]);
-    expect(await (await size.getOptions({ selected: true }))[0]!.getText()).toBe('40 mm');
+    expect(await (await size.getOptions({ isSelected: true }))[0]!.getText()).toBe('40 mm');
   });
 
   it('reports disabled options and leaves the value alone when one is clicked', async () => {
@@ -147,7 +147,7 @@ describe('HySelectHarness', () => {
     const disabled = await loader.getAllHarnesses(HySelectHarness.with({ disabled: true }));
     expect(disabled.length).toBe(1);
     expect(await disabled[0]!.getLabel()).toBe('کشور');
-    await expect(disabled[0]!.selectOption()).rejects.toThrow(/disabled/);
+    await expect(disabled[0]!.clickOptions()).rejects.toThrow(/disabled/);
   });
 
   it('stops driving a select that switches to the native picker', async () => {
@@ -165,13 +165,13 @@ describe('HySelectHarness', () => {
     const options = await year.getOptions();
     expect(options.length).toBeGreaterThan(0);
     expect(options.length).toBeLessThan(100);
-    await year.selectOption({ text: '1992' });
+    await year.clickOptions({ text: '1992' });
     expect(await year.getValueText()).toBe('1992');
   });
 
   it('fails clearly when no option matches', async () => {
     const { loader } = await setup();
     const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
-    await expect(strap.selectOption({ text: 'Gold' })).rejects.toThrow(/Gold/);
+    await expect(strap.clickOptions({ text: 'Gold' })).rejects.toThrow(/Gold/);
   });
 });

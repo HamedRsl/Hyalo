@@ -78,7 +78,7 @@ it('saves the chosen strap', async () => {
   const loader = TestbedHarnessEnvironment.loader(fixture);
   const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
 
-  await strap.selectOption({ text: 'Steel bracelet' });
+  await strap.clickOptions({ text: 'Steel bracelet' });
 
   expect(await strap.getValueText()).toBe('Steel bracelet');
 });`;
@@ -90,7 +90,7 @@ it('saves the chosen strap', async () => {
         'Matches label and disabled. With a field label and the label input, the label is both, joined by a space.',
     },
     {
-      name: 'selectOption(filters)',
+      name: 'clickOptions(filters)',
       type: 'Promise<void>',
       description:
         'Opens the dropdown and clicks the first option that matches. Fails if none does.',
@@ -99,7 +99,7 @@ it('saves the chosen strap', async () => {
       name: 'getOptions(filters)',
       type: 'Promise<HySelectOptionHarness[]>',
       description:
-        'Options of the open dropdown, filtered by text, selected and disabled. Fails while closed.',
+        'Options of the open dropdown, filtered by text, isSelected and disabled. Fails while closed.',
     },
     {
       name: 'getValueText() / isEmpty()',

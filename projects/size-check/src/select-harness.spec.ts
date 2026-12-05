@@ -32,7 +32,7 @@ describe('packed @hyalo/angular/select/testing', () => {
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
 
-    await strap.selectOption({ text: 'Steel' });
+    await strap.clickOptions({ text: 'Steel' });
 
     expect(fixture.componentInstance.model().strap).toBe('steel');
     expect(await strap.getValueText()).toBe('Steel');

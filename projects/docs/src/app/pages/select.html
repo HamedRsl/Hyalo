@@ -81,7 +81,10 @@
   <p>
     <code>&#64;hyalo/angular/select/testing</code> has an Angular CDK test harness for the select.
     It finds a select by its label and picks options by their text, so component tests do not depend
-    on how the select is built.
+    on how the select is built. Shared names match Angular Material's <code>MatSelectHarness</code>,
+    such as <code>clickOptions</code> and the <code>isSelected</code> option filter. There is no
+    <code>isValid</code>, <code>isMultiple</code> or <code>getOptionGroups</code>, and
+    <code>getOptions</code> fails while the dropdown is closed instead of returning an empty list.
   </p>
   <pre><code>{{ testingCode }}</code></pre>
   <ul>

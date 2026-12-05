@@ -18,7 +18,7 @@ export interface HySelectHarnessFilters extends BaseHarnessFilters {
 /** Filters for finding an option in an open select. */
 export interface HySelectOptionHarnessFilters extends BaseHarnessFilters {
   readonly text?: string | RegExp;
-  readonly selected?: boolean;
+  readonly isSelected?: boolean;
   readonly disabled?: boolean;
 }
 
@@ -32,8 +32,8 @@ export class HySelectOptionHarness extends ComponentHarness {
         HarnessPredicate.stringMatches(harness.getText(), text),
       )
       .addOption(
-        'selected',
-        options.selected,
+        'isSelected',
+        options.isSelected,
         async (harness, selected) => (await harness.isSelected()) === selected,
       )
       .addOption(
@@ -140,8 +140,8 @@ export class HySelectHarness extends ComponentHarness {
     return (await this.panel()).getAllHarnesses(HySelectOptionHarness.with(filters));
   }
 
-  /** Opens the dropdown and clicks the first option that matches. */
-  async selectOption(filters: HySelectOptionHarnessFilters = {}): Promise<void> {
+  /** Opens the dropdown and clicks the first option that matches, like MatSelectHarness. */
+  async clickOptions(filters: HySelectOptionHarnessFilters = {}): Promise<void> {
     if (await this.isDisabled()) throw new Error('HySelectHarness: the select is disabled.');
     await this.open();
     await (await (await this.panel()).getHarness(HySelectOptionHarness.with(filters))).click();
