@@ -1,0 +1,156 @@
+<docs-page
+  eyebrow="Recipe"
+  heading="Progressive web app"
+  lead="Install guidance, offline state and an update prompt that waits for unsaved work, built from Hyalo status, banner and dialog."
+>
+  <docs-example
+    [code]="examples[0].html"
+    [tsCode]="examples[0].ts"
+    [cssCode]="examples[0].css"
+    column
+  >
+    <div class="pwa-demo">
+      <div class="pwa-row">
+        <hy-status
+          announce
+          [label]="online() ? text().online : text().offline"
+          [tone]="online() ? 'success' : 'warning'"
+        />
+        @if (installed()) {
+          <hy-status announce [label]="text().installed" tone="success" />
+        } @else if (installPrompt()) {
+          <button hyButton type="button" variant="glass" (click)="install()">
+            {{ text().install }}
+          </button>
+        } @else {
+          <p class="hy-muted">
+            {{ promptSupported() ? text().installFromMenu : text().installManually }}
+          </p>
+        }
+      </div>
+      @if (!online()) {
+        <hy-alert banner tone="warning" [heading]="text().offlineHeading">
+          {{ text().offlineBody }}
+        </hy-alert>
+      }
+      @if (updateReady()) {
+        <hy-alert
+          banner
+          announce
+          dismissible
+          [heading]="text().updateHeading"
+          (dismissed)="updateReady.set(false)"
+        >
+          <div class="pwa-row">
+            {{ text().updateBody }}
+            <button hyButton type="button" size="sm" (click)="reload()">
+              {{ text().reload }}
+            </button>
+          </div>
+        </hy-alert>
+      }
+      <hy-field [label]="text().draft">
+        <textarea
+          hyInput
+          #note
+          rows="3"
+          [value]="draft()"
+          (input)="draft.set(note.value)"
+        ></textarea>
+      </hy-field>
+      <div class="pwa-row">
+        <button hyButton type="button" variant="soft" (click)="saved.set(draft())">
+          {{ text().save }}
+        </button>
+        <span class="hy-muted">{{ unsaved() ? text().unsaved : text().saved }}</span>
+      </div>
+      <p role="status">{{ updated() ? text().updated : '' }}</p>
+      <div class="pwa-row" role="group" [attr.aria-label]="text().controls">
+        <button hyButton type="button" variant="ghost" (click)="online.set(!online())">
+          {{ online() ? text().goOffline : text().goOnline }}
+        </button>
+        <button hyButton type="button" variant="ghost" (click)="shipUpdate()">
+          {{ text().ship }}
+        </button>
+        @if (!installed()) {
+          <button hyButton type="button" variant="ghost" (click)="offerInstall()">
+            {{ text().offerInstall }}
+          </button>
+        }
+      </div>
+    </div>
+  </docs-example>
+
+  <h2>What stays in your app</h2>
+  <p>
+    Hyalo has no service worker, manifest or caching code, and none of it is required. Add them with
+    <code>ng add &#64;angular/pwa</code>, and keep the caching and update policy in your app. The
+    example reads browser events and shows them with <code>hy-status</code>,
+    <code>hy-alert</code> and <code>HyDialog</code>. The demo controls stand in for a real
+    connection change, install prompt and update. Remove them, along with
+    <code>offerInstall()</code> and <code>shipUpdate()</code>, when you copy the example.
+  </p>
+
+  <h2>Connect Angular's service worker</h2>
+  <p>
+    Mark the update as ready when the service worker reports <code>VERSION_READY</code>, and replace
+    the simulated reload with a real one. The event comes once per version and is not replayed, so
+    keep the ready state in the root component or a root service. If the service worker is disabled,
+    no event arrives and the banner never shows.
+  </p>
+  <pre><code>{{ serviceWorkerCode }}</code></pre>
+
+  <h2>Install</h2>
+  <p>
+    Only Chromium browsers, such as Chrome, Edge and Samsung Internet, fire
+    <code>beforeinstallprompt</code>, and only when the app meets their install criteria. The event
+    can arrive before a lazy route renders, so in a real app listen for it from the root component
+    or a root service. Until the event arrives, or after the user dismisses the prompt, Chromium
+    users can still install from the address bar or the browser menu. Other browsers get the manual
+    steps instead of a button. The <code>display-mode</code> media query tells you the app is
+    already running installed.
+  </p>
+
+  <h2>Offline and updates</h2>
+  <p>
+    <code>navigator.onLine</code> being true only means a network is connected, not that your server
+    answers. Treat a failed request as offline too. Before reloading for an update, check for
+    unsaved work and ask first. Cancelling keeps the banner, so the user can save and reload later.
+  </p>
+
+  <h2>Browser limits</h2>
+  <ul>
+    <li>
+      <strong>Install prompt.</strong> Safari and Firefox never fire
+      <code>beforeinstallprompt</code>. In Safari on iPhone and iPad, users choose Share, then Add
+      to Home Screen. In Safari on macOS, they choose File, then Add to Dock.
+    </li>
+    <li>
+      <strong>File handling.</strong> <code>file_handlers</code> in the manifest and
+      <code>window.launchQueue</code> work only in installed apps in Chromium on desktop.
+      <code>launchQueue</code> also exists in a normal Chromium tab, so its presence does not mean
+      files will arrive. Keep a file input, such as <code>hy-file-upload</code>, as the main path.
+    </li>
+    <li>
+      <strong>Window chrome.</strong> <code>window-controls-overlay</code> in
+      <code>display_override</code> works only in installed apps in Chromium on desktop. Read
+      <code>navigator.windowControlsOverlay?.visible</code> and give every
+      <code>env(titlebar-area-*)</code> value a fallback. Elsewhere the app keeps the system title
+      bar.
+    </li>
+  </ul>
+
+  <h2>Accessibility</h2>
+  <ul>
+    <li>The connection status is a live region, so a change is announced once.</li>
+    <li>
+      The update banner announces itself when it appears. The offline banner stays quiet to avoid
+      announcing the change twice.
+    </li>
+    <li>The confirmation keeps focus inside and starts on Keep editing, the safe choice.</li>
+    <li>
+      The Install and Reload buttons go away once used, so focus moves to the draft instead of
+      falling back to the top of the page. The installed status is announced.
+    </li>
+  </ul>
+</docs-page>
