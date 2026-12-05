@@ -202,27 +202,58 @@ export interface HyGridCsvOptions{readonly scope?:'page'|'filtered'|'selected';r
 ~~~
 
 ~~~ts
-export function compareHyGridValues(a:HyGridValue,b:HyGridValue,collator:Intl.Collator):number{;
+export function compareHyGridValues(a:HyGridValue,b:HyGridValue,collator:Intl.Collator):number;
 ~~~
 
 ~~~ts
-export function filterHyGridValue(value:HyGridValue,filter:HyGridFilter,locale:string):boolean{;
+export function filterHyGridValue(value:HyGridValue,filter:HyGridFilter,locale:string):boolean;
 ~~~
 
 ~~~ts
-export function aggregateHyGrid<T>(rows:readonly T[],column:HyGridColumn<T>):HyGridValue{;
+export function aggregateHyGrid<T>(rows:readonly T[],column:HyGridColumn<T>):HyGridValue;
 ~~~
 
 ~~~ts
-export function encodeHyGridState(state:HyGridState):string{;
+export function encodeHyGridState(state:HyGridState):string;
 ~~~
 
 ~~~ts
-export function decodeHyGridState(text:string,columns:readonly string[]):HyGridState{;
+export function decodeHyGridState(text:string,columns:readonly string[]):HyGridState;
 ~~~
 
 ~~~ts
-export function exportHyGridCsv<T>(rows:readonly T[],columns:readonly HyGridColumn<T>[],options:HyGridCsvOptions={}):string{;
+export function exportHyGridCsv<T>(rows:readonly T[],columns:readonly HyGridColumn<T>[],options:HyGridCsvOptions={}):string;
+~~~
+
+~~~ts
+export interface HyGridView {
+  readonly version: 1;
+  readonly name: string;
+  readonly state: HyGridState;
+}
+~~~
+
+~~~ts
+export interface HyGridShareOptions {
+  /** Keep filter and search values. They can hold personal data, so they are left out by default. */
+  readonly filterValues?: boolean;
+}
+~~~
+
+~~~ts
+export function createHyGridView(name: string, state: HyGridState): HyGridView;
+~~~
+
+~~~ts
+export function encodeHyGridView(view: HyGridView): string;
+~~~
+
+~~~ts
+export function decodeHyGridView(text: string, columns: readonly string[]): HyGridView;
+~~~
+
+~~~ts
+export function shareHyGridView(view: HyGridView, options: HyGridShareOptions = {}): HyGridView;
 ~~~
 
 ## tree
@@ -278,13 +309,11 @@ export interface HyFlatTreeNode<T>{readonly node:HyTreeNode<T>;readonly parent:H
 ~~~
 
 ~~~ts
-export function flattenHyTree<T>(nodes:readonly HyTreeNode<T>[],expanded?:ReadonlySet<HyTreeKey>):readonly HyFlatTreeNode<T>[]{
- const seen=new Set<HyTreeKey>(),result:HyFlatTreeNode<T>[]=[];
- const visit=(items:readonly HyTree;
+export function flattenHyTree<T>(nodes:readonly HyTreeNode<T>[],expanded?:ReadonlySet<HyTreeKey>):readonly HyFlatTreeNode<T>[];
 ~~~
 
 ~~~ts
-export function setHyTreeChecked<T>(nodes:readonly HyTreeNode<T>[],current:readonly HyTreeKey[],key:HyTreeKey,checked:boolean,cascade=true):readonly HyTreeKey[]{;
+export function setHyTreeChecked<T>(nodes:readonly HyTreeNode<T>[],current:readonly HyTreeKey[],key:HyTreeKey,checked:boolean,cascade=true):readonly HyTreeKey[];
 ~~~
 
 ~~~ts
@@ -292,7 +321,7 @@ export interface HyTreeMove{readonly key:HyTreeKey;readonly parent:HyTreeKey|nul
 ~~~
 
 ~~~ts
-export function canMoveHyTreeNode<T>(nodes:readonly HyTreeNode<T>[],move:HyTreeMove):boolean{;
+export function canMoveHyTreeNode<T>(nodes:readonly HyTreeNode<T>[],move:HyTreeMove):boolean;
 ~~~
 
 ~~~ts
@@ -454,7 +483,7 @@ export interface HyKanbanCardContext<T>{readonly $implicit:HyKanbanCard<T>;reado
 ~~~
 
 ~~~ts
-export function moveHyKanbanCard<T>(columns:readonly HyKanbanColumn<T>[],id:string,to:string,index:number,lane?:string):readonly HyKanbanColumn<T>[]|null{;
+export function moveHyKanbanCard<T>(columns:readonly HyKanbanColumn<T>[],id:string,to:string,index:number,lane?:string):readonly HyKanbanColumn<T>[]|null;
 ~~~
 
 ~~~ts
@@ -571,7 +600,7 @@ HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')
 - `HySplitter.gutterSize`: `12` (default: `12`) - Input.
 - `HySplitter.keyboardStep`: `2` (default: `2`) - Input.
 - `HySplitter.minPaneSize`: `0` (default: `0`) - Input.
-- `HySplitter.label`: `'Resizable panes'` (default: `'Resizable panes'`) - Input.
+- `HySplitter.label`: `string` - Input.
 - `HySplitter.paneTemplate`: `TemplateRef<HySplitterContext<T>>` - Input.
 - `HySplitter.height`: `string` (default: `'24rem'`) - Input.
 - `HySplitter.resizeStarted`: `HySplitterResizeEvent` - Typed event.
@@ -590,15 +619,15 @@ export interface HyPaneConstraint{readonly min?:number;readonly max?:number;}
 ~~~
 
 ~~~ts
-export function constrainHyPaneSizes(sizes:readonly number[],constraints:readonly HyPaneConstraint[]):readonly number[]{;
+export function constrainHyPaneSizes(sizes:readonly number[],constraints:readonly HyPaneConstraint[]):readonly number[];
 ~~~
 
 ~~~ts
-export function normalizeHyPaneSizes(sizes:readonly number[],count:number):readonly number[]{;
+export function normalizeHyPaneSizes(sizes:readonly number[],count:number):readonly number[];
 ~~~
 
 ~~~ts
-export function resizeHyPanes(sizes:readonly number[],index:number,delta:number,constraints:readonly HyPaneConstraint[]):readonly number[]{;
+export function resizeHyPanes(sizes:readonly number[],index:number,delta:number,constraints:readonly HyPaneConstraint[]):readonly number[];
 ~~~
 
 ~~~ts
@@ -620,7 +649,7 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.rowHeight`: `80` (default: `80`) - Input.
 - `HyDashboardLayout.gap`: `16` (default: `16`) - Input.
 - `HyDashboardLayout.maxRows`: `100` (default: `100`) - Input.
-- `HyDashboardLayout.label`: `'Dashboard layout'` (default: `'Dashboard layout'`) - Input.
+- `HyDashboardLayout.label`: `string` - Input.
 - `HyDashboardLayout.disabled`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.readonly`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.draggable`: `true` (default: `true`) - Input.
@@ -665,19 +694,19 @@ export interface HyTileBounds{readonly columns:number;readonly maxRows?:number;}
 ~~~
 
 ~~~ts
-export function hyTilesOverlap(a:HyTileRect,b:HyTileRect):boolean{;
+export function hyTilesOverlap(a:HyTileRect,b:HyTileRect):boolean;
 ~~~
 
 ~~~ts
-export function validateHyDashboardLayout(layout:readonly HyTileRect[],bounds:HyTileBounds):boolean{;
+export function validateHyDashboardLayout(layout:readonly HyTileRect[],bounds:HyTileBounds):boolean;
 ~~~
 
 ~~~ts
-export function decodeHyDashboardLayout(text:string,bounds:HyTileBounds,ids:readonly string[]):readonly HyTileRect[]{;
+export function decodeHyDashboardLayout(text:string,bounds:HyTileBounds,ids:readonly string[]):readonly HyTileRect[];
 ~~~
 
 ~~~ts
-export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly HyTileRect[]{;
+export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly HyTileRect[];
 ~~~
 
 ## context-menu
@@ -697,7 +726,7 @@ export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly 
 - `HyContextMenuTrigger.closed`: `cdkContextMenuClosed` - Forwarded outputs from the CDK/material host directive.
 - `HyContextMenu.items`: `readonly HyContextAction<T>[]` (default: `[]`) - Input.
 - `HyContextMenu.context`: `T | null` (default: `null`) - Input.
-- `HyContextMenu.label`: `'Context actions'` (default: `'Context actions'`) - Input.
+- `HyContextMenu.label`: `string` - Input.
 - `HyContextMenu.itemTemplate`: `TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>` - Input.
 - `HyContextMenu.activated`: `HyContextActionEvent<T>` - Typed event.
 - `HyContextMenu.activate`: `activate(action: HyContextAction<T>): void {` - Public method.

@@ -1,0 +1,118 @@
+import { decodeHyGridState, type HyGridFilter, type HyGridState } from './grid-model';
+
+/** A named grid view: the query and column layout from `getState()`. Apply it with `restoreState(encodeHyGridState(view.state))`. */
+export interface HyGridView {
+  readonly version: 1;
+  readonly name: string;
+  readonly state: HyGridState;
+}
+
+export interface HyGridShareOptions {
+  /** Keep filter and search values. They can hold personal data, so they are left out by default. */
+  readonly filterValues?: boolean;
+}
+
+/**
+ * Builds a view from `getState()`. The view starts on the first page and leaves out the
+ * selection and expanded rows and groups, because those hold record IDs and data values.
+ * Create the default view the same way before restoring a saved one; restoring it is the reset path.
+ */
+export function createHyGridView(name: string, state: HyGridState): HyGridView {
+  const label = name.trim();
+  if (!label) throw new Error('A grid view needs a name');
+  return {
+    version: 1,
+    name: label,
+    state: {
+      version: 1,
+      // Copied key by key, so nothing extra from storage or a URL is kept.
+      query: {
+        page: 1,
+        pageSize: state.query.pageSize,
+        first: 0,
+        sorts: state.query.sorts.map(({ column, direction }) => ({ column, direction })),
+        filters: state.query.filters.map(
+          ({ column, operator, value }) => ({ column, operator, value }) as HyGridFilter,
+        ),
+        search: state.query.search,
+        groupBy: state.query.groupBy,
+      },
+      widths: state.widths,
+      order: state.order,
+      hidden: state.hidden,
+      selected: [],
+    },
+  };
+}
+
+export function encodeHyGridView(view: HyGridView): string {
+  return JSON.stringify(view);
+}
+
+/**
+ * Reads a saved view for the current columns. Columns that no longer exist are dropped from
+ * the sorts, filters, grouping and layout, so an older view still opens. Any other mismatch,
+ * including an unknown version or a view that hides every column, throws so the app can fall
+ * back to its default view. Check `pageSize` against the page sizes the app offers.
+ */
+export function decodeHyGridView(text: string, columns: readonly string[]): HyGridView {
+  const view: unknown = JSON.parse(text);
+  if (
+    !isRecord(view) ||
+    view['version'] !== 1 ||
+    typeof view['name'] !== 'string' ||
+    !isRecord(view['state'])
+  )
+    throw new Error('Invalid grid view');
+  const known = new Set(columns),
+    state = view['state'],
+    query = state['query'];
+  // Only string IDs of missing columns are removed. Malformed entries stay, so
+  // decodeHyGridState still rejects them.
+  const stale = (id: unknown): boolean => typeof id === 'string' && !known.has(id);
+  const ids = (value: unknown): unknown =>
+    Array.isArray(value) ? value.filter((id) => !stale(id)) : value;
+  const byColumn = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.filter((item) => !(isRecord(item) && stale(item['column'])))
+      : value;
+  const widths = state['widths'];
+  const current = {
+    ...state,
+    query: isRecord(query)
+      ? {
+          ...query,
+          sorts: byColumn(query['sorts']),
+          filters: byColumn(query['filters']),
+          groupBy: ids(query['groupBy']),
+        }
+      : query,
+    widths: isRecord(widths)
+      ? Object.fromEntries(Object.entries(widths).filter(([id]) => !stale(id)))
+      : widths,
+    order: ids(state['order']),
+    hidden: ids(state['hidden']),
+  };
+  const decoded = decodeHyGridState(JSON.stringify(current), columns);
+  if (columns.every((id) => decoded.hidden.includes(id)))
+    throw new Error('A grid view must show at least one column');
+  return createHyGridView(view['name'], decoded);
+}
+
+/**
+ * Prepares a view for a shared URL. Record IDs are never included, and filter and search values
+ * are removed unless `filterValues` is set. Storage, access and tenant scoping stay with the app.
+ */
+export function shareHyGridView(view: HyGridView, options: HyGridShareOptions = {}): HyGridView {
+  const shared = createHyGridView(view.name, view.state);
+  return options.filterValues
+    ? shared
+    : {
+        ...shared,
+        state: { ...shared.state, query: { ...shared.state.query, filters: [], search: '' } },
+      };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
