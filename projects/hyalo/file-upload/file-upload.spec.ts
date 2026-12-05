@@ -86,11 +86,13 @@ describe('file validation', () => {
     const failure = new Error('offline');
     reject[1]?.(failure);
     await fixture.whenStable();
-    expect(host.textContent).toContain('Error de carga');
+    expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'Error de carga photo.png',
+    );
     button('Reintentar').click();
     resolve[2]?.({ id: 'success' });
     await fixture.whenStable();
-    expect(host.textContent).toContain('Listo');
+    expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe('Listo photo.png');
     expect(events).toEqual([
       ['started', file],
       ['progress', 25],
@@ -301,4 +303,186 @@ it('traverses nested directory drops across batches and preserves relative paths
   await vi.waitFor(() => expect(fixture.componentInstance.value().map((file) => file.webkitRelativePath)).toEqual([
     'folder/notes.txt', 'folder/nested/notes.txt',
   ]));
+});
+
+describe('upload result', () => {
+  async function setup(names: readonly string[]) {
+    const fixture = TestBed.createComponent(HyFileUpload);
+    const files = names.map((name) => new File(['data'], name));
+    const requests: { resolve: (value: unknown) => void; reject: (error: unknown) => void }[] = [];
+    fixture.componentRef.setInput('value', files);
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput(
+      'uploader',
+      () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
+    );
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const row = (index: number) => host.querySelectorAll('.hy-upload-files > li')[index]!;
+    const button = (index: number, text: string) =>
+      [...row(index).querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!;
+    const status = (index: number) => row(index).querySelector('[role="status"]')!;
+    // Lets an uploader result reach the component before the view settles.
+    const settle = async () => {
+      await new Promise((done) => setTimeout(done));
+      await fixture.whenStable();
+    };
+    return { fixture, files, requests, host, row, button, status, settle };
+  }
+
+  it('swaps status text at once and keeps one enabled result control in a fixed slot', async () => {
+    const { fixture, requests, row, button, status, settle } = await setup(['report.pdf']);
+    const slot = row(0).querySelector('.hy-upload-result')!;
+    const live = status(0);
+    const remove = button(0, 'Remove');
+    const shown = () => [...slot.children].filter((layer) => !(layer as HTMLElement).inert);
+    const enabled = () =>
+      [...slot.querySelectorAll('button')]
+        .filter((item) => !item.disabled)
+        .map((item) => item.textContent?.trim());
+    expect(slot.children).toHaveLength(4);
+    expect(live.textContent?.trim()).toBe('');
+    expect(enabled()).toEqual(['Upload']);
+    button(0, 'Upload').click();
+    await fixture.whenStable();
+    expect(live.textContent?.trim()).toBe('Uploading report.pdf');
+    expect(shown()[0]!.querySelector('progress')).not.toBeNull();
+    expect(enabled()).toEqual(['Cancel upload']);
+    button(0, 'Upload').click();
+    expect(requests).toHaveLength(1);
+    requests[0]!.reject(new Error('offline'));
+    await settle();
+    expect(live.textContent?.trim()).toBe('Upload failed report.pdf');
+    expect(enabled()).toEqual(['Retry upload']);
+    button(0, 'Retry upload').click();
+    requests[1]!.resolve('ok');
+    await settle();
+    expect(live.textContent?.trim()).toBe('Completed report.pdf');
+    expect(slot.querySelector('.shown')).toBe(slot.querySelector('.done'));
+    expect(enabled()).toEqual([]);
+    expect(status(0)).toBe(live);
+    expect(row(0).querySelector('.hy-upload-result')).toBe(slot);
+    expect(button(0, 'Remove')).toBe(remove);
+  });
+
+  it('moves focus to the control that replaces the focused one, never onto Cancel or Remove', async () => {
+    const { fixture, requests, row, button, status, settle } = await setup(['report.pdf']);
+    const progress = row(0).querySelector('progress');
+    button(0, 'Upload').focus();
+    button(0, 'Upload').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(progress);
+    button(0, 'Cancel upload').focus();
+    button(0, 'Cancel upload').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button(0, 'Retry upload'));
+    button(0, 'Retry upload').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(progress);
+    requests[1]!.resolve('ok');
+    await settle();
+    expect(document.activeElement).toBe(status(0));
+    expect(status(0).getAttribute('aria-label')).toBe('Completed report.pdf');
+  });
+
+  it('leaves focus alone when it is not on the result controls', async () => {
+    const { requests, button, settle } = await setup(['report.pdf']);
+    button(0, 'Upload').click();
+    button(0, 'Remove').focus();
+    requests[0]!.resolve('ok');
+    await settle();
+    expect(document.activeElement).toBe(button(0, 'Remove'));
+  });
+
+  it('gives each file its own row, so removal leaves no state behind', async () => {
+    const { fixture, files, requests, host, row, button, settle } = await setup([
+      'a.pdf',
+      'b.pdf',
+      'c.pdf',
+    ]);
+    button(0, 'Upload').click();
+    requests[0]!.resolve('ok');
+    await settle();
+    expect(row(0).querySelector('.shown.done')).not.toBeNull();
+    const second = row(1);
+    button(0, 'Remove').focus();
+    button(0, 'Remove').click();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual(files.slice(1));
+    expect(row(0)).toBe(second);
+    expect(row(0).querySelector('.shown')?.textContent?.trim()).toBe('Upload');
+    expect(document.activeElement).toBe(button(0, 'Remove'));
+    button(1, 'Remove').focus();
+    button(1, 'Remove').click();
+    await settle();
+    expect(document.activeElement).toBe(button(0, 'Remove'));
+    button(0, 'Remove').focus();
+    button(0, 'Remove').click();
+    await settle();
+    expect(document.activeElement).toBe(host.querySelector('input'));
+  });
+
+  it('does not take focus back after a slow removal if the user moved on', async () => {
+    const { fixture, button, settle } = await setup(['a.pdf', 'b.pdf']);
+    let allow!: (value: boolean) => void;
+    fixture.componentRef.setInput(
+      'beforeRemove',
+      () => new Promise<boolean>((done) => (allow = done)),
+    );
+    await fixture.whenStable();
+    button(0, 'Remove').focus();
+    button(0, 'Remove').click();
+    (document.activeElement as HTMLElement).blur();
+    allow(true);
+    await settle();
+    expect(fixture.componentInstance.value()).toHaveLength(1);
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
+@Component({
+  imports: [HyFileUpload],
+  template: `
+    <hy-file-upload
+      [value]="files"
+      [uploader]="uploader"
+      [toolbarTemplate]="toolbar"
+      [fileTemplate]="item"
+    />
+    <ng-template #toolbar let-files>
+      <ul class="summary">
+        @for (file of files; track file) {
+          <li>
+            <button type="button" class="remove">{{ file.name }}</button>
+          </li>
+        }
+      </ul>
+    </ng-template>
+    <ng-template #item let-file
+      ><span class="hy-upload-result">{{ file.name }}</span></ng-template
+    >
+  `,
+})
+class UploadListToolbarHost {
+  readonly files = [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')];
+  readonly requests: ((value: unknown) => void)[] = [];
+  readonly uploader: HyUploader = () => new Promise((done) => this.requests.push(done));
+}
+
+it('finds its own rows when templates render lists and look-alike classes', async () => {
+  const fixture = TestBed.createComponent(UploadListToolbarHost);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const second = host.querySelectorAll('.hy-upload-files > li')[1]!;
+  second.querySelector<HTMLButtonElement>('button')!.focus();
+  second.querySelector<HTMLButtonElement>('button')!.click();
+  await fixture.whenStable();
+  expect(document.activeElement).toBe(second.querySelector('progress'));
+  const removes = host.querySelectorAll<HTMLButtonElement>('.hy-upload-remove');
+  removes[0]!.focus();
+  removes[0]!.click();
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  expect(document.activeElement).toBe(host.querySelector('.hy-upload-remove'));
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove b.pdf');
 });

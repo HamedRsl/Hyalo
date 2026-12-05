@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -11,6 +14,7 @@ import {
   model,
   output,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -54,6 +58,13 @@ export interface HyUploadToolbarContext {
   readonly $implicit: readonly File[];
   readonly upload: (file?: File) => Promise<void>;
 }
+const RESULT_LAYER = {
+  idle: 'upload',
+  uploading: 'progress',
+  success: 'done',
+  error: 'retry',
+  cancelled: 'retry',
+} as const satisfies Record<HyUploadState['status'], string>;
 const UPLOAD_STATUS: Readonly<Record<HyUploadState['status'], string>> = {
   idle: 'Ready',
   uploading: 'Uploading',
@@ -97,6 +108,9 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   readonly previewRequested = output<File>();
   readonly states = signal<readonly HyUploadState[]>([]);
   readonly preparing = signal(false);
+  protected readonly resultLayer = RESULT_LAYER;
+  // The file whose result controls hold focus, so a state change can move focus with them.
+  protected focusedResult: File | undefined;
   protected readonly runUpload = (file?: File): Promise<void> => this.upload(file);
   protected readonly readyFiles = computed(() =>
     this.value().filter((file) => {
@@ -104,6 +118,8 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       return status !== 'uploading' && status !== 'success';
     }),
   );
+  private readonly injector = inject(Injector);
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   private readonly requests = new Map<File, AbortController>();
   private preparation: AbortController | undefined;
   private traversal?: AbortController;
@@ -207,9 +223,24 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       }
     }
   }
-  protected remove(index: number): void {
+  protected async remove(index: number): Promise<void> {
     const file = this.value()[index];
-    if (file) void this.removeFile(file);
+    const row = this.rows()[index]?.nativeElement;
+    if (!file || !(await this.removeFile(file))) return;
+    // The row is still in the DOM here. Only if it still holds focus does focus move on,
+    // to the Remove button that takes its place.
+    if (!row?.contains(row.ownerDocument.activeElement)) return;
+    afterNextRender(
+      () => {
+        const rows = this.rows();
+        const next = (rows[index] ?? rows[index - 1])?.nativeElement;
+        (
+          next?.querySelector<HTMLElement>(':scope > .hy-upload-actions > .hy-upload-remove') ??
+          this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
+        )?.focus();
+      },
+      { injector: this.injector },
+    );
   }
   async removeFile(file: File): Promise<boolean> {
     if (this.blocked()) return false;
@@ -230,6 +261,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     );
   }
   private update(file: File, patch: Partial<HyUploadState>): HyUploadState {
+    if (patch.status && patch.status !== this.state(file).status) this.keepResultFocus(file);
     const state = { ...this.state(file), ...patch, file };
     this.states.update((states) => [...states.filter((item) => item.file !== file), state]);
     return state;
@@ -278,6 +310,25 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
           if (this.requests.get(item) === controller) this.requests.delete(item);
         }
       }),
+    );
+  }
+  // The shown result control changes in place, so focus follows it. Focus lands on the
+  // progress bar rather than Cancel, and on the status text after a success, so a repeated
+  // Enter cannot cancel the upload or remove the file.
+  private keepResultFocus(file: File): void {
+    const active = this.element.ownerDocument.activeElement;
+    if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
+      return;
+    afterNextRender(
+      () => {
+        const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
+        (
+          row?.querySelector<HTMLElement>(
+            ':scope > .hy-upload-actions > .hy-upload-result > .shown :is(progress, button)',
+          ) ?? row?.querySelector<HTMLElement>(':scope > .hy-upload-name > .hy-upload-status')
+        )?.focus();
+      },
+      { injector: this.injector },
     );
   }
   cancel(file: File): void {
