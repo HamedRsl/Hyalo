@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   TemplateRef,
   afterNextRender,
@@ -13,6 +14,7 @@ import {
   model,
   output,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -107,7 +109,8 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   readonly states = signal<readonly HyUploadState[]>([]);
   readonly preparing = signal(false);
   protected readonly resultLayer = RESULT_LAYER;
-  protected readonly resultStatuses = ['uploading', 'success', 'error', 'cancelled'] as const;
+  // The file whose result controls hold focus, so a state change can move focus with them.
+  protected focusedResult: File | undefined;
   protected readonly runUpload = (file?: File): Promise<void> => this.upload(file);
   protected readonly readyFiles = computed(() =>
     this.value().filter((file) => {
@@ -116,6 +119,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     }),
   );
   private readonly injector = inject(Injector);
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   private readonly requests = new Map<File, AbortController>();
   private preparation: AbortController | undefined;
   private traversal?: AbortController;
@@ -221,14 +225,19 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   }
   protected async remove(index: number): Promise<void> {
     const file = this.value()[index];
+    const row = this.rows()[index]?.nativeElement;
     if (!file || !(await this.removeFile(file))) return;
-    // Focus fell to the page with the row, so it moves to the Remove button that took its place.
+    // The row is still in the DOM here. Only if it still holds focus does focus move on,
+    // to the Remove button that takes its place.
+    if (!row?.contains(row.ownerDocument.activeElement)) return;
     afterNextRender(
       () => {
-        const active = this.element.ownerDocument.activeElement;
-        if (active && active !== this.element.ownerDocument.body) return;
-        const buttons = this.element.querySelectorAll<HTMLElement>(':scope > ul > li > .remove');
-        (buttons[index] ?? buttons[index - 1] ?? this.element.querySelector('input'))?.focus();
+        const rows = this.rows();
+        const next = (rows[index] ?? rows[index - 1])?.nativeElement;
+        (
+          next?.querySelector<HTMLElement>(':scope > .hy-upload-remove') ??
+          this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
+        )?.focus();
       },
       { injector: this.injector },
     );
@@ -303,14 +312,20 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       }),
     );
   }
-  // The result slot swaps its control in place, so focus moves with it instead of being lost.
-  // After a success the checkmark takes focus, so a late Enter cannot hit Remove.
+  // The shown result control changes in place, so focus follows it. After a success the
+  // status text takes focus, so a late Enter cannot land on Remove.
   private keepResultFocus(file: File): void {
-    const row = this.element.querySelectorAll(':scope > ul > li')[this.value().indexOf(file)];
-    const slot = row?.querySelector(':scope > .result');
-    if (this.destroyed || !slot?.contains(slot.ownerDocument.activeElement)) return;
+    const active = this.element.ownerDocument.activeElement;
+    if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
+      return;
     afterNextRender(
-      () => slot.querySelector<HTMLElement>('.shown button, .done.shown')?.focus(),
+      () => {
+        const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
+        (
+          row?.querySelector<HTMLElement>(':scope > .hy-upload-result > .shown button') ??
+          row?.querySelector<HTMLElement>(':scope > .hy-upload-name > .hy-upload-status')
+        )?.focus();
+      },
       { injector: this.injector },
     );
   }

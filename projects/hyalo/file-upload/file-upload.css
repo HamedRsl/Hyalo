@@ -103,29 +103,49 @@ label:has(input:checked) {
   border-color: var(--hy-primary);
   background: var(--hy-primary-wash);
 }
-li {
+/* The name column gives up space, so the controls after it keep their place. */
+.hy-upload-files {
+  list-style: none;
+  padding: 0;
+}
+.hy-upload-files > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hy-space-2);
   overflow-wrap: anywhere;
   margin-block: 0.5rem;
 }
+.hy-upload-files > li > :not(.hy-upload-name) {
+  flex: none;
+}
+.hy-upload-name {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+/* Always one line tall, so the row does not grow when the status appears. */
+.hy-upload-status {
+  display: block;
+  min-block-size: 1lh;
+  font-size: var(--hy-step--1);
+  color: var(--hy-ink-3);
+  border-radius: var(--hy-radius-s);
+}
+.hy-upload-status:focus-visible {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: 3px;
+}
 /*
- * A slot stacks all its states in one grid cell, so it keeps the size of the
- * widest one and nothing after it moves when the state changes. The status
- * text swaps at once over hidden copies of every label. The result controls
- * crossfade: the old one fades out, then becomes hidden. Reduced motion
+ * Every result control shares one grid cell, so the cell keeps the size of the
+ * widest one. The old control fades out, then becomes hidden. Reduced motion
  * shortens the duration token, which leaves an instant swap.
  */
-.slot {
+.hy-upload-result {
   display: inline-grid;
-  vertical-align: middle;
-  margin-inline-start: var(--hy-space-2);
 }
-.slot > * {
+.hy-upload-result > * {
   grid-area: 1 / 1;
-}
-.slot > [aria-hidden='true'] {
-  visibility: hidden;
-}
-.result > * {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--hy-space-2);
@@ -135,18 +155,30 @@ li {
     opacity var(--hy-dur-quick) var(--hy-ease-out),
     visibility 0s linear var(--hy-dur-quick);
 }
-.result > .shown {
+.hy-upload-result > .shown {
   opacity: 1;
   visibility: visible;
   transition: opacity var(--hy-dur-quick) var(--hy-ease-out);
 }
+/* Inactive controls are disabled; keep the fading one from dimming first. */
+.hy-upload-result > :not(.shown) button:disabled {
+  opacity: 1;
+}
+.hy-upload-result progress {
+  inline-size: 5rem;
+}
 .done {
   color: var(--hy-success);
-  border-radius: var(--hy-radius-s);
 }
-.done:focus-visible {
-  outline: 2px solid var(--hy-primary);
-  outline-offset: 3px;
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 input[type='file']::file-selector-button {

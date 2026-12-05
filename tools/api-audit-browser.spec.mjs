@@ -745,6 +745,47 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   });
 
+  test(`${engine} upload rows stay on one line and keep Remove in place`, async () => {
+    const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
+    try {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+      await page.goto(base + '/components/file-upload');
+      await page.waitForFunction(() =>
+        Boolean(window.ng?.getComponent(document.querySelector('hy-file-upload'))),
+      );
+      await page.locator('hy-file-upload input[type="file"]:not([webkitdirectory])').setInputFiles([
+        {
+          name: 'quarterly-report.pdf',
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('%PDF a'),
+        },
+        { name: 'b.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF b') },
+      ]);
+      const rows = page.locator('hy-file-upload .hy-upload-files > li');
+      const place = (index) =>
+        rows.nth(index).evaluate((row) => {
+          const name = row.querySelector('.hy-upload-name').getBoundingClientRect();
+          const remove = row.querySelector('.hy-upload-remove').getBoundingClientRect();
+          return {
+            oneLine: remove.top < name.bottom,
+            remove: [remove.left, remove.top].map(Math.round),
+          };
+        });
+      const idle = [await place(0), await place(1)];
+      for (const row of idle) assert.ok(row.oneLine, JSON.stringify(idle));
+      await rows.nth(0).getByRole('button', { name: 'Upload', exact: true }).click();
+      await expect(rows.nth(0).getByRole('progressbar')).toBeVisible();
+      assert.deepEqual(await place(0), idle[0]);
+      await expect(rows.nth(0).getByRole('status')).toHaveText(/Completed/);
+      assert.deepEqual(await place(0), idle[0]);
+      await rows.nth(1).getByRole('button', { name: 'Upload', exact: true }).click();
+      await expect(rows.nth(1).getByRole('status')).toHaveText(/Upload failed/);
+      assert.deepEqual(await place(1), idle[1]);
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(`${engine} table replacement templates, sort cycle and structured skeleton`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
