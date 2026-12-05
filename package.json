@@ -2,7 +2,7 @@
   "name": "hyalo",
   "version": "0.0.0",
   "scripts": {
-    "docs:sources": "node tools/sync-phase6-api.mjs && node tools/sync-example-sources.mjs",
+    "docs:sources": "node tools/sync-phase6-api.mjs && node tools/sync-example-sources.mjs && node tools/sync-llms.mjs",
     "docs:check-sources": "node tools/check-example-sources.mjs",
     "prestart": "node tools/sync-example-sources.mjs",
     "prebuild": "node tools/sync-example-sources.mjs",
@@ -12,8 +12,8 @@
     "build:lib": "ng build hyalo",
     "build:docs": "node tools/sync-example-sources.mjs && ng build docs",
     "size": "node tools/install-packed.mjs && ng build size-check",
-    "test": "node --test tools/sync-example-sources.spec.mjs tools/ng-add.spec.mjs tools/check-direction.spec.mjs && ng test hyalo --watch=false && ng test docs --watch=false",
-    "lint": "ng lint && node tools/check-logical-css.mjs && node tools/check-direction.mjs && node tools/check-prose.mjs && npm run check:architecture",
+    "test": "node --test tools/sync-example-sources.spec.mjs tools/sync-llms.spec.mjs tools/ng-add.spec.mjs tools/check-direction.spec.mjs && ng test hyalo --watch=false && ng test docs --watch=false",
+    "lint": "ng lint && node tools/check-logical-css.mjs && node tools/check-direction.mjs && node tools/check-prose.mjs && npm run check:architecture && npm run docs:check-llms",
     "format": "prettier --write .",
     "prepare": "husky",
     "check:architecture": "node tools/check-package-boundaries.mjs",
@@ -25,7 +25,9 @@
     "check:performance": "node tools/check-scene-performance.mjs",
     "check:package": "node tools/check-package-boundaries.mjs --built",
     "docs:api": "node tools/sync-phase6-api.mjs",
-    "docs:check-api": "node tools/sync-phase6-api.mjs --check"
+    "docs:check-api": "node tools/sync-phase6-api.mjs --check",
+    "docs:llms": "node tools/sync-llms.mjs",
+    "docs:check-llms": "node tools/sync-llms.mjs --check"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

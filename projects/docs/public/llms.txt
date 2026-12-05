@@ -1,0 +1,237 @@
+# Hyalo
+
+> Liquid glass components for Angular. Signals, zoneless, SSR-safe, accessible, RTL-ready.
+
+Docs for @hyalo/angular, generated from the source, so the newest exports may need the next release. Until 1.0, a minor version can include breaking changes. Each component is a separate entry point. Entry points marked preview are app-specific compositions, so their API may still change.
+
+## Install
+
+- [@hyalo/angular on npm](https://www.npmjs.com/package/@hyalo/angular): run `ng add @hyalo/angular`, or install it and add `node_modules/@hyalo/angular/styles/hyalo.css` before the app stylesheet.
+
+## Start
+
+- [Introduction](./)
+- [Foundations](foundations)
+- [Theming](theming)
+- [Motion and fidelity](motion)
+- [Building blocks](blocks)
+- [Shared motion and inputs](motion-layout)
+- [Dashboard demo](dashboard)
+- [Advanced forms demo](advanced-forms)
+- [Mobile app blocks](mobile-patterns)
+
+## Application blocks
+
+- [Notification inbox](blocks/notifications)
+- [Marketplace conversation](blocks/marketplace-chat)
+- [Fintech transfer and keypad](blocks/transfer)
+
+## Components
+
+- [All components](components)
+- [3D card stack](components/card-stack)
+- [3D hotspot](components/hotspot)
+- [Accordion](components/accordion)
+- [Action sheet](components/action-sheet)
+- [Alert and inline message](components/alert)
+- [Aspect ratio](components/aspect-ratio)
+- [Avatar and avatar group](components/avatar)
+- [Badge, tag and chip](components/badge)
+- [Bento grid](components/bento)
+- [Border beam](components/border-beam)
+- [Bottom sheet](components/bottom-sheet)
+- [Breadcrumb](components/breadcrumb)
+- [Button](components/button)
+- [Button group](components/button-group)
+- [Calendar and scheduler](components/scheduler)
+- [Card](components/card)
+- [Carousel](components/carousel)
+- [Chapter navigation](components/chapter-nav)
+- [Charts](components/chart)
+- [Checkbox, radio, switch](components/checkbox-radio-switch)
+- [Code block](components/code-block)
+- [Combobox](components/combobox)
+- [Command palette](components/command)
+- [Context menu](components/context-menu)
+- [Copy and snippet](components/copy)
+- [Dashboard layout](components/dashboard-layout)
+- [Data grid](components/data-grid)
+- [Date picker and range](components/date-picker)
+- [Date-time picker](components/date-time-picker)
+- [Description list](components/description-list)
+- [Dialog](components/dialog)
+- [Divider](components/divider)
+- [Drawer](components/drawer)
+- [Dropdown menu](components/menu)
+- [Dynamic status island](components/status-island)
+- [Empty state](components/empty-state)
+- [Error and loading states](components/state)
+- [FAB and speed dial](components/fab)
+- [Faceted filter bar](components/filter)
+- [File upload](components/file-upload)
+- [Gauge](components/gauge)
+- [Glass dock](components/dock)
+- [Hover card](components/hover-card)
+- [Image compare](components/image-compare)
+- [Inline editable text](components/inline-edit)
+- [Kanban](components/kanban)
+- [Keyboard key](components/kbd)
+- [Lightbox and gallery](components/lightbox)
+- [Link](components/link)
+- [List and list item](components/list)
+- [Marquee and logo wall](components/marquee)
+- [Masked and phone input](components/masked-input)
+- [Mesh background](components/mesh)
+- [Meter](components/meter)
+- [Mobile tab bar](components/tab-bar)
+- [Multi-select](components/multi-select)
+- [Navbar](components/navbar)
+- [Navigation and mega menu](components/navigation-menu)
+- [Number input](components/number-input)
+- [Number ticker](components/number-ticker)
+- [OTP and PIN](components/otp)
+- [Pagination](components/pagination)
+- [Progress and spinner](components/progress)
+- [Progressive blur](components/progressive-blur)
+- [Pull to refresh](components/pull-refresh)
+- [Rating](components/rating)
+- [Refraction surface](components/refraction)
+- [Rich text editor](components/rich-text)
+- [Scroll area](components/scroll-area)
+- [Scroll to top](components/scroll-to-top)
+- [Search field](components/search-field)
+- [Select](components/select)
+- [Selectable cards](components/selectable-card)
+- [Sidebar](components/sidebar)
+- [Skeleton](components/skeleton)
+- [Slide to confirm](components/slide-confirm)
+- [Slider and range](components/slider)
+- [Sparkline](components/sparkline)
+- [Split-text reveal](components/split-text)
+- [Splitter](components/splitter)
+- [Stat and KPI](components/stat)
+- [Stepper](components/stepper)
+- [Swipe actions](components/swipe-actions)
+- [Swipe deck](components/swipe-deck)
+- [Table](components/table)
+- [Tabs and segmented](components/tabs)
+- [Text field](components/text-field)
+- [Time picker and slots](components/time-picker)
+- [Timeline](components/timeline)
+- [Toast](components/toast)
+- [Tooltip and popover](components/tooltip-popover)
+- [Tree table](components/tree-table)
+- [Tree view](components/tree)
+- [Virtual list](components/virtual-list)
+- [Virtual scroller](components/virtual-scroller)
+
+## Entry points
+
+- `@hyalo/angular/accordion`: HY_ACCORDION, HyAccordion, HyAccordionContent, HyAccordionIcon, HyAccordionItem
+- `@hyalo/angular/action-sheet`: HyActionSheet
+- `@hyalo/angular/alert`: HyAlert
+- `@hyalo/angular/aspect-ratio`: HyAspectRatio
+- `@hyalo/angular/avatar`: HY_AVATAR, HyAvatar, HyAvatarGroup
+- `@hyalo/angular/badge`: HY_BADGE, HyBadge, HyBadgeHost, HyChip, HyNotificationBadge, HyStatus
+- `@hyalo/angular/bento`: HY_BENTO, HyBento, HyBentoTile
+- `@hyalo/angular/blocks`: HyActivityBlock, HyAuthBlock, HyBookingBlock, HyDashboardBlock, HyFeatureBlock, HyFilterToolbarBlock, HyHeroBlock, HyKpiStripBlock, HyOrderTrackerBlock, HyPricingBlock, HyProductBlock, HySettingsBlock, HyTestimonialsBlock, HyTransferBlock, HyWalletBlock
+- `@hyalo/angular/border-beam`: HyBorderBeam
+- `@hyalo/angular/bottom-sheet`: HyBottomSheet, HyBottomSheetHost, HyBottomSheetPanel, HyBottomSheetRef
+- `@hyalo/angular/breadcrumb`: HyBreadcrumb
+- `@hyalo/angular/button`: HyButton
+- `@hyalo/angular/button-group`: HyButtonGroup
+- `@hyalo/angular/card`: HY_CARD, HyCard, HyCardFooter, HyCardHeader, HyCardLink, HyCardMedia
+- `@hyalo/angular/card-stack`: HY_CARD_STACK, HyCardStack, HyStackItem
+- `@hyalo/angular/carousel`: HY_CAROUSEL, HyCarousel, HyCarouselNavigation, HyCarouselNext, HyCarouselPrevious, HySlide
+- `@hyalo/angular/chapter-nav`: HyChapterNav
+- `@hyalo/angular/chart`: HY_CHART_LOADER, HyChart
+- `@hyalo/angular/chat` (preview): HY_CHAT, HyChatBubble, HyChatComposer, HyMessageList
+- `@hyalo/angular/choice`: HyCheckbox, HyCheckboxGroup, HyRadio, HyRadioGroup, HySwitch, HyValueCheckbox
+- `@hyalo/angular/code-block`: HyCodeBlock
+- `@hyalo/angular/combobox`: HyCombobox, HyOptionQuery
+- `@hyalo/angular/command`: HyCommand, HyCommandPanel
+- `@hyalo/angular/context-menu`: HyContextMenu, HyContextMenuTrigger
+- `@hyalo/angular/copy`: HyCopy
+- `@hyalo/angular/core`: HY_CONFIG, HyAppearance, HyDigits, HyFidelity, HyInteractive, HyLocale, HyMaterialDirective, definedLabels, detectFidelity, injectId, inlineArrowStep, isRtl, normalizeDigits, normalizeIdentifier, normalizeSearch, parseLocaleNumber, pickLocaleMessages, provideHyalo, resolveLocale
+- `@hyalo/angular/dashboard-layout`: HyDashboardLayout, compactHyDashboardLayout, decodeHyDashboardLayout, hyTilesOverlap, validateHyDashboardLayout
+- `@hyalo/angular/data-grid`: HY_DATA_GRID_DEFAULTS, HY_DATA_GRID_DEFAULT_CONFIG, HyDataGrid, aggregateHyGrid, compareHyGridValues, decodeHyGridState, encodeHyGridState, exportHyGridCsv, filterHyGridValue
+- `@hyalo/angular/date-time-picker`: HyDateTimePicker
+- `@hyalo/angular/dates`: HY_DATE_ADAPTER, HyCalendar, HyDateAdapter, HyDatePicker, HyDateRangePicker, HyGregorianDateAdapter, HyJalaliDateAdapter, dateEpoch
+- `@hyalo/angular/description-list`: HyDescriptionList
+- `@hyalo/angular/dialog`: HY_DIALOG_DATA, HY_DIALOG_PARTS, HyDialog, HyDialogActions, HyDialogClose, HyDialogContent, HyDialogDragHandle, HyDialogRef, HyDialogRegistry, HyDialogTitle, HyDockedDrawer, HyDrawer, HyDrawerLayout
+- `@hyalo/angular/divider`: HyDivider
+- `@hyalo/angular/dock`: HyDock
+- `@hyalo/angular/empty-state`: HyEmptyState
+- `@hyalo/angular/fab`: HyFab
+- `@hyalo/angular/field`: HY_FIELD, HY_TEXT_FIELD, HyField, HyForms, HyInput, HyPasswordMode, HyPasswordToggle, HyPrefix, HySuffix, HyValueControl
+- `@hyalo/angular/file-upload`: HyFileUpload
+- `@hyalo/angular/filter`: HyFilterBar, decodeFilters, encodeFilters, evaluateFilters, isFilterToken, resolveDateRange
+- `@hyalo/angular/gauge`: HyGauge
+- `@hyalo/angular/hotspot`: HyHotspot
+- `@hyalo/angular/hover-card`: HyHoverCard
+- `@hyalo/angular/icon`: HY_BUILTIN_ICONS, HY_ICONS, HyIcon, HyIconAttrs, HyIconRegistry, provideHyaloIcons, provideHyaloRemoteIcons
+- `@hyalo/angular/image-compare`: HyImageCompare
+- `@hyalo/angular/inline-edit`: HyInlineEdit
+- `@hyalo/angular/interaction`: HyMagnetic, HyReveal, HyRipple, HyTilt
+- `@hyalo/angular/kanban`: HyKanban, moveHyKanbanCard
+- `@hyalo/angular/kbd`: HyKbd
+- `@hyalo/angular/keypad` (preview): HyNumericKeypad
+- `@hyalo/angular/lightbox`: HyGallery, HyGalleryThumbnail, HyLightbox, HyLightboxContent, HyLightboxView
+- `@hyalo/angular/link`: HyLink
+- `@hyalo/angular/list`: HY_LIST, HyList, HyListItem
+- `@hyalo/angular/marquee`: HY_MARQUEE, HyMarquee, HyMarqueeItem
+- `@hyalo/angular/masked-input`: HyMaskedInput, deleteMaskSeparator, formatMask, maskCaret, normalizeIranianPhone, parseMask
+- `@hyalo/angular/menu`: HY_MENU, HyMenu, HyMenuCheckbox, HyMenuItem, HyMenuRadio, HyMenuTrigger, HySplitButton
+- `@hyalo/angular/mesh`: HyMesh
+- `@hyalo/angular/meter`: HY_METERS, HyMeter, HyMeterGroup, HySegmentedProgress
+- `@hyalo/angular/motion`: HY_GESTURE_CONFIG, HyDragController, HyFlip, HyMotion, HySceneLight, HySceneLightDirective, HySpring, HyStagger, HyVelocityTracker, MOTION, SPRINGS, injectHyVisibility, project, provideHyGestures, rubberband
+- `@hyalo/angular/multi-select`: HyMultiSelect
+- `@hyalo/angular/navbar`: HY_NAVBAR, HyNavbar, HyNavbarActions, HyNavbarBrand
+- `@hyalo/angular/navigation-menu`: HyNavigationMenu
+- `@hyalo/angular/notification-center` (preview): HY_NOTIFICATIONS, HyNotificationCard, HyNotificationCenter
+- `@hyalo/angular/number-input`: HyNumberInput
+- `@hyalo/angular/number-ticker`: HyNumberTicker
+- `@hyalo/angular/otp`: HyOtp
+- `@hyalo/angular/overlay`: HyHoverIntent, hyConnectedPositions, hyDropdownPositions
+- `@hyalo/angular/pagination`: HyPagination
+- `@hyalo/angular/password`: HyPassword
+- `@hyalo/angular/phone-input`: HyPhoneInput
+- `@hyalo/angular/popover`: HyPopover, HyTooltip, HyTooltipPanel
+- `@hyalo/angular/progress`: HY_PROGRESS, HyProgress, HySpinner
+- `@hyalo/angular/progressive-blur`: HyProgressiveBlur
+- `@hyalo/angular/pull-refresh`: HyPullRefresh
+- `@hyalo/angular/range-slider`: HyRangeSlider
+- `@hyalo/angular/rating`: HyRating
+- `@hyalo/angular/refraction`: HyRefraction, HyRefractionRenderer
+- `@hyalo/angular/rich-text`: HY_RICH_TEXT_ACTIONS, HY_RICH_TEXT_LOADER, HyRichText, getHyRichTextText, isHyRichTextUrl
+- `@hyalo/angular/scheduler`: HY_SCHEDULER_LOADER, HyScheduler
+- `@hyalo/angular/scroll-area`: HyScrollArea
+- `@hyalo/angular/scroll-to-top`: HyScrollToTop
+- `@hyalo/angular/search-field`: HySearchField
+- `@hyalo/angular/segmented`: HySegmented
+- `@hyalo/angular/select`: HySelect
+- `@hyalo/angular/selectable-card`: HySelectableCard, HySelectableCheckbox
+- `@hyalo/angular/sidebar`: HY_SIDEBAR, HySidebar, HySidebarController, HySidebarGroup, HySidebarGroups, HySidebarItem
+- `@hyalo/angular/skeleton`: HySkeleton, HySkeletonRegion
+- `@hyalo/angular/slide-confirm`: HySlideConfirm
+- `@hyalo/angular/slider`: HySlider
+- `@hyalo/angular/sparkline`: HySparkline
+- `@hyalo/angular/split-text`: HySplitText
+- `@hyalo/angular/splitter`: HySplitter, constrainHyPaneSizes, normalizeHyPaneSizes, resizeHyPanes
+- `@hyalo/angular/stat`: HyStat
+- `@hyalo/angular/state`: HY_STATE, HyErrorState, HyLoadingState, HyResultState
+- `@hyalo/angular/status-island`: HyStatusIsland, HyStatusQueue
+- `@hyalo/angular/stepper`: HY_STEPPER, HyStep, HyStepContent, HyStepIndicator, HyStepLabel, HyStepper
+- `@hyalo/angular/swipe-actions`: HySwipeActions
+- `@hyalo/angular/swipe-deck`: HY_SWIPE_DECK, HySwipeDeck, HySwipeItem
+- `@hyalo/angular/tab-bar`: HyTabBar
+- `@hyalo/angular/table`: HyTable
+- `@hyalo/angular/tabs`: HY_TABS, HyTab, HyTabContent, HyTabHeader, HyTabs
+- `@hyalo/angular/theme`: HyPalette, defaultPaletteHref
+- `@hyalo/angular/time-picker`: HyTimePicker
+- `@hyalo/angular/timeline`: HY_TIMELINE, HyTimeline, HyTimelineItem
+- `@hyalo/angular/toast`: HyToaster
+- `@hyalo/angular/tree`: HyTree, canMoveHyTreeNode, flattenHyTree, setHyTreeChecked
+- `@hyalo/angular/tree-table`: HyTreeTable
+- `@hyalo/angular/virtual-list`: HY_VIRTUAL_LIST, HyVirtualItem, HyVirtualList
+- `@hyalo/angular/virtual-scroller`: HyVirtualScroller
