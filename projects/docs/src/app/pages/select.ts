@@ -70,6 +70,63 @@ export default class SelectPage {
 <hy-field label="Strap">
   <hy-select [options]="straps" [formField]="f.strap" placeholder="Choose a strap" />
 </hy-field>`;
+  protected readonly testingCode = `import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { HySelectHarness } from '@hyalo/angular/select/testing';
+
+it('saves the chosen strap', async () => {
+  const fixture = TestBed.createComponent(CheckoutForm);
+  const loader = TestbedHarnessEnvironment.loader(fixture);
+  const strap = await loader.getHarness(HySelectHarness.with({ label: 'Strap' }));
+
+  await strap.clickOptions({ text: 'Steel bracelet' });
+
+  expect(await strap.getValueText()).toBe('Steel bracelet');
+});`;
+  protected readonly harnessRows: ApiRow[] = [
+    {
+      name: 'with(filters)',
+      type: 'HySelectHarnessFilters',
+      description:
+        'Matches label and disabled. With a field label and the label input, the label is both, joined by a space.',
+    },
+    {
+      name: 'clickOptions(filters)',
+      type: 'Promise<void>',
+      description:
+        'Opens the dropdown and clicks the first option that matches. Fails if none does.',
+    },
+    {
+      name: 'getOptions(filters)',
+      type: 'Promise<HySelectOptionHarness[]>',
+      description:
+        'Options of the open dropdown, filtered by text, isSelected and disabled. Fails while closed.',
+    },
+    {
+      name: 'getValueText() / isEmpty()',
+      type: 'Promise<string> / Promise<boolean>',
+      description: 'The selected text, or the placeholder while nothing is selected.',
+    },
+    {
+      name: 'open() / close() / isOpen()',
+      type: 'Promise<void> / Promise<boolean>',
+      description: 'Opens with a click and closes with Escape, like a person would.',
+    },
+    {
+      name: 'getLabel() / isDisabled() / isRequired()',
+      type: 'Promise<string> / Promise<boolean>',
+      description: 'The accessible name and state.',
+    },
+    {
+      name: 'focus() / blur() / isFocused()',
+      type: 'Promise<void> / Promise<boolean>',
+      description: 'blur() marks a form field as touched.',
+    },
+    {
+      name: 'HySelectOptionHarness',
+      type: 'getText() / isSelected() / isDisabled() / click()',
+      description: 'One option in the open dropdown.',
+    },
+  ];
   protected readonly rows: ApiRow[] = [
     {
       name: 'panelContainer',

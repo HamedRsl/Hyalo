@@ -53,6 +53,16 @@ describe('HySelect', () => {
     expect(trigger.getAttribute('aria-labelledby')).toContain(labelId);
   });
 
+  it('settles on the themed control before whenStable resolves', async () => {
+    const fixture = TestBed.createComponent(Host);
+    // Test harnesses render synchronously first, then wait for stability.
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('hy-select')!.hasAttribute('data-native')).toBe(false);
+    expect(el.querySelector<HTMLElement>('[role="combobox"]')!.hidden).toBe(false);
+  });
+
   it('opens with the keyboard and picks an option', async () => {
     const { fixture, trigger } = await setup();
     trigger.focus();
