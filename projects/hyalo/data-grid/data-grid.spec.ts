@@ -2,6 +2,8 @@
 import {TestBed} from '@angular/core/testing';
 import {HyDataGrid} from './data-grid';
 import { HyLocale } from '@hyalo/angular/core';
+import { encodeHyGridState } from './grid-model';
+import { createHyGridView, decodeHyGridView, encodeHyGridView } from './grid-views';
 interface Row{readonly id:number;readonly name:string;}
 function fixture(){
  const f=TestBed.createComponent(HyDataGrid<Row>);f.componentRef.setInput('caption','Projects');f.componentRef.setInput('rowKey',(row:Row)=>row.id);
@@ -47,6 +49,31 @@ describe('HyDataGrid',()=>{
   await f.whenStable();
   expect(element.querySelector('[aria-label="Grid pages"]')?.textContent).toContain('Page 1 of 1');
   expect(element.querySelector('[aria-label="پاک کردن فیلترها"]')).not.toBeNull();
+ });
+ it('saves, restores and resets a named view through getState and restoreState', async () => {
+  const f = fixture();
+  f.componentRef.setInput('config', { selectionMode: 'multiple' });
+  await f.whenStable();
+  const grid = f.componentInstance;
+  const defaults = createHyGridView('Default', grid.getState());
+
+  grid.toggleSort('name');
+  grid.setSearch('A');
+  grid.columnWidths.set({ name: 300 });
+  grid.selected.set([1]);
+  const stored = encodeHyGridView(createHyGridView('Sorted', grid.getState()));
+
+  grid.restoreState(encodeHyGridState(defaults.state));
+  expect(grid.sorts()).toEqual([]);
+  expect(grid.search()).toBe('');
+  expect(grid.columnWidths()).toEqual({});
+  expect(grid.selected()).toEqual([]);
+
+  grid.restoreState(encodeHyGridState(decodeHyGridView(stored, ['name'], [25]).state));
+  expect(grid.sorts()).toEqual([{ column: 'name', direction: 'asc' }]);
+  expect(grid.search()).toBe('A');
+  expect(grid.columnWidths()).toEqual({ name: 300 });
+  expect(grid.selected()).toEqual([]);
  });
  it('emits a lazy query instead of filtering remote data twice',async()=>{
   const f=fixture();f.componentRef.setInput('lazy',true);f.componentRef.setInput('totalRecords',200);await f.whenStable();f.componentInstance.setSearch('missing');expect(f.componentInstance.filteredData()).toHaveLength(2);expect(f.componentInstance.query().search).toBe('missing');expect(f.componentInstance.pageCount()).toBe(8);
