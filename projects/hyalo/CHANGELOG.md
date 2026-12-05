@@ -2,6 +2,23 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## 0.7.0
+
+### Installation
+
+- Added `ng add @hyalo/angular` to register the bundled stylesheet. Use
+  `--project` to target an app in a multi-app workspace.
+- Documented manual installation, bundled palettes and optional feature engines.
+
+### Localization and interaction
+
+- Localized labels and number formatting across form, data, date and time,
+  navigation, overlay and media controls.
+- Aligned arrow-key handling with the reading direction across horizontal
+  navigation and data surfaces; fixed active indicators after direction changes.
+- Added Persian sample data and made calendar demos switch between Gregorian
+  and Jalali while keeping selected values.
+
 ## 0.6.0 (2026-11-26)
 
 ### Data and workspace components
