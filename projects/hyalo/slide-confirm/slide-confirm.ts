@@ -19,7 +19,7 @@ import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/mo
 
 import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_SLIDE_CONFIRM_MESSAGES = {
   en: {
     confirmLabel: 'Confirm',
     completedLabel: 'Confirmed',
@@ -40,7 +40,7 @@ const LOCALE_MESSAGES = {
   host: { '(focusout)': 'leave($event)' },
 })
 export class HySlideConfirm extends HyValueControl implements FormValueControl<boolean> {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SLIDE_CONFIRM_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly gestures = inject(HY_GESTURE_CONFIG);
   private readonly destroy = inject(DestroyRef);

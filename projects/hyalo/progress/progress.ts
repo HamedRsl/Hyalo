@@ -15,7 +15,7 @@ import {
 import { HyMotion } from '@hyalo/angular/motion';
 import { ɵinjectLocaleMessages, HyLocale, injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_PROGRESS_MESSAGES = {
   en: {
     label: 'Loading',
   },
@@ -146,7 +146,7 @@ export class HyProgress {
     ':host{display:inline-flex;inline-size:1.5rem;block-size:1.5rem}hy-progress{inline-size:100%;block-size:100%}',
 })
 export class HySpinner {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_PROGRESS_MESSAGES);
   readonly size = input('1.5rem');
   readonly thickness = input(3);
   readonly duration = input(1000);

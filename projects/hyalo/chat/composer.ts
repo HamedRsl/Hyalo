@@ -3,7 +3,7 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { HyButton } from '@hyalo/angular/button';
 
-const LOCALE_MESSAGES = {
+export const HY_CHAT_COMPOSER_MESSAGES = {
   en: {
     label: 'Message',
     placeholder: 'Write a message',
@@ -36,7 +36,7 @@ export interface HyChatFileRejection {
   styleUrl: './chat.css',
 })
 export class HyChatComposer {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CHAT_COMPOSER_MESSAGES);
   readonly message = model('');
   readonly files = model<readonly File[]>([]);
   readonly disabled = input(false);

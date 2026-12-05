@@ -22,7 +22,7 @@ import { HyButton } from '@hyalo/angular/button';
 
 import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_SWIPE_DECK_MESSAGES = {
   en: {
     startLabel: 'Pass',
     endLabel: 'Keep',
@@ -64,7 +64,7 @@ export class HySwipeItem<T> {
   styleUrl: './swipe-deck.css',
 })
 export class HySwipeDeck<T> {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SWIPE_DECK_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly config = inject(HY_GESTURE_CONFIG);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');

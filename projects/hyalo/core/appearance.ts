@@ -1,7 +1,7 @@
 import { HY_CONFIG } from './lib/core/config';
 import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
 import type { HyMaterial } from './lib/core/axes';
-import { pickLocaleMessages, resolveLocale } from './locale-text';
+import { pickLocaleMessages, resolveLocale, type HyLocaleMessages } from './locale-text';
 
 /** Scoped preview override; null preserves each component's own material choice. */
 @Injectable({ providedIn: 'root' })
@@ -19,11 +19,26 @@ export class HyLocale {
   }
 }
 
-/** @internal Resolve labels for one entry point without loading other entry points. */
+/**
+ * @internal Resolve labels for one entry point without loading other entry points.
+ * The app's `messages` for that locale go over the built-in text: English entries first
+ * (except for Persian, which has full built-in text), then the language, then the exact tag.
+ */
 export function ɵinjectLocaleMessages<T>(
-  messages: { readonly en: T; readonly fa: T },
+  messages: HyLocaleMessages<T>,
   locale?: () => string | undefined,
 ): Signal<T> {
   const globalLocale = inject(HyLocale);
-  return computed(() => pickLocaleMessages(messages, locale?.() || globalLocale.locale()));
+  const entries = (inject(HY_CONFIG).messages ?? []).filter((entry) => entry.defaults === messages);
+  return computed(() => {
+    const tag = resolveLocale(locale?.() || globalLocale.locale());
+    const builtIn = pickLocaleMessages(messages, tag);
+    if (!entries.length) return builtIn;
+    const language = new Intl.Locale(tag).language;
+    const layers = new Set(language === 'fa' ? [language, tag] : ['en', language, tag]);
+    const text = [...layers].flatMap((layer) =>
+      entries.filter((entry) => entry.locale === layer).map((entry) => entry.text),
+    );
+    return Object.assign({}, builtIn, ...text) as T;
+  });
 }

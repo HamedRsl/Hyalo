@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,com
 import { ɵinjectLocaleMessages, injectId, inlineArrowStep, isRtl } from '@hyalo/angular/core';
 import { constrainHyPaneSizes,resizeHyPanes } from './sizes';
 
-const LOCALE_MESSAGES = {
+export const HY_SPLITTER_MESSAGES = {
   en: {
     label: 'Resizable panes',
     resize: 'Resize',
@@ -19,7 +19,7 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 interface SplitGesture{readonly pointer:number;readonly index:number;readonly coordinate:number;readonly dimension:number;readonly direction:number;readonly sizes:readonly number[];readonly target:HTMLElement;}
 @Component({selector:'hy-splitter',imports:[NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancel()'},templateUrl:'./splitter.html',styleUrl:'./splitter.css'})
 export class HySplitter<T>{
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SPLITTER_MESSAGES);
  readonly panes=input.required<readonly HySplitterPane<T>[]>();
  readonly sizes=model<readonly number[]>([]);readonly collapsed=model<readonly string[]>([]);
  readonly orientation=input<'horizontal'|'vertical'>('horizontal');readonly disabled=input(false);readonly gutterSize=input(12);readonly keyboardStep=input(2);readonly minPaneSize=input(0);

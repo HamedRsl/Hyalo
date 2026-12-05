@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { HyMotion, HySpring, injectHyVisibility } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_NUMBER_TICKER_MESSAGES = {
   en: {
     loadingLabel: 'Loading',
   },
@@ -37,7 +37,9 @@ const LOCALE_MESSAGES = {
   styleUrl: './number-ticker.css',
 })
 export class HyNumberTicker {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NUMBER_TICKER_MESSAGES, () =>
+    this.locale(),
+  );
   readonly value = input.required<number>();
   readonly locale = input<string>();
   readonly loading = input(false, { transform: booleanAttribute });

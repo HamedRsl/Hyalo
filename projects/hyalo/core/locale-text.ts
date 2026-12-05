@@ -18,9 +18,22 @@ export function resolveLocale(locale: string | undefined): string {
   return resolved;
 }
 
+/** Built-in English and Persian text of one component, such as `HY_COPY_MESSAGES`. */
+export interface HyLocaleMessages<T> {
+  readonly en: T;
+  readonly fa: T;
+}
+
+/** The text one app adds for one component and one locale. Create it with {@link localeMessages}. */
+export interface HyLocaleMessagesEntry {
+  readonly locale: string;
+  readonly defaults: HyLocaleMessages<object>;
+  readonly text: object;
+}
+
 /** Picks the Persian text for any `fa` locale and the English text for everything else. */
 export function pickLocaleMessages<T>(
-  messages: { readonly en: T; readonly fa: T },
+  messages: HyLocaleMessages<T>,
   locale: string | undefined,
 ): T {
   return new Intl.Locale(resolveLocale(locale)).language === 'fa' ? messages.fa : messages.en;
@@ -31,4 +44,22 @@ export function definedLabels<T extends object>(labels: T | null | undefined): P
   return Object.fromEntries(
     Object.entries(labels ?? {}).filter(([, value]) => value !== undefined && value !== null),
   ) as Partial<T>;
+}
+
+/**
+ * Adds a language to one component, or changes some of its built-in text, for
+ * `provideHyalo({ messages })`. Keys left out of a `de-CH` entry come from the `de`
+ * entries, then from English; Persian keeps its built-in text. Throws for a blank or
+ * invalid locale, which no component could match.
+ *
+ * ```ts
+ * localeMessages('de', HY_COPY_MESSAGES, { label: 'Kopieren', copiedLabel: 'Kopiert' })
+ * ```
+ */
+export function localeMessages<T extends object>(
+  locale: string,
+  defaults: HyLocaleMessages<T>,
+  text: NoInfer<Partial<T>>,
+): HyLocaleMessagesEntry {
+  return { locale: new Intl.Locale(locale).toString(), defaults, text: definedLabels(text) };
 }

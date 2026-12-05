@@ -67,6 +67,21 @@
   <pre><code>{{ providerCode }}</code></pre>
   <docs-api-table [rows]="configRows" />
 
+  <h2>Languages</h2>
+  <p>
+    Components ship English and Persian text and follow <code>HyLocale</code>, which starts from the
+    <code>locale</code> option. For any other language, the app adds the text itself, so the kit
+    never bundles a translation you do not use. Each entry point exports its built-in text, such as
+    <code>HY_COPY_MESSAGES</code>, and <code>localeMessages()</code> checks your keys against it.
+  </p>
+  <pre><code>{{ localeCode }}</code></pre>
+  <p>
+    A key you leave out falls back to English. Entries for a region such as <code>de-CH</code> go
+    over the ones for <code>de</code>, and a label input on one component still wins. The server and
+    the browser read the same providers, so a prerendered page hydrates with the same text.
+  </p>
+  <docs-locale-demo />
+
   <h2>Type</h2>
   <p>
     A fluid scale from <code>--hy-step--1</code> to <code>--hy-step-6</code>, built with
