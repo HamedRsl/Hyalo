@@ -3,12 +3,14 @@ import {
   createHyGridView,
   decodeHyGridView,
   encodeHyGridView,
+  normalizeHyGridViewName,
   shareHyGridView,
   type HyGridView,
 } from './grid-views';
 
 describe('grid views', () => {
   const columns = ['name', 'team', 'amount'];
+  const sizes = [10, 25, 50];
   const state: HyGridState = {
     version: 1,
     query: {
@@ -43,10 +45,17 @@ describe('grid views', () => {
       },
     });
     expect(() => createHyGridView('  ', state)).toThrow();
+    expect(() => createHyGridView('\u200b\u200c\ufeff ', state)).toThrow();
+    expect(createHyGridView(' \u200fبزرگ\u200cها\u200c ', state).name).toBe('بزرگ\u200cها');
+    expect(createHyGridView('Deals\u200b', state).name).toBe('Deals');
+    const long = 'a' + ' '.repeat(100_000) + 'b';
+    const started = performance.now();
+    expect(normalizeHyGridViewName(long)).toBe(long);
+    expect(performance.now() - started).toBeLessThan(100);
   });
 
   it('round trips a view through app storage', () => {
-    expect(decodeHyGridView(encodeHyGridView(view), columns)).toEqual(view);
+    expect(decodeHyGridView(encodeHyGridView(view), columns, sizes)).toEqual(view);
   });
 
   it('drops columns that no longer exist and keeps the rest of the view', () => {
@@ -68,15 +77,17 @@ describe('grid views', () => {
       order: ['region', 'amount', 'name'],
       hidden: ['region', 'team'],
     });
-    expect(decodeHyGridView(encodeHyGridView(old), columns).state).toEqual(
+    expect(decodeHyGridView(encodeHyGridView(old), columns, sizes).state).toEqual(
       createHyGridView('Old', state).state,
     );
   });
 
   it('rejects a view that would hide every column once missing columns are dropped', () => {
     const old = createHyGridView('Old', { ...state, hidden: ['name', 'team', 'amount'] });
-    expect(() => decodeHyGridView(encodeHyGridView(old), [...columns, 'region'])).not.toThrow();
-    expect(() => decodeHyGridView(encodeHyGridView(old), columns)).toThrow();
+    expect(() =>
+      decodeHyGridView(encodeHyGridView(old), [...columns, 'region'], sizes),
+    ).not.toThrow();
+    expect(() => decodeHyGridView(encodeHyGridView(old), columns, sizes)).toThrow();
   });
 
   it('keeps only the known query, sort and filter keys', () => {
@@ -92,7 +103,7 @@ describe('grid views', () => {
         },
       },
     });
-    const decoded = decodeHyGridView(stored, columns);
+    const decoded = decodeHyGridView(stored, columns, sizes);
     expect(Object.keys(decoded.state.query).sort()).toEqual([
       'filters',
       'first',
@@ -104,6 +115,16 @@ describe('grid views', () => {
     ]);
     expect(decoded.state.query.filters).toEqual(state.query.filters);
     expect(encodeHyGridView(decoded)).not.toContain('secret-123');
+  });
+
+  it('rejects a page size the app does not offer', () => {
+    const huge = {
+      ...view,
+      state: { ...view.state, query: { ...view.state.query, pageSize: 1e9 } },
+    };
+    expect(() => decodeHyGridView(JSON.stringify(huge), columns, sizes)).toThrow();
+    expect(() => decodeHyGridView(encodeHyGridView(view), columns, [25, 50])).toThrow();
+    expect(decodeHyGridView(encodeHyGridView(view), columns, [10])).toEqual(view);
   });
 
   it.each<[string, unknown]>([
@@ -127,19 +148,28 @@ describe('grid views', () => {
       },
     ],
   ])('rejects %s', (_case, value) => {
-    expect(() => decodeHyGridView(JSON.stringify(value), columns)).toThrow();
+    expect(() => decodeHyGridView(JSON.stringify(value), columns, sizes)).toThrow();
+  });
+
+  it('replaces the typed view name in shared views', () => {
+    const named = createHyGridView('Deals of ada@example.com', state);
+    const shared = shareHyGridView(named, { name: 'Shared view' });
+    expect(shared.name).toBe('Shared view');
+    expect(encodeHyGridView(shared)).not.toContain('ada@example.com');
+    expect(shareHyGridView(named, { name: 'نمای مشترک' }).name).toBe('نمای مشترک');
+    expect(shareHyGridView(named, { name: named.name }).name).toBe(named.name);
   });
 
   it('leaves filter and search values out of shared views unless asked', () => {
     const leaky: HyGridView = { ...view, state: { ...view.state, selected: [7] } };
-    const shared = shareHyGridView(leaky);
+    const shared = shareHyGridView(leaky, { name: 'Shared view' });
     expect(shared.state.query.filters).toEqual([]);
     expect(shared.state.query.search).toBe('');
     expect(shared.state.query.sorts).toEqual(state.query.sorts);
     expect(shared.state.selected).toEqual([]);
     expect(encodeHyGridView(shared)).not.toMatch(/Ada|example\.com|b-12/);
 
-    const withValues = shareHyGridView(leaky, { filterValues: true });
+    const withValues = shareHyGridView(leaky, { name: 'Shared view', filterValues: true });
     expect(withValues.state.query.filters).toEqual(state.query.filters);
     expect(withValues.state.query.search).toBe(state.query.search);
     expect(withValues.state.selected).toEqual([]);

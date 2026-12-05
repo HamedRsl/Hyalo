@@ -42,4 +42,26 @@ describe('data grid saved views demo', () => {
     expect(grid.sorts()).toEqual([]);
     expect(grid.search()).toBe('');
   });
+
+  it('keeps Save off for a name made only of invisible characters', async () => {
+    const fixture = TestBed.createComponent(DataGridPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const save = [...root.querySelectorAll('button')].find(
+      (item) => item.textContent?.trim() === 'Save view',
+    )!;
+    const name = save.closest('.heavy-demo')!.querySelector('input')!;
+
+    name.value = '\u200b\u200c';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(save.disabled).toBe(true);
+
+    name.value = 'Mine\u200b';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    save.click();
+    await fixture.whenStable();
+    expect(root.querySelector('select option[value="Mine"]')).not.toBeNull();
+  });
 });

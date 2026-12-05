@@ -8,6 +8,8 @@ export interface HyGridView {
 }
 
 export interface HyGridShareOptions {
+  /** Name of the shared view. Users type view names, so they can hold personal data: pass a neutral name in the app's language, or `view.name` to keep it. */
+  readonly name: string;
   /** Keep filter and search values. They can hold personal data, so they are left out by default. */
   readonly filterValues?: boolean;
 }
@@ -18,7 +20,7 @@ export interface HyGridShareOptions {
  * Create the default view the same way before restoring a saved one; restoring it is the reset path.
  */
 export function createHyGridView(name: string, state: HyGridState): HyGridView {
-  const label = name.trim();
+  const label = normalizeHyGridViewName(name);
   if (!label) throw new Error('A grid view needs a name');
   return {
     version: 1,
@@ -45,6 +47,20 @@ export function createHyGridView(name: string, state: HyGridState): HyGridView {
   };
 }
 
+/**
+ * Trims spaces and invisible format characters, such as a zero-width space, from both ends.
+ * A zero-width non-joiner inside a Persian word stays. An empty result is not a valid name.
+ */
+export function normalizeHyGridViewName(name: string): string {
+  // A loop rather than an end-anchored regex, which slows down on long runs of spaces.
+  const invisible = /[\s\p{Cf}]/u;
+  let start = 0,
+    end = name.length;
+  while (start < end && invisible.test(name.charAt(start))) start++;
+  while (end > start && invisible.test(name.charAt(end - 1))) end--;
+  return name.slice(start, end);
+}
+
 export function encodeHyGridView(view: HyGridView): string {
   return JSON.stringify(view);
 }
@@ -53,9 +69,14 @@ export function encodeHyGridView(view: HyGridView): string {
  * Reads a saved view for the current columns. Columns that no longer exist are dropped from
  * the sorts, filters, grouping and layout, so an older view still opens. Any other mismatch,
  * including an unknown version or a view that hides every column, throws so the app can fall
- * back to its default view. Check `pageSize` against the page sizes the app offers.
+ * back to its default view. So does a page size outside `pageSizes`, which keeps a shared link
+ * from asking for a huge page: pass the sizes the grid offers, including its starting page size.
  */
-export function decodeHyGridView(text: string, columns: readonly string[]): HyGridView {
+export function decodeHyGridView(
+  text: string,
+  columns: readonly string[],
+  pageSizes: readonly number[],
+): HyGridView {
   const view: unknown = JSON.parse(text);
   if (
     !isRecord(view) ||
@@ -96,15 +117,17 @@ export function decodeHyGridView(text: string, columns: readonly string[]): HyGr
   const decoded = decodeHyGridState(JSON.stringify(current), columns);
   if (columns.every((id) => decoded.hidden.includes(id)))
     throw new Error('A grid view must show at least one column');
+  if (!pageSizes.includes(decoded.query.pageSize)) throw new Error('Unsupported grid page size');
   return createHyGridView(view['name'], decoded);
 }
 
 /**
- * Prepares a view for a shared URL. Record IDs are never included, and filter and search values
- * are removed unless `filterValues` is set. Storage, access and tenant scoping stay with the app.
+ * Prepares a view for a shared URL. Record IDs are never included. Filter and search values are
+ * removed unless `filterValues` is set, and the typed name is replaced with `name`.
+ * Storage, access and tenant scoping stay with the app.
  */
-export function shareHyGridView(view: HyGridView, options: HyGridShareOptions = {}): HyGridView {
-  const shared = createHyGridView(view.name, view.state);
+export function shareHyGridView(view: HyGridView, options: HyGridShareOptions): HyGridView {
+  const shared = createHyGridView(options.name, view.state);
   return options.filterValues
     ? shared
     : {

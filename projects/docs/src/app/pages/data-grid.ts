@@ -1,6 +1,6 @@
 import { EXAMPLE } from './examples/data-grid';
 import {ChangeDetectionStrategy,Component,DOCUMENT,DestroyRef,afterNextRender,computed,inject,signal,viewChild} from '@angular/core';
-import {HyDataGrid, compareHyGridValues, createHyGridView, decodeHyGridView, encodeHyGridState, encodeHyGridView, filterHyGridValue, shareHyGridView, type HyGridColumn, type HyGridQuery, type HyGridView} from '@hyalo/angular/data-grid';
+import {HyDataGrid, compareHyGridValues, createHyGridView, decodeHyGridView, encodeHyGridState, encodeHyGridView, filterHyGridValue, normalizeHyGridViewName, shareHyGridView, type HyGridColumn, type HyGridQuery, type HyGridView} from '@hyalo/angular/data-grid';
 import {normalizeSearch} from '@hyalo/angular/core';
 
 import {HyButton} from '@hyalo/angular/button';
@@ -78,7 +78,7 @@ protected readonly groups=signal<readonly string[]>([]);
 protected readonly virtual=signal(false);
 
   private readonly document = inject(DOCUMENT);
-  private readonly viewsGrid = viewChild.required<HyDataGrid<Project>>('viewsGrid');
+  private readonly viewsGrid = viewChild<HyDataGrid<Project>>('viewsGrid');
   private defaultView: HyGridView | null = null;
   private request: AbortController | null = null;
   protected readonly remoteProjects = signal<readonly Project[]>([]);
@@ -90,22 +90,26 @@ protected readonly virtual=signal(false);
   protected readonly current = signal('');
   protected readonly viewName = signal('');
   protected readonly status = signal('');
+  protected readonly draftName = computed(() => normalizeHyGridViewName(this.viewName()));
   protected readonly canRename = computed(() => {
-    const name = this.viewName().trim();
+    const name = this.draftName();
     return !!this.current() && !!name && !this.views().some((view) => view.name === name);
   });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.request?.abort());
     afterNextRender(() => {
+      const grid = this.viewsGrid();
+      if (!grid) return;
       // The grid's own starting state is the default view; restoring it is the reset path.
-      this.defaultView = createHyGridView('Default', this.viewsGrid().getState());
-      this.views.set(this.readViews());
+      this.defaultView = createHyGridView('Default', grid.getState());
+      const pageSizes = grid.options().pageSizes;
+      this.views.set(this.readViews(pageSizes));
       const shared = new URLSearchParams(this.document.location.search).get('view');
-      const view = shared === null ? null : this.parseView(shared);
+      const view = shared === null ? null : this.parseView(shared, pageSizes);
       if (view) {
-        this.viewsGrid().restoreState(encodeHyGridState(view.state));
-        this.status.set('Opened the shared view ' + view.name);
+        grid.restoreState(encodeHyGridState(view.state));
+        this.status.set('Opened a shared view');
       }
     });
   }
@@ -133,49 +137,49 @@ protected readonly virtual=signal(false);
     this.loading.set(false);
   }
 
-  protected applyView(name: string): void {
+  protected applyView(grid: HyDataGrid<Project>, name: string): void {
     const view = name ? this.views().find((item) => item.name === name) : this.defaultView;
     if (!view) return;
-    this.viewsGrid().restoreState(encodeHyGridState(view.state));
+    grid.restoreState(encodeHyGridState(view.state));
     this.current.set(name);
     this.viewName.set(name);
     this.status.set('');
   }
 
-  protected resetView(): void {
-    this.applyView('');
+  protected resetView(grid: HyDataGrid<Project>): void {
+    this.applyView(grid, '');
     this.status.set('Back to the default view');
   }
 
-  protected saveView(): void {
-    const view = createHyGridView(this.viewName(), this.viewsGrid().getState());
+  protected saveView(grid: HyDataGrid<Project>): void {
+    const view = createHyGridView(this.draftName(), grid.getState());
     this.status.set('Saved ' + view.name);
     this.storeViews([...this.views().filter((item) => item.name !== view.name), view]);
     this.current.set(view.name);
   }
 
   protected renameView(): void {
-    const name = this.viewName().trim();
-    this.status.set('Renamed to ' + name);
-    this.storeViews(
-      this.views().map((view) =>
-        view.name === this.current() ? createHyGridView(name, view.state) : view,
-      ),
+    const name = this.draftName();
+    const views = this.views().map((view) =>
+      view.name === this.current() ? createHyGridView(name, view.state) : view,
     );
+    this.status.set('Renamed to ' + name);
+    this.storeViews(views);
     this.current.set(name);
   }
 
-  protected deleteView(): void {
+  protected deleteView(grid: HyDataGrid<Project>): void {
     const name = this.current();
-    this.applyView('');
+    this.applyView(grid, '');
     this.status.set('Deleted ' + name);
     this.storeViews(this.views().filter((view) => view.name !== name));
   }
 
-  // Filter and search values can be personal data, so the shared link leaves them out.
-  protected async copyLink(): Promise<void> {
-    const state = this.viewsGrid().getState();
-    const view = shareHyGridView(createHyGridView(this.current() || 'Shared view', state));
+  // Filter values, search text and view names can be personal data, so the link leaves them out.
+  protected async copyLink(grid: HyDataGrid<Project>): Promise<void> {
+    const view = shareHyGridView(createHyGridView('Shared view', grid.getState()), {
+      name: 'Shared view',
+    });
     const url = new URL(this.document.location.href);
     url.searchParams.set('view', encodeHyGridView(view));
     try {
@@ -186,19 +190,20 @@ protected readonly virtual=signal(false);
     }
   }
 
-  private parseView(text: string): HyGridView | null {
+  private parseView(text: string, pageSizes: readonly number[]): HyGridView | null {
     try {
-      return decodeHyGridView(text, this.columns.map((column) => column.id));
+      const columns = this.columns.map((column) => column.id);
+      return decodeHyGridView(text, columns, pageSizes);
     } catch {
       return null;
     }
   }
 
-  private readViews(): readonly HyGridView[] {
+  private readViews(pageSizes: readonly number[]): readonly HyGridView[] {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(VIEWS_KEY) ?? '[]');
       return Array.isArray(saved)
-        ? saved.map((text) => this.parseView(String(text))).filter((view) => view !== null)
+        ? saved.map((text) => this.parseView(String(text), pageSizes)).filter((view) => view !== null)
         : [];
     } catch {
       return [];

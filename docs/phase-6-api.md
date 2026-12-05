@@ -235,6 +235,8 @@ export interface HyGridView {
 
 ~~~ts
 export interface HyGridShareOptions {
+  /** Name of the shared view. Users type view names, so they can hold personal data: pass a neutral name in the app's language, or `view.name` to keep it. */
+  readonly name: string;
   /** Keep filter and search values. They can hold personal data, so they are left out by default. */
   readonly filterValues?: boolean;
 }
@@ -245,15 +247,23 @@ export function createHyGridView(name: string, state: HyGridState): HyGridView;
 ~~~
 
 ~~~ts
+export function normalizeHyGridViewName(name: string): string;
+~~~
+
+~~~ts
 export function encodeHyGridView(view: HyGridView): string;
 ~~~
 
 ~~~ts
-export function decodeHyGridView(text: string, columns: readonly string[]): HyGridView;
+export function decodeHyGridView(
+  text: string,
+  columns: readonly string[],
+  pageSizes: readonly number[],
+): HyGridView;
 ~~~
 
 ~~~ts
-export function shareHyGridView(view: HyGridView, options: HyGridShareOptions = {}): HyGridView;
+export function shareHyGridView(view: HyGridView, options: HyGridShareOptions): HyGridView;
 ~~~
 
 ## tree

@@ -69,7 +69,7 @@ describe('HyDataGrid',()=>{
   expect(grid.columnWidths()).toEqual({});
   expect(grid.selected()).toEqual([]);
 
-  grid.restoreState(encodeHyGridState(decodeHyGridView(stored, ['name']).state));
+  grid.restoreState(encodeHyGridState(decodeHyGridView(stored, ['name'], [25]).state));
   expect(grid.sorts()).toEqual([{ column: 'name', direction: 'asc' }]);
   expect(grid.search()).toBe('A');
   expect(grid.columnWidths()).toEqual({ name: 300 });
