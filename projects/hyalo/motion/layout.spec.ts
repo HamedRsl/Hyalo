@@ -119,16 +119,16 @@ describe('layout motion lifecycle', () => {
     expect(animate).not.toHaveBeenCalled();
     VisibilityObserver.current.emit(true);
     await fixture.whenStable();
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(4);
     expect(animate.mock.calls.map((call) => (call[1] as KeyframeAnimationOptions).delay)).toEqual([
-      0, 50,
+      0, 0, 50, 50,
     ]);
     VisibilityObserver.current.emit(false);
     await fixture.whenStable();
     animations.forEach((animation) => expect(animation.cancel).toHaveBeenCalledOnce());
     VisibilityObserver.current.emit(true);
     await fixture.whenStable();
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(4);
     fixture.destroy();
     expect(VisibilityObserver.current.disconnect).toHaveBeenCalledOnce();
   });
@@ -163,19 +163,21 @@ describe('layout motion lifecycle', () => {
     existing.remove();
     section.append(existing);
     await Promise.resolve();
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(4);
     for (let index = 0; index < 10; index++) section.append(document.createElement('button'));
     await Promise.resolve();
-    expect(animate).toHaveBeenCalledTimes(12);
+    expect(animate).toHaveBeenCalledTimes(24);
     expect(
-      animate.mock.calls.slice(2).map((call) => (call[1] as KeyframeAnimationOptions).delay),
-    ).toEqual([0, 50, 100, 150, 200, 250, 300, 300, 300, 300]);
+      animate.mock.calls.slice(4).map((call) => (call[1] as KeyframeAnimationOptions).delay),
+    ).toEqual([
+      0, 0, 50, 50, 100, 100, 150, 150, 200, 200, 250, 250, 300, 300, 300, 300, 300, 300, 300, 300,
+    ]);
     fixture.destroy();
     expect(animations[0]!.cancel).not.toHaveBeenCalled();
-    animations.slice(2).forEach((animation) => expect(animation.cancel).toHaveBeenCalledOnce());
+    animations.slice(4).forEach((animation) => expect(animation.cancel).toHaveBeenCalledOnce());
     section.append(document.createElement('button'));
     await Promise.resolve();
-    expect(animate).toHaveBeenCalledTimes(12);
+    expect(animate).toHaveBeenCalledTimes(24);
   });
 
   it('stagger falls back without IO and leaves reduced-motion children visible without replay', async () => {
@@ -190,24 +192,51 @@ describe('layout motion lifecycle', () => {
     const section = fixture.nativeElement.querySelector('section') as HTMLElement;
     section.append(document.createElement('button'));
     await Promise.resolve();
-    expect(animate).toHaveBeenCalledOnce();
+    expect(animate).toHaveBeenCalledTimes(2);
     fixture.destroy();
-    expect(animations[0]!.cancel).toHaveBeenCalledOnce();
+    animations.forEach((animation) => expect(animation.cancel).toHaveBeenCalledOnce());
   });
 
-  it('FLIP retains state changes with no WAAPI or zero-sized final bounds', async () => {
+  it('FLIP retains state changes with no WAAPI or either zero-area rectangle', async () => {
     const fixture = TestBed.createComponent(LayoutHost);
     await fixture.whenStable();
     const element = fixture.nativeElement.querySelector('[hyFlip]') as HTMLElement;
-    const change = vi.fn();
-    fixture.componentInstance.flip().run(change);
+    const flip = fixture.componentInstance.flip();
+    let bounds = new DOMRect(0, 0, 0, 100);
+    vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => bounds);
+
+    flip.run(() => (bounds = new DOMRect(0, 0, 100, 100)));
     await fixture.whenStable();
+    expect(bounds.width).toBe(100);
     expect(animate).not.toHaveBeenCalled();
+
+    flip.run(() => (bounds = new DOMRect(0, 0, 100, 0)));
+    await fixture.whenStable();
+    expect(bounds.height).toBe(0);
+    expect(animate).not.toHaveBeenCalled();
+
     Object.defineProperty(element, 'animate', { value: undefined });
-    fixture.componentInstance.flip().run(change);
+    const change = vi.fn();
+    flip.run(change);
     await fixture.whenStable();
-    expect(change).toHaveBeenCalledTimes(2);
+    expect(change).toHaveBeenCalledOnce();
     expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('stagger replaces opacity independently while adding movement', async () => {
+    const fixture = TestBed.createComponent(LayoutHost);
+    await fixture.whenStable();
+    const child = fixture.nativeElement.querySelector('section button') as HTMLButtonElement;
+    child.style.opacity = '0.6';
+    VisibilityObserver.current.emit(true);
+    await fixture.whenStable();
+
+    const [opacity, transform] = animate.mock.calls;
+    expect(opacity?.[0]).toEqual([{ opacity: 0 }, { opacity: '0.6' }]);
+    expect(opacity?.[1]).toMatchObject({ duration: 220, fill: 'backwards' });
+    expect(opacity?.[1]).not.toHaveProperty('composite');
+    expect(transform?.[0]).toEqual([{ transform: 'translateY(8px)' }, { transform: 'none' }]);
+    expect(transform?.[1]).toMatchObject({ duration: 220, fill: 'backwards', composite: 'add' });
   });
 
   it('stagger cancels active animations on reduction and preserves visible children', async () => {
@@ -215,13 +244,13 @@ describe('layout motion lifecycle', () => {
     await fixture.whenStable();
     VisibilityObserver.current.emit(true);
     await fixture.whenStable();
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(4);
     TestBed.inject(HyMotion).setReduced(true);
     await fixture.whenStable();
     animations.forEach((animation) => expect(animation.cancel).toHaveBeenCalledOnce());
     TestBed.inject(HyMotion).setReduced(false);
     await fixture.whenStable();
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(4);
   });
 
   it('FLIP cancels active motion when the preference changes', async () => {
