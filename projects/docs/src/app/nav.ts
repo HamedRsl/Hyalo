@@ -22,6 +22,7 @@ const BASE_NAV: readonly NavGroup[] = [
       { path: '/motion-layout', label: 'Shared motion and inputs' },
       { path: '/dashboard', label: 'Dashboard demo' },
       { path: '/advanced-forms', label: 'Advanced forms demo' },
+      { path: '/pwa', label: 'Progressive web app recipe' },
       { path: '/mobile-patterns', label: 'Mobile app blocks' },
     ],
   },
