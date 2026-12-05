@@ -2,7 +2,15 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, afterNextRender, afterRenderEffect, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CdkVirtualForOf, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import type { ListRange } from '@angular/cdk/collections';
+import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
+/** Built-in text of the virtual scroller. Pass any subset to `labels` to replace it. */
+export interface HyVirtualScrollerLabels{readonly retry:string;}
+interface VirtualScrollerMessages extends HyVirtualScrollerLabels{readonly label:string;readonly emptyLabel:string;readonly loadingLabel:string;}
+const VIRTUAL_SCROLLER_MESSAGES={
+ en:{label:'Scrollable items',emptyLabel:'No items',loadingLabel:'Loading items',retry:'Retry'},
+ fa:{label:'فهرست قابل پیمایش',emptyLabel:'موردی وجود ندارد',loadingLabel:'در حال بارگیری موارد',retry:'تلاش دوباره'},
+} satisfies Record<string,VirtualScrollerMessages>;
 @Component({selector:'hy-virtual-scroller',imports:[NgTemplateOutlet,CdkVirtualForOf,CdkVirtualScrollViewport,CdkFixedSizeVirtualScroll],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./virtual-scroller.html',styleUrl:'./virtual-scroller.css'})
 export class HyVirtualScroller<T>{
  readonly items=input.required<readonly T[]>();
@@ -16,16 +24,28 @@ export class HyVirtualScroller<T>{
  readonly itemTemplate=input.required<TemplateRef<HyVirtualItemContext<T>>>();
  readonly itemLabel=input.required<(item:T)=>string>();
  readonly trackBy=input.required<(item:T)=>string|number>();
- readonly label=input('Scrollable items');
+ /** Accessible name of the list. Defaults to the localized "Scrollable items". */
+ readonly label=input<string>();
  readonly loading=input(false);
  readonly error=input('');
- readonly emptyLabel=input('No items');
- readonly loadingLabel=input('Loading items');
+ /** Defaults to the localized "No items". */
+ readonly emptyLabel=input<string>();
+ /** Defaults to the localized "Loading items". */
+ readonly loadingLabel=input<string>();
+ /** Defaults to the Hyalo locale. */
+ readonly locale=input<string>();
+ readonly labels=input<Partial<HyVirtualScrollerLabels>>({});
  readonly fallbackCount=input(12);
  readonly rangeChanged=output<ListRange>();
  readonly indexChanged=output<number>();
  readonly retryRequested=output<void>();
  private readonly destroy=inject(DestroyRef);
+ private readonly globalLocale=inject(HyLocale);
+ private readonly messages=computed(()=>pickLocaleMessages(VIRTUAL_SCROLLER_MESSAGES,this.locale()||this.globalLocale.locale()));
+ protected readonly text=computed(()=>{
+  const messages=this.messages();
+  return {...messages,...this.labels(),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel,loadingLabel:this.loadingLabel()??messages.loadingLabel};
+ });
  private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
  protected readonly viewport=viewChild(CdkVirtualScrollViewport);
  protected readonly ready=signal(false);

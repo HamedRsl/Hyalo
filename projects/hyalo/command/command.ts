@@ -1,18 +1,26 @@
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
-import { normalizeSearch } from '@hyalo/angular/core';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   Injectable,
   DestroyRef,
+  ElementRef,
   effect,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import {
+  definedLabels,
+  HyLocale,
+  injectId,
+  normalizeSearch,
+  pickLocaleMessages,
+  resolveLocale,
+} from '@hyalo/angular/core';
 export interface HyCommandItem<T = unknown> {
   readonly id: string;
   readonly label: string;
@@ -24,8 +32,81 @@ export interface HyCommandItem<T = unknown> {
   readonly disabled?: boolean;
   readonly children?: readonly HyCommandItem<T>[];
 }
+/** Built-in text of the command palette. Pass any subset to `labels` to replace it. */
+export interface HyCommandLabels {
+  /** Accessible name of the dialog. */
+  readonly palette: string;
+  /** Accessible name of the search box. */
+  readonly search: string;
+  /** Accessible name of the result list. */
+  readonly list: string;
+  /** Accessible name of the close button. */
+  readonly close: string;
+  /** Status text with the number of results. Runs during rendering and must not throw. */
+  readonly results: (count: number) => string;
+  /** Status text when only the first results are shown. Runs during rendering and must not throw. */
+  readonly truncated: (shown: number) => string;
+}
+interface CommandMessages extends HyCommandLabels {
+  readonly placeholder: string;
+  readonly emptyLabel: string;
+  readonly backLabel: string;
+  readonly loadingLabel: string;
+  readonly errorLabel: string;
+}
+/** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
+const COMMAND_MESSAGES = {
+  en: (): CommandMessages => ({
+    palette: 'Command palette',
+    search: 'Command search',
+    list: 'Commands',
+    close: 'Close command palette',
+    results: (count) => `${count} results`,
+    truncated: (shown) => `showing the first ${shown}`,
+    placeholder: 'Search pages and actions',
+    emptyLabel: 'No matching commands',
+    backLabel: 'Back',
+    loadingLabel: 'Loading commands',
+    errorLabel: 'Could not load commands',
+  }),
+  fa: (digits: Intl.NumberFormat): CommandMessages => ({
+    palette: 'فهرست فرمان‌ها',
+    search: 'جست‌وجوی فرمان',
+    list: 'فرمان‌ها',
+    close: 'بستن فهرست فرمان‌ها',
+    results: (count) => `${digits.format(count)} نتیجه`,
+    truncated: (shown) => `نمایش ${digits.format(shown)} مورد اول`,
+    placeholder: 'جست‌وجوی صفحه‌ها و کارها',
+    emptyLabel: 'فرمانی پیدا نشد',
+    backLabel: 'بازگشت',
+    loadingLabel: 'در حال بارگیری فرمان‌ها',
+    errorLabel: 'فرمان‌ها بارگیری نشدند',
+  }),
+} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => CommandMessages>;
+/** Merges the localized text with the config. A `label` names the dialog, search box and list unless `labels` names one of them. */
+function commandText(config: HyCommandConfig, globalLocale: string): CommandMessages {
+  const locale = resolveLocale(config.locale || globalLocale),
+    localized = pickLocaleMessages(COMMAND_MESSAGES, locale)(new Intl.NumberFormat(locale)),
+    labels = definedLabels(config.labels ?? {});
+  const messages = { ...localized, ...labels };
+  return {
+    ...messages,
+    palette: labels.palette ?? config.label ?? localized.palette,
+    search: labels.search ?? config.label ?? localized.search,
+    list: labels.list ?? config.label ?? localized.list,
+    placeholder: config.placeholder ?? messages.placeholder,
+    emptyLabel: config.emptyLabel ?? messages.emptyLabel,
+    backLabel: config.backLabel ?? messages.backLabel,
+    loadingLabel: config.loadingLabel ?? messages.loadingLabel,
+    errorLabel: config.errorLabel ?? messages.errorLabel,
+  };
+}
 export interface HyCommandConfig<T = unknown> {
   readonly items: readonly HyCommandItem<T>[];
+  /** Defaults to the Hyalo locale. */
+  readonly locale?: string;
+  /** Replaces any of the built-in text. */
+  readonly labels?: Partial<HyCommandLabels>;
   readonly label?: string;
   readonly placeholder?: string;
   readonly emptyLabel?: string;
@@ -45,12 +126,21 @@ export class HyCommandPanel {
   protected readonly data = inject(DIALOG_DATA) as HyCommandConfig;
   private readonly ref = inject<DialogRef<HyCommandItem>>(DialogRef);
   protected readonly id = injectId('command');
+  private readonly globalLocale = inject(HyLocale);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly text = computed(() => commandText(this.data, this.globalLocale.locale()));
   protected readonly query = signal('');
   protected readonly pages = signal<readonly (readonly HyCommandItem[])[]>([]);
   private readonly remote = signal<readonly HyCommandItem[]>([]);
   protected readonly loading = signal(false);
   protected readonly failed = signal(false);
   constructor() {
+    // The dialog's name follows the locale while it is open, like the search box and list inside it.
+    // The CDK container keeps the name it was opened with, so the new name is written to its element.
+    afterRenderEffect(() => {
+      const name = this.text().palette;
+      this.host.closest('[role="dialog"]')?.setAttribute('aria-label', name);
+    });
     let generation = 0;
     let controller: AbortController | undefined;
     inject(DestroyRef).onDestroy(() => {
@@ -135,10 +225,11 @@ export class HyCommandPanel {
 @Injectable({ providedIn: 'root' })
 export class HyCommand {
   private readonly dialog = inject(Dialog);
+  private readonly globalLocale = inject(HyLocale);
   open<T>(config: HyCommandConfig<T>): DialogRef<HyCommandItem<T>> {
     return this.dialog.open<HyCommandItem<T>>(HyCommandPanel, {
       data: config,
-      ariaLabel: config.label ?? 'Command palette',
+      ariaLabel: commandText(config, this.globalLocale.locale()).palette,
       autoFocus: 'input',
       restoreFocus: true,
       width: '36rem',

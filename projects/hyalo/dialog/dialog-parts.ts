@@ -93,8 +93,8 @@ export class HyDialogDragHandle {
     const offsets: Readonly<Record<string, readonly [number, number]>> = {
       ArrowDown: [0, step],
       ArrowUp: [0, -step],
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
+      ArrowLeft: [-step, 0], // physical-ok: moves the dialog on screen, so left is always left
+      ArrowRight: [step, 0], // physical-ok
     };
     const offset = offsets[event.key];
     if (event.key === 'Home') this.ref.resetPosition();

@@ -1,3 +1,10 @@
+import {
+  definedLabels,
+  HyLocale,
+  inlineArrowStep,
+  pickLocaleMessages,
+  resolveLocale,
+} from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -22,6 +29,23 @@ import {
   type HyDateAdapter,
   type HyDateRange,
 } from './date-adapter';
+const CALENDAR_MESSAGES = {
+  en: {
+    previous: 'Previous month',
+    next: 'Next month',
+    chooseMonth: 'Choose month',
+    chooseYear: 'Choose year',
+    week: 'Week',
+  },
+  fa: {
+    previous: 'ماه قبل',
+    next: 'ماه بعد',
+    chooseMonth: 'انتخاب ماه',
+    chooseYear: 'انتخاب سال',
+    week: 'هفته',
+  },
+};
+
 export type HyCalendarView = 'month' | 'year' | 'multi-year';
 export interface HyCalendarLabels {
   readonly previous: string;
@@ -81,7 +105,14 @@ export class HyCalendar {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
-  readonly locale = input('en');
+  private readonly globalLocale = inject(HyLocale);
+  readonly locale = input<string>();
+  protected readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
+  protected readonly messages = computed(() =>
+    pickLocaleMessages(CALENDAR_MESSAGES, this.effectiveLocale()),
+  );
   readonly value = model<HyDate | undefined>(undefined);
   /** Supply a deterministic reference date from the host for SSR and hydration. */
   readonly referenceDate = input<HyDate>('2026-01-01');
@@ -110,13 +141,11 @@ export class HyCalendar {
   readonly cellClass = input<(date: HyDate) => string | string[]>(() => '');
   readonly cellTemplate = input<TemplateRef<HyCalendarCellContext>>();
   readonly headerTemplate = input<TemplateRef<{ $implicit: HyCalendar; heading: string }>>();
-  readonly labels = input<HyCalendarLabels>({
-    previous: 'Previous month',
-    next: 'Next month',
-    chooseMonth: 'Choose month',
-    chooseYear: 'Choose year',
-    week: 'Week',
-  });
+  readonly labels = input<Partial<HyCalendarLabels>>();
+  protected readonly localizedLabels = computed(() => ({
+    ...this.messages(),
+    ...definedLabels(this.labels()),
+  }));
   private readonly rangeStart = signal<HyDate | null>(null);
   protected readonly preview = signal<HyDateRange | null>(null);
   protected readonly active = linkedSignal(() => {
@@ -129,7 +158,7 @@ export class HyCalendar {
   });
   protected readonly month = linkedSignal(() => this.adapter().startOfMonth(this.active()));
   protected readonly heading = computed(() =>
-    this.adapter().format(this.month(), this.locale(), { month: 'long', year: 'numeric' }),
+    this.adapter().format(this.month(), this.effectiveLocale(), { month: 'long', year: 'numeric' }),
   );
   protected readonly firstDay = computed(() => {
     const first = this.firstDayOfWeek();
@@ -141,7 +170,7 @@ export class HyCalendar {
       const date = '2026-01-' + String(4 + ((this.firstDay() + index) % 7)).padStart(2, '0');
       return {
         key: index,
-        label: this.adapter().format(date, this.locale(), { weekday: 'short' }),
+        label: this.adapter().format(date, this.effectiveLocale(), { weekday: 'short' }),
       };
     }),
   );
@@ -151,7 +180,10 @@ export class HyCalendar {
       const month = this.adapter().addMonths(this.month(), index);
       return {
         month,
-        heading: this.adapter().format(month, this.locale(), { month: 'long', year: 'numeric' }),
+        heading: this.adapter().format(month, this.effectiveLocale(), {
+          month: 'long',
+          year: 'numeric',
+        }),
         weeks: this.monthWeeks(month),
       };
     }),
@@ -164,7 +196,7 @@ export class HyCalendar {
       return date
         ? {
             date,
-            label: adapter.format(date, this.locale(), { month: 'short' }),
+            label: adapter.format(date, this.effectiveLocale(), { month: 'short' }),
             disabled:
               adapter.addDays(date, adapter.daysInMonth(date) - 1) < (this.min() ?? adapter.min) ||
               date > (this.max() ?? adapter.max),
@@ -181,7 +213,9 @@ export class HyCalendar {
       return {
         year: start + index,
         date,
-        label: new Intl.NumberFormat(this.locale(), { useGrouping: false }).format(start + index),
+        label: new Intl.NumberFormat(this.effectiveLocale(), { useGrouping: false }).format(
+          start + index,
+        ),
         disabled:
           !date ||
           start + index < adapter.parts(this.min() ?? adapter.min).year ||
@@ -193,7 +227,7 @@ export class HyCalendar {
     const adapter = this.adapter(),
       visibleMonth = adapter.parts(month).month;
     const start = adapter.addDays(month, -((adapter.weekday(month) - this.firstDay() + 7) % 7));
-    const number = new Intl.NumberFormat(this.locale());
+    const number = new Intl.NumberFormat(this.effectiveLocale());
     const selection = this.range();
     const range =
       this.selectedRange() ?? (selection ? [selection.start, selection.end] : undefined);
@@ -209,7 +243,7 @@ export class HyCalendar {
           return {
             date,
             text: number.format(parts.day),
-            label: adapter.format(date, this.locale()),
+            label: adapter.format(date, this.effectiveLocale()),
             outside,
             disabled: this.unavailable(date) || (outside && this.outsideDays() === 'disabled'),
             active: date === this.active() && !outside,
@@ -327,15 +361,9 @@ export class HyCalendar {
       ),
     ];
     const index = buttons.indexOf(event.target as HTMLButtonElement);
-    const rtl = this.element.closest('[dir="rtl"]') !== null;
+    const step = inlineArrowStep(event.key, this.element);
     let next: number;
     switch (event.key) {
-      case 'ArrowRight':
-        next = index + (rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = index + (rtl ? 1 : -1);
-        break;
       case 'ArrowDown':
         next = index + 4;
         break;
@@ -349,7 +377,8 @@ export class HyCalendar {
         next = buttons.length - 1;
         break;
       default:
-        return;
+        if (step === 0) return;
+        next = index + step;
     }
     event.preventDefault();
     buttons[Math.max(0, Math.min(buttons.length - 1, next))]?.focus();
@@ -398,15 +427,9 @@ export class HyCalendar {
   }
   protected keys(event: KeyboardEvent, date: HyDate): void {
     const adapter = this.adapter(),
-      rtl = this.element.closest('[dir="rtl"]') !== null;
+      step = inlineArrowStep(event.key, this.element);
     let next: HyDate;
     switch (event.key) {
-      case 'ArrowRight':
-        next = adapter.addDays(date, rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = adapter.addDays(date, rtl ? 1 : -1);
-        break;
       case 'ArrowUp':
         next = adapter.addDays(date, -7);
         break;
@@ -426,7 +449,8 @@ export class HyCalendar {
         next = adapter.addMonths(date, event.shiftKey ? 12 : 1);
         break;
       default:
-        return;
+        if (step === 0) return;
+        next = adapter.addDays(date, step);
     }
     event.preventDefault();
     if (next < (this.min() ?? adapter.min) || next > (this.max() ?? adapter.max)) return;

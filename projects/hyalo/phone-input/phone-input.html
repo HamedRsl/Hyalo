@@ -1,13 +1,13 @@
 @if (countries().length) {
   <input
     type="search"
-    [attr.aria-label]="countrySearchLabel()"
+    [attr.aria-label]="(countrySearchLabel() ?? messages().countrySearchLabel)"
     [disabled]="blocked()"
     [value]="countryQuery()"
     (input)="countryQuery.set($any($event.target).value)"
   />
   <select
-    [attr.aria-label]="countryLabel()"
+    [attr.aria-label]="(countryLabel() ?? messages().countryLabel)"
     [disabled]="blocked()"
     [value]="currentCountry().code"
     (change)="chooseCountry($event)"
@@ -36,4 +36,4 @@
   (input)="update($event)"
   (compositionend)="update($event)"
 />
-<p class="message">{{ currentCountry().example }}</p>
+<p class="message">{{ currentCountry() === defaultCountry ? messages().example : currentCountry().example }}</p>

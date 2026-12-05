@@ -8,14 +8,14 @@
 >
   <div class="controls">
     @if (panelMode() !== 'time') {
-      <hy-field [label]="dateLabel()">
+      <hy-field [label]="(dateLabel() ?? messages().dateLabel)">
         <hy-date-picker
-          [label]="dateLabel()"
+          [label]="(dateLabel() ?? messages().dateLabel)"
           [value]="draft().date"
           (valueChange)="editDate($event)"
           [adapter]="adapter()"
-          [calendarLabel]="calendarLabel()"
-          [locale]="locale()"
+          [calendarLabel]="(calendarLabel() ?? messages().calendarLabel)"
+          [locale]="effectiveLocale()"
           [referenceDate]="referenceDate()"
           [min]="minDate()"
           [max]="maxDate()"
@@ -26,9 +26,10 @@
       </hy-field>
     }
     @if (panelMode() !== 'date') {
-      <hy-field [label]="timeLabel()">
+      <hy-field [label]="(timeLabel() ?? messages().timeLabel)">
         <hy-time-picker
-          [label]="timeLabel()"
+          [locale]="effectiveLocale()"
+          [label]="(timeLabel() ?? messages().timeLabel)"
           [value]="draft().time"
           (valueChange)="editTime($event)"
           [step]="timeStep()"
@@ -57,12 +58,12 @@
       [disabled]="blocked() || candidate() === null || !!validationError()"
       (click)="apply()"
     >
-      {{ applyLabel() }}
+      {{ (applyLabel() ?? messages().applyLabel) }}
     </button>
     <button hyButton variant="ghost" type="button" [disabled]="blocked()" (click)="cancel()">
-      {{ cancelLabel() }}
+      {{ (cancelLabel() ?? messages().cancelLabel) }}
     </button>
-    @if (clearLabel()) {
+    @if ((clearLabel() ?? messages().clearLabel)) {
       <button
         hyButton
         variant="ghost"
@@ -70,7 +71,7 @@
         [disabled]="blocked() || (value() === null && !draft().date && !draft().time)"
         (click)="clear()"
       >
-        {{ clearLabel() }}
+        {{ (clearLabel() ?? messages().clearLabel) }}
       </button>
     }
   </div>

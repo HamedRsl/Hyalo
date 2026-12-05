@@ -17,6 +17,18 @@ import { HyMotion, MOTION, injectHyVisibility } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { contentChild } from '@angular/core';
 
+import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    previousLabel: 'Previous card',
+    nextLabel: 'Next card',
+  },
+  fa: {
+    previousLabel: 'کارت قبل',
+    nextLabel: 'کارت بعد',
+  },
+};
 export interface HyStackContext<T> {
   readonly $implicit: T;
   readonly index: number;
@@ -41,6 +53,7 @@ export class HyStackItem<T> {
   styleUrl: './card-stack.css',
 })
 export class HyCardStack<T> {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly motion = inject(HyMotion);
   protected readonly template = contentChild.required<HyStackItem<T>>(HyStackItem);
   readonly items = input.required<readonly T[]>();
@@ -52,8 +65,8 @@ export class HyCardStack<T> {
   readonly loop = input(false);
   readonly perspective = input('60rem');
   readonly disabled = input(false);
-  readonly previousLabel = input('Previous card');
-  readonly nextLabel = input('Next card');
+  readonly previousLabel = input<string>();
+  readonly nextLabel = input<string>();
   readonly selected = output<T>();
   protected readonly current = computed(() =>
     Math.min(
@@ -137,7 +150,7 @@ export class HyCardStack<T> {
         this.travelDirection ||
         (this.previousIndex === undefined || index >= this.previousIndex ? 1 : -1);
       this.travelDirection = 0;
-      const rtl = getComputedStyle(frame).direction === 'rtl' ? -1 : 1;
+      const rtl = isRtl(frame) ? -1 : 1;
       const run = (node: HTMLElement, frames: Keyframe[], remove = false): void => {
         if (typeof node.animate !== 'function') {
           if (remove) node.remove();

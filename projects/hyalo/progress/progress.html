@@ -68,5 +68,5 @@
     <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="labelContext()" />
   </div>
 } @else if (showLabel() && amount() !== null) {
-  <span class="value-label">{{ amount() }}%</span>
+  <span class="value-label">{{ localizedPercent() }}</span>
 }

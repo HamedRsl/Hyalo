@@ -21,9 +21,18 @@ import {
   output,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HyMaterialDirective } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyMaterialDirective } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
+
+const LOCALE_MESSAGES = {
+  en: {
+    menuLabel: 'More actions',
+  },
+  fa: {
+    menuLabel: 'اقدام‌های بیشتر',
+  },
+};
 @Component({
   selector: 'hy-menu',
   hostDirectives: [CdkMenu, { directive: HyMaterialDirective, inputs: ['hyMaterial: material'] }],
@@ -173,14 +182,15 @@ export class HyMenuRadio {}
   imports: [HyButton, HyMenuTrigger, HyIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:
-    '<button hyButton type="button" [disabled]="disabled()" (click)="activated.emit()">{{label()}}</button><button hyButton iconOnly type="button" [disabled]="disabled()" [hyMenuTriggerFor]="menu()" [attr.aria-label]="menuLabel()"><hy-icon class="chevron" name="chevron-down" size="1rem" /></button>',
+    '<button hyButton type="button" [disabled]="disabled()" (click)="activated.emit()">{{label()}}</button><button hyButton iconOnly type="button" [disabled]="disabled()" [hyMenuTriggerFor]="menu()" [attr.aria-label]="(menuLabel() ?? localeMessages().menuLabel)"><hy-icon class="chevron" name="chevron-down" size="1rem" /></button>',
   styles:
     ':host{display:inline-flex;gap:1px}button:first-child{border-start-end-radius:0;border-end-end-radius:0}button:last-child{border-start-start-radius:0;border-end-start-radius:0;min-inline-size:44px}.chevron{transition:rotate var(--hy-dur-quick) var(--hy-ease-out)}button[aria-expanded=true] .chevron{rotate:180deg}@media(prefers-reduced-motion:reduce){.chevron{transition:none}}',
 })
 export class HySplitButton {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly label = input.required<string>();
   readonly menu = input.required<TemplateRef<unknown>>();
-  readonly menuLabel = input('More actions');
+  readonly menuLabel = input<string>();
   readonly disabled = input(false);
   readonly activated = output<void>();
 }

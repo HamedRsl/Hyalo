@@ -1,4 +1,4 @@
-<nav [attr.aria-label]="label()">
+<nav [attr.aria-label]="(label() ?? localeMessages().label)">
   <ol>
     @for (item of visibleItems(); track $index; let last = $last; let index = $index) {
       <li>

@@ -20,6 +20,12 @@ npm run check:browsers
 npm run check:performance
 ```
 
+To open every prerendered docs route in Chromium, once in English left to right and
+once in Persian right to left, run `npm run check:docs-routes` after `npm run build`.
+It serves `dist/docs/browser` itself and fails on page errors, console errors and
+failed requests. `HYALO_BROWSER_TOOLS` needs the `playwright` package and its Chromium
+(`node "$HYALO_BROWSER_TOOLS/node_modules/playwright/cli.js" install chromium`).
+
 `HYALO_BROWSER_TOOLS` must be an absolute directory containing `node_modules`.
 Reports, screenshots, and traces go to `tmp/verification/` by default.
 `HYALO_BROWSER_OUTPUT` overrides that location. Run against a settled production

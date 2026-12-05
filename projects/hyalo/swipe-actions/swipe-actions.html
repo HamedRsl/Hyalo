@@ -40,5 +40,5 @@
   [attr.aria-expanded]="!!open()"
   (click)="toggle()"
 >
-  {{ open() ? closeLabel() : actionsLabel() }}
+  {{ open() ? (closeLabel() ?? localeMessages().closeLabel) : (actionsLabel() ?? localeMessages().actionsLabel) }}
 </button>

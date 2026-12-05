@@ -1,63 +1,36 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HamedRsl/Hyalo/main/.github/assets/hyalo-logo.jpg" alt="Hyalo, Angular UI kit" width="240" />
+  <img src="https://raw.githubusercontent.com/HamedRsl/Hyalo/d295a65d663fd2ec5194957d23c342523781644b/.github/assets/hyalo-teaser.gif" alt="Hyalo components in use: status island, glass dialog, bottom sheet, notifications and a switch between light and dark" width="840" />
 </p>
 
 # @hyalo/angular
 
-Version 0.6 adds a data grid, tree and tree table, virtual scroller, Kanban board, scheduler, splitter, dashboard layout, context menu, and rich-text editor. Optional engines load through their component entry points. See the [changelog](./CHANGELOG.md) for the public API updates and fixes.
+[![npm version](https://img.shields.io/npm/v/@hyalo/angular)](https://www.npmjs.com/package/@hyalo/angular)
+![Angular 22.2 or later](https://img.shields.io/badge/Angular-22.2%2B-dd0031)
+[![MIT license](https://img.shields.io/badge/license-MIT-4f5dff)](https://github.com/HamedRsl/Hyalo/blob/develop/LICENSE)
 
-Version 0.4 adds advanced forms, including Gregorian/Jalali dates, time slots,
-combobox and multi-select, localized numbers, password and OTP inputs, masks and
-Iranian phone entry, sliders, uploads, ratings, selectable cards, and inline edits.
-Import dates from `@hyalo/angular/dates`; other controls use their named entry points.
-Booking, authentication, and settings compositions are available in `/blocks`.
-Install the optional `jalaali-js` peer when using `/dates` or these form blocks:
-`npm install jalaali-js`.
+Hyalo is a liquid glass UI kit for Angular, built on Angular Aria and the CDK. It includes over 100 standalone components, from form controls and dialogs to data grids and mobile navigation, with keyboard navigation, RTL layouts, and light and dark themes. It supports signals, zoneless apps, and server-side rendering.
 
-Bind with Angular Signal Forms. Existing typed Reactive Forms can use Angular's
-`compatForm` from `@angular/forms/signals/compat` and bind its resulting fields
-with `FormField`. New nullable scalar controls use `null` for an empty value:
-`undefined` removes a field from Angular's signal model. Strings use `''` and
-multiple selections use empty arrays. Applications own business validation and
-backend actions.
+## Install
 
-Liquid glass components for Angular, built on Angular Aria and the CDK. Signal based, zoneless, server-render safe, accessible, and ready for RTL.
+Requires Angular 22.2 or later.
 
 ```sh
-npm install @hyalo/angular
+ng add @hyalo/angular
 ```
 
-Add the stylesheet before your own styles in `angular.json`:
+The schematic adds Hyalo’s stylesheet before your app styles in `angular.json`. In a workspace with several apps, select one with `--project my-app`.
 
-```json
-"styles": ["node_modules/@hyalo/angular/styles/hyalo.css", "src/styles.css"]
-```
+For manual setup, run `npm install @hyalo/angular` and add `node_modules/@hyalo/angular/styles/hyalo.css` before your app stylesheet.
 
-`hyalo.css` includes every overlay's styles. To leave out the ones you don't use, list `hyalo-core.css` plus the files you need from `styles/overlays/` (`select.css`, `popover.css`, `dialog.css`, `toast.css`) instead.
+## Use
 
-Then import the standalone components you need. Each one has its own entry point, so a lazy route only loads what it uses:
+Import components from their public entry points:
 
 ```ts
 import { HyButton } from '@hyalo/angular/button';
 import { HY_CARD } from '@hyalo/angular/card';
 ```
 
-`@hyalo/angular` itself holds the shared foundations, such as `provideHyalo()`, `HyFidelity` and `HyMotion`.
+Use `provideHyalo()` from `@hyalo/angular/core` to set app-wide defaults for material, size, and locale.
 
-Version 0.2 adds carousel, gallery and lightbox, image comparison, marquee, split text,
-refraction, scene hotspots, mesh backgrounds, timeline, stepper, badges, avatars and
-skeletons. Each has its own package entry point, such as `@hyalo/angular/carousel`.
-Button groups, links, dividers, aspect-ratio frames, chapter navigation and scroll-to-top
-controls are included too. The existing segmented control provides toggle groups.
-
-Refraction uses a supplied same-origin or CORS-enabled image and one shared WebGL
-context on high fidelity. CSS glass remains available on other tiers or when WebGL
-cannot run. The gallery uses the existing dialog overlay styles.
-
-Version 0.3 adds app navigation, tables, optional Chart.js charts, filters, command search,
-statistics, copy controls, and composed blocks. Import foundations from
-`@hyalo/angular/core` and optional motion from `@hyalo/angular/motion`.
-
-Configuration, theming, RTL, motion and the full component list are in the [repository README](https://github.com/HamedRsl/Hyalo#readme).
-
-MIT licensed.
+See the [component list](https://github.com/HamedRsl/Hyalo#components), [optional dependencies](https://github.com/HamedRsl/Hyalo#optional-dependencies), and [theming guide](https://github.com/HamedRsl/Hyalo#theming) in the repository README. See the [changelog](https://github.com/HamedRsl/Hyalo/blob/develop/projects/hyalo/CHANGELOG.md) for release notes.

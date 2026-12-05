@@ -1,6 +1,16 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { ChangeDetectionStrategy, Component, computed, input, signal, output } from '@angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import type { HySize } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Team',
+  },
+  fa: {
+    label: 'تیم',
+  },
+};
 @Component({
   selector: 'hy-avatar',
   imports: [HyIcon],
@@ -37,11 +47,12 @@ export class HyAvatar {
 @Component({
   selector: 'hy-avatar-group',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'group', '[attr.aria-label]': 'label()' },
+  host: { role: 'group', '[attr.aria-label]': '(label() ?? localeMessages().label)' },
   template: '<ng-content />',
   styles: ':host { display:flex; flex-wrap:wrap; gap:var(--hy-space-1); }',
 })
 export class HyAvatarGroup {
-  readonly label = input('Team');
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  readonly label = input<string>();
 }
 export const HY_AVATAR = [HyAvatar, HyAvatarGroup] as const;

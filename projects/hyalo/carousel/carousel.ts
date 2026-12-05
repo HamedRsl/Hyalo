@@ -22,10 +22,29 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ɵinjectIsBrowser } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, inlineArrowStep, isRtl, ɵinjectIsBrowser } from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Gallery',
+    previousLabel: 'Previous slide',
+    nextLabel: 'Next slide',
+    paginationLabel: 'Choose slide',
+    slide: 'slide',
+    carousel: 'carousel',
+  },
+  fa: {
+    label: 'گالری',
+    previousLabel: 'اسلاید قبل',
+    nextLabel: 'اسلاید بعد',
+    paginationLabel: 'انتخاب اسلاید',
+    slide: 'اسلاید',
+    carousel: 'گردونه',
+  },
+};
 export interface HyCarouselBreakpoint {
   readonly minWidth: number;
   readonly visibleSlides: number;
@@ -47,7 +66,7 @@ export class HyCarouselNavigation {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'group',
-    'aria-roledescription': 'slide',
+    '[attr.aria-roledescription]': 'localeMessages().slide',
     '[attr.aria-label]': 'label()',
     '[attr.data-mode]': 'carousel?.mode()',
     '[attr.data-active]': 'active()',
@@ -58,6 +77,7 @@ export class HyCarouselNavigation {
   styleUrl: './slide.css',
 })
 export class HySlide {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   protected readonly carousel = inject(HyCarousel, { optional: true });
   readonly label = input.required<string>();
   protected readonly active = computed(
@@ -73,8 +93,8 @@ export class HySlide {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'region',
-    'aria-roledescription': 'carousel',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-roledescription]': 'localeMessages().carousel',
+    '[attr.aria-label]': '(label() ?? localeMessages().label)',
     '[attr.data-mode]': 'mode()',
     '[attr.data-orientation]': 'orientation()',
     '(focusin)': 'pause()',
@@ -89,20 +109,25 @@ export class HySlide {
   styleUrl: './carousel.css',
 })
 export class HyCarousel {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   protected readonly motion = inject(HyMotion);
   private readonly browser = ɵinjectIsBrowser();
   private readonly destroyRef = inject(DestroyRef);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
-  readonly label = input('Gallery');
-  readonly previousLabel = input('Previous slide');
-  readonly nextLabel = input('Next slide');
+  readonly label = input<string>();
+  readonly previousLabel = input<string>();
+  /** Accessible name resolved using the current locale. */
+  readonly previousDescription = computed(() => this.previousLabel() ?? this.localeMessages().previousLabel);
+  readonly nextLabel = input<string>();
+  /** Accessible name resolved using the current locale. */
+  readonly nextDescription = computed(() => this.nextLabel() ?? this.localeMessages().nextLabel);
   readonly index = model(0);
   readonly transitionCompleted = output<number>();
   private pendingCompletion: number | null = null;
   readonly mode = input<HyCarouselMode>('slide');
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly pagination = input<HyCarouselPagination>('dots');
-  readonly paginationLabel = input('Choose slide');
+  readonly paginationLabel = input<string>();
   readonly loop = input(false, { transform: booleanAttribute });
   readonly scrollbar = input(false, { transform: booleanAttribute });
   /** Number of slides per viewport. Fade mode always shows one. */
@@ -295,7 +320,7 @@ export class HyCarousel {
   }
 
   private slideDelta(viewport: HTMLElement, slide: Element): number {
-    const rtl = viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl';
+    const rtl = isRtl(viewport);
     const frame = viewport.getBoundingClientRect();
     const item = slide.getBoundingClientRect();
     if (this.orientation() === 'vertical') return item.y - frame.y;
@@ -378,16 +403,11 @@ export class HyCarousel {
 
   protected onKey(event: KeyboardEvent): void {
     if (event.target !== this.viewport().nativeElement) return;
-    const rtl =
-      this.viewport().nativeElement.ownerDocument.defaultView?.getComputedStyle(
-        this.viewport().nativeElement,
-      ).direction === 'rtl';
+    const step = inlineArrowStep(event.key, this.viewport().nativeElement);
     if (this.orientation() === 'vertical' && event.key === 'ArrowDown') this.movePage(1, false);
     else if (this.orientation() === 'vertical' && event.key === 'ArrowUp') this.movePage(-1, false);
-    else if (this.orientation() === 'vertical' && ['ArrowRight', 'ArrowLeft'].includes(event.key))
-      return;
-    else if (event.key === 'ArrowRight') this.movePage(rtl ? -1 : 1, false);
-    else if (event.key === 'ArrowLeft') this.movePage(rtl ? 1 : -1, false);
+    else if (this.orientation() === 'vertical' && step !== 0) return;
+    else if (step !== 0) this.movePage(step, false);
     else if (event.key === 'Home') this.goTo(0, false);
     else if (event.key === 'End') this.goTo(this.lastIndex(), false);
     else return;
@@ -445,7 +465,7 @@ export class HyCarousel {
     viewport.style.removeProperty('scroll-snap-type');
     if (!drag.moved) return;
     this.suppressClick = true;
-    const rtl = viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl';
+    const rtl = isRtl(viewport);
     const vertical = this.orientation() === 'vertical';
     const distance =
       ((vertical ? event.clientY : event.clientX) - drag.x) * (!vertical && rtl ? -1 : 1);
@@ -479,7 +499,7 @@ function carouselCount(value: number): number {
     class: 'nav-prev',
     type: 'button',
     '[disabled]': 'blocked()',
-    '[attr.aria-label]': 'carousel.previousLabel()',
+    '[attr.aria-label]': 'carousel.previousDescription()',
     '(click)': 'previous()',
   },
 })
@@ -496,7 +516,7 @@ export class HyCarouselPrevious {
     class: 'nav-next',
     type: 'button',
     '[disabled]': 'blocked()',
-    '[attr.aria-label]': 'carousel.nextLabel()',
+    '[attr.aria-label]': 'carousel.nextDescription()',
     '(click)': 'next()',
   },
 })

@@ -1,6 +1,16 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, type Params, type UrlCreationOptions } from '@angular/router';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Breadcrumb',
+  },
+  fa: {
+    label: 'مسیر صفحه',
+  },
+};
 export interface HyBreadcrumbItem {
   readonly label: string; readonly href?: string;
   readonly commands?: readonly unknown[]; readonly queryParams?: Params; readonly fragment?: string;
@@ -12,8 +22,9 @@ export interface HyBreadcrumbItem {
 export interface HyBreadcrumbContext { readonly $implicit: HyBreadcrumbItem; readonly index: number; readonly last: boolean; }
 @Component({ selector: 'hy-breadcrumb', imports: [NgTemplateOutlet], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './breadcrumb.html', styleUrl: './breadcrumb.css' })
 export class HyBreadcrumb {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly items = input<readonly HyBreadcrumbItem[]>([]);
-  readonly label = input('Breadcrumb');
+  readonly label = input<string>();
   readonly fromRouter = input(false);
   readonly itemTemplate = input<TemplateRef<HyBreadcrumbContext>>();
   readonly separatorTemplate = input<TemplateRef<unknown>>();

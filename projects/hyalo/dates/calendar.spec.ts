@@ -1,3 +1,4 @@
+import { HyLocale, provideHyalo } from '@hyalo/angular';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HyCalendar } from './calendar';
@@ -12,7 +13,9 @@ describe('calendar interaction', () => {
     fixture.nativeElement.querySelector('[data-date="2026-01-10"]').click();
     fixture.componentRef.setInput('rangeStrategy', () => null);
     await fixture.whenStable();
-    fixture.nativeElement.querySelector('[data-date="2026-01-12"]').dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.nativeElement
+      .querySelector('[data-date="2026-01-12"]')
+      .dispatchEvent(new MouseEvent('mouseenter'));
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelectorAll('[data-preview="true"]')).toHaveLength(0);
   });
@@ -24,16 +27,24 @@ describe('calendar interaction', () => {
     await fixture.whenStable();
     fixture.nativeElement.querySelector('[aria-label="Choose year"]').click();
     await fixture.whenStable();
-    const year = [...fixture.nativeElement.querySelectorAll('.calendar-choices button') as NodeListOf<HTMLButtonElement>].find(button => button.textContent?.trim() === '2026')!;
+    const year = [
+      ...(fixture.nativeElement.querySelectorAll(
+        '.calendar-choices button',
+      ) as NodeListOf<HTMLButtonElement>),
+    ].find((button) => button.textContent?.trim() === '2026')!;
     year.click();
     await fixture.whenStable();
-    const months = fixture.nativeElement.querySelectorAll('.calendar-choices button') as NodeListOf<HTMLButtonElement>;
+    const months = fixture.nativeElement.querySelectorAll(
+      '.calendar-choices button',
+    ) as NodeListOf<HTMLButtonElement>;
     expect(months).toHaveLength(12);
     expect(months[0]!.disabled).toBe(true);
     months[5]!.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.view()).toBe('month');
-    const active = fixture.nativeElement.querySelector('button[data-date][tabindex="0"]') as HTMLButtonElement;
+    const active = fixture.nativeElement.querySelector(
+      'button[data-date][tabindex="0"]',
+    ) as HTMLButtonElement;
     expect(active.getAttribute('data-date')).toBe('2026-06-15');
     expect(active.getAttribute('aria-disabled')).not.toBe('true');
   });
@@ -72,6 +83,32 @@ describe('calendar interaction', () => {
     await fixture.whenStable();
     const active = fixture.nativeElement.querySelector('button[data-date][tabindex="0"]');
     expect(new HyJalaliDateAdapter().parts(active.getAttribute('data-date')).year).toBe(1405);
+  });
+  it('follows a left-to-right region inside a right-to-left page', async () => {
+    const page = document.createElement('div');
+    page.setAttribute('dir', 'rtl');
+    const region = document.createElement('div');
+    region.setAttribute('dir', 'ltr');
+    page.append(region);
+    document.body.append(page);
+    try {
+      const fixture = TestBed.createComponent(HyCalendar);
+      fixture.componentRef.setInput('value', '2025-03-20');
+      region.append(fixture.nativeElement);
+      await fixture.whenStable();
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+        'button[data-date][tabindex="0"]',
+      );
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      await fixture.whenStable();
+      expect(
+        fixture.nativeElement
+          .querySelector('button[data-date][tabindex="0"]')
+          .getAttribute('data-date'),
+      ).toBe('2025-03-21');
+    } finally {
+      page.remove();
+    }
   });
   it('clears the live range preview when hovering a disabled endpoint', async () => {
     const fixture = TestBed.createComponent(HyCalendar);
@@ -115,4 +152,20 @@ describe('calendar interaction', () => {
     await fixture.whenStable();
     expect(input.value).toBe('2026/12/01');
   });
+});
+
+it('localizes calendar controls from HyLocale and preserves per-instance labels', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const fixture = TestBed.createComponent(HyCalendar);
+  fixture.componentRef.setInput('showWeekNumbers', true);
+  fixture.componentRef.setInput('labels', { chooseYear: 'سال دلخواه' });
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  expect(element.querySelector('button[aria-label="ماه قبل"]')).not.toBeNull();
+  expect(element.querySelector('button[aria-label="سال دلخواه"]')).not.toBeNull();
+  expect(element.querySelector('th')?.textContent?.trim()).toBe('هفته');
+  TestBed.inject(HyLocale).setLocale('en');
+  await fixture.whenStable();
+  expect(element.querySelector('button[aria-label="Previous month"]')).not.toBeNull();
+  expect(element.querySelector('button[aria-label="سال دلخواه"]')).not.toBeNull();
 });

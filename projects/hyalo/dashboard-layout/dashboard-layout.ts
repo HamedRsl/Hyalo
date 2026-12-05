@@ -4,21 +4,50 @@ import { NgTemplateOutlet } from '@angular/common';
 import { CdkDrag,CdkDragHandle,type CdkDragEnd } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,afterNextRender,computed,inject,input,model,output,signal } from '@angular/core';
 import { compactHyDashboardLayout,decodeHyDashboardLayout,validateHyDashboardLayout,type HyTileRect } from './layout-model';
+import { ɵinjectLocaleMessages, inlineArrowStep, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Dashboard layout',
+    move: 'Move',
+    resize: 'Resize',
+    keyHint: 'use arrow keys',
+    moveTile: 'Move tile',
+    resizeTile: 'Resize tile',
+    start: 'inline start',
+    up: 'up',
+    down: 'down',
+    end: 'inline end',
+  },
+  fa: {
+    label: 'چیدمان داشبورد',
+    move: 'جابجایی',
+    resize: 'تغییر اندازهٔ',
+    keyHint: 'از کلیدهای جهت‌نما استفاده کنید',
+    moveTile: 'جابجایی کاشی',
+    resizeTile: 'تغییر اندازهٔ کاشی',
+    start: 'ابتدای خط',
+    up: 'بالا',
+    down: 'پایین',
+    end: 'انتهای خط',
+  },
+};
 export interface HyDashboardTile<T=unknown> extends HyTileRect{readonly label:string;readonly data?:T;readonly locked?:boolean;readonly minWidth?:number;readonly maxWidth?:number;readonly minHeight?:number;readonly maxHeight?:number;readonly template?:TemplateRef<HyDashboardTileContext<T>>;}
 export interface HyDashboardTileContext<T>{readonly $implicit:HyDashboardTile<T>;readonly resize:(width:number,height:number)=>boolean;readonly move:(x:number,y:number)=>boolean;}
 export interface HyDashboardChange{readonly id:string;readonly previous:HyTileRect;readonly next:HyTileRect;readonly source:'pointer'|'keyboard'|'api';}
 interface ResizeGesture{readonly pointer:number;readonly x:number;readonly y:number;readonly direction:number;readonly width:number;readonly tile:HyTileRect;readonly target:HTMLElement;}
 @Component({selector:'hy-dashboard-layout',imports:[HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()','[class.narrow]':'narrow()'},templateUrl:'./dashboard-layout.html',styleUrl:'./dashboard-layout.css'})
 export class HyDashboardLayout<T>{
- readonly tiles=model.required<readonly HyDashboardTile<T>[]>();readonly columns=input(12);readonly rowHeight=input(80);readonly gap=input(16);readonly maxRows=input(100);readonly label=input('Dashboard layout');readonly disabled=input(false);readonly readonly=input(false);readonly draggable=input(true);readonly resizable=input(true);readonly mobileBreakpoint=input(640);
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+ readonly tiles=model.required<readonly HyDashboardTile<T>[]>();readonly columns=input(12);readonly rowHeight=input(80);readonly gap=input(16);readonly maxRows=input(100);readonly label = input<string>();readonly disabled=input(false);readonly readonly=input(false);readonly draggable=input(true);readonly resizable=input(true);readonly mobileBreakpoint=input(640);
  readonly tileTemplate=input<TemplateRef<HyDashboardTileContext<T>>>();readonly headerTemplate=input<TemplateRef<HyDashboardTileContext<T>>>();
  readonly canChange=input<(change:HyDashboardChange)=>boolean>(()=>true);
  readonly changeStarted=output<HyDashboardChange>();readonly changed=output<HyDashboardChange>();readonly changeRejected=output<HyDashboardChange>();readonly changeCancelled=output<HyTileRect>();readonly tileActivated=output<HyDashboardTile<T>>();
  protected readonly activeControls = signal<{ id: string; mode: 'move' | 'resize' } | null>(null);
  protected readonly directions = [
-  {x:-1,y:0,icon:'chevron-start',label:'inline start'}, {x:0,y:-1,icon:'chevron-up',label:'up'},
-  {x:0,y:1,icon:'chevron-down',label:'down'}, {x:1,y:0,icon:'chevron-end',label:'inline end'},
- ];
+  {x:-1,y:0,icon:'chevron-start',label:'start'}, {x:0,y:-1,icon:'chevron-up',label:'up'},
+  {x:0,y:1,icon:'chevron-down',label:'down'}, {x:1,y:0,icon:'chevron-end',label:'end'},
+ ] as const;
  private movedPointer = false;
  private resizedPointer = false;
  protected armMove(): void { this.movedPointer = false; }
@@ -52,15 +81,15 @@ export class HyDashboardLayout<T>{
  cancelInteractions():void{this.dragCancelled=true;this.activeControls.set(null);this.cancelResize();}
  protected dragStarted(tile:HyDashboardTile<T>):void{this.dragCancelled=false;this.movedPointer=true;const change=this.proposal(tile.id,{},'pointer');if(change)this.changeStarted.emit(change);}
  protected dragEnd(event:CdkDragEnd,tile:HyDashboardTile<T>):void{
-  if(this.dragCancelled||event.event.type==='touchcancel'){event.source.reset();return;}const rect=this.element.getBoundingClientRect(),cell=(rect.width+this.gap())/this.columns(),direction=getComputedStyle(this.element).direction==='rtl'?-1:1;
+  if(this.dragCancelled||event.event.type==='touchcancel'){event.source.reset();return;}const rect=this.element.getBoundingClientRect(),cell=(rect.width+this.gap())/this.columns(),direction=isRtl(this.element)?-1:1;
   event.source.reset();this.moveTile(tile.id,tile.x+Math.round(event.distance.x/cell)*direction,tile.y+Math.round(event.distance.y/(this.rowHeight()+this.gap())),'pointer');
  }
  protected keys(event:KeyboardEvent,tile:HyDashboardTile<T>,resize=false):void{
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopPropagation();const rtl=getComputedStyle(this.element).direction==='rtl',dx=(event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0)*(rtl?-1:1),dy=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
+  const dx=inlineArrowStep(event.key,this.element),dy=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;if(dx===0&&dy===0)return;event.preventDefault();event.stopPropagation();
   if(resize)this.resizeTile(tile.id,tile.width+dx,tile.height+dy,'keyboard');else this.moveTile(tile.id,tile.x+dx,tile.y+dy,'keyboard');
  }
  protected startResize(event:PointerEvent,tile:HyDashboardTile<T>):void{
-  if(this.blocked()||tile.locked||!this.resizable()||event.button!==0||this.gesture)return;this.resizedPointer=false;event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,direction:getComputedStyle(this.element).direction==='rtl'?-1:1,width:this.element.getBoundingClientRect().width,tile,target};this.preview.set(tile);this.changeStarted.emit({id:tile.id,previous:tile,next:tile,source:'pointer'});
+  if(this.blocked()||tile.locked||!this.resizable()||event.button!==0||this.gesture)return;this.resizedPointer=false;event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,direction:isRtl(this.element)?-1:1,width:this.element.getBoundingClientRect().width,tile,target};this.preview.set(tile);this.changeStarted.emit({id:tile.id,previous:tile,next:tile,source:'pointer'});
  }
  protected resizeMove(event:PointerEvent):void{
   const gesture=this.gesture;if(!gesture||gesture.pointer!==event.pointerId)return;if(this.blocked()){this.cancelResize();return;}

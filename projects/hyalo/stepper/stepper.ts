@@ -20,7 +20,16 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { injectId } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, injectId, inlineArrowStep } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Steps',
+  },
+  fa: {
+    label: 'مراحل',
+  },
+};
 
 export interface HyStepControl {
   readonly valid: boolean;
@@ -117,9 +126,14 @@ export class HyStep {
   host: { '[attr.data-orientation]': 'orientation()' },
 })
 export class HyStepper {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  readonly label = input('Steps');
+  readonly label = input<string>();
+  private readonly locale = inject(HyLocale);
+  protected readonly stepNumber = computed(
+    () => new Intl.NumberFormat(this.locale.locale(), { useGrouping: false }),
+  );
   readonly linear = input(true, { transform: booleanAttribute });
   readonly selected = model(0);
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
@@ -218,12 +232,11 @@ export class HyStepper {
   }
 
   protected onKey(event: KeyboardEvent, index: number): void {
-    const rtl = this.el.ownerDocument.defaultView?.getComputedStyle(this.el).direction === 'rtl';
+    const step = inlineArrowStep(event.key, this.el);
     let delta = 0;
     if (this.orientation() === 'vertical' && event.key === 'ArrowDown') delta = 1;
     else if (this.orientation() === 'vertical' && event.key === 'ArrowUp') delta = -1;
-    else if (event.key === 'ArrowRight') delta = rtl ? -1 : 1;
-    else if (event.key === 'ArrowLeft') delta = rtl ? 1 : -1;
+    else if (step !== 0) delta = step;
     else if (event.key !== 'Home' && event.key !== 'End') return;
     event.preventDefault();
     const indices = this.available().flatMap((enabled, i) => (enabled ? [i] : []));

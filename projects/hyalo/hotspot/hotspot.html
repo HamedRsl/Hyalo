@@ -18,7 +18,7 @@
     <div class="details">
       <strong>{{ label() }}</strong>
       <p>{{ description() }}</p>
-      <button class="close" type="button" (click)="popover.close()">{{ closeLabel() }}</button>
+      <button class="close" type="button" (click)="popover.close()">{{ (closeLabel() ?? localeMessages().closeLabel) }}</button>
     </div>
   </ng-template>
 } @else {

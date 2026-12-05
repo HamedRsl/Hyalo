@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHyalo } from '@hyalo/angular';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_CARD } from './card';
 
@@ -18,6 +19,7 @@ class Host {}
 
 describe('HyCard', () => {
   it('projects slots in order and applies the material', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const card: HTMLElement = fixture.nativeElement.querySelector('hy-card');

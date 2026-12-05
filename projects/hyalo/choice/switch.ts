@@ -12,7 +12,7 @@ import {
   computed,
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
-import { injectId } from '@hyalo/angular/core';
+import { injectId, isRtl } from '@hyalo/angular/core';
 import { rubberband } from '@hyalo/angular/motion';
 
 /** Movement before a press on the track turns into a drag, in px. */
@@ -113,7 +113,7 @@ export class HySwitch implements FormCheckboxControl {
       x: event.clientX,
       from: this.checked() ? travel : 0,
       travel,
-      dir: getComputedStyle(track).direction === 'rtl' ? -1 : 1,
+      dir: isRtl(track) ? -1 : 1,
       pos: this.checked() ? travel : 0,
     };
   }

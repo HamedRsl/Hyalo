@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   model,
   output,
@@ -10,7 +11,29 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { normalizeDigits } from '@hyalo/angular/core';
+import { HyLocale, pickLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
+const OTP_MESSAGES = {
+  en: {
+    verification: 'Verification code',
+  },
+  fa: {
+    verification: 'کد تأیید',
+  },
+};
+
+const OTP_TEXT = {
+  en: {
+    cell: (position: string, count: string) => `Character ${position} of ${count}`,
+    instructions: (count: string, numeric: boolean) =>
+      `Enter ${count} ${numeric ? 'digits' : 'characters'}. You can paste the complete code.`,
+  },
+  fa: {
+    cell: (position: string, count: string) => `نویسهٔ ${position} از ${count}`,
+    instructions: (count: string, numeric: boolean) =>
+      `${count} ${numeric ? 'رقم' : 'نویسه'} وارد کنید. می‌توانید کد کامل را جای‌گذاری کنید.`,
+  },
+};
+
 @Component({
   selector: 'hy-otp',
   imports: [NgTemplateOutlet],
@@ -20,11 +43,24 @@ import { normalizeDigits } from '@hyalo/angular/core';
   styleUrl: './otp.css',
 })
 export class HyOtp extends HyValueControl implements FormValueControl<string> {
+  private readonly globalLocale = inject(HyLocale);
+  protected readonly messages = computed(() => pickLocaleMessages(OTP_MESSAGES, this.globalLocale.locale()));
   readonly value = model('');
   readonly length = input(6);
   readonly masked = input(false);
   readonly mode = input<'numeric' | 'alphanumeric'>('numeric');
   readonly inputMode = input<'single' | 'per-character'>('single');
+  /** Accessible name of one slot; the position is one-based. */
+  readonly cellLabel = input<(position: number, count: number) => string>();
+  private readonly number = computed(() => new Intl.NumberFormat(resolveLocale(this.globalLocale.locale())));
+  private readonly otpText = computed(() => pickLocaleMessages(OTP_TEXT, this.globalLocale.locale()));
+  protected cellDescription(position: number): string {
+    return this.cellLabel()?.(position, this.count()) ??
+      this.otpText().cell(this.number().format(position), this.number().format(this.count()));
+  }
+  protected readonly instructions = computed(() =>
+    this.otpText().instructions(this.number().format(this.count()), this.mode() === 'numeric'),
+  );
   readonly formatter = input<(text: string) => string>();
   readonly cellTemplate = input<TemplateRef<{ $implicit: string; index: number }>>();
   protected readonly cells = computed(() =>
@@ -94,9 +130,9 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
       event.preventDefault();
       this.writeSlot(input, index - 1, '');
       this.focusSlot(input, index - 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { // physical-ok: the slots are always dir="ltr", like the code itself
       event.preventDefault();
-      this.focusSlot(input, index + (event.key === 'ArrowRight' ? 1 : -1));
+      this.focusSlot(input, index + (event.key === 'ArrowRight' ? 1 : -1)); // physical-ok
     }
   }
 

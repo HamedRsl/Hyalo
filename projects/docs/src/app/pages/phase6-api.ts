@@ -112,7 +112,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyDataGrid.rowLabel',
       type: '(row:T)=>string',
-      default: "()=>'Row'",
+      default: '()=>this.labels().row',
       description: 'Input.',
     },
     {
@@ -177,7 +177,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyDataGrid.saving', type: 'false', description: 'Read-only derived state.' },
     {
       name: 'HyDataGrid.options',
-      type: "()=>{const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
+      type: "()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
       description: 'Read-only derived state.',
     },
     {
@@ -346,7 +346,11 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: 'required',
       description: 'Input.',
     },
-    { name: 'HyTree.label', type: "'Tree'", default: "'Tree'", description: 'Input.' },
+    {
+      name: 'HyTree.label',
+      type: 'string',
+      description: 'Accessible name of the tree. Defaults to the localized "Tree".',
+    },
     { name: 'HyTree.disabled', type: 'false', default: 'false', description: 'Input.' },
     {
       name: 'HyTree.selectionMode',
@@ -385,11 +389,17 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyTree.loading', type: 'false', default: 'false', description: 'Input.' },
     {
       name: 'HyTree.emptyLabel',
-      type: "'No matching items'",
-      default: "'No matching items'",
-      description: 'Input.',
+      type: 'string',
+      description:
+        'Shown when no item matches. Defaults to the localized "No matching items".',
     },
     { name: 'HyTree.loadChildren', type: 'HyTreeLoader<T>', description: 'Input.' },
+    {
+      name: 'HyTree.labels',
+      type: 'Partial<HyTreeLabels>',
+      default: '{}',
+      description: 'Input.',
+    },
     {
       name: 'HyTree.nodeTemplate',
       type: 'TemplateRef<HyTreeNodeContext<T>>',
@@ -539,6 +549,12 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyTreeTable.rowActivated', type: 'HyTreeNode<T>', description: 'Typed event.' },
     { name: 'HyTreeTable.retryRequested', type: 'void', description: 'Typed event.' },
     {
+      name: 'HyTreeTable.labels',
+      type: 'Partial<HyTreeTableLabels>',
+      default: '{}',
+      description: 'Input.',
+    },
+    {
       name: 'HyTreeTable.toggle',
       type: 'toggle(key:HyTreeKey,open?:boolean):void{',
       description: 'Public method.',
@@ -633,9 +649,9 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyVirtualScroller.label',
-      type: "'Scrollable items'",
-      default: "'Scrollable items'",
-      description: 'Input.',
+      type: 'string',
+      description:
+        'Accessible name of the list. Defaults to the localized "Scrollable items".',
     },
     {
       name: 'HyVirtualScroller.loading',
@@ -646,14 +662,23 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyVirtualScroller.error', type: "''", default: "''", description: 'Input.' },
     {
       name: 'HyVirtualScroller.emptyLabel',
-      type: "'No items'",
-      default: "'No items'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "No items".',
     },
     {
       name: 'HyVirtualScroller.loadingLabel',
-      type: "'Loading items'",
-      default: "'Loading items'",
+      type: 'string',
+      description: 'Defaults to the localized "Loading items".',
+    },
+    {
+      name: 'HyVirtualScroller.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
+    {
+      name: 'HyVirtualScroller.labels',
+      type: 'Partial<HyVirtualScrollerLabels>',
+      default: '{}',
       description: 'Input.',
     },
     {
@@ -711,9 +736,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyKanban.label',
-      type: "'Kanban board'",
-      default: "'Kanban board'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Accessible name of the board. Defaults to the localized "Kanban board".',
     },
     { name: 'HyKanban.disabled', type: 'false', default: 'false', description: 'Input.' },
     { name: 'HyKanban.readonly', type: 'false', default: 'false', description: 'Input.' },
@@ -721,9 +745,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyKanban.error', type: "''", default: "''", description: 'Input.' },
     {
       name: 'HyKanban.emptyLabel',
-      type: "'No cards'",
-      default: "'No cards'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Shown in an empty column. Defaults to the localized "No cards".',
     },
     {
       name: 'HyKanban.filter',
@@ -731,7 +754,14 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: "''",
       description: 'Two-way model; also exposes filterChange.',
     },
-    { name: 'HyKanban.locale', type: 'string', description: 'Input.' },
+    { name: 'HyKanban.locale', type: 'string', description: 'Defaults to the Hyalo locale.' },
+    {
+      name: 'HyKanban.labels',
+      type: 'Partial<HyKanbanLabels>',
+      default: '{}',
+      description:
+        'Replaces the built-in text that has no input of its own. Formatter functions run during rendering and must not throw; only `moved`, which runs after a move is applied, falls back to the built-in text when it throws.',
+    },
     { name: 'HyKanban.dragDelay', type: '150', default: '150', description: 'Input.' },
     {
       name: 'HyKanban.cardTemplate',
@@ -798,7 +828,11 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: 'null',
       description: 'Two-way model; also exposes dateChange.',
     },
-    { name: 'HyScheduler.locale', type: 'string', description: 'Input.' },
+    {
+      name: 'HyScheduler.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
     {
       name: 'HyScheduler.timeZone',
       type: "'local'",
@@ -818,35 +852,35 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyScheduler.showToolbar', type: 'true', default: 'true', description: 'Input.' },
     {
       name: 'HyScheduler.viewLabel',
-      type: "'View'",
-      default: "'View'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "View".',
     },
     {
       name: 'HyScheduler.views',
       type: 'readonly HySchedulerViewOption[]',
-      default:
-        "[\n    { value: 'dayGridMonth', label: 'Month' },\n    { value: 'timeGridWeek', label: 'Week' },\n    { value: 'timeGridDay', label: 'Day' },\n    { value: 'listWeek', label: 'Agenda' },\n  ]",
-      description: 'Input.',
+      description: 'Defaults to Month, Week, Day and Agenda, localized.',
     },
     { name: 'HyScheduler.showAgenda', type: 'true', default: 'true', description: 'Input.' },
     {
       name: 'HyScheduler.agendaLabel',
-      type: "'Event summary'",
-      default: "'Event summary'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Event summary".',
     },
     {
       name: 'HyScheduler.emptyLabel',
-      type: "'No events'",
-      default: "'No events'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "No events".',
     },
     {
       name: 'HyScheduler.loadingLabel',
-      type: "'Loading calendar'",
-      default: "'Loading calendar'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Loading calendar".',
+    },
+    {
+      name: 'HyScheduler.labels',
+      type: 'Partial<HySchedulerLabels>',
+      default: '{}',
+      description: 'Replaces any of the built-in text.',
     },
     {
       name: 'HyScheduler.canChange',
@@ -1241,9 +1275,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyRichText.placeholder',
-      type: "'Write something'",
-      default: "'Write something'",
-      description: 'Input.',
+      type: 'string',
+      description: 'Defaults to the localized "Write something".',
     },
     {
       name: 'HyRichText.minHeight',
@@ -1260,8 +1293,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyRichText.toolbar',
       type: 'readonly HyRichTextAction[]',
-      default: 'HY_RICH_TEXT_ACTIONS',
-      description: 'Input.',
+      description: 'Defaults to `HY_RICH_TEXT_ACTIONS` with localized button names.',
     },
     { name: 'HyRichText.showToolbar', type: 'true', default: 'true', description: 'Input.' },
     { name: 'HyRichText.showCount', type: 'true', default: 'true', description: 'Input.' },
@@ -1290,6 +1322,17 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       type: 'Partial<EditorOptions>',
       default: '{}',
       description: 'Input.',
+    },
+    {
+      name: 'HyRichText.locale',
+      type: 'string',
+      description: 'Defaults to the Hyalo locale.',
+    },
+    {
+      name: 'HyRichText.labels',
+      type: 'Partial<HyRichTextLabels>',
+      default: '{}',
+      description: 'Replaces any of the built-in text.',
     },
     { name: 'HyRichText.initialized', type: 'Editor', description: 'Typed event.' },
     {

@@ -3,7 +3,7 @@
     @if (loadingTemplate(); as template) {
       <ng-container [ngTemplateOutlet]="template" />
     } @else {
-      {{ loadingLabel() }}
+      {{ (loadingLabel() ?? localeMessages().loadingLabel) }}
     }
   } @else if (valueTemplate(); as template) {
     <ng-container
@@ -13,5 +13,5 @@
   } @else {
     <ng-container [ngTemplateOutlet]="defaultValue" />
   }</span
-><span class="sr">{{ loading() ? loadingLabel() : accessible() }}</span>
+><span class="sr">{{ loading() ? (loadingLabel() ?? localeMessages().loadingLabel) : accessible() }}</span>
 <ng-template #defaultValue>{{ formatted() }}</ng-template>

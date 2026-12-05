@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,15 @@ import {
 } from '@angular/core';
 import { PlatformLocation } from '@angular/common';
 import { HyMotion } from '@hyalo/angular/motion';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'On this page',
+  },
+  fa: {
+    label: 'در این صفحه',
+  },
+};
 
 export interface HyChapter {
   readonly id: string;
@@ -45,6 +55,7 @@ interface ChapterScroll {
   },
 })
 export class HyChapterNav {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly document = inject(DOCUMENT);
   private readonly location = inject(PlatformLocation);
   private readonly motion = inject(HyMotion);
@@ -54,7 +65,7 @@ export class HyChapterNav {
   private frame = 0;
   private dispose: (() => void) | undefined;
   readonly chapters = input.required<readonly HyChapter[]>();
-  readonly label = input('On this page');
+  readonly label = input<string>();
   readonly orientation = input<'vertical' | 'horizontal'>('vertical');
   readonly chapterClick = output<{ readonly id: string; readonly event: MouseEvent }>();
   readonly activeChange = output<string>();

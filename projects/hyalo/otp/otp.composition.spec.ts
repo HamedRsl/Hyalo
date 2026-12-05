@@ -1,9 +1,36 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HyOtp } from './otp';
 @Component({ imports: [HyOtp], template: `<ng-template #cell let-char let-index="index"><b>{{index}}={{char}}</b></ng-template><hy-otp label="Security code" [length]="3" value="12" [masked]="true" [cellTemplate]="cell" />` })
 class Host {}
+@Component({
+  imports: [HyOtp],
+  template: `<div [attr.dir]="dir()">
+    <hy-otp label="Code" inputMode="per-character" [length]="4" />
+  </div>`,
+})
+class DirectionHost {
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+}
+
+/** Focuses slot `from` inside a `dir` wrapper, presses `key`, and returns the focused slot index. */
+async function slotAfterArrow(dir: 'ltr' | 'rtl', from: number, key: string): Promise<number> {
+  const f = TestBed.createComponent(DirectionHost);
+  f.componentInstance.dir.set(dir);
+  await f.whenStable();
+  const slots = [...f.nativeElement.querySelectorAll('.otp-slots input')] as HTMLInputElement[];
+  expect(getComputedStyle(f.nativeElement.querySelector('hy-otp')).direction).toBe(dir);
+  expect(getComputedStyle(slots[from]!).direction).toBe('ltr');
+  slots[from]!.focus();
+  slots[from]!.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+  );
+  const index = slots.indexOf(document.activeElement as HTMLInputElement);
+  f.destroy();
+  return index;
+}
+
 describe('OTP decorative cell composition', () => {
   it('keeps a single accessible native input and masked decorative template context', async () => {
     const f = TestBed.createComponent(Host); await f.whenStable();
@@ -34,5 +61,12 @@ describe('OTP decorative cell composition', () => {
     await fixture.whenStable();
     expect(Array.from(slots, (slot) => slot.value)).toEqual(['0', '1', '2']);
     expect(complete).toHaveBeenCalledExactlyOnceWith('012');
+  });
+
+  it('moves between slots physically, because the slots stay left to right in an RTL page', async () => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      expect(await slotAfterArrow(dir, 1, 'ArrowRight')).toBe(2);
+      expect(await slotAfterArrow(dir, 1, 'ArrowLeft')).toBe(0);
+    }
   });
 });

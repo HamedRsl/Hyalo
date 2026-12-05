@@ -1,3 +1,4 @@
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HyChatBubble, HyMessageList } from './chat';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -82,4 +83,19 @@ it('scrolls to a message relative to its viewport rather than the page offset pa
   expect(viewport.scrollTop).toBe(200);
   expect(f.componentInstance.scrollToMessage('missing')).toBe(false);
   expect(viewport.scrollTop).toBe(200);
+});
+
+it('localizes built-in message statuses with partial overrides', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const fixture = TestBed.createComponent(HyChatBubble);
+  const message = { id: 'message', sender: 'کاربر', text: 'سلام' };
+  fixture.componentRef.setInput('message', { ...message, status: 'error' });
+  fixture.componentRef.setInput('statusLabels', { sent: 'متن سفارشی' });
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  expect(element.querySelector('footer span')?.textContent?.trim()).toBe('ارسال نشد');
+  expect(element.querySelector('footer button')?.textContent?.trim()).toBe('ارسال دوبارهٔ پیام');
+  fixture.componentRef.setInput('message', { ...message, status: 'sent' });
+  await fixture.whenStable();
+  expect(element.querySelector('footer span')?.textContent?.trim()).toBe('متن سفارشی');
 });

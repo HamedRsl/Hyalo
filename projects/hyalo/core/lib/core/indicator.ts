@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import {
   DestroyRef,
   ElementRef,
@@ -12,7 +13,8 @@ import {
  * Keeps a sliding indicator under the selected item of a row by writing
  * `--hy-ind-x` and `--hy-ind-size` on the row. The offset is physical (from
  * the left edge) and the indicator is placed physically too, so the same
- * numbers work in both directions.
+ * numbers work in both directions. A direction change keeps the row's size
+ * but moves the items, so it measures again then as well.
  *
  * Returns a signal that turns true after the first placement, so CSS can
  * enable the transition only from then on.
@@ -25,6 +27,7 @@ export function trackIndicator(
   // Bumped when the row resizes, for example after web fonts load.
   const size = signal(0);
   const destroyRef = inject(DestroyRef);
+  const direction = inject(Directionality);
   let frame = 0;
   destroyRef.onDestroy(() => {
     if (frame) cancelAnimationFrame(frame);
@@ -41,6 +44,7 @@ export function trackIndicator(
   afterRenderEffect({
     earlyRead: () => {
       size();
+      direction.valueSignal();
       const row = container()?.nativeElement;
       const item = selected();
       if (!row || !item) return null;

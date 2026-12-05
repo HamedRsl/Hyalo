@@ -1,18 +1,18 @@
 <ng-template #sheetContent>
   <section [attr.aria-busy]="loading()">
-    <h2>{{ heading() }}</h2>
+    <h2>{{ text().heading }}</h2>
     @if (detail()) {
       <p>{{ detail() }}</p>
     }
     <ng-content select="[hyOrderRoute]" />
-    <hy-segmented-progress [label]="heading()" [steps]="steps()" />
+    <hy-segmented-progress [label]="text().heading" [steps]="steps()" />
     @if (loading()) {
-      <p role="status">{{ loadingLabel() }}</p>
+      <p role="status">{{ text().loading }}</p>
     }
     @if (error()) {
       <p role="alert">{{ error() }}</p>
       <button hyButton type="button" variant="ghost" [disabled]="loading()" (click)="retry.emit()">
-        {{ retryLabel() }}
+        {{ text().retry }}
       </button>
     }
     @if (action(); as item) {
@@ -31,7 +31,7 @@
 </ng-template>
 <hy-bottom-sheet
   [(open)]="open"
-  [label]="heading()"
+  [label]="text().heading"
   [options]="options()"
   [content]="sheetContent"
 />

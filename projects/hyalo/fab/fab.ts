@@ -15,9 +15,25 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HY_CONFIG, type HyAction, type HySize, type HyTone, injectId } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages,
+  HY_CONFIG,
+  type HyAction,
+  type HySize,
+  type HyTone,
+  injectId,
+  inlineArrowStep,
+} from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
+
+const LOCALE_MESSAGES = {
+  en: {
+    closeLabel: 'Close actions',
+  },
+  fa: {
+    closeLabel: 'بستن اقدام‌ها',
+  },
+};
 
 export interface HyFabItemContext {
   readonly $implicit: HyAction;
@@ -32,6 +48,7 @@ export interface HyFabItemContext {
   host: { '[attr.data-direction]': 'direction()', '[attr.data-layout]': 'layout()' },
 })
 export class HyFab {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly config = inject(HY_CONFIG);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -45,7 +62,7 @@ export class HyFab {
   readonly hidden = output<void>();
   private wasOpen = false;
   private focusLast = false;
-  readonly closeLabel = input('Close actions');
+  readonly closeLabel = input<string>();
   readonly actions = input<readonly HyAction[]>([]);
   readonly open = model(false);
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -157,12 +174,12 @@ export class HyFab {
     ];
     const index = buttons.indexOf(event.target as HTMLButtonElement);
     if (index < 0) return;
+    const step = inlineArrowStep(event.key, this.element);
     let next: number;
     if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = buttons.length - 1;
-    else if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(event.key)) {
-      const rtl = getComputedStyle(this.element).direction === 'rtl';
-      const forward = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || step !== 0) {
+      const forward = event.key === 'ArrowDown' || step === 1;
       next = (index + (forward ? 1 : -1) + buttons.length) % buttons.length;
     } else return;
     event.preventDefault();

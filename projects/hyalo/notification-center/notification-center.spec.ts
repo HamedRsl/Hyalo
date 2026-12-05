@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HyNotificationCenter } from './notification-center';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -51,4 +52,20 @@ describe('HyNotificationCenter', () => {
     expect(f.nativeElement.querySelectorAll('hy-notification-card')).toHaveLength(1);
     expect(f.componentInstance.items().filter((item) => item.read)).toHaveLength(1);
   });
+});
+
+it('uses a component locale for headings and nested notification actions', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'en' })] });
+  const fixture = TestBed.createComponent(HyNotificationCenter);
+  fixture.componentRef.setInput('locale', 'fa');
+  fixture.componentRef.setInput('notifications', [{ id: 'notice', title: 'خبر' }]);
+  fixture.componentRef.setInput('dismissLabel', 'ببند');
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  expect(element.querySelector('section')?.getAttribute('aria-label')).toBe('اعلان‌ها');
+  expect(
+    Array.from(element.querySelectorAll('hy-notification-card button'), (button) =>
+      button.textContent?.trim(),
+    ),
+  ).toEqual(['علامت‌گذاری به‌عنوان خوانده‌شده', 'ببند']);
 });

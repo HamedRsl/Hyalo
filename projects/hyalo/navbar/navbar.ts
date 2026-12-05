@@ -15,7 +15,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
-import { HyMaterialDirective, injectId } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyMaterialDirective, injectId } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Main',
+    menuLabel: 'Menu',
+  },
+  fa: {
+    label: 'ناوبری اصلی',
+    menuLabel: 'منو',
+  },
+};
 
 /** The logo or product name, at the start of the bar. */
 @Directive({ selector: '[hyNavbarBrand]', host: { class: 'hy-navbar__brand' } })
@@ -73,13 +84,14 @@ export type HyNavbarAppearance = 'floating' | 'full';
   styleUrl: './navbar.css',
 })
 export class HyNavbar {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
   protected readonly linksId = injectId('navbar-links');
 
   /** Accessible name of the `<nav>` landmark. */
-  readonly label = input('Main');
+  readonly label = input<string>();
   /** Accessible name of the menu button on narrow screens. */
-  readonly menuLabel = input('Menu');
+  readonly menuLabel = input<string>();
   /** Visual style of the bar. */
   readonly appearance = input<HyNavbarAppearance>('floating');
   /** CSS positioning of the navbar. */

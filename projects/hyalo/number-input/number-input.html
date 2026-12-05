@@ -1,7 +1,7 @@
 <div class="control">
   <button
     type="button"
-    aria-label="Decrease value"
+    [attr.aria-label]="text().decrease"
     [disabled]="blocked() || (min() !== undefined && value() !== null && value()! <= min()!)"
     (click)="spin(-1)"
   >
@@ -34,7 +34,7 @@
   }
   <button
     type="button"
-    aria-label="Increase value"
+    [attr.aria-label]="text().increase"
     [disabled]="blocked() || (max() !== undefined && value() !== null && value()! >= max()!)"
     (click)="spin(1)"
   >

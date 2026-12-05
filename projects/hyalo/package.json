@@ -1,6 +1,6 @@
 {
   "name": "@hyalo/angular",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Liquid glass components for Angular. Signals, zoneless, SSR-safe, accessible, RTL-ready.",
   "license": "MIT",
   "author": "HamedRsl",
@@ -99,6 +99,10 @@
     "@tiptap/extension-character-count": {
       "optional": true
     }
+  },
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
   },
   "dependencies": {
     "tslib": "^2.3.0"

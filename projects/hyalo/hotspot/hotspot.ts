@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,15 @@ import {
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyPopover } from '@hyalo/angular/popover';
 import type { HyPlacement } from '@hyalo/angular/overlay';
+
+const LOCALE_MESSAGES = {
+  en: {
+    closeLabel: 'Close details',
+  },
+  fa: {
+    closeLabel: 'بستن جزئیات',
+  },
+};
 export type HyHotspotMode = 'label' | 'pin';
 export interface HyHotspotPosition {
   readonly x: number;
@@ -35,6 +45,7 @@ export interface HyHotspotPosition {
   styleUrl: './hotspot.css',
 })
 export class HyHotspot {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   protected readonly motion = inject(HyMotion);
   readonly label = input.required<string>();
   readonly position = input.required<HyHotspotPosition>();
@@ -46,7 +57,7 @@ export class HyHotspot {
   readonly placement = input<HyPlacement>('top');
   /** Optional DOM parent for this hotspot's detail overlay. */
   readonly panelContainer = input<HTMLElement>();
-  readonly closeLabel = input('Close details');
+  readonly closeLabel = input<string>();
   readonly activated = output<void>();
   protected readonly visible = computed(
     () =>

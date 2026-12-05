@@ -10,6 +10,7 @@ import {
   inputBinding,
   inject,
 } from '@angular/core';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { HyMotion } from '@hyalo/angular';
@@ -494,4 +495,19 @@ describe('HyDrawer', () => {
       TestBed.inject(HyMotion).setReduced(null);
     }
   });
+});
+
+it('localizes confirm-dialog defaults and preserves explicit action labels', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'fa' })] });
+  const result = TestBed.inject(HyDialog).confirm({
+    title: 'ادامه می‌دهید؟',
+    confirmLabel: 'ادامه',
+  });
+  TestBed.tick();
+  await flush();
+  const panel = document.querySelector<HTMLElement>('[role="alertdialog"]');
+  const buttons = Array.from(panel?.querySelectorAll('button') ?? []);
+  expect(buttons.map((button) => button.textContent?.trim())).toEqual(['لغو', 'ادامه']);
+  buttons[0]?.click();
+  await expect(result).resolves.toBe(false);
 });

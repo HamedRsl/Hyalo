@@ -20,13 +20,13 @@
   <div
     class="time-parts"
     role="group"
-    [attr.aria-label]="label() || 'Time'"
+    [attr.aria-label]="label() || messages().time"
     [attr.aria-labelledby]="field?.labelId ?? null"
     [attr.aria-describedby]="describedBy()"
   >
     <select
       [id]="id()"
-      [attr.aria-label]="hourLabel()"
+      [attr.aria-label]="(hourLabel() ?? messages().hourLabel)"
       [disabled]="blocked()"
       [value]="shownHour()"
       (change)="editPart('hour', $event)"
@@ -43,7 +43,7 @@
       }
     </select>
     <select
-      [attr.aria-label]="minuteLabel()"
+      [attr.aria-label]="(minuteLabel() ?? messages().minuteLabel)"
       [disabled]="blocked()"
       [value]="parts()[1]"
       (change)="editPart('minute', $event)"
@@ -61,7 +61,7 @@
     </select>
     @if (showSeconds()) {
       <select
-        [attr.aria-label]="secondLabel()"
+        [attr.aria-label]="(secondLabel() ?? messages().secondLabel)"
         [disabled]="blocked()"
         [value]="parts()[2]"
         (change)="editPart('second', $event)"
@@ -80,16 +80,16 @@
     }
     @if (hourFormat() === '12') {
       <select
-        [attr.aria-label]="meridianLabel()"
+        [attr.aria-label]="(meridianLabel() ?? messages().meridianLabel)"
         [disabled]="blocked()"
         [value]="period()"
         (change)="editPart('period', $event)"
       >
         <option value="0" [selected]="period() === 0" [attr.selected]="period() === 0 ? '' : null">
-          {{ meridianLabels()[0] }}
+          {{ (meridianLabels() ?? messages().meridianLabels)[0] }}
         </option>
         <option value="1" [selected]="period() === 1" [attr.selected]="period() === 1 ? '' : null">
-          {{ meridianLabels()[1] }}
+          {{ (meridianLabels() ?? messages().meridianLabels)[1] }}
         </option>
       </select>
     }
@@ -99,7 +99,7 @@
   }
 }
 @if (choices().length) {
-  <div class="chips" role="group" [attr.aria-label]="label() || 'Time slots'">
+  <div class="chips" role="group" [attr.aria-label]="label() || messages().timeSlots">
     @for (slot of choices(); track slot.value) {
       <button
         type="button"
@@ -118,7 +118,7 @@
     [disabled]="blocked() || (!!draft() && !available(draft()))"
     (click)="confirm()"
   >
-    {{ confirmLabel() }}
+    {{ (confirmLabel() ?? messages().confirmLabel) }}
   </button>
 }
 <ng-container

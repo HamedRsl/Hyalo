@@ -1,4 +1,4 @@
-<div class="editors" role="group" [attr.aria-label]="label()">
+<div class="editors" role="group" [attr.aria-label]="(label() ?? messages().label)">
   @for (field of fields(); track field.field) {
     <hy-field class="field" [label]="field.label">
       @if (field.options; as options) {
@@ -6,7 +6,7 @@
           [options]="options"
           [value]="raw(field.field)"
           (valueChange)="change(field, $event ?? '')"
-          [placeholder]="anyLabel()"
+          [placeholder]="(anyLabel() ?? messages().anyLabel)"
         />
       } @else {
         <input
@@ -20,11 +20,11 @@
     </hy-field>
   }
   @if (clauses().length) {
-    <button type="button" (click)="clauses.set([])">{{ clearLabel() }}</button>
+    <button type="button" (click)="clauses.set([])">{{ (clearLabel() ?? messages().clearLabel) }}</button>
   }
   <ng-content />
 </div>
-<div class="tokens" role="list" [attr.aria-label]="activeLabel()">
+<div class="tokens" role="list" [attr.aria-label]="(activeLabel() ?? messages().activeLabel)">
   @for (item of view(); track item.clause.id) {
     <span role="listitem">
       @if (item.editor; as editor) {
@@ -34,7 +34,7 @@
       }
       <button
         type="button"
-        [attr.aria-label]="removeLabel() + ' ' + item.label"
+        [attr.aria-label]="(removeLabel() ?? messages().removeLabel) + ' ' + item.label"
         (click)="remove(item.clause.id)"
       >
         ×

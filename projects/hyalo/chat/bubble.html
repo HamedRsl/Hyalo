@@ -27,7 +27,7 @@
     }
     @if (message().status === 'error') {
       <button hyButton type="button" variant="ghost" (click)="retry.emit(message().id)">
-        {{ retryLabel() }}
+        {{ (retryLabel() ?? localeMessages().retryLabel) }}
       </button>
     }
   </footer>

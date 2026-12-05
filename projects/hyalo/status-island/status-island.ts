@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   type TemplateRef,
@@ -16,6 +17,21 @@ import { HyButton } from '@hyalo/angular/button';
 import { HyPopover } from '@hyalo/angular/popover';
 import { HyProgress } from '@hyalo/angular/progress';
 import type { HyAction, HyTone } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Activity',
+    emptyLabel: 'No active tasks',
+    closeLabel: 'Close details',
+    dismissLabel: 'Dismiss',
+  },
+  fa: {
+    label: 'فعالیت',
+    emptyLabel: 'کار فعالی وجود ندارد',
+    closeLabel: 'بستن جزئیات',
+    dismissLabel: 'بستن',
+  },
+};
 
 export interface HyIslandStatus {
   readonly id: string;
@@ -65,6 +81,7 @@ export class HyStatusQueue {
   styleUrl: './status-island.css',
 })
 export class HyStatusIsland {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly queue = inject(HyStatusQueue);
   readonly items = input<readonly HyIslandStatus[]>();
   readonly disabled = input(false);
@@ -75,10 +92,10 @@ export class HyStatusIsland {
     });
   }
   readonly expanded = model(false);
-  readonly label = input('Activity');
-  readonly emptyLabel = input('No active tasks');
-  readonly closeLabel = input('Close details');
-  readonly dismissLabel = input('Dismiss');
+  readonly label = input<string>();
+  readonly emptyLabel = input<string>();
+  readonly closeLabel = input<string>();
+  readonly dismissLabel = input<string>();
   readonly live = input<'off' | 'polite' | 'assertive'>('polite');
   readonly dismissed = output<string>();
   readonly action = output<{ readonly status: HyIslandStatus; readonly action: HyAction }>();

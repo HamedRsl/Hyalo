@@ -26,7 +26,24 @@ import { Router } from '@angular/router';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { HyIcon } from '@hyalo/angular/icon';
 
-import { ɵtrackIndicator as trackIndicator } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, ɵtrackIndicator as trackIndicator, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    addLabel: 'Add tab',
+    closeLabel: 'Close tab',
+    overflowLabel: 'Choose tab',
+    previousLabel: 'Previous tabs',
+    nextLabel: 'Next tabs',
+  },
+  fa: {
+    addLabel: 'افزودن زبانه',
+    closeLabel: 'بستن زبانه',
+    overflowLabel: 'انتخاب زبانه',
+    previousLabel: 'زبانه‌های قبل',
+    nextLabel: 'زبانه‌های بعد',
+  },
+};
 
 @Directive({ selector: 'ng-template[hyTabContent]' })
 export class HyTabContent {
@@ -112,6 +129,7 @@ export class HyTab {
   styleUrl: './tabs.css',
 })
 export class HyTabs {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   protected readonly tabs = contentChildren(HyTab);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly tabList = viewChild(TabList);
@@ -149,12 +167,12 @@ export class HyTabs {
   readonly addRequested = output<void>();
   readonly closeRequested = output<string>();
   readonly editable = input(false, { transform: booleanAttribute });
-  readonly addLabel = input('Add tab');
-  readonly closeLabel = input('Close tab');
+  readonly addLabel = input<string>();
+  readonly closeLabel = input<string>();
   readonly overflow = input<'scroll' | 'paginator' | 'dropdown'>('scroll');
-  readonly overflowLabel = input('Choose tab');
-  readonly previousLabel = input('Previous tabs');
-  readonly nextLabel = input('Next tabs');
+  readonly overflowLabel = input<string>();
+  readonly previousLabel = input<string>();
+  readonly nextLabel = input<string>();
   constructor() {
     let observed: string | undefined;
     effect(() => {
@@ -329,7 +347,7 @@ export class HyTabs {
     if (vertical) {
       list.scrollBy({ top: direction * list.clientHeight, behavior });
     } else {
-      const rtl = view?.getComputedStyle(list).direction === 'rtl';
+      const rtl = isRtl(list);
       list.scrollBy({ left: direction * list.clientWidth * (rtl ? -1 : 1), behavior });
     }
   }

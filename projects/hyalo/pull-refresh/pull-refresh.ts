@@ -1,3 +1,4 @@
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,21 @@ import {
 import { HyButton } from '@hyalo/angular/button';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
+const LOCALE_MESSAGES = {
+  en: {
+    pullLabel: 'Pull to refresh',
+    releaseLabel: 'Release to refresh',
+    refreshingLabel: 'Refreshing',
+    refreshLabel: 'Refresh',
+  },
+  fa: {
+    pullLabel: 'برای تازه‌سازی بکشید',
+    releaseLabel: 'برای تازه‌سازی رها کنید',
+    refreshingLabel: 'در حال تازه‌سازی',
+    refreshLabel: 'تازه‌سازی',
+  },
+};
+
 @Component({
   selector: 'hy-pull-refresh',
   imports: [HyButton],
@@ -30,6 +46,7 @@ import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/mo
   },
 })
 export class HyPullRefresh {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly indicator = viewChild.required<ElementRef<HTMLElement>>('indicator');
@@ -47,10 +64,10 @@ export class HyPullRefresh {
   readonly refreshEnded = output<'complete' | 'cancel'>();
   private progress = 0;
   private pulling = false;
-  readonly pullLabel = input('Pull to refresh');
-  readonly releaseLabel = input('Release to refresh');
-  readonly refreshingLabel = input('Refreshing');
-  readonly refreshLabel = input('Refresh');
+  readonly pullLabel = input<string>();
+  readonly releaseLabel = input<string>();
+  readonly refreshingLabel = input<string>();
+  readonly refreshLabel = input<string>();
   readonly refresh = output<void>();
   protected readonly ready = signal(false);
   private drag?: HyDragController;

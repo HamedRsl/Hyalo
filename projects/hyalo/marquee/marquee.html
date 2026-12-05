@@ -1,4 +1,4 @@
-<div class="window" role="group" [attr.aria-label]="label()">
+<div class="window" role="group" [attr.aria-label]="(label() ?? localeMessages().label)">
   <div class="track">
     <div class="group">
       @for (item of items(); track item) {
@@ -14,7 +14,7 @@
 </div>
 @if (motionEnabled()) {
   <button type="button" (click)="paused.set(!paused())" [attr.aria-pressed]="paused()">
-    {{ paused() ? playLabel() : pauseLabel() }}
+    {{ paused() ? (playLabel() ?? localeMessages().playLabel) : (pauseLabel() ?? localeMessages().pauseLabel) }}
   </button>
 }
 <ng-content />

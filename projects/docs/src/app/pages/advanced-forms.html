@@ -9,7 +9,7 @@
     [cssCode]="examples[0].css"
     column
   >
-    <hy-booking-block
+    <hy-booking-block [adapter]="demoCalendar()" [locale]="demoLocale()"
       [(value)]="booking"
       [slots]="slots"
       referenceDate="2026-11-16"
@@ -25,7 +25,7 @@
     </hy-booking-block>
     <hy-settings-block
       [(value)]="settings"
-      [teams]="teams"
+      [teams]="teams()"
       [pending]="formPending()"
       [error]="formError()"
       (requested)="request('settings')"
@@ -135,6 +135,13 @@
     values. Booking times are local wall times with an explicit IANA timezone. The host resolves DST
     gaps and overlaps. Dashboard timestamp filters use start-inclusive, end-exclusive instants, with
     UTC midnight as the documented demo boundary.
+  </p>
+  <h2>Localization</h2>
+  <p>
+    The sign-in, booking and settings blocks show their headings, field labels, buttons and
+    validation messages in English or Persian from the Hyalo locale. Set <code>locale</code> on
+    one block, or pass <code>labels</code> to replace any field text. The booking date picker keeps
+    English dates until you set <code>locale</code>.
   </p>
   <h2>Forms interoperability</h2>
   <p>

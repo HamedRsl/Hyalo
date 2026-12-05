@@ -1,4 +1,4 @@
-<nav cdkOverlayOrigin #origin="cdkOverlayOrigin" [attr.aria-label]="label()">
+<nav cdkOverlayOrigin #origin="cdkOverlayOrigin" [attr.aria-label]="(label() ?? localeMessages().label)">
   <ul>
     @for (item of items(); track item.id) {
       @if (item.visible !== false) {

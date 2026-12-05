@@ -6,6 +6,6 @@
     (click)="paused.set(!paused())"
     [attr.aria-pressed]="paused()"
   >
-    {{ !allowed() ? disabledLabel() : paused() ? playLabel() : pauseLabel() }}
+    {{ !allowed() ? (disabledLabel() ?? localeMessages().disabledLabel) : paused() ? (playLabel() ?? localeMessages().playLabel) : (pauseLabel() ?? localeMessages().pauseLabel) }}
   </button>
 }

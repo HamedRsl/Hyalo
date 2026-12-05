@@ -12,9 +12,38 @@ import {
   output,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { HyLocale, type HyTone } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, type HyTone } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyEmptyState } from '@hyalo/angular/empty-state';
+
+const LOCALE_MESSAGES = {
+  en: {
+    heading: 'Notifications',
+    loadingLabel: 'Loading notifications',
+    retryLabel: 'Retry',
+    loadMoreLabel: 'Load more',
+    allLabel: 'All',
+    unreadLabel: 'Unread',
+    readLabel: 'Mark as read',
+    dismissLabel: 'Dismiss',
+    markAllLabel: 'Mark all as read',
+    clearLabel: 'Clear notifications',
+    emptyLabel: 'No notifications',
+  },
+  fa: {
+    heading: 'اعلان‌ها',
+    loadingLabel: 'در حال بارگیری اعلان‌ها',
+    retryLabel: 'تلاش دوباره',
+    loadMoreLabel: 'بارگیری موارد بیشتر',
+    allLabel: 'همه',
+    unreadLabel: 'خوانده‌نشده',
+    readLabel: 'علامت‌گذاری به‌عنوان خوانده‌شده',
+    dismissLabel: 'بستن',
+    markAllLabel: 'علامت‌گذاری همه به‌عنوان خوانده‌شده',
+    clearLabel: 'پاک کردن اعلان‌ها',
+    emptyLabel: 'اعلانی وجود ندارد',
+  },
+};
 
 export interface HyNotification {
   readonly id: string;
@@ -41,6 +70,7 @@ export interface HyNotification {
   },
 })
 export class HyNotificationCard {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
   private readonly globalLocale = inject(HyLocale);
   readonly notification = input.required<HyNotification>();
   readonly locale = input<string>();
@@ -51,8 +81,8 @@ export class HyNotificationCard {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-  readonly readLabel = input('Mark as read');
-  readonly dismissLabel = input('Dismiss');
+  readonly readLabel = input<string>();
+  readonly dismissLabel = input<string>();
   readonly readRequested = output<string>();
   readonly dismissed = output<string>();
   readonly action = output<string>();
@@ -90,6 +120,7 @@ export class HyNotificationCard {
   styleUrl: './notification-center.css',
 })
 export class HyNotificationCenter {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly focusRecovery = signal<number | null>(null);
   constructor() {
@@ -125,16 +156,16 @@ export class HyNotificationCenter {
     else this.dismissed.emit(id);
   }
   readonly notifications = input.required<readonly HyNotification[]>();
-  readonly heading = input('Notifications');
+  readonly heading = input<string>();
   readonly disabled = input(false);
   readonly loading = input(false);
   readonly error = input('');
-  readonly loadingLabel = input('Loading notifications');
-  readonly retryLabel = input('Retry');
+  readonly loadingLabel = input<string>();
+  readonly retryLabel = input<string>();
   readonly retryRequested = output<void>();
   readonly hasMore = input(false);
   readonly loadingMore = input(false);
-  readonly loadMoreLabel = input('Load more');
+  readonly loadMoreLabel = input<string>();
   readonly moreRequested = output<void>();
   readonly itemTemplate = input<TemplateRef<{ $implicit: HyNotification; index: number }>>();
   readonly dateFormat = input<Intl.DateTimeFormatOptions>({
@@ -155,13 +186,13 @@ export class HyNotificationCenter {
   readonly sort = input<'newest' | 'oldest' | 'none'>('newest');
   readonly locale = input<string>();
   readonly timeZone = input('UTC');
-  readonly allLabel = input('All');
-  readonly unreadLabel = input('Unread');
-  readonly readLabel = input('Mark as read');
-  readonly dismissLabel = input('Dismiss');
-  readonly markAllLabel = input('Mark all as read');
-  readonly clearLabel = input('Clear notifications');
-  readonly emptyLabel = input('No notifications');
+  readonly allLabel = input<string>();
+  readonly unreadLabel = input<string>();
+  readonly readLabel = input<string>();
+  readonly dismissLabel = input<string>();
+  readonly markAllLabel = input<string>();
+  readonly clearLabel = input<string>();
+  readonly emptyLabel = input<string>();
   readonly readRequested = output<string>();
   readonly dismissed = output<string>();
   readonly action = output<string>();

@@ -17,6 +17,20 @@ import { HyValueControl } from '@hyalo/angular/field';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
+import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
+
+const LOCALE_MESSAGES = {
+  en: {
+    confirmLabel: 'Confirm',
+    completedLabel: 'Confirmed',
+    loadingLabel: 'Confirming',
+  },
+  fa: {
+    confirmLabel: 'تأیید',
+    completedLabel: 'تأیید شد',
+    loadingLabel: 'در حال تأیید',
+  },
+};
 @Component({
   selector: 'hy-slide-confirm',
   imports: [HyIcon],
@@ -26,6 +40,7 @@ import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/mo
   host: { '(focusout)': 'leave($event)' },
 })
 export class HySlideConfirm extends HyValueControl implements FormValueControl<boolean> {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly gestures = inject(HY_GESTURE_CONFIG);
   private readonly destroy = inject(DestroyRef);
@@ -34,9 +49,9 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
   readonly value = model(false);
   readonly loading = input(false, { transform: booleanAttribute });
   readonly threshold = input(0.9);
-  readonly confirmLabel = input('Confirm');
-  readonly completedLabel = input('Confirmed');
-  readonly loadingLabel = input('Confirming');
+  readonly confirmLabel = input<string>();
+  readonly completedLabel = input<string>();
+  readonly loadingLabel = input<string>();
   readonly confirmed = output<void>();
   private drag?: HyDragController;
   private width = 0;
@@ -55,7 +70,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
         limits: () => [0, this.width],
         canStart: (event) => {
           this.measure();
-          this.sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+          this.sign = isRtl(track) ? -1 : 1;
           return this.width > 0 && handle.contains(event.target as Node);
         },
         paint: (value) => {
@@ -93,7 +108,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
       0,
       this.track().nativeElement.clientWidth - this.handle().nativeElement.offsetWidth - 12,
     );
-    this.sign = getComputedStyle(this.track().nativeElement).direction === 'rtl' ? -1 : 1;
+    this.sign = isRtl(this.track().nativeElement) ? -1 : 1;
   }
   confirm(): void {
     if (this.blocked() || this.loading() || this.value()) return;
@@ -102,7 +117,7 @@ export class HySlideConfirm extends HyValueControl implements FormValueControl<b
       0,
       this.track().nativeElement.clientWidth - this.handle().nativeElement.offsetWidth,
     );
-    this.sign = getComputedStyle(this.track().nativeElement).direction === 'rtl' ? -1 : 1;
+    this.sign = isRtl(this.track().nativeElement) ? -1 : 1;
     this.value.set(true);
     this.touch.emit();
     this.confirmed.emit();

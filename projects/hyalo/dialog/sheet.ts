@@ -1,6 +1,7 @@
 import { HySpring, HyVelocityTracker, project, rubberband, SPRINGS } from '@hyalo/angular/motion';
 import type { HyDrawerSide } from './drawer';
 
+import { isRtl } from '@hyalo/angular/core';
 /** Movement before a press turns into a drag, in px. */
 const SLOP = 10;
 /** Presses on these stay presses: they never start a drag. */
@@ -39,7 +40,7 @@ export function driveSheet(
   let resize: ResizeObserver | undefined;
   let clickTimer: ReturnType<typeof setTimeout> | undefined;
   const vertical = side === 'bottom' || side === 'top';
-  const rtl = getComputedStyle(panel).direction === 'rtl';
+  const rtl = isRtl(panel);
   // +1 when closing moves toward larger x or y.
   const sign = vertical ? (side === 'top' ? -1 : 1) : (side === 'end') !== rtl ? 1 : -1;
   // Extra travel so the shadow is gone too.

@@ -10,13 +10,22 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { injectId } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, injectId } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
   type ConnectedPosition,
 } from '@angular/cdk/overlay';
+
+const LOCALE_MESSAGES = {
+  en: {
+    label: 'Main navigation',
+  },
+  fa: {
+    label: 'ناوبری اصلی',
+  },
+};
 export interface HyNavigationMetadata {
   readonly routerLink?: string | readonly unknown[] | UrlTree;
   readonly queryParams?: Params;
@@ -61,8 +70,9 @@ export interface HyNavigationItem extends HyNavigationMetadata {
   host: { '(keydown.escape)': 'escape($event)', '(focusout)': 'focusOut($event)' },
 })
 export class HyNavigationMenu {
+  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
   readonly items = input.required<readonly HyNavigationItem[]>();
-  readonly label = input('Main navigation');
+  readonly label = input<string>();
   readonly open = signal<string | null>(null);
   readonly openChanged = output<string | null>();
   readonly selected = output<HyNavigationCommandEvent>();

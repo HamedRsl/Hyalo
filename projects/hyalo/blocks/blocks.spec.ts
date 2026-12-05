@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideHyalo } from '@hyalo/angular';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyNumberTicker } from '@hyalo/angular/number-ticker';
 import { HyStat } from '@hyalo/angular/stat';
@@ -126,6 +127,7 @@ describe('marketing and data block contracts', () => {
   });
 
   it('updates feature data by stable identity and uses non-blurring repeated cards', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const f = TestBed.createComponent(HyFeatureBlock);
     f.componentRef.setInput('features', [{ id: 'one', title: 'Old', description: 'Before' }]);
     await f.whenStable();

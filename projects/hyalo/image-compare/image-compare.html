@@ -16,7 +16,7 @@
     ><span>‖</span></span
   >
 </div>
-<label [for]="id">{{ label() }}: {{ position() }}%</label>
+<label [for]="id">{{ (label() ?? localeMessages().label) }}: {{ position() }}%</label>
 <input
   [id]="id"
   type="range"

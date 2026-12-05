@@ -12,13 +12,13 @@
     [attr.aria-describedby]="error() ? id() + '-error' : describedBy()"
     [attr.aria-invalid]="showsError() || !!error() || null"
     [value]="draft()"
-    placeholder="YYYY/MM/DD"
+    [placeholder]="messages().placeholder"
     (change)="edit($event)"
     (compositionend)="edit($event)"
   />
   <button
     type="button"
-    class="calendar-action" [attr.aria-label]="calendarLabel()" [title]="calendarLabel()"
+    class="calendar-action" [attr.aria-label]="(calendarLabel() ?? messages().calendarLabel)" [title]="(calendarLabel() ?? messages().calendarLabel)"
     aria-haspopup="dialog"
     [attr.aria-expanded]="open()"
     [disabled]="blocked()"
@@ -58,11 +58,11 @@
     "
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="label() || dialogLabel()"
+    [attr.aria-label]="label() || (dialogLabel() ?? messages().dialogLabel)"
     cdkTrapFocus
   >
     <hy-calendar
-      [labels]="calendarOptions().labels ?? defaultCalendarLabels"
+      [labels]="calendarOptions().labels"
       [months]="calendarOptions().months ?? 1"
       [view]="calendarOptions().view ?? 'month'"
       [firstDayOfWeek]="calendarOptions().firstDayOfWeek"
@@ -75,7 +75,7 @@
       [value]="(confirmation() ? pendingDate() : value()) ?? undefined"
       (selected)="pick($event)"
       [adapter]="adapter()"
-      [locale]="locale()"
+      [locale]="effectiveLocale()"
       [min]="min()"
       [max]="max()"
       [referenceDate]="referenceDate()"
@@ -83,11 +83,11 @@
     />
     @if (confirmation()) {
       <button type="button" data-date-apply [disabled]="!canApply()" (click)="apply()">
-        {{ applyLabel() }}
+        {{ (applyLabel() ?? messages().applyLabel) }}
       </button>
-      <button type="button" data-date-cancel (click)="cancel()">{{ cancelLabel() }}</button>
+      <button type="button" data-date-cancel (click)="cancel()">{{ (cancelLabel() ?? messages().cancelLabel) }}</button>
     } @else {
-      <button class="calendar-action close-calendar" type="button" [attr.aria-label]="closeLabel()" [title]="closeLabel()" (click)="close()"><hy-icon name="x" size="1.15rem" /></button>
+      <button class="calendar-action close-calendar" type="button" [attr.aria-label]="(closeLabel() ?? messages().closeLabel)" [title]="(closeLabel() ?? messages().closeLabel)" (click)="close()"><hy-icon name="x" size="1.15rem" /></button>
     }
   </div>
 </ng-template>
