@@ -16,7 +16,7 @@ import {
   HyDatePicker,
   type HyDate,
   type HyDateAdapter,
-} from '@hyalo/angular/dates';
+} from '@hyalo/angular/dates-gregorian';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyNumberInput } from '@hyalo/angular/number-input';
 import { HyPhoneInput } from '@hyalo/angular/phone-input';

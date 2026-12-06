@@ -1,9 +1,6 @@
 import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { HY_CONFIG } from '@hyalo/angular/core';
-import {
-  ɵinjectIsBrowser as injectIsBrowser,
-  ɵmatchesMedia as matchesMedia,
-} from '@hyalo/angular/core';
+import { ɵinjectIsBrowser as injectIsBrowser } from '@hyalo/angular/core';
 import { HyFidelity } from '@hyalo/angular/core';
 import type { HyGsap } from '@hyalo/angular/core';
 
@@ -31,6 +28,8 @@ export const MOTION = {
   scene: { duration: 0.9, ease: 'expo.out', css: 'cubic-bezier(0.16, 1, 0.3, 1)' },
 } as const satisfies Record<string, HyMotionPreset>;
 
+const motionRootState = new WeakMap<HTMLElement, { marker: string | null; preference: boolean | null }>();
+
 /**
  * Motion state for the whole app: whether the user prefers reduced motion,
  * whether effects may run at all, and lazy access to GSAP.
@@ -42,6 +41,8 @@ export class HyMotion {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = injectIsBrowser();
   private readonly _reduced = signal(false);
+  private query?: MediaQueryList;
+  private preference: boolean | null = null;
   private gsapPromise: Promise<HyGsap | null> | undefined;
 
   /** True when the OS asks for reduced motion, or the app forced it. */
@@ -51,42 +52,55 @@ export class HyMotion {
   readonly enabled = computed(() => !this._reduced() && this.fidelity.tier() !== 'low');
 
   constructor() {
-    if (!this.isBrowser || typeof matchMedia !== 'function') return;
-    const query = matchMedia('(prefers-reduced-motion: reduce)');
-    const update = (): void =>
-      this._reduced.set(
-        query.matches || this.document.documentElement.getAttribute('data-hy-motion') === 'reduced',
-      );
-    update();
-    query.addEventListener('change', update);
-    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
+    const root = this.document.documentElement;
+    const initial = root.getAttribute('data-hy-motion');
+    const previous = motionRootState.get(root);
+    // The marker is an effective value, not necessarily an app override.
+    if (previous?.marker === initial) this.preference = previous.preference;
+    else if (initial === 'reduced' || initial === 'full') this.preference = initial === 'reduced';
+    if (this.isBrowser && typeof matchMedia === 'function') {
+      const query = matchMedia('(prefers-reduced-motion: reduce)');
+      this.query = query;
+      const update = (): void => this.syncReduced();
+      query.addEventListener('change', update);
+      inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
+    }
+    this.syncReduced();
   }
 
   /**
-   * Requests reduced or normal motion without overriding the OS preference, and mirrors
-   * the choice to `data-hy-motion` so CSS tokens follow. Pass `null` to go
-   * back to the OS setting.
+   * Requests reduced or normal motion without overriding the OS preference.
+   * CSS follows the effective choice via `data-hy-motion`. Pass `null` to
+   * follow only the OS setting.
    */
   setReduced(reduced: boolean | null): void {
+    this.preference = reduced;
+    this.syncReduced();
+  }
+
+  private syncReduced(): void {
     const root = this.document.documentElement;
-    if (reduced === null) {
-      root.removeAttribute('data-hy-motion');
-      this._reduced.set(matchesMedia('(prefers-reduced-motion: reduce)'));
-      return;
-    }
-    root.setAttribute('data-hy-motion', reduced ? 'reduced' : 'full');
-    this._reduced.set(reduced || matchesMedia('(prefers-reduced-motion: reduce)'));
+    const reduced = this.preference === true || this.query?.matches === true;
+    const marker = reduced ? 'reduced' : this.preference === false ? 'full' : null;
+    if (marker === null) root.removeAttribute('data-hy-motion');
+    else root.setAttribute('data-hy-motion', marker);
+    motionRootState.set(root, { marker, preference: this.preference });
+    this._reduced.set(reduced);
   }
 
   /**
-   * Loads GSAP once, if the app provided a loader. Resolves to `null` on the
-   * server, without a loader, or if loading fails, so callers can fall back
-   * to CSS.
+   * Shares the configured GSAP load. Resolves to `null` on the server, without
+   * a loader, or if the load fails. A later call can retry a failed load.
    */
   gsap(): Promise<HyGsap | null> {
     const loader = this.config.gsap;
     if (!this.isBrowser || !loader) return Promise.resolve(null);
-    this.gsapPromise ??= loader().catch(() => null);
+    this.gsapPromise ??= Promise.resolve()
+      .then(loader)
+      .catch(() => {
+        this.gsapPromise = undefined;
+        return null;
+      });
     return this.gsapPromise;
   }
 }

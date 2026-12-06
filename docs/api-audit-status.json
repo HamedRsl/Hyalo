@@ -2121,7 +2121,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2131,7 +2131,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2149,7 +2149,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2159,7 +2159,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2182,7 +2182,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2192,7 +2192,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2215,7 +2215,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2225,7 +2225,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2243,7 +2243,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2253,7 +2253,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2271,12 +2271,12 @@
       },
       {
         "kind": "implementation",
-        "path": "projects/hyalo/dates/calendar.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.ts",
         "detail": "Public contract and current behavior are documented with the runnable example."
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Date cell template receives semantic context."
       },
       {
@@ -2304,7 +2304,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2314,7 +2314,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2332,7 +2332,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2342,12 +2342,12 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       },
       {
         "kind": "implementation",
-        "path": "projects/hyalo/dates/date-picker.css",
+        "path": "projects/hyalo/dates-gregorian/date-picker.css",
         "detail": "Touch dialog centers within the viewport with direction-independent CSS and uses a connected strategy without transform offsets."
       },
       {
@@ -2370,7 +2370,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2380,7 +2380,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       },
       {
@@ -2403,7 +2403,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2413,7 +2413,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2431,7 +2431,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2441,7 +2441,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2459,7 +2459,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2469,7 +2469,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2487,7 +2487,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2497,7 +2497,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2515,7 +2515,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2525,7 +2525,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       }
     ],
@@ -2543,7 +2543,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/calendar.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {
@@ -2553,7 +2553,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Per-ID behavioral assertions and limitations are described in docs/api-audit-dates-final.md; this ledger reconciliation does not rerun component tests."
       },
       {
@@ -2576,12 +2576,12 @@
       },
       {
         "kind": "implementation",
-        "path": "projects/hyalo/dates/calendar.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.ts",
         "detail": "Public contract and current behavior are documented with the runnable example."
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Comparison range retains its own model and template context."
       },
       {
@@ -2609,12 +2609,12 @@
       },
       {
         "kind": "implementation",
-        "path": "projects/hyalo/dates/calendar.ts",
+        "path": "projects/hyalo/dates-gregorian/calendar.ts",
         "detail": "Public contract and current behavior are documented with the runnable example."
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/dates/capabilities.audit.spec.ts",
+        "path": "projects/hyalo/dates-gregorian/capabilities.audit.spec.ts",
         "detail": "Exercises visibility, disabled, click and tab-stop policies."
       },
       {

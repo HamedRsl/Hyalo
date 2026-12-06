@@ -104,7 +104,7 @@ if (process.argv.includes('--built')) {
             inspect(name.slice('@hyalo/angular/'.length), visited);
         }
     };
-    for (const entry of ['core', 'button', 'select', 'sparkline']) inspect(entry);
+    for (const entry of ['core', 'button', 'select', 'sparkline', 'dates-gregorian', 'date-time-picker']) inspect(entry);
     for (const dependency of ['gsap', 'chart.js', 'highlight.js', 'jalaali-js', '@fullcalendar/core', '@fullcalendar/daygrid', '@fullcalendar/timegrid', '@fullcalendar/list', '@fullcalendar/interaction', '@fullcalendar/luxon3', 'luxon', '@tiptap/core', '@tiptap/pm', '@tiptap/starter-kit', '@tiptap/extension-image', '@tiptap/extension-placeholder', '@tiptap/extension-character-count'])
       if (!pkg.peerDependenciesMeta?.[dependency]?.optional)
         problems.push(`${dependency}: missing optional peer metadata`);

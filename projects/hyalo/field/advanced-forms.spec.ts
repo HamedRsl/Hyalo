@@ -10,7 +10,7 @@ import { HyOtp } from '@hyalo/angular/otp';
 import { HyPhoneInput } from '@hyalo/angular/phone-input';
 import { HyInlineEdit } from '@hyalo/angular/inline-edit';
 import { HyRangeSlider } from '@hyalo/angular/range-slider';
-import { HyDateRangePicker, type HyDateRange } from '@hyalo/angular/dates';
+import { HyDateRangePicker, type HyDateRange } from '@hyalo/angular/dates-gregorian';
 @Component({
   imports: [HyField, HyNumberInput, HyOtp, HyPhoneInput, FormField],
   template: ` <hy-field label="Amount"

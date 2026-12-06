@@ -1,4 +1,4 @@
-import { dateEpoch } from '@hyalo/angular/dates';
+import { dateEpoch } from '@hyalo/angular/dates-gregorian';
 
 export interface WallDateTime {
   readonly date: string;
