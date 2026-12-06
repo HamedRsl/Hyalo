@@ -52,6 +52,20 @@ describe('HyMotion', () => {
     check(false, null);
   });
 
+  it('does not turn an old OS-only marker into an app override after recreation', () => {
+    const media = new EventTarget() as MediaQueryList & { matches: boolean };
+    media.matches = true;
+    vi.stubGlobal('matchMedia', () => media);
+    expect(TestBed.inject(HyMotion).reduced()).toBe(true);
+    TestBed.resetTestingModule();
+    const recreated = TestBed.inject(HyMotion);
+    expect(recreated.reduced()).toBe(true);
+    media.matches = false;
+    media.dispatchEvent(new Event('change'));
+    expect(recreated.reduced()).toBe(false);
+    expect(document.documentElement.hasAttribute('data-hy-motion')).toBe(false);
+  });
+
   it('disables effects on the low tier', () => {
     const motion = TestBed.inject(HyMotion);
     TestBed.inject(HyFidelity).setTier('low');

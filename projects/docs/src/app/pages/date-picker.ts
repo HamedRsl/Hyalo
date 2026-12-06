@@ -3,17 +3,8 @@ import { HyIcon } from '@hyalo/angular/icon';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyField } from '@hyalo/angular/field';
-import {
-  HyCalendar,
-  HyDatePicker,
-  HyDateRangePicker,
-  HyJalaliDateAdapter,
-  type HyDate,
-  type HyDateRange,
-
-  type HyDateAdapter,
-  HyGregorianDateAdapter,
-} from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
+import { HyCalendar, HyDatePicker, HyDateRangePicker, type HyDate, type HyDateRange, type HyDateAdapter, HyGregorianDateAdapter } from '@hyalo/angular/dates-gregorian';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { EXAMPLE } from './examples/date-picker';

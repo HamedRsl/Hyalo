@@ -571,7 +571,7 @@ HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')
 - `HySplitter.gutterSize`: `12` (default: `12`) - Input.
 - `HySplitter.keyboardStep`: `2` (default: `2`) - Input.
 - `HySplitter.minPaneSize`: `0` (default: `0`) - Input.
-- `HySplitter.label`: `'Resizable panes'` (default: `'Resizable panes'`) - Input.
+- `HySplitter.label`: `string` - Input.
 - `HySplitter.paneTemplate`: `TemplateRef<HySplitterContext<T>>` - Input.
 - `HySplitter.height`: `string` (default: `'24rem'`) - Input.
 - `HySplitter.resizeStarted`: `HySplitterResizeEvent` - Typed event.
@@ -620,7 +620,7 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.rowHeight`: `80` (default: `80`) - Input.
 - `HyDashboardLayout.gap`: `16` (default: `16`) - Input.
 - `HyDashboardLayout.maxRows`: `100` (default: `100`) - Input.
-- `HyDashboardLayout.label`: `'Dashboard layout'` (default: `'Dashboard layout'`) - Input.
+- `HyDashboardLayout.label`: `string` - Input.
 - `HyDashboardLayout.disabled`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.readonly`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.draggable`: `true` (default: `true`) - Input.
@@ -697,7 +697,7 @@ export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly 
 - `HyContextMenuTrigger.closed`: `cdkContextMenuClosed` - Forwarded outputs from the CDK/material host directive.
 - `HyContextMenu.items`: `readonly HyContextAction<T>[]` (default: `[]`) - Input.
 - `HyContextMenu.context`: `T | null` (default: `null`) - Input.
-- `HyContextMenu.label`: `'Context actions'` (default: `'Context actions'`) - Input.
+- `HyContextMenu.label`: `string` - Input.
 - `HyContextMenu.itemTemplate`: `TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>` - Input.
 - `HyContextMenu.activated`: `HyContextActionEvent<T>` - Typed event.
 - `HyContextMenu.activate`: `activate(action: HyContextAction<T>): void {` - Public method.

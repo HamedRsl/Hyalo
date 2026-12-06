@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, form, required } from '@angular/forms/signals';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -28,7 +28,46 @@ class Host {
   ];
 }
 
+@Component({
+  imports: [HySelect, FormField],
+  template: '<hy-select native [options]="options" [formField]="f.selection" placeholder="Choose" />',
+})
+class NullableHost {
+  readonly model = signal({ selection: null as number | boolean | string | null });
+  readonly f = form(this.model);
+  readonly control = viewChild.required(HySelect);
+  readonly options = [
+    { value: 0, label: 'Zero' }, { value: false, label: 'False' }, { value: '', label: 'Empty string' },
+  ];
+}
+
 describe('HySelect', () => {
+  it('keeps a nullable Signal Forms field registered after clear and reset', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const control = host.control();
+    const native = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect(host.f.selection().value()).toBeNull();
+    expect(native.selectedIndex).toBe(0);
+    for (const [index, value] of [0, false, ''].entries()) {
+      native.selectedIndex = index + 1;
+      native.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+      expect(host.f.selection().value()).toBe(value);
+      control.clear();
+      await fixture.whenStable();
+      expect(host.f.selection().value()).toBeNull();
+      expect(native.selectedIndex).toBe(0);
+    }
+    host.f.selection().reset(0);
+    await fixture.whenStable();
+    expect(control.value()).toBe(0);
+    host.f.selection().reset(null);
+    await fixture.whenStable();
+    expect(control.value()).toBeNull();
+  });
+
   afterEach(() =>
     document.querySelectorAll('.cdk-overlay-container').forEach((el) => (el.innerHTML = '')),
   );

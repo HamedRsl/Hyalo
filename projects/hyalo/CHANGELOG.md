@@ -2,6 +2,15 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## 0.7.1
+
+### Fixed
+
+- Keep reduced motion synchronized between CSS and JavaScript, and preserve the OS-only preference when the motion service is recreated.
+- Restore Stagger fades, handle interrupted or hidden-element FLIP transitions, and allow GSAP loading to retry after a transient failure.
+- Clear nullable Select fields to `null` with Signal Forms; standalone bindings continue to clear to `undefined`. Initialize a nullable form value with `null`.
+- Gregorian date controls are available from `@hyalo/angular/dates-gregorian` without `jalaali-js`. Import the Jalali adapter from `@hyalo/angular/dates-jalali` when needed. Legacy `@hyalo/angular/dates` imports remain supported and retain their Jalali peer requirement. The date-time-picker entry point no longer pulls in the peer by default.
+
 ## 0.7.0
 
 ### Installation

@@ -7,6 +7,7 @@ import {
   TemplateRef,
   afterNextRender,
   ElementRef,
+  Injector,
   booleanAttribute,
   computed,
   effect,
@@ -31,7 +32,7 @@ import {
   type FlexibleOverlayPopoverLocation,
   type ScrollStrategy,
 } from '@angular/cdk/overlay';
-import type { FormValueControl } from '@angular/forms/signals';
+import { FormField, type FormValueControl } from '@angular/forms/signals';
 import {
   HY_CONFIG,
   HyFidelity,
@@ -139,6 +140,7 @@ const SELECT_MESSAGES = {
 export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldControl {
   private readonly policy = inject(HY_CONFIG).components?.select;
   private readonly fidelity = inject(HyFidelity);
+  private readonly hostInjector = inject(Injector);
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
@@ -372,18 +374,23 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   });
   protected readonly selectedOption = computed(() =>
     [...this.options(), ...this.remoteOptions()].find(
-      (o) => this.value() !== undefined && this.compareWith()(o.value, this.value() as T),
+      (o) => {
+        const value = this.value();
+        if (value == null || o.value == null) return value === null && o.value === null && this.canSelectNullable();
+        return this.compareWith()(o.value, value);
+      },
     ),
   );
   protected readonly listValue = computed(() => {
     const v = this.value();
-    return v === undefined ? [] : [this.selectedOption()?.value ?? v];
+    const option = this.selectedOption();
+    return option ? [option.value] : v == null ? [] : [v];
   });
   protected readonly selectedLabel = computed(() => {
     const option = this.selectedOption();
     if (option) return this.optionLabel(option);
     const value = this.value();
-    if (value === undefined) return undefined;
+    if (value == null) return undefined;
     const display = this.displayWith();
     if (display) return display(value);
     const created = this.createdSelection();
@@ -518,7 +525,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     if (
       this.effectiveDisabled() ||
       (next === null && !this.canSelectNullable()) ||
-      (this.value() !== undefined && this.compareWith()(next, this.value() as T))
+      this.isSelected(next)
     )
       return;
     this.value.set(next);
@@ -531,10 +538,14 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     if (option && option.getAttribute('aria-disabled') !== 'true') this.close();
   }
 
-  /** Clears the current value and restores the placeholder when selection is optional. */
+  /** Clears an optional selection: null for Signal Forms, undefined for a standalone binding. */
   clear(): void {
     if (this.required() || this.effectiveDisabled()) return;
-    this.value.set(undefined);
+    // Resolve the host directive here, after Angular has finished creating the control.
+    const binding = this.hostInjector.get(FormField, null, { self: true });
+    // Angular Signal Forms requires a stable, nullable model key. T models the options;
+    // the field may additionally contain null even when all offered options are non-null.
+    this.value.set(binding ? (null as T) : undefined);
     this.createdSelection.set(undefined);
     this.close();
   }
@@ -581,7 +592,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     return this.displayWith()?.(option.value) ?? option.label;
   }
   protected isSelected(value: T): boolean {
-    return this.value() !== undefined && this.compareWith()(value, this.value() as T);
+    const selected = this.value();
+    if (selected == null || value == null) return selected === null && value === null && this.canSelectNullable();
+    return this.compareWith()(value, selected);
   }
   protected commitCustom(event: Event): void {
     if (event instanceof KeyboardEvent) {

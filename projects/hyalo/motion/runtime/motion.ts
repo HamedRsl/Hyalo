@@ -28,6 +28,8 @@ export const MOTION = {
   scene: { duration: 0.9, ease: 'expo.out', css: 'cubic-bezier(0.16, 1, 0.3, 1)' },
 } as const satisfies Record<string, HyMotionPreset>;
 
+const motionRootState = new WeakMap<HTMLElement, { marker: string | null; preference: boolean | null }>();
+
 /**
  * Motion state for the whole app: whether the user prefers reduced motion,
  * whether effects may run at all, and lazy access to GSAP.
@@ -50,8 +52,12 @@ export class HyMotion {
   readonly enabled = computed(() => !this._reduced() && this.fidelity.tier() !== 'low');
 
   constructor() {
-    const initial = this.document.documentElement.getAttribute('data-hy-motion');
-    if (initial === 'reduced' || initial === 'full') this.preference = initial === 'reduced';
+    const root = this.document.documentElement;
+    const initial = root.getAttribute('data-hy-motion');
+    const previous = motionRootState.get(root);
+    // The marker is an effective value, not necessarily an app override.
+    if (previous?.marker === initial) this.preference = previous.preference;
+    else if (initial === 'reduced' || initial === 'full') this.preference = initial === 'reduced';
     if (this.isBrowser && typeof matchMedia === 'function') {
       const query = matchMedia('(prefers-reduced-motion: reduce)');
       this.query = query;
@@ -75,9 +81,10 @@ export class HyMotion {
   private syncReduced(): void {
     const root = this.document.documentElement;
     const reduced = this.preference === true || this.query?.matches === true;
-    if (reduced) root.setAttribute('data-hy-motion', 'reduced');
-    else if (this.preference === false) root.setAttribute('data-hy-motion', 'full');
-    else root.removeAttribute('data-hy-motion');
+    const marker = reduced ? 'reduced' : this.preference === false ? 'full' : null;
+    if (marker === null) root.removeAttribute('data-hy-motion');
+    else root.setAttribute('data-hy-motion', marker);
+    motionRootState.set(root, { marker, preference: this.preference });
     this._reduced.set(reduced);
   }
 
