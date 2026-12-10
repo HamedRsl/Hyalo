@@ -24,5 +24,6 @@ jobs:
         env:
           HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
       - run: npm run check:package
+      - run: npm run check:packed-api
       - run: npm run docs:check-sources
       - run: npm run size

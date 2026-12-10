@@ -24,6 +24,8 @@
     "check:docs-routes": "node tools/check-docs-routes.mjs",
     "check:performance": "node tools/check-scene-performance.mjs",
     "check:package": "node tools/check-package-boundaries.mjs --built",
+    "check:packed-api": "node tools/check-packed-api.mjs",
+    "docs:packed-api": "node tools/check-packed-api.mjs --write",
     "docs:api": "node tools/sync-phase6-api.mjs",
     "docs:check-api": "node tools/sync-phase6-api.mjs --check"
   },

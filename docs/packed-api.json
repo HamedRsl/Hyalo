@@ -1,0 +1,1746 @@
+{
+  ".": {
+    "status": "compatibility",
+    "targets": {
+      "types": "./types/hyalo-angular.d.ts",
+      "default": "./fesm2022/hyalo-angular.mjs"
+    },
+    "symbols": [
+      "HY_CONFIG",
+      "HY_GESTURE_CONFIG",
+      "HyAction",
+      "HyAppearance",
+      "HyComponentPolicies",
+      "HyConfig",
+      "HyDigits",
+      "HyDragController",
+      "HyDragEnd",
+      "HyDragOptions",
+      "HyFidelity",
+      "HyFidelityTier",
+      "HyFlip",
+      "HyGestureConfig",
+      "HyGsap",
+      "HyGsapLoader",
+      "HyInteractive",
+      "HyLocale",
+      "HyMaterial",
+      "HyMaterialDirective",
+      "HyMotion",
+      "HyMotionPreset",
+      "HyNavigationItem",
+      "HyPointerHandlers",
+      "HySceneLight",
+      "HySceneLightDirective",
+      "HySize",
+      "HySpring",
+      "HySpringConfig",
+      "HySpringTarget",
+      "HyStagger",
+      "HyThickness",
+      "HyTone",
+      "HyVelocityTracker",
+      "MOTION",
+      "SPRINGS",
+      "definedLabels",
+      "detectFidelity",
+      "injectHyVisibility",
+      "injectId",
+      "inlineArrowStep",
+      "isRtl",
+      "normalizeDigits",
+      "normalizeIdentifier",
+      "normalizeSearch",
+      "parseLocaleNumber",
+      "pickLocaleMessages",
+      "project",
+      "provideHyGestures",
+      "provideHyalo",
+      "resolveLocale",
+      "rubberband"
+    ],
+    "declarationHash": "1567131eec5e1e8be9291105339a828dfa3e5ffb8ac27467300a6791d6060264"
+  },
+  "./accordion": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-accordion.d.ts",
+      "default": "./fesm2022/hyalo-angular-accordion.mjs"
+    },
+    "symbols": [
+      "HY_ACCORDION",
+      "HyAccordion",
+      "HyAccordionContent",
+      "HyAccordionIcon",
+      "HyAccordionItem"
+    ],
+    "declarationHash": "7594f2c2c2fec01ba3d9f7a172c648e7d7b071cc8f9d1fe6efee9b34f81f6e46"
+  },
+  "./action-sheet": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-action-sheet.d.ts",
+      "default": "./fesm2022/hyalo-angular-action-sheet.mjs"
+    },
+    "symbols": [
+      "HyActionSheet",
+      "HySheetAction"
+    ],
+    "declarationHash": "7de8db3226931b816ed835a3d6622f48e71e3a1d70c35be1a75aac6a9b159575"
+  },
+  "./alert": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-alert.d.ts",
+      "default": "./fesm2022/hyalo-angular-alert.mjs"
+    },
+    "symbols": [
+      "HyAlert"
+    ],
+    "declarationHash": "440859d9c3951b1eb49104449f91902a7e9110a6cf4124606e09033f51da5dbd"
+  },
+  "./aspect-ratio": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-aspect-ratio.d.ts",
+      "default": "./fesm2022/hyalo-angular-aspect-ratio.mjs"
+    },
+    "symbols": [
+      "HyAspectRatio"
+    ],
+    "declarationHash": "4a0733227f7c72427cb46de57a3d38e229bc973005565b4cb7b7f24d4b3e5bbd"
+  },
+  "./avatar": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-avatar.d.ts",
+      "default": "./fesm2022/hyalo-angular-avatar.mjs"
+    },
+    "symbols": [
+      "HY_AVATAR",
+      "HyAvatar",
+      "HyAvatarGroup"
+    ],
+    "declarationHash": "388229974522c2069596ca5ccb7573429ed3372ca2d5a1716af21af342753dba"
+  },
+  "./badge": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-badge.d.ts",
+      "default": "./fesm2022/hyalo-angular-badge.mjs"
+    },
+    "symbols": [
+      "HY_BADGE",
+      "HyBadge",
+      "HyBadgeHost",
+      "HyChip",
+      "HyNotificationBadge",
+      "HyStatus"
+    ],
+    "declarationHash": "9cc86ac1455dd13994f5c8fd9f1942c5fead74079fb28c801cb5bf1c8d4fa89d"
+  },
+  "./bento": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-bento.d.ts",
+      "default": "./fesm2022/hyalo-angular-bento.mjs"
+    },
+    "symbols": [
+      "HY_BENTO",
+      "HyBento",
+      "HyBentoTile"
+    ],
+    "declarationHash": "eaff7afb1eef51b503b80ad936edf16528623a77fd42a647bbe936c35a5ca26e"
+  },
+  "./blocks": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-blocks.d.ts",
+      "default": "./fesm2022/hyalo-angular-blocks.mjs"
+    },
+    "symbols": [
+      "HyActivity",
+      "HyActivityBlock",
+      "HyAuthBlock",
+      "HyAuthBlockLabels",
+      "HyAuthValue",
+      "HyBookingBlock",
+      "HyBookingBlockLabels",
+      "HyBookingValue",
+      "HyDashboardBlock",
+      "HyFeature",
+      "HyFeatureBlock",
+      "HyFilterToolbarBlock",
+      "HyHeroBlock",
+      "HyKpi",
+      "HyKpiStripBlock",
+      "HyOrderTrackerBlock",
+      "HyPricingBlock",
+      "HyPricingPlan",
+      "HyProductBlock",
+      "HySettingsBlock",
+      "HySettingsBlockLabels",
+      "HySettingsValue",
+      "HyTestimonial",
+      "HyTestimonialsBlock",
+      "HyTransferBlock",
+      "HyTransferRequest",
+      "HyWalletAccount",
+      "HyWalletBlock"
+    ],
+    "declarationHash": "527832c51f1931e4589a2663371184d9374dd6743cf6ea671f003c2cc49bb275"
+  },
+  "./border-beam": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-border-beam.d.ts",
+      "default": "./fesm2022/hyalo-angular-border-beam.mjs"
+    },
+    "symbols": [
+      "HyBorderBeam"
+    ],
+    "declarationHash": "414761f04e30a0e8f295c2922e4b1dffe30e588e4ee47961acf33d8b85ac99a4"
+  },
+  "./bottom-sheet": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-bottom-sheet.d.ts",
+      "default": "./fesm2022/hyalo-angular-bottom-sheet.mjs"
+    },
+    "symbols": [
+      "HyBottomSheet",
+      "HyBottomSheetConfig",
+      "HyBottomSheetHost",
+      "HyBottomSheetPanel",
+      "HyBottomSheetRef",
+      "HySheetDismissReason",
+      "HySheetDismissal"
+    ],
+    "declarationHash": "008cc82fc96bc2914484f782a99a5d22c0a9f161a1d8b1ff9aedeb1b9b39f21d"
+  },
+  "./breadcrumb": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-breadcrumb.d.ts",
+      "default": "./fesm2022/hyalo-angular-breadcrumb.mjs"
+    },
+    "symbols": [
+      "HyBreadcrumb",
+      "HyBreadcrumbContext",
+      "HyBreadcrumbItem"
+    ],
+    "declarationHash": "abb453f68695b2fe04e38de324ae7e5f7efa2cdc5b779f2acd3ee2b2ec850d0a"
+  },
+  "./button": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-button.d.ts",
+      "default": "./fesm2022/hyalo-angular-button.mjs"
+    },
+    "symbols": [
+      "HyButton",
+      "HyButtonVariant"
+    ],
+    "declarationHash": "aa384813f0ece0f056f6624f049ae9e28c11236856415b2ed1b2363803f52f74"
+  },
+  "./button-group": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-button-group.d.ts",
+      "default": "./fesm2022/hyalo-angular-button-group.mjs"
+    },
+    "symbols": [
+      "HyButtonGroup"
+    ],
+    "declarationHash": "f6d36ece4715a5933eaa2ca9df787acf52f454bcaeaf3efa433c397085c1ee42"
+  },
+  "./card": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-card.d.ts",
+      "default": "./fesm2022/hyalo-angular-card.mjs"
+    },
+    "symbols": [
+      "HY_CARD",
+      "HyCard",
+      "HyCardFooter",
+      "HyCardHeader",
+      "HyCardLink",
+      "HyCardMedia",
+      "HyCardPadding"
+    ],
+    "declarationHash": "f5119811f6f92962e93e29809bc5b015952e5c9b03d2bdacb2ef662e7ad98165"
+  },
+  "./card-stack": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-card-stack.d.ts",
+      "default": "./fesm2022/hyalo-angular-card-stack.mjs"
+    },
+    "symbols": [
+      "HY_CARD_STACK",
+      "HyCardStack",
+      "HyStackContext",
+      "HyStackItem"
+    ],
+    "declarationHash": "85a6410da95019e345b38c8da98ca01e1111d40caf7083043d6b819956c35fe3"
+  },
+  "./carousel": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-carousel.d.ts",
+      "default": "./fesm2022/hyalo-angular-carousel.mjs"
+    },
+    "symbols": [
+      "HY_CAROUSEL",
+      "HyCarousel",
+      "HyCarouselBreakpoint",
+      "HyCarouselMode",
+      "HyCarouselNavigation",
+      "HyCarouselNavigationContext",
+      "HyCarouselNavigationMode",
+      "HyCarouselNavigationPosition",
+      "HyCarouselNext",
+      "HyCarouselPagination",
+      "HyCarouselPrevious",
+      "HySlide"
+    ],
+    "declarationHash": "9f4cd74c522b1ef6848edf95fe6776a13073fac4aeaaa986bf3479982da391b5"
+  },
+  "./chapter-nav": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-chapter-nav.d.ts",
+      "default": "./fesm2022/hyalo-angular-chapter-nav.mjs"
+    },
+    "symbols": [
+      "HyChapter",
+      "HyChapterNav"
+    ],
+    "declarationHash": "ad3c45705a68ae8780122c2ed8a1e1f987c9ef8085fdbee083b5361736c27bc5"
+  },
+  "./chart": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-chart.d.ts",
+      "default": "./fesm2022/hyalo-angular-chart.mjs"
+    },
+    "symbols": [
+      "HY_CHART_LOADER",
+      "HyChart",
+      "HyChartData",
+      "HyChartSeries",
+      "HyChartType"
+    ],
+    "declarationHash": "d8cf1a46a146ee05f3675dbbcc20e77d4c3637dbb74ef40b0689598e7d1803a2"
+  },
+  "./chat": {
+    "status": "preview",
+    "targets": {
+      "types": "./types/hyalo-angular-chat.d.ts",
+      "default": "./fesm2022/hyalo-angular-chat.mjs"
+    },
+    "symbols": [
+      "HY_CHAT",
+      "HyChatAttachment",
+      "HyChatBubble",
+      "HyChatComposer",
+      "HyChatFileRejection",
+      "HyChatMessage",
+      "HyChatSubmission",
+      "HyMessageList",
+      "HyMessageStatus"
+    ],
+    "declarationHash": "097c830f6b0f48c0faf429518de3ab05b6e1bbac175c0d444788204cd383ba15"
+  },
+  "./choice": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-choice.d.ts",
+      "default": "./fesm2022/hyalo-angular-choice.mjs"
+    },
+    "symbols": [
+      "HyCheckbox",
+      "HyCheckboxGroup",
+      "HyCheckboxOption",
+      "HyRadio",
+      "HyRadioGroup",
+      "HySwitch",
+      "HyValueCheckbox"
+    ],
+    "declarationHash": "4e9e64ff38a0a081f7f9ba3d0b1ff8a92f8b031c61a4b2ae347041c679c22d15"
+  },
+  "./code-block": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-code-block.d.ts",
+      "default": "./fesm2022/hyalo-angular-code-block.mjs"
+    },
+    "symbols": [
+      "HyCodeBlock",
+      "HyCodeBlockLabels",
+      "HyCodeSample"
+    ],
+    "declarationHash": "9e4e1a53f5a779425d65d42d078d1d8b86a5e0e99bbad349ab12efc162480b03"
+  },
+  "./combobox": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-combobox.d.ts",
+      "default": "./fesm2022/hyalo-angular-combobox.mjs"
+    },
+    "symbols": [
+      "HyCombobox",
+      "HyOptionLoader",
+      "HyOptionPage",
+      "HyOptionPageLoader",
+      "HyOptionPageRequest",
+      "HyOptionQuery",
+      "HyOptionQueryLabels",
+      "HyOptionRange",
+      "HyOptionRenderContext"
+    ],
+    "declarationHash": "c4017ee0060c15fac46dde6618038a5010979d9deef7751c132de8cce1eb7421"
+  },
+  "./command": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-command.d.ts",
+      "default": "./fesm2022/hyalo-angular-command.mjs"
+    },
+    "symbols": [
+      "HyCommand",
+      "HyCommandConfig",
+      "HyCommandItem",
+      "HyCommandLabels",
+      "HyCommandPanel"
+    ],
+    "declarationHash": "01008fdc9d9042f44f732e332faa4763bc3f87675aa7a13f1da8f78c5646a574"
+  },
+  "./context-menu": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-context-menu.d.ts",
+      "default": "./fesm2022/hyalo-angular-context-menu.mjs"
+    },
+    "symbols": [
+      "HyContextAction",
+      "HyContextActionEvent",
+      "HyContextMenu",
+      "HyContextMenuTrigger"
+    ],
+    "declarationHash": "ce624a7ba13928d6956eb86eaf9f08896f2c64ff190691df72d867c64fda2d64"
+  },
+  "./copy": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-copy.d.ts",
+      "default": "./fesm2022/hyalo-angular-copy.mjs"
+    },
+    "symbols": [
+      "HyCopy"
+    ],
+    "declarationHash": "8ef4f7f82cd2e8dda5854acbf51d211665581e9c5b7140aeb03457756ec55112"
+  },
+  "./core": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-core.d.ts",
+      "default": "./fesm2022/hyalo-angular-core.mjs"
+    },
+    "symbols": [
+      "HY_CONFIG",
+      "HyAction",
+      "HyAppearance",
+      "HyComponentPolicies",
+      "HyConfig",
+      "HyDigits",
+      "HyFidelity",
+      "HyFidelityTier",
+      "HyGsap",
+      "HyGsapLoader",
+      "HyInteractive",
+      "HyLocale",
+      "HyMaterial",
+      "HyMaterialDirective",
+      "HyNavigationItem",
+      "HySize",
+      "HyThickness",
+      "HyTone",
+      "definedLabels",
+      "detectFidelity",
+      "injectId",
+      "inlineArrowStep",
+      "isRtl",
+      "normalizeDigits",
+      "normalizeIdentifier",
+      "normalizeSearch",
+      "parseLocaleNumber",
+      "pickLocaleMessages",
+      "provideHyalo",
+      "resolveLocale"
+    ],
+    "declarationHash": "28e088dc431e5694c4da5a7d058d81693ee2130e4f20424f2c605b76d04f11ae"
+  },
+  "./dashboard-layout": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-dashboard-layout.d.ts",
+      "default": "./fesm2022/hyalo-angular-dashboard-layout.mjs"
+    },
+    "symbols": [
+      "HyDashboardChange",
+      "HyDashboardLayout",
+      "HyDashboardTile",
+      "HyDashboardTileContext",
+      "HyTileBounds",
+      "HyTileRect",
+      "compactHyDashboardLayout",
+      "decodeHyDashboardLayout",
+      "hyTilesOverlap",
+      "validateHyDashboardLayout"
+    ],
+    "declarationHash": "49fe4e754e0a07e0352ceaf9a5f6bf1c338b6e22787173368987323623894ea5"
+  },
+  "./data-grid": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-data-grid.d.ts",
+      "default": "./fesm2022/hyalo-angular-data-grid.mjs"
+    },
+    "symbols": [
+      "HY_DATA_GRID_DEFAULTS",
+      "HY_DATA_GRID_DEFAULT_CONFIG",
+      "HyDataGrid",
+      "HyGridCellContext",
+      "HyGridColumn",
+      "HyGridConfig",
+      "HyGridCsvOptions",
+      "HyGridEdit",
+      "HyGridEditorContext",
+      "HyGridFilter",
+      "HyGridKey",
+      "HyGridLabels",
+      "HyGridPrimitive",
+      "HyGridQuery",
+      "HyGridRowMetadata",
+      "HyGridSort",
+      "HyGridState",
+      "HyGridValue",
+      "aggregateHyGrid",
+      "compareHyGridValues",
+      "decodeHyGridState",
+      "encodeHyGridState",
+      "exportHyGridCsv",
+      "filterHyGridValue"
+    ],
+    "declarationHash": "7f10d46032568f179a6147eae57daeb586e3364e35886e8e27c287244855a28b"
+  },
+  "./date-time-picker": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-date-time-picker.d.ts",
+      "default": "./fesm2022/hyalo-angular-date-time-picker.mjs"
+    },
+    "symbols": [
+      "HyDateTimeDisambiguation",
+      "HyDateTimePicker"
+    ],
+    "declarationHash": "bce2c9c145839ecb27cc11eaa032587ca085db29472c29895feca69b68ca8b0e"
+  },
+  "./dates": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-dates.d.ts",
+      "default": "./fesm2022/hyalo-angular-dates.mjs"
+    },
+    "symbols": [
+      "HY_DATE_ADAPTER",
+      "HyCalendar",
+      "HyCalendarCellContext",
+      "HyCalendarLabels",
+      "HyCalendarOptions",
+      "HyCalendarView",
+      "HyDate",
+      "HyDateAdapter",
+      "HyDateParts",
+      "HyDatePicker",
+      "HyDateRange",
+      "HyDateRangePicker",
+      "HyDateRangePreset",
+      "HyGregorianDateAdapter",
+      "HyJalaliDateAdapter",
+      "HyRangeStrategy",
+      "dateEpoch"
+    ],
+    "declarationHash": "d1f6cd12434db730ccc706a4f547ab5698674d5adb45b0385b4bbb4747f96ecd"
+  },
+  "./description-list": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-description-list.d.ts",
+      "default": "./fesm2022/hyalo-angular-description-list.mjs"
+    },
+    "symbols": [
+      "HyDescription",
+      "HyDescriptionColumns",
+      "HyDescriptionContext",
+      "HyDescriptionLayout",
+      "HyDescriptionList"
+    ],
+    "declarationHash": "817dc7bff0372f55522f692f9e56aa2864f320179eeaad16ee41b37c65e36727"
+  },
+  "./dialog": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-dialog.d.ts",
+      "default": "./fesm2022/hyalo-angular-dialog.mjs"
+    },
+    "symbols": [
+      "HY_DIALOG_DATA",
+      "HY_DIALOG_PARTS",
+      "HyConfirmOptions",
+      "HyDialog",
+      "HyDialogActions",
+      "HyDialogClose",
+      "HyDialogCloseAttempt",
+      "HyDialogCloseGuard",
+      "HyDialogCloseReason",
+      "HyDialogConfig",
+      "HyDialogContent",
+      "HyDialogDragHandle",
+      "HyDialogGeometry",
+      "HyDialogRef",
+      "HyDialogRegistry",
+      "HyDialogSize",
+      "HyDialogTitle",
+      "HyDockedDrawer",
+      "HyDockedDrawerSide",
+      "HyDrawer",
+      "HyDrawerConfig",
+      "HyDrawerLayout",
+      "HyDrawerMode",
+      "HyDrawerSide",
+      "HySurfaceConfig"
+    ],
+    "declarationHash": "75a8f1e3800f2a63568d22ccf760f115195f374be5987f34c15fbee12188b28d"
+  },
+  "./divider": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-divider.d.ts",
+      "default": "./fesm2022/hyalo-angular-divider.mjs"
+    },
+    "symbols": [
+      "HyDivider"
+    ],
+    "declarationHash": "0abefd132a9088a8f6beb6a63f9284ee40a862c66519ca07d7b0d55c0a32dcf6"
+  },
+  "./dock": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-dock.d.ts",
+      "default": "./fesm2022/hyalo-angular-dock.mjs"
+    },
+    "symbols": [
+      "HyDock"
+    ],
+    "declarationHash": "dbfd24f0d42c439501a189491fd1584740b36a1f84f93213f9764b7b0c5461d9"
+  },
+  "./empty-state": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-empty-state.d.ts",
+      "default": "./fesm2022/hyalo-angular-empty-state.mjs"
+    },
+    "symbols": [
+      "HyEmptyState"
+    ],
+    "declarationHash": "970854a930ac155efdf1180432180289b151193a838e74cfe79700be704b3315"
+  },
+  "./fab": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-fab.d.ts",
+      "default": "./fesm2022/hyalo-angular-fab.mjs"
+    },
+    "symbols": [
+      "HyFab",
+      "HyFabItemContext"
+    ],
+    "declarationHash": "fcc7a9811a38724dd2e8737d91ea9852f3afa42e9a5d5f2fd8df4d3445ec91d6"
+  },
+  "./field": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-field.d.ts",
+      "default": "./fesm2022/hyalo-angular-field.mjs"
+    },
+    "symbols": [
+      "HY_FIELD",
+      "HY_TEXT_FIELD",
+      "HyErrorState",
+      "HyErrorStateMatcher",
+      "HyField",
+      "HyFieldContext",
+      "HyFieldControl",
+      "HyFieldFeedbackContext",
+      "HyFieldStatus",
+      "HyForms",
+      "HyFormsControl",
+      "HyInput",
+      "HyPasswordMode",
+      "HyPasswordToggle",
+      "HyPrefix",
+      "HySuffix",
+      "HyValueControl"
+    ],
+    "declarationHash": "cc7b53d2b2c6b0eae581b0057dc7d21cac4bb7b16b867d982f65bcd76e6d7873"
+  },
+  "./file-upload": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-file-upload.d.ts",
+      "default": "./fesm2022/hyalo-angular-file-upload.mjs"
+    },
+    "symbols": [
+      "HyFileUpload",
+      "HyUploadContext",
+      "HyUploadFileContext",
+      "HyUploadLabels",
+      "HyUploadState",
+      "HyUploadToolbarContext",
+      "HyUploader"
+    ],
+    "declarationHash": "5ff7e8526fdd95d4a5287d88bb1b49fd69ebf32e70dd3deb05ea5a1a7a397404"
+  },
+  "./filter": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-filter.d.ts",
+      "default": "./fesm2022/hyalo-angular-filter.mjs"
+    },
+    "symbols": [
+      "HyDatePreset",
+      "HyDateRangeValue",
+      "HyFilterBar",
+      "HyFilterClause",
+      "HyFilterCodec",
+      "HyFilterConstraint",
+      "HyFilterEditorContext",
+      "HyFilterField",
+      "HyFilterGroup",
+      "HyFilterOperatorRegistry",
+      "HyFilterRule",
+      "HyFilterScalar",
+      "HyFilterToken",
+      "decodeFilters",
+      "encodeFilters",
+      "evaluateFilters",
+      "isFilterToken",
+      "resolveDateRange"
+    ],
+    "declarationHash": "b6407e5f4797b0151f4476bfa863bd6138c8350e5ef65100e26b6108e912bc94"
+  },
+  "./gauge": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-gauge.d.ts",
+      "default": "./fesm2022/hyalo-angular-gauge.mjs"
+    },
+    "symbols": [
+      "HyGauge",
+      "HyGaugeBand"
+    ],
+    "declarationHash": "f9bdc587cafc17cd84ee3fbe0b33452466a4e2d56694ba3456d3e9b2da74ef8c"
+  },
+  "./hotspot": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-hotspot.d.ts",
+      "default": "./fesm2022/hyalo-angular-hotspot.mjs"
+    },
+    "symbols": [
+      "HyHotspot",
+      "HyHotspotMode",
+      "HyHotspotPosition"
+    ],
+    "declarationHash": "2aafedc9b3ddf7e2e41120f1457ceeeb0808e8de844e3e5fd520f6b5b0c64f27"
+  },
+  "./hover-card": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-hover-card.d.ts",
+      "default": "./fesm2022/hyalo-angular-hover-card.mjs"
+    },
+    "symbols": [
+      "HyHoverCard"
+    ],
+    "declarationHash": "1d94e179d7d340a4caf4b8130b67389c81d779d4d9666503d29d84327c25a9af"
+  },
+  "./icon": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-icon.d.ts",
+      "default": "./fesm2022/hyalo-angular-icon.mjs"
+    },
+    "symbols": [
+      "HY_BUILTIN_ICONS",
+      "HY_ICONS",
+      "HyIcon",
+      "HyIconAttrs",
+      "HyIconDef",
+      "HyIconNode",
+      "HyIconRegistry",
+      "HyRemoteIconSource",
+      "provideHyaloIcons",
+      "provideHyaloRemoteIcons"
+    ],
+    "declarationHash": "75063cb49106c62b73575e54bb3c31f761cba7787afc9112d87aaa297149a6cd"
+  },
+  "./image-compare": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-image-compare.d.ts",
+      "default": "./fesm2022/hyalo-angular-image-compare.mjs"
+    },
+    "symbols": [
+      "HyImageCompare"
+    ],
+    "declarationHash": "4f88493324773aa7663072d7556659425be0eb508ccc30f62a3f1f9b8c4c7b55"
+  },
+  "./inline-edit": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-inline-edit.d.ts",
+      "default": "./fesm2022/hyalo-angular-inline-edit.mjs"
+    },
+    "symbols": [
+      "HyInlineDisplayContext",
+      "HyInlineEdit",
+      "HyInlineEditLabels",
+      "HyInlineEditorContext"
+    ],
+    "declarationHash": "d354e283317340a20f33844583840a157b10358aecfb9cab8e45ebdd0a4eba19"
+  },
+  "./interaction": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-interaction.d.ts",
+      "default": "./fesm2022/hyalo-angular-interaction.mjs"
+    },
+    "symbols": [
+      "HyMagnetic",
+      "HyReveal",
+      "HyRevealFrom",
+      "HyRipple",
+      "HyTilt"
+    ],
+    "declarationHash": "a13037405c0e3f83a059dde642b0f23ec0b6f7307f4bf64c48631bb4fc68ad34"
+  },
+  "./kanban": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-kanban.d.ts",
+      "default": "./fesm2022/hyalo-angular-kanban.mjs"
+    },
+    "symbols": [
+      "HyKanban",
+      "HyKanbanCard",
+      "HyKanbanCardContext",
+      "HyKanbanColumn",
+      "HyKanbanLabels",
+      "HyKanbanLane",
+      "HyKanbanMove",
+      "moveHyKanbanCard"
+    ],
+    "declarationHash": "a1d9e978eba373bc99d6f0df994386f91c09b45dc3b1c9296c56ff965205b1a6"
+  },
+  "./kbd": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-kbd.d.ts",
+      "default": "./fesm2022/hyalo-angular-kbd.mjs"
+    },
+    "symbols": [
+      "HyKbd"
+    ],
+    "declarationHash": "ba46425d8856564ca6d34dbbda05823b92021f63182a3186febb1d83635f6fee"
+  },
+  "./keypad": {
+    "status": "preview",
+    "targets": {
+      "types": "./types/hyalo-angular-keypad.d.ts",
+      "default": "./fesm2022/hyalo-angular-keypad.mjs"
+    },
+    "symbols": [
+      "HyNumericKeypad"
+    ],
+    "declarationHash": "33d9d50eedf9f3e1bba7e2b596e97b9eb9d6e1931da245ab86bc163fd7a20b6d"
+  },
+  "./lightbox": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-lightbox.d.ts",
+      "default": "./fesm2022/hyalo-angular-lightbox.mjs"
+    },
+    "symbols": [
+      "HyGallery",
+      "HyGalleryImage",
+      "HyGalleryThumbnail",
+      "HyGalleryThumbnailContext",
+      "HyLightbox",
+      "HyLightboxContent",
+      "HyLightboxContentContext",
+      "HyLightboxOptions",
+      "HyLightboxRef",
+      "HyLightboxTransform",
+      "HyLightboxView"
+    ],
+    "declarationHash": "9bb234639eb33ccd6355e7ebe7ab589ccbb3bc6c0386a2b3ff07b8330f02f53c"
+  },
+  "./link": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-link.d.ts",
+      "default": "./fesm2022/hyalo-angular-link.mjs"
+    },
+    "symbols": [
+      "HyLink"
+    ],
+    "declarationHash": "c65b8cabd00e4b3bc50f493f7577f29613ad1d4a38fb1010c9929a8167aac584"
+  },
+  "./list": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-list.d.ts",
+      "default": "./fesm2022/hyalo-angular-list.mjs"
+    },
+    "symbols": [
+      "HY_LIST",
+      "HyList",
+      "HyListItem"
+    ],
+    "declarationHash": "c08b091335ffffa38afd2dbe07d3be375e9af9d252a7e263096d5b09ae7e5751"
+  },
+  "./marquee": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-marquee.d.ts",
+      "default": "./fesm2022/hyalo-angular-marquee.mjs"
+    },
+    "symbols": [
+      "HY_MARQUEE",
+      "HyMarquee",
+      "HyMarqueeItem"
+    ],
+    "declarationHash": "b9253a518700bd1b1d5107d49f3e2ed92a2015ece9336b0a1aa94dd5db8f895b"
+  },
+  "./masked-input": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-masked-input.d.ts",
+      "default": "./fesm2022/hyalo-angular-masked-input.mjs"
+    },
+    "symbols": [
+      "HyMaskedInput",
+      "deleteMaskSeparator",
+      "formatMask",
+      "maskCaret",
+      "normalizeIranianPhone",
+      "parseMask"
+    ],
+    "declarationHash": "8c607cd06faafc0ec431429acf1d5276ff07eee25c8e91e2f717b1f35c77f261"
+  },
+  "./menu": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-menu.d.ts",
+      "default": "./fesm2022/hyalo-angular-menu.mjs"
+    },
+    "symbols": [
+      "HY_MENU",
+      "HyMenu",
+      "HyMenuCheckbox",
+      "HyMenuItem",
+      "HyMenuRadio",
+      "HyMenuTrigger",
+      "HySplitButton"
+    ],
+    "declarationHash": "944b1a1ad07d72fc8d5818083d09371dfb7ac19ff34b64d1f8dbde6b371575e6"
+  },
+  "./mesh": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-mesh.d.ts",
+      "default": "./fesm2022/hyalo-angular-mesh.mjs"
+    },
+    "symbols": [
+      "HyMesh"
+    ],
+    "declarationHash": "d9bea71860b67e736dad40c4a3027f7139c840f39e400813b045a5bb26093760"
+  },
+  "./meter": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-meter.d.ts",
+      "default": "./fesm2022/hyalo-angular-meter.mjs"
+    },
+    "symbols": [
+      "HY_METERS",
+      "HyMeter",
+      "HyMeterGroup",
+      "HyMeterSegment",
+      "HyMeterSegmentContext",
+      "HyProgressStep",
+      "HySegmentedProgress"
+    ],
+    "declarationHash": "347520f195ca6bbe33ea406722c8b84778138b88612f4ce3df302788fb0c250f"
+  },
+  "./motion": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-motion.d.ts",
+      "default": "./fesm2022/hyalo-angular-motion.mjs"
+    },
+    "symbols": [
+      "HY_GESTURE_CONFIG",
+      "HyDragController",
+      "HyDragEnd",
+      "HyDragOptions",
+      "HyFlip",
+      "HyGestureConfig",
+      "HyMotion",
+      "HyMotionPreset",
+      "HyPointerHandlers",
+      "HySceneLight",
+      "HySceneLightDirective",
+      "HySpring",
+      "HySpringConfig",
+      "HySpringTarget",
+      "HyStagger",
+      "HyVelocityTracker",
+      "MOTION",
+      "SPRINGS",
+      "injectHyVisibility",
+      "project",
+      "provideHyGestures",
+      "rubberband"
+    ],
+    "declarationHash": "f1511dc3028deef9dbc817dd3717e68803fa5dbafbd3da4b51e3a0ffe647032e"
+  },
+  "./multi-select": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-multi-select.d.ts",
+      "default": "./fesm2022/hyalo-angular-multi-select.mjs"
+    },
+    "symbols": [
+      "HyMultiSelect"
+    ],
+    "declarationHash": "20fa7b8b18a51b425b0506dd33af94700be84ed08dbd738dd46faca7e137bad3"
+  },
+  "./navbar": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-navbar.d.ts",
+      "default": "./fesm2022/hyalo-angular-navbar.mjs"
+    },
+    "symbols": [
+      "HY_NAVBAR",
+      "HyNavbar",
+      "HyNavbarActions",
+      "HyNavbarAppearance",
+      "HyNavbarBrand"
+    ],
+    "declarationHash": "3baf9b1151576b8fd68f881908e4bc04fd2d57924b92ed731f4410bc0c7d1f23"
+  },
+  "./navigation-menu": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-navigation-menu.d.ts",
+      "default": "./fesm2022/hyalo-angular-navigation-menu.mjs"
+    },
+    "symbols": [
+      "HyNavigationCommandEvent",
+      "HyNavigationItem",
+      "HyNavigationLink",
+      "HyNavigationMenu",
+      "HyNavigationMetadata",
+      "HyNavigationSection"
+    ],
+    "declarationHash": "4e0fe46246f50382199bf07697adb1b5e637613c523f45e913f29d1c1680ec4e"
+  },
+  "./notification-center": {
+    "status": "preview",
+    "targets": {
+      "types": "./types/hyalo-angular-notification-center.d.ts",
+      "default": "./fesm2022/hyalo-angular-notification-center.mjs"
+    },
+    "symbols": [
+      "HY_NOTIFICATIONS",
+      "HyNotification",
+      "HyNotificationCard",
+      "HyNotificationCenter"
+    ],
+    "declarationHash": "894acb8d530829d39655751c2ae85145a509d69a6b18d012feb1a42d4728473b"
+  },
+  "./number-input": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-number-input.d.ts",
+      "default": "./fesm2022/hyalo-angular-number-input.mjs"
+    },
+    "symbols": [
+      "HyNumberInput",
+      "HyNumberInputLabels"
+    ],
+    "declarationHash": "059266977e3b1e426eb5b74a5f297ee4f4a30f9f062dd42118675dbc0563d287"
+  },
+  "./number-ticker": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-number-ticker.d.ts",
+      "default": "./fesm2022/hyalo-angular-number-ticker.mjs"
+    },
+    "symbols": [
+      "HyNumberTicker",
+      "HyTickerValueContext"
+    ],
+    "declarationHash": "b67284db9c60f12cf69c37fda54bf3db76d2cb765ae648c6d0f1c1852af862d6"
+  },
+  "./otp": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-otp.d.ts",
+      "default": "./fesm2022/hyalo-angular-otp.mjs"
+    },
+    "symbols": [
+      "HyOtp"
+    ],
+    "declarationHash": "72d9211032597287273ebd1fc60f497df40823f8c2b13803b477478f1bc7aceb"
+  },
+  "./overlay": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-overlay.d.ts",
+      "default": "./fesm2022/hyalo-angular-overlay.mjs"
+    },
+    "symbols": [
+      "HyHoverIntent",
+      "HyPlacement",
+      "hyConnectedPositions",
+      "hyDropdownPositions"
+    ],
+    "declarationHash": "edba2aa40c1bdef9549a2ba746fe8f3f0183e112f73bdb979a8982083693f29b"
+  },
+  "./package.json": {
+    "targets": {
+      "default": "./package.json"
+    }
+  },
+  "./pagination": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-pagination.d.ts",
+      "default": "./fesm2022/hyalo-angular-pagination.mjs"
+    },
+    "symbols": [
+      "HyPagination",
+      "HyPaginationReport"
+    ],
+    "declarationHash": "bc2ef8666202d4af9fa10bc2402fcf97e26eb7883163973c1d3c4a17d64c4d18"
+  },
+  "./password": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-password.d.ts",
+      "default": "./fesm2022/hyalo-angular-password.mjs"
+    },
+    "symbols": [
+      "HyPassword",
+      "HyPasswordStrength",
+      "HyPasswordStrengthContext",
+      "HyPasswordVisibilityContext"
+    ],
+    "declarationHash": "03d1521b2bfac45dcf901e8b5849ff68c19d97ebe4d899cfd5eccda323ce6539"
+  },
+  "./phone-input": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-phone-input.d.ts",
+      "default": "./fesm2022/hyalo-angular-phone-input.mjs"
+    },
+    "symbols": [
+      "HyPhoneCountry",
+      "HyPhoneInput"
+    ],
+    "declarationHash": "8027d4f2b3956f41d7a4cd50aaf1ab84aec8e70d939aec6fb9376fa7f051bd20"
+  },
+  "./popover": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-popover.d.ts",
+      "default": "./fesm2022/hyalo-angular-popover.mjs"
+    },
+    "symbols": [
+      "HyPopover",
+      "HyPopoverDismissal",
+      "HyTooltip",
+      "HyTooltipPanel"
+    ],
+    "declarationHash": "5ee6883492e2335371a5d2519f2952d068ef7809fd8e863c40efd1cf89f6d714"
+  },
+  "./progress": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-progress.d.ts",
+      "default": "./fesm2022/hyalo-angular-progress.mjs"
+    },
+    "symbols": [
+      "HY_PROGRESS",
+      "HyProgress",
+      "HyProgressLabelContext",
+      "HySpinner"
+    ],
+    "declarationHash": "e01c244c22d58603bb488f20599bc7be725479552ab42cffa48af069281b2918"
+  },
+  "./progressive-blur": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-progressive-blur.d.ts",
+      "default": "./fesm2022/hyalo-angular-progressive-blur.mjs"
+    },
+    "symbols": [
+      "HyProgressiveBlur"
+    ],
+    "declarationHash": "fdba9f3847220f3247dd59292787bbd245feb67af2e4791dcb12f63f357d2f85"
+  },
+  "./pull-refresh": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-pull-refresh.d.ts",
+      "default": "./fesm2022/hyalo-angular-pull-refresh.mjs"
+    },
+    "symbols": [
+      "HyPullRefresh"
+    ],
+    "declarationHash": "e2ecbb6061057acf0b953ff7a0ce06d08af910fe6e6272354e1468c610729bb8"
+  },
+  "./range-slider": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-range-slider.d.ts",
+      "default": "./fesm2022/hyalo-angular-range-slider.mjs"
+    },
+    "symbols": [
+      "HyRangeSlider"
+    ],
+    "declarationHash": "f18c5152710c72f0bd9fc8388f1230434dbc49078f507d7cad909decd5004513"
+  },
+  "./rating": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-rating.d.ts",
+      "default": "./fesm2022/hyalo-angular-rating.mjs"
+    },
+    "symbols": [
+      "HyRating"
+    ],
+    "declarationHash": "f4725ec466f72f16e2142f34c600492cde990244ba2d5391b00a9f0baccef2c1"
+  },
+  "./refraction": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-refraction.d.ts",
+      "default": "./fesm2022/hyalo-angular-refraction.mjs"
+    },
+    "symbols": [
+      "HyRefraction",
+      "HyRefractionRenderer"
+    ],
+    "declarationHash": "b1ae4300996b2b5c7617d62b620c9293f7bf4a7ac389a9916756682c500f7e8c"
+  },
+  "./rich-text": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-rich-text.d.ts",
+      "default": "./fesm2022/hyalo-angular-rich-text.mjs"
+    },
+    "symbols": [
+      "HY_RICH_TEXT_ACTIONS",
+      "HY_RICH_TEXT_LOADER",
+      "HyRichText",
+      "HyRichTextAction",
+      "HyRichTextCommand",
+      "HyRichTextLabels",
+      "getHyRichTextText",
+      "isHyRichTextUrl"
+    ],
+    "declarationHash": "7afe94f049ac5b67bd6098e3dabce3cca8179d4b24b25514f4ca1c63394511d1"
+  },
+  "./scheduler": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-scheduler.d.ts",
+      "default": "./fesm2022/hyalo-angular-scheduler.mjs"
+    },
+    "symbols": [
+      "HY_SCHEDULER_LOADER",
+      "HyScheduler",
+      "HySchedulerChange",
+      "HySchedulerLabels",
+      "HySchedulerView",
+      "HySchedulerViewOption"
+    ],
+    "declarationHash": "15959551107bdf473823790fc4733dee5b4e50c1660664598e68b4a615f49ab1"
+  },
+  "./scroll-area": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-scroll-area.d.ts",
+      "default": "./fesm2022/hyalo-angular-scroll-area.mjs"
+    },
+    "symbols": [
+      "HyScrollArea"
+    ],
+    "declarationHash": "8f28312548f8408c1118b0250da43e14869bf179901be7ca6523d6ba06706e8d"
+  },
+  "./scroll-to-top": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-scroll-to-top.d.ts",
+      "default": "./fesm2022/hyalo-angular-scroll-to-top.mjs"
+    },
+    "symbols": [
+      "HyScrollToTop"
+    ],
+    "declarationHash": "954c0f57151e4ffe3eecc8ab06c05921be1399c65581f36cb01f9bbb309dbdf6"
+  },
+  "./search-field": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-search-field.d.ts",
+      "default": "./fesm2022/hyalo-angular-search-field.mjs"
+    },
+    "symbols": [
+      "HySearchField",
+      "HySearchFieldLabels"
+    ],
+    "declarationHash": "ae198a695072392893de005d6f1110d38987af8971c3b82f490b200336206df4"
+  },
+  "./segmented": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-segmented.d.ts",
+      "default": "./fesm2022/hyalo-angular-segmented.mjs"
+    },
+    "symbols": [
+      "HySegmented",
+      "HySegmentedOption"
+    ],
+    "declarationHash": "5241ef587a1147515570a45cd7e747cbeaf3bb93eefa64cd241e87277320c33a"
+  },
+  "./select": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-select.d.ts",
+      "default": "./fesm2022/hyalo-angular-select.mjs"
+    },
+    "symbols": [
+      "HySelect",
+      "HySelectLabels",
+      "HySelectOption",
+      "HySelectOptionContext",
+      "HySelectPage",
+      "HySelectPageRequest"
+    ],
+    "declarationHash": "165bc50e70219dc28140c2f2c8a1172d2c9b9ddf0cf0efa27fa825b4776551f9"
+  },
+  "./selectable-card": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-selectable-card.d.ts",
+      "default": "./fesm2022/hyalo-angular-selectable-card.mjs"
+    },
+    "symbols": [
+      "HySelectableCard",
+      "HySelectableCheckbox"
+    ],
+    "declarationHash": "0d34aecd647955b412a5ca8594616cdc37e4508332fc89e7eb2c0b6c73509295"
+  },
+  "./sidebar": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-sidebar.d.ts",
+      "default": "./fesm2022/hyalo-angular-sidebar.mjs"
+    },
+    "symbols": [
+      "HY_SIDEBAR",
+      "HySidebar",
+      "HySidebarController",
+      "HySidebarGroup",
+      "HySidebarGroups",
+      "HySidebarItem",
+      "HySidebarNavGroup",
+      "HySidebarNavItem",
+      "HySidebarResponsive"
+    ],
+    "declarationHash": "71de3e8e1978342224a248085f81120c931e41658df51a6a286b8e5cb1ca9a32"
+  },
+  "./skeleton": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-skeleton.d.ts",
+      "default": "./fesm2022/hyalo-angular-skeleton.mjs"
+    },
+    "symbols": [
+      "HySkeleton",
+      "HySkeletonAnimation",
+      "HySkeletonRegion"
+    ],
+    "declarationHash": "00106f7f7027b0b05fa4d9887ecc573b205764e0f0d136b4f89eba608d6e974f"
+  },
+  "./slide-confirm": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-slide-confirm.d.ts",
+      "default": "./fesm2022/hyalo-angular-slide-confirm.mjs"
+    },
+    "symbols": [
+      "HySlideConfirm"
+    ],
+    "declarationHash": "d30e0f2bb7b1ce0c9d0c9e369f9099614f026133461b038d2226a5676be4c6ee"
+  },
+  "./slider": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-slider.d.ts",
+      "default": "./fesm2022/hyalo-angular-slider.mjs"
+    },
+    "symbols": [
+      "HySlider"
+    ],
+    "declarationHash": "42416fdda9cd0647cac51b8cb50a63852c572b9b47500b4769f9dc01823bb109"
+  },
+  "./sparkline": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-sparkline.d.ts",
+      "default": "./fesm2022/hyalo-angular-sparkline.mjs"
+    },
+    "symbols": [
+      "HySparkline"
+    ],
+    "declarationHash": "5c46132a05b95a4200e00facf780d8a632ea99a0a219c65602fec859329941c3"
+  },
+  "./split-text": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-split-text.d.ts",
+      "default": "./fesm2022/hyalo-angular-split-text.mjs"
+    },
+    "symbols": [
+      "HySplitText"
+    ],
+    "declarationHash": "8f8c5f691886d0aa5fcc48b062f55dca74eaf9d0dae18ed6388f537acb51de65"
+  },
+  "./splitter": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-splitter.d.ts",
+      "default": "./fesm2022/hyalo-angular-splitter.mjs"
+    },
+    "symbols": [
+      "HyPaneConstraint",
+      "HySplitter",
+      "HySplitterContext",
+      "HySplitterPane",
+      "HySplitterResizeEvent",
+      "constrainHyPaneSizes",
+      "normalizeHyPaneSizes",
+      "resizeHyPanes"
+    ],
+    "declarationHash": "4a161da49e53c28d83645b7692a44d22199f6f97133c0e2668622b6b28fb27aa"
+  },
+  "./stat": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-stat.d.ts",
+      "default": "./fesm2022/hyalo-angular-stat.mjs"
+    },
+    "symbols": [
+      "HyStat"
+    ],
+    "declarationHash": "ec615c1db0ffd8369dffd52e96605d06c2b52f3c06e2ac5b7328024ec0273908"
+  },
+  "./state": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-state.d.ts",
+      "default": "./fesm2022/hyalo-angular-state.mjs"
+    },
+    "symbols": [
+      "HY_STATE",
+      "HyErrorState",
+      "HyLoadingState",
+      "HyResultState",
+      "HyStateLiveness"
+    ],
+    "declarationHash": "efb70f7c408b7be51066b719d33f5183ff7de62153ee4299d20824d7bbf00404"
+  },
+  "./status-island": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-status-island.d.ts",
+      "default": "./fesm2022/hyalo-angular-status-island.mjs"
+    },
+    "symbols": [
+      "HyIslandStatus",
+      "HyStatusIsland",
+      "HyStatusQueue"
+    ],
+    "declarationHash": "60e50b39351e0d1f0c5f9caf73126d773ba1746857293a13368b13920a8031b3"
+  },
+  "./stepper": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-stepper.d.ts",
+      "default": "./fesm2022/hyalo-angular-stepper.mjs"
+    },
+    "symbols": [
+      "HY_STEPPER",
+      "HyStep",
+      "HyStepContent",
+      "HyStepControl",
+      "HyStepIndicator",
+      "HyStepLabel",
+      "HyStepper"
+    ],
+    "declarationHash": "6ce58b4d2fc77788b4d8ad6d15c6d998588e28b59bde7fd4d545838e1d25c8fb"
+  },
+  "./styles/hyalo-core.css": {
+    "targets": {
+      "default": "./styles/hyalo-core.css"
+    }
+  },
+  "./styles/hyalo.css": {
+    "targets": {
+      "default": "./styles/hyalo.css"
+    }
+  },
+  "./styles/overlays/*": {
+    "targets": {
+      "default": "./styles/overlays/*"
+    }
+  },
+  "./styles/palettes/*": {
+    "targets": {
+      "default": "./styles/palettes/*"
+    }
+  },
+  "./swipe-actions": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-swipe-actions.d.ts",
+      "default": "./fesm2022/hyalo-angular-swipe-actions.mjs"
+    },
+    "symbols": [
+      "HySwipeActionEvent",
+      "HySwipeActions"
+    ],
+    "declarationHash": "31d459003b6404454cd4d51126512c49e37f71764bab2e4d5aee5c6a14c7494b"
+  },
+  "./swipe-deck": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-swipe-deck.d.ts",
+      "default": "./fesm2022/hyalo-angular-swipe-deck.mjs"
+    },
+    "symbols": [
+      "HY_SWIPE_DECK",
+      "HySwipeContext",
+      "HySwipeDecision",
+      "HySwipeDeck",
+      "HySwipeItem"
+    ],
+    "declarationHash": "ec4cfdd3b7256d966870da5c07ecd291732faf4348cd4c9877dbb271b1f02604"
+  },
+  "./tab-bar": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-tab-bar.d.ts",
+      "default": "./fesm2022/hyalo-angular-tab-bar.mjs"
+    },
+    "symbols": [
+      "HyNavigationContext",
+      "HyTabBar"
+    ],
+    "declarationHash": "cc9a3f54f3f858fa0a215be546b65c29936c07c00aeb7356da3b0c60b6fd4743"
+  },
+  "./table": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-table.d.ts",
+      "default": "./fesm2022/hyalo-angular-table.mjs"
+    },
+    "symbols": [
+      "HyRowKey",
+      "HyTable",
+      "HyTableAction",
+      "HyTableCellContext",
+      "HyTableColumn",
+      "HyTableHeader",
+      "HyTableQuery",
+      "HyTableRowContext",
+      "HyTableSort",
+      "HyTableState"
+    ],
+    "declarationHash": "9df3414bbde27c3f8acd52579c712b7a9d63ed5fae34950847de4a37d673629a"
+  },
+  "./tabs": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-tabs.d.ts",
+      "default": "./fesm2022/hyalo-angular-tabs.mjs"
+    },
+    "symbols": [
+      "HY_TABS",
+      "HyTab",
+      "HyTabContent",
+      "HyTabHeader",
+      "HyTabTransition",
+      "HyTabs"
+    ],
+    "declarationHash": "a346d6c87b4c8d93bc17f74ae2cb5a67e1e7d807ee03719a21f08bb8c9054be6"
+  },
+  "./theme": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-theme.d.ts",
+      "default": "./fesm2022/hyalo-angular-theme.mjs"
+    },
+    "symbols": [
+      "HyPalette",
+      "HyPaletteName",
+      "defaultPaletteHref"
+    ],
+    "declarationHash": "f7cb6158742a1b65fbcd66601990920001cc3af89619a833810b2bdfd84f9ecf"
+  },
+  "./time-picker": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-time-picker.d.ts",
+      "default": "./fesm2022/hyalo-angular-time-picker.mjs"
+    },
+    "symbols": [
+      "HyTimePicker",
+      "HyTimeSlot"
+    ],
+    "declarationHash": "e8b88068f883a6fac3883fbbd8e5be499ee30a0e54570c650367fd52b72ce1a9"
+  },
+  "./timeline": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-timeline.d.ts",
+      "default": "./fesm2022/hyalo-angular-timeline.mjs"
+    },
+    "symbols": [
+      "HY_TIMELINE",
+      "HyTimeline",
+      "HyTimelineAlignment",
+      "HyTimelineItem",
+      "HyTimelineItemContext",
+      "HyTimelineOrientation"
+    ],
+    "declarationHash": "0ca364d2298db78443c8a50d0c0677e064949a2123947b53fc6d540101cc8091"
+  },
+  "./toast": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-toast.d.ts",
+      "default": "./fesm2022/hyalo-angular-toast.mjs"
+    },
+    "symbols": [
+      "HyToastBreakpoint",
+      "HyToastChannelConfig",
+      "HyToastCloseReason",
+      "HyToastContext",
+      "HyToastHold",
+      "HyToastItem",
+      "HyToastLabels",
+      "HyToastOptions",
+      "HyToastPlacement",
+      "HyToastPosition",
+      "HyToastRef",
+      "HyToastTone",
+      "HyToaster"
+    ],
+    "declarationHash": "d78419b85708fcff872e1b51703fe0003935c5bc6266cd99fb0465d7fbde3e9b"
+  },
+  "./tree": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-tree.d.ts",
+      "default": "./fesm2022/hyalo-angular-tree.mjs"
+    },
+    "symbols": [
+      "HyFlatTreeNode",
+      "HyTree",
+      "HyTreeKey",
+      "HyTreeLabels",
+      "HyTreeLoader",
+      "HyTreeMove",
+      "HyTreeNode",
+      "HyTreeNodeContext",
+      "HyTreeNodeEvent",
+      "canMoveHyTreeNode",
+      "flattenHyTree",
+      "setHyTreeChecked"
+    ],
+    "declarationHash": "d922b4fc5bdf784c13cecfdea0b69eea56c492ed1688260fd7697dd8d33cd7c8"
+  },
+  "./tree-table": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-tree-table.d.ts",
+      "default": "./fesm2022/hyalo-angular-tree-table.mjs"
+    },
+    "symbols": [
+      "HyTreeTable",
+      "HyTreeTableExpand",
+      "HyTreeTableLabels"
+    ],
+    "declarationHash": "50c23508bb66a49b7fb255a6c7a783bc913054dfc9688e4f2421bba972efbc5c"
+  },
+  "./virtual-list": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-virtual-list.d.ts",
+      "default": "./fesm2022/hyalo-angular-virtual-list.mjs"
+    },
+    "symbols": [
+      "HY_VIRTUAL_LIST",
+      "HyVirtualAlignment",
+      "HyVirtualItem",
+      "HyVirtualItemContext",
+      "HyVirtualKey",
+      "HyVirtualList",
+      "HyVirtualRange"
+    ],
+    "declarationHash": "1157176ddd0176b2c8df94fbf52b834fdab8f1a9db35937bd725d709e71f7858"
+  },
+  "./virtual-scroller": {
+    "status": "stable-candidate",
+    "targets": {
+      "types": "./types/hyalo-angular-virtual-scroller.d.ts",
+      "default": "./fesm2022/hyalo-angular-virtual-scroller.mjs"
+    },
+    "symbols": [
+      "HyVirtualItemContext",
+      "HyVirtualScroller",
+      "HyVirtualScrollerLabels"
+    ],
+    "declarationHash": "f1fc73bf4e7ffec9bd59460dca9d153d3aa273d23d728acbc4bc8c513988f1b9"
+  }
+}
