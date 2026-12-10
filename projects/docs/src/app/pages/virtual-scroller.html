@@ -1,1 +1,78 @@
-<docs-page heading="Virtual scroller" lead="Bounded DOM rendering for long lists with a stable server-rendered fallback."><docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column><div class="heavy-demo"><ng-template #item let-item let-index="index"><div class="virtual-item"><strong>{{item.label}}</strong><span>Row {{index+1}}</span></div></ng-template><hy-virtual-scroller #scroller [items]="items" [itemTemplate]="item" [itemLabel]="label" [trackBy]="key" label="Workspace activity" [itemSize]="56" [height]="336" /><button hyButton type="button" (click)="scroller.scrollToIndex(5000)">Go to row 5001</button></div></docs-example><h2>Import</h2><docs-import code="import &#123; HyVirtualScroller &#125; from '@hyalo/angular/virtual-scroller';" /><h2>Behavior and accessibility</h2><p>Items must have a fixed size along the scrolling axis. The native scroll container exposes list positions and total counts. A small label-only list remains useful during SSR and before the viewport is ready. Loading, error, retry, empty state, rendered ranges, and index changes are part of the public contract. Use the existing virtual-list when you need its richer keyboard list behavior.</p><h2>Localization</h2><p>The list name, loading and empty messages and the Retry button follow the Hyalo locale, in English or Persian. Set <code>locale</code> for one instance, pass the existing label inputs, or pass <code>labels</code> to replace the rest.</p><h2>Complete component API</h2><p>The table is generated from public declarations, including models, events, methods, and forwarded inputs. Full configuration and data interfaces are exported from the entry point and recorded in docs/phase-6-api.md.</p><docs-api-table [rows]="rows" /></docs-page>
+<docs-page
+  heading="Virtual scroller"
+  lead="Bounded DOM rendering for long lists with a stable server-rendered fallback."
+>
+  <docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column>
+    <div class="heavy-demo">
+      <ng-template #item let-item let-index="index">
+        <div class="virtual-item">
+          <strong>{{ item.label }}</strong
+          ><span>Row {{ index + 1 }}</span>
+        </div>
+      </ng-template>
+      <hy-virtual-scroller
+        #scroller
+        [items]="items"
+        [itemTemplate]="item"
+        [itemLabel]="label"
+        [trackBy]="key"
+        label="Workspace activity"
+        [orientation]="horizontal() ? 'horizontal' : 'vertical'"
+        [itemSize]="horizontal() ? 200 : 56"
+        [height]="horizontal() ? 100 : 336"
+      />
+      <div class="demo-toolbar">
+        <button
+          hyButton
+          type="button"
+          [attr.aria-pressed]="horizontal()"
+          (click)="horizontal.set(!horizontal())"
+        >
+          Horizontal
+        </button>
+        <button hyButton type="button" (click)="scroller.scrollToIndex(5000)">
+          Go to row 5001
+        </button>
+      </div>
+    </div>
+  </docs-example>
+  <h2>Import</h2>
+  <docs-import
+    code="import &#123; HyVirtualScroller &#125; from '@hyalo/angular/virtual-scroller';"
+  />
+  <h2>Behavior and accessibility</h2>
+  <p>
+    Use Virtual Scroller for a fixed-size feed or strip. It wraps a single-axis CDK viewport and
+    uses native scrolling. Set <code>itemSize</code> to the exact row height in a vertical list or
+    item width in a horizontal list, including padding and borders. Set <code>height</code> to the
+    viewport block size. The viewport remeasures on resize, and <code>appendOnly</code> keeps
+    previously rendered items mounted at the cost of more DOM nodes.
+  </p>
+  <p>
+    In RTL, set the app or enclosing CDK direction to RTL so <code>scrollToIndex()</code> and
+    <code>scrollToOffset()</code> measure from the right in a horizontal scroller. The viewport is a
+    tab stop and retains focus during programmatic scrolling. Put row controls and their keyboard
+    interactions in the item template. Use
+    <a routerLink="/components/virtual-list">Virtual List</a> for row keyboard navigation, key-based
+    focus recovery, a two-axis grid, or cancellable range loading.
+  </p>
+  <p>
+    The native scroll container exposes list positions and total counts. A small label-only list
+    remains useful during SSR and before the viewport is ready. Feed loading and errors into the
+    component and handle <code>retryRequested</code> in the app. Use <code>rangeChanged</code> or
+    <code>indexChanged</code> to react to scrolling.
+  </p>
+  <h2>Localization</h2>
+  <p>
+    The list name, loading and empty messages and the Retry button follow the Hyalo locale, in
+    English or Persian. Set <code>locale</code> for one instance, pass the existing label inputs, or
+    pass <code>labels</code> to replace the rest.
+  </p>
+  <h2>Complete component API</h2>
+  <p>
+    The table is generated from public declarations, including models, events, methods, and
+    forwarded inputs. Full configuration and data interfaces are exported from the entry point and
+    recorded in docs/phase-6-api.md.
+  </p>
+  <docs-api-table [rows]="rows" />
+</docs-page>
