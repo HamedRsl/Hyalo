@@ -9,12 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { injectId } from '@hyalo/angular/core';
-import { HY_FIELD } from './field-control';
+import { HY_CLASSIC_FORM_STATE, HY_FIELD } from './field-control';
 
 /** Shared field metadata for composite controls; value ownership stays with each control. */
 @Directive()
 export abstract class HyValueControl {
   protected readonly field = inject(HY_FIELD, { optional: true });
+  private readonly classic = inject(HY_CLASSIC_FORM_STATE, { self: true, optional: true });
   protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly id = signal(injectId('control')).asReadonly();
   readonly labelable: boolean = true;
@@ -32,10 +33,14 @@ export abstract class HyValueControl {
   readonly pending = input(false, { transform: booleanAttribute });
   readonly errors = input<readonly { readonly kind: string; readonly message?: string }[]>([]);
   readonly touch = output<void>();
-  readonly errorMessage = computed(() => this.errors()[0]?.message ?? this.errors()[0]?.kind);
+  readonly errorMessage = computed(() =>
+    this.classic?.()?.errorMessage ?? this.errors()[0]?.message ?? this.errors()[0]?.kind,
+  );
+  private readonly rawInvalid = computed(() => this.invalid() || !!this.classic?.()?.invalid);
+  private readonly hasTouched = computed(() => this.touched() || !!this.classic?.()?.touched);
   protected readonly describedBy = computed(() => this.field?.describedBy() ?? null);
   protected readonly showsError = computed(
-    () => this.field?.errorShown() ?? (this.invalid() && this.touched()),
+    () => this.field?.errorShown() ?? (this.rawInvalid() && this.hasTouched()),
   );
   protected readonly blocked = computed(() => this.effectiveDisabled() || this.readonly());
   constructor() {
@@ -47,12 +52,12 @@ export abstract class HyValueControl {
       },
       composite: true,
       disabled: this.effectiveDisabled,
-      required: this.required,
-      invalid: computed(() => this.invalid() && this.touched()),
-      rawInvalid: this.invalid,
-      touched: this.touched,
-      dirty: this.dirty,
-      pending: this.pending,
+      required: computed(() => this.required() || !!this.classic?.()?.required),
+      invalid: computed(() => this.rawInvalid() && this.hasTouched()),
+      rawInvalid: this.rawInvalid,
+      touched: this.hasTouched,
+      dirty: computed(() => this.dirty() || !!this.classic?.()?.dirty),
+      pending: computed(() => this.pending() || !!this.classic?.()?.pending),
       errorMessage: this.errorMessage,
     });
   }

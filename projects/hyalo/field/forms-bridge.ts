@@ -1,8 +1,10 @@
 import {
-  Directive, ElementRef, effect, forwardRef, inject, input, untracked,
-  type ModelSignal, type OutputRef, type WritableSignal,
+  DestroyRef, Directive, ElementRef, Injector, effect, forwardRef, inject, input,
+  signal, untracked, type DoCheck, type ModelSignal, type OutputRef, type WritableSignal,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, NgControl, Validators, type AbstractControl, type ControlValueAccessor } from '@angular/forms';
+import type { Subscription } from 'rxjs';
+import { HY_CLASSIC_FORM_STATE, HY_FORMS_CONTROL, type HyClassicFormState } from './field-control';
 
 /** Value and disabled ownership used by the opt-in classic forms adapter. */
 export interface HyFormsControl<T> {
@@ -10,23 +12,32 @@ export interface HyFormsControl<T> {
   readonly checked?: ModelSignal<T>;
   readonly formDisabled: WritableSignal<boolean>;
   readonly touch?: OutputRef<void>;
+  /** Model value used for a null classic write, when declared by the control. */
+  readonly formNullValue?: T;
 }
 
 /**
  * Connect a custom control to Reactive Forms or ngModel.
- * `<hy-number-input #amount [hyForms]="amount" [formControl]="control" />`
+ * `<hy-number-input hyForms [formControl]="control" />`
  * Import this directive with the appropriate Angular forms module. Do not put
  * `[formField]` and this adapter on the same control.
  */
 @Directive({
   selector: '[hyForms]',
   exportAs: 'hyForms',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HyForms), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HyForms), multi: true },
+    { provide: HY_CLASSIC_FORM_STATE, useFactory: () => inject(HyForms).state },
+  ],
   host: { '(focusout)': 'leave($event)' },
 })
-export class HyForms<T> implements ControlValueAccessor {
-  readonly hyForms = input.required<HyFormsControl<T>>();
+export class HyForms<T> implements ControlValueAccessor, DoCheck {
+  readonly hyForms = input<HyFormsControl<T> | ''>();
+  private readonly injector = inject(Injector);
+  private readonly destroy = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly formState = signal<HyClassicFormState | null>(null);
+  readonly state = this.formState.asReadonly();
   private onChange: (value: T) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private writing = false;
@@ -35,14 +46,17 @@ export class HyForms<T> implements ControlValueAccessor {
   private disabled = false;
   private target?: HyFormsControl<T>;
   private empty!: T;
+  private control: AbstractControl | null = null;
+  private subscription?: Subscription;
 
   constructor() {
     effect((cleanup) => {
-      const target = this.hyForms();
-      const model = target.value ?? target.checked;
-      if (!model) throw new Error('hyForms requires a value or checked model.');
+      const explicit = this.hyForms();
+      const target = explicit || (this.injector.get(HY_FORMS_CONTROL, null, { self: true }) as HyFormsControl<T> | null);
+      const model = target?.value ?? target?.checked;
+      if (!target || !model) throw new Error('hyForms requires a value or checked model.');
       this.target = target;
-      this.empty = untracked(model);
+      this.empty = 'formNullValue' in target ? target.formNullValue as T : untracked(model);
       target.formDisabled.set(this.disabled);
       if (this.hasValue) this.apply(this.pending);
       const change = model.subscribe((value) => {
@@ -55,6 +69,39 @@ export class HyForms<T> implements ControlValueAccessor {
         target.formDisabled.set(false);
         if (this.target === target) this.target = undefined;
       });
+    });
+    this.destroy.onDestroy(() => this.subscription?.unsubscribe());
+  }
+
+  ngDoCheck(): void {
+    // Resolve NgControl here, after Angular has created its value accessor.
+    const control = this.injector.get(NgControl, null, { self: true })?.control ?? null;
+    if (control === this.control) return;
+    this.subscription?.unsubscribe();
+    this.control = control;
+    this.subscription = control?.events.subscribe(() => this.readState());
+    this.readState();
+  }
+
+  private readState(): void {
+    const control = this.control;
+    if (!control) {
+      this.formState.set(null);
+      return;
+    }
+    const errors = control.errors;
+    const first = errors ? Object.keys(errors)[0] : undefined;
+    const detail: unknown = first ? errors?.[first] : undefined;
+    const errorMessage =
+      typeof detail === 'object' && detail !== null &&
+      'message' in detail && typeof detail.message === 'string' ? detail.message : first;
+    this.formState.set({
+      invalid: control.invalid,
+      touched: control.touched,
+      dirty: control.dirty,
+      pending: control.pending,
+      required: control.hasValidator(Validators.required),
+      errorMessage,
     });
   }
 

@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { HY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 
 @Component({
   selector: 'hy-selectable-card',
+  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HySelectableCard }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)', '[attr.data-size]': 'size()' },
   templateUrl: './selectable-card.html',

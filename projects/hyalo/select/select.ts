@@ -41,7 +41,7 @@ import {
   pickLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
-import { HY_FIELD, type HyFieldControl } from '@hyalo/angular/field';
+import { HY_CLASSIC_FORM_STATE, HY_FIELD, HY_FORMS_CONTROL, type HyFieldControl } from '@hyalo/angular/field';
 import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
 
 /** One choice in a select. */
@@ -114,6 +114,7 @@ const SELECT_MESSAGES = {
  */
 @Component({
   selector: 'hy-select',
+  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HySelect }],
   imports: [
     NgTemplateOutlet,
     Combobox,
@@ -145,6 +146,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private readonly ready = signal(false);
   private pendingNativeKey: string | undefined;
   protected readonly field = inject(HY_FIELD, { optional: true });
+  private readonly classic = inject(HY_CLASSIC_FORM_STATE, { self: true, optional: true });
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly nativeSelect = viewChild<ElementRef<HTMLSelectElement>>('nativeSelect');
   private readonly overlay = viewChild(CdkConnectedOverlay);
@@ -291,10 +293,13 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected readonly triggerId = this.nativeId + '-trigger';
   protected readonly listboxId = this.nativeId + '-listbox';
   readonly id = computed(() => (this.useNative() ? this.nativeId : this.triggerId));
+  readonly formNullValue = this.value();
   readonly errorMessage = computed(() => {
     const first = this.errors()[0];
-    return first ? (first.message ?? first.kind) : undefined;
+    return this.classic?.()?.errorMessage ?? (first?.message ?? first?.kind);
   });
+  private readonly invalidState = computed(() => this.invalid() || !!this.classic?.()?.invalid);
+  private readonly hasTouched = computed(() => this.touched() || !!this.classic?.()?.touched);
 
   protected readonly expanded = this.opened;
   /** Stays true while the panel fades out after `expanded` turns false. */
@@ -392,7 +397,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     return created && this.compareWith()(created.value, value) ? created.label : undefined;
   });
   protected readonly showsError = computed(() =>
-    this.field ? this.field.errorShown() : this.invalid() && this.touched(),
+    this.field ? this.field.errorShown() : this.invalidState() && this.hasTouched(),
   );
 
   constructor() {
@@ -479,9 +484,13 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     });
     this.field?.register({
       id: this.id,
-      invalid: computed(() => this.invalid() && this.touched()),
+      invalid: computed(() => this.invalidState() && this.hasTouched()),
+      rawInvalid: this.invalidState,
+      touched: this.hasTouched,
+      dirty: computed(() => !!this.classic?.()?.dirty),
+      pending: computed(() => !!this.classic?.()?.pending),
       errorMessage: this.errorMessage,
-      required: this.required,
+      required: computed(() => this.required() || !!this.classic?.()?.required),
       disabled: this.effectiveDisabled,
       labelable: true,
     });

@@ -11,7 +11,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { HY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 import {
   definedLabels,
   HyLocale,
@@ -45,6 +45,7 @@ const NUMBER_INPUT_MESSAGES = {
 
 @Component({
   selector: 'hy-number-input',
+  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HyNumberInput }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)', '[attr.data-buttons]': 'buttonLayout()' },
   templateUrl: './number-input.html',
@@ -52,6 +53,7 @@ const NUMBER_INPUT_MESSAGES = {
 })
 export class HyNumberInput extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
+  readonly formNullValue = null;
   /** Formats numbers and picks the text. Without it, numbers stay English and the text follows the Hyalo locale. */
   readonly locale = input<string>();
   /** Replaces the accessible names of the decrease and increase buttons. */
