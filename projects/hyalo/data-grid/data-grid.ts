@@ -1,3 +1,4 @@
+import type { HyGridServerExportRequest } from './grid-model';
 import { HySelect } from '@hyalo/angular/select';
 import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
@@ -8,7 +9,6 @@ import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,InjectionToken,
 import { HyLocale,inlineArrowStep,isRtl,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
 import { aggregateHyGrid,compareHyGridValues,filterHyGridValue,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
 import { GRID_MESSAGES } from './grid-labels';
-import type { HyGridServerExportRequest } from './grid-model';
 
 export const HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status};
 export const HY_DATA_GRID_DEFAULTS=new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS',{providedIn:'root',factory:()=>HY_DATA_GRID_DEFAULT_CONFIG});
