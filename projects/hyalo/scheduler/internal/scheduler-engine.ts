@@ -46,6 +46,13 @@ export class SchedulerEngine {
     const apply = (): void => {
       if (typeof calendar.addEventSource === 'function') {
         const configurationChanged = changed.some((key) => key !== 'events');
+        const sourcesChanged = changed.includes('eventSources');
+        if (sourcesChanged) {
+          // FullCalendar can reuse the only array source for the new configured source.
+          // Detach ours before the reset so we never remove its replacement.
+          this.inputSource?.remove();
+          this.inputSource = null;
+        }
         if (configurationChanged) {
           calendar.resetOptions({
             ...this.nativeOptions(options),
@@ -54,7 +61,7 @@ export class SchedulerEngine {
         }
         // FullCalendar's own events option handler can remove every other source.
         // Own a single input source; app and plugin sources stay mounted on input-only changes.
-        if (changed.includes('events') || changed.includes('eventSources'))
+        if (changed.includes('events') || sourcesChanged)
           this.replaceInputSource(options.events as EventInput[]);
       } else if (changed.length) {
         calendar.resetOptions({

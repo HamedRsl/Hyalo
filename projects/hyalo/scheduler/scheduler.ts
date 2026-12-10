@@ -32,8 +32,11 @@ import { SchedulerEngine } from './internal/scheduler-engine';
 import {
   agendaGroups,
   agendaRows,
+  datedEventChanged,
+  datedEventSnapshot,
   inputAgendaRows,
-  eventFingerprints,
+  inputEventFingerprints,
+  resolvedEventFingerprints,
 } from './internal/scheduler-events';
 import type { AgendaGroup } from './internal/scheduler-events';
 export type HySchedulerView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
@@ -196,6 +199,7 @@ export class HyScheduler {
   private readonly engine = new SchedulerEngine();
   private revision = 0;
   private request = 0;
+  private rangeRevision = 0;
   private readonly resolvedEvents = signal<readonly EventApi[] | null>(null);
   private readonly range = signal<DatesSetArg | null>(null);
   private pendingInput:
@@ -210,7 +214,7 @@ export class HyScheduler {
     const events = this.suppliedEvents();
     const pending = this.pending() ? this.pendingInput : undefined;
     // Keep an unchanged affected source in place until the proposal settles.
-    if (pending && eventFingerprints(events, pending.ids) === pending.fingerprint)
+    if (pending && inputEventFingerprints(events, pending.ids) === pending.fingerprint)
       return pending.events;
     return events;
   });
@@ -272,6 +276,13 @@ export class HyScheduler {
   private readonly callbacks: CalendarOptions = {
     datesSet: (arg) =>
       untracked(() => {
+        const previous = this.range();
+        if (
+          !previous ||
+          previous.startStr !== arg.startStr ||
+          previous.endStr !== arg.endStr ||
+          previous.view.type !== arg.view.type
+        ) this.rangeRevision++;
         this.range.set(arg);
         this.title.set(arg.view.title);
         this.view.set(arg.view.type);
@@ -407,21 +418,30 @@ export class HyScheduler {
       revert: arg.revert,
     };
     const ids = new Set([arg.event, ...arg.relatedEvents].map(({ id }) => id));
-    const inputStamp = eventFingerprints(this.events(), ids);
-    const resolvedStamp = eventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+    const inputStamp = inputEventFingerprints(this.events(), ids);
+    const snapshot = () => resolvedEventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+    const resolved = snapshot();
+    const lookup = (id: string) => this.engine.calendar?.getEventById?.(id);
+    const datedEvents = [...ids]
+      .map((id) => datedEventSnapshot(lookup(id)))
+      .filter((event) => event !== null);
+    const range = this.range();
+    const rangeRevision = this.rangeRevision;
     const request = ++this.request;
     this.pendingInput = { events: this.inputEvents(), ids, fingerprint: inputStamp };
     this.pending.set(1);
     const active = (): boolean => !this.destroy.destroyed && this.request === request;
     const stale = (): boolean =>
-      inputStamp !== eventFingerprints(this.events(), ids) ||
-      resolvedStamp !== eventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+      inputStamp !== inputEventFingerprints(this.events(), ids) ||
+      (rangeRevision === this.rangeRevision
+        ? resolved !== snapshot()
+        : datedEvents.some((event) => datedEventChanged(event, lookup(event.id), range, this.range())));
     try {
       const accepted = !this.disabled() && (await this.canChange()(proposal));
       if (!active()) return;
       // Refetched or replacement data for an affected event takes precedence over a stale proposal.
       if (stale()) return;
-      if (!accepted || this.disabled()) {
+      if (!accepted) {
         arg.revert();
         this.changeRejected.emit(proposal);
       } else {

@@ -106,29 +106,73 @@ function stamp(value: unknown, seen = new WeakSet<object>()): unknown {
   return normalized;
 }
 
-export function eventFingerprints(
-  events: readonly (EventApi | EventInput)[],
+export function inputEventFingerprints(
+  events: readonly EventInput[],
   ids: ReadonlySet<string>,
 ): string {
   return JSON.stringify(
     events
-      .flatMap((event) => {
-        if (!ids.has(String(event.id ?? ''))) return [];
-        return [
-          JSON.stringify([
-            event.id,
-            stamp(event.start),
-            stamp(event.end),
-            event.allDay,
-            event.title,
-            event.groupId,
-            event.startEditable,
-            event.durationEditable,
-            event.display,
-            stamp(event.extendedProps),
-          ]),
-        ];
-      })
+      .filter((event) => ids.has(String(event.id ?? '')))
+      .map((event) => JSON.stringify(stamp(event)))
       .sort(),
   );
+}
+
+export function resolvedEventFingerprints(
+  events: readonly EventApi[],
+  ids: ReadonlySet<string>,
+): string {
+  return JSON.stringify(
+    events
+      .filter((event) => ids.has(event.id))
+      .map(resolvedEventFingerprint)
+      .sort(),
+  );
+}
+
+function resolvedEventFingerprint(event: EventApi): string {
+  return JSON.stringify([
+    event.id,
+    event.startStr,
+    event.endStr,
+    event.allDay,
+    event.title,
+    event.groupId,
+    event.startEditable,
+    event.durationEditable,
+    event.display,
+    stamp(event.extendedProps),
+  ]);
+}
+
+interface DatedEvent {
+  readonly id: string;
+  readonly start: number;
+  readonly end: number | undefined;
+  readonly fingerprint: string;
+}
+
+export function datedEventSnapshot(event: EventApi | null | undefined): DatedEvent | null {
+  // FullCalendar's getEventById returns a definition without a start for recurrence.
+  return event?.start ? {
+    id: event.id,
+    start: event.start.getTime(),
+    end: event.end?.getTime(),
+    fingerprint: resolvedEventFingerprint(event),
+  } : null;
+}
+
+export function datedEventChanged(
+  before: DatedEvent,
+  after: EventApi | null | undefined,
+  previousRange: DatesSetArg | null,
+  currentRange: DatesSetArg | null,
+): boolean {
+  if (after) return before.fingerprint !== resolvedEventFingerprint(after);
+  if (!previousRange || !currentRange) return false;
+  const start = Math.max(previousRange.start.getTime(), currentRange.start.getTime());
+  const end = Math.min(previousRange.end.getTime(), currentRange.end.getTime());
+  // A range source may legitimately omit the event once its dates leave the view.
+  return start < end && before.start < end &&
+    (before.end === undefined ? before.start >= start : before.end > start);
 }

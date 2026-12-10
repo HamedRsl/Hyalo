@@ -104,6 +104,12 @@ data take precedence over a stale proposal, which Hyalo drops without
 rolling back newer data. In this case, `eventChanged` will not fire.
 Unrelated `[events]` updates do not veto a proposal; they appear when the
 pending decision settles so the in-progress event can retain its preview.
+Navigation leaves the decision pending. While the calendar stays on the same
+range, Hyalo can compare resolved results from event sources. After navigation,
+Hyalo compares any affected non-recurring event that remains observable by ID.
+FullCalendar expands recurring occurrences and fetches sources for the new range.
+Reconcile the save result with the app's authoritative event data after navigation.
+Disabling interactions during a save leaves the in-flight decision active.
 
 Persist through the application's data layer and include any related
 events for a grouped edit. Choose one owner for writes. For example, return

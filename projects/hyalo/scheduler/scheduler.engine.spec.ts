@@ -183,8 +183,31 @@ describe('Scheduler source and mutation integration', () => {
     expect(api.getEventById('fresh')).toBeNull();
   });
 
-  async function pendingDrop(initial: EventInput[], relatedId?: string) {
-    const { fixture, api } = await mount(initial);
+  it('keeps the first configured array alongside the owned input source', async () => {
+    const { fixture, api, agenda } = await mount([
+      { id: 'plain', title: 'Input event', start: '2026-11-18' },
+    ]);
+    expect(api.getEventSources()).toHaveLength(1);
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'source', title: 'Configured event', start: '2026-11-19' }]],
+    });
+    await fixture.whenStable();
+    expect(api.getEventSources()).toHaveLength(2);
+    expect(api.getEventById('source')).not.toBeNull();
+    expect(agenda()).toContain('Input event');
+    expect(agenda()).toContain('Configured event');
+  });
+
+  async function pendingDrop(
+    initial: EventInput[],
+    { relatedId, moveLastOccurrence, options }: {
+      relatedId?: string;
+      moveLastOccurrence?: boolean;
+      options?: CalendarOptions;
+    } = {},
+  ) {
+    const { fixture, api } = await mount(initial, options);
+    await vi.waitFor(() => expect(api.getEventById('primary')).not.toBeNull());
     const accepted = vi.fn();
     const rejected = vi.fn();
     const revert = vi.fn();
@@ -195,11 +218,17 @@ describe('Scheduler source and mutation integration', () => {
       'canChange',
       () => new Promise<boolean>((done) => (resolve = done)),
     );
-    const event = api.getEventById('primary')!;
+    const event = moveLastOccurrence
+      ? api.getEvents().filter((item) => item.id === 'primary').at(-1)!
+      : api.getEventById('primary')!;
+    const oldEvent = api.getEvents().find(
+      (item) => item.id === event.id && item.startStr === event.startStr,
+    )!;
+    if (moveLastOccurrence) event.moveDates({ days: 1 });
     const related = relatedId ? [api.getEventById(relatedId)!] : [];
     api.getOption('eventDrop')!({
       event,
-      oldEvent: event,
+      oldEvent,
       relatedEvents: related,
       revert,
     } as unknown as Parameters<NonNullable<CalendarOptions['eventDrop']>>[0]);
@@ -225,7 +254,7 @@ describe('Scheduler source and mutation integration', () => {
     const related = { id: 'related', title: 'Related', start: '2026-11-19' };
     const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop(
       [primary, related],
-      'related',
+      { relatedId: 'related' },
     );
     fixture.componentRef.setInput('events', [primary, { ...related, start: '2026-11-21' }]);
     await fixture.whenStable();
@@ -235,5 +264,135 @@ describe('Scheduler source and mutation integration', () => {
     expect(accepted).not.toHaveBeenCalled();
     expect(rejected).not.toHaveBeenCalled();
     expect(revert).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('settles a recurring proposal after range navigation (%s)', async (approved) => {
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop(
+      [{ id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' }],
+      { moveLastOccurrence: true },
+    );
+    const occurrences = api.getEvents().map((event) => event.startStr);
+    expect(occurrences).toContain('2026-12-10T10:00:00Z');
+    fixture.componentInstance.next();
+    await fixture.whenStable();
+    expect(api.getEvents().map((event) => event.startStr)).not.toEqual(occurrences);
+
+    resolve(approved);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledTimes(approved ? 1 : 0);
+    expect(rejected).toHaveBeenCalledTimes(approved ? 0 : 1);
+    expect(revert).toHaveBeenCalledTimes(approved ? 0 : 1);
+  });
+
+  it('settles a recurring proposal after changing the calendar view', async () => {
+    const { fixture, api, accepted, resolve } = await pendingDrop([
+      { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' },
+    ]);
+    fixture.componentInstance.changeView('timeGridWeek');
+    await fixture.whenStable();
+    expect(api.view.type).toBe('timeGridWeek');
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+  });
+
+  it('settles a proposal when navigating refetches events for a different range', async () => {
+    const source = vi.fn(async () => [primary]);
+    const { fixture, api, accepted, resolve } = await pendingDrop([], {
+      options: { eventSources: [source] },
+    });
+    source.mockResolvedValue([]);
+    fixture.componentInstance.next();
+    await vi.waitFor(() => expect(api.getEventById('primary')).toBeNull());
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+  });
+
+  it('keeps an authoritative refetch in the current range', async () => {
+    const source = vi.fn(async () => [primary]);
+    const { fixture, api, accepted, revert, resolve } = await pendingDrop([], {
+      options: { eventSources: [source] },
+    });
+    source.mockResolvedValue([{ ...primary, start: '2026-11-21' }]);
+    api.refetchEvents();
+    await vi.waitFor(() => expect(api.getEventById('primary')?.startStr).toBe('2026-11-21'));
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it.each(['2026-12-10', null])(
+    'keeps a refetch that changes an event in overlapping ranges (%s)',
+    async (updatedDate) => {
+      const event = { ...primary, start: '2026-12-09' };
+      const source = vi.fn(async () => [event]);
+      const { fixture, api, accepted, revert, resolve } = await pendingDrop([], {
+        options: { eventSources: [source] },
+      });
+      expect(api.view.activeEnd.getTime()).toBeGreaterThan(Date.parse(event.start));
+      source.mockResolvedValue(updatedDate ? [{ ...event, start: updatedDate }] : []);
+      fixture.componentInstance.next();
+      expect(api.view.activeStart.getTime()).toBeLessThan(Date.parse(event.start));
+      await vi.waitFor(() =>
+        expect(api.getEventById('primary')?.startStr ?? null).toBe(updatedDate),
+      );
+      resolve(true);
+      await fixture.whenStable();
+      expect(accepted).not.toHaveBeenCalled();
+      expect(revert).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    [{ id: 'primary', title: 'Main', date: '2026-11-18' }, { date: '2026-11-21' }, '2026-11-21'],
+    [
+      { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' },
+      { daysOfWeek: [4], startTime: '11:00' },
+      '2026-11-19T11:00:00Z',
+    ],
+  ] as const)('keeps authoritative updates to time fields on an affected input (%j)', async (event, update, expected) => {
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop([event]);
+    fixture.componentRef.setInput('events', [{ ...event, ...update }]);
+    await fixture.whenStable();
+    resolve(true);
+    await fixture.whenStable();
+    expect(api.getEvents().map((item) => item.startStr)).toContain(expected);
+    expect(accepted).not.toHaveBeenCalled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('honors approval when the host disables interactions during a save', async () => {
+    const { fixture, accepted, rejected, revert, resolve } = await pendingDrop([primary]);
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('reverts a proposal made while already disabled without asking the app', async () => {
+    const { fixture, api } = await mount([primary]);
+    const canChange = vi.fn(() => true);
+    const rejected = vi.fn();
+    const revert = vi.fn();
+    fixture.componentInstance.changeRejected.subscribe(rejected);
+    fixture.componentRef.setInput('canChange', canChange);
+    fixture.componentRef.setInput('disabled', true);
+    const event = api.getEventById('primary')!;
+    api.getOption('eventDrop')!({
+      event,
+      oldEvent: event,
+      relatedEvents: [],
+      revert,
+    } as unknown as Parameters<NonNullable<CalendarOptions['eventDrop']>>[0]);
+    await fixture.whenStable();
+    expect(canChange).not.toHaveBeenCalled();
+    expect(rejected).toHaveBeenCalledOnce();
+    expect(revert).toHaveBeenCalledOnce();
   });
 });
