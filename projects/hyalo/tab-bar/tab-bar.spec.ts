@@ -1,7 +1,38 @@
 import { TestBed } from '@angular/core/testing';
 import { HyTabBar } from './tab-bar';
 import { expectNoAxeViolations } from '../src/testing/axe';
+import { mockMobileViewport } from '../src/testing/mobile-viewport';
 describe('HyTabBar', () => {
+  it('tracks a keyboard only in fixed mode and leaves focus with the editor', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const editor = document.body.appendChild(document.createElement('input'));
+    const fixture = TestBed.createComponent(HyTabBar);
+    fixture.componentRef.setInput('label', 'Navigation');
+    fixture.componentRef.setInput('items', [{ id: 'home', label: 'Home', href: '#home' }]);
+    const overlap = () => fixture.nativeElement.style.getPropertyValue('--_hy-keyboard-overlap');
+    try {
+      await fixture.whenStable();
+      editor.focus();
+      viewport.height -= 240;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(overlap()).toBe('');
+
+      fixture.componentRef.setInput('fixed', true);
+      await fixture.whenStable();
+      await nextFrame();
+      expect(overlap()).toBe('240px');
+      expect(document.activeElement).toBe(editor);
+
+      fixture.componentRef.setInput('fixed', false);
+      await fixture.whenStable();
+      expect(overlap()).toBe('');
+    } finally {
+      fixture.destroy();
+      editor.remove();
+      restore();
+    }
+  });
   it('keeps native link semantics and skips disabled destinations with directional keys', async () => {
     const f = TestBed.createComponent(HyTabBar);
     f.componentRef.setInput('label', 'Main navigation');

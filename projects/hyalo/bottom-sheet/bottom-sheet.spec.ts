@@ -5,10 +5,13 @@ import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
 import { expectNoAxeViolations } from '../src/testing/axe';
+import { mockMobileViewport } from '../src/testing/mobile-viewport';
 @Component({ template: '<p>{{ data }}</p><button type="button">Content action</button>' })
 class Body {
   readonly data = inject(HY_DIALOG_DATA);
 }
+@Component({ template: '<label>Delivery note <input /></label>' })
+class EditorBody {}
 @Component({
   imports: [HyBottomSheetHost],
   template:
@@ -23,6 +26,33 @@ describe('HyBottomSheet', () => {
   afterEach(() => {
     TestBed.inject(Dialog).closeAll();
     TestBed.inject(HyMotion).setReduced(null);
+  });
+  it('keeps focus and the selected breakpoint when the keyboard covers the sheet', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      direction: 'rtl',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const editor = pane.querySelector('input')!;
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.marginBottom).toContain('--_hy-keyboard-overlap');
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
+      expect(ref.breakpoint()).toBe(0.5);
+      expect(document.activeElement).toBe(editor);
+      ref.close();
+      await ref.closed;
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('');
+    } finally {
+      restore();
+    }
   });
   it('passes data, exposes snap state, rejects invalid stops, and resolves its result', async () => {
     const ref = TestBed.inject(HyBottomSheet).open<string>(Body, {

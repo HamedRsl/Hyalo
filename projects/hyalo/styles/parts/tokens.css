@@ -7,6 +7,17 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
+/* Map physical viewport cutouts to the component's writing direction. */
+.hy-mobile-insets {
+  --_hy-safe-area-start: env(safe-area-inset-left, 0px);
+  --_hy-safe-area-end: env(safe-area-inset-right, 0px);
+  --_hy-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hy-mobile-insets:dir(rtl) {
+  --_hy-safe-area-start: env(safe-area-inset-right, 0px);
+  --_hy-safe-area-end: env(safe-area-inset-left, 0px);
+}
+
 /*
  * Design tokens. Every Hyalo component reads these, and a theme is only a
  * different set of values for the same names. All names start with --hy-.

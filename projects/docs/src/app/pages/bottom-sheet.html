@@ -16,6 +16,7 @@
           The resize handle cycles through configured heights. Arrow keys resize without dragging.
         </p>
         <button hyButton type="button" (click)="sheet.snapTo(1)">Expand fully</button>
+        <label>Delivery note <input autocomplete="off" /></label>
         @for (row of rowsOfContent; track row) {
           <p>Delivery update {{ row }}</p>
         }
@@ -31,6 +32,11 @@
     and backdrop follow the existing drawer contract, and closing restores trigger focus. Configure
     autoFocus, label, material, side-independent size, role and data through options.
     HyBottomSheet.open returns a typed ref with closed, breakpoint, snapTo and close.
+  </p>
+  <p>
+    Set <code>viewport-fit=cover</code> in the app's viewport meta tag to use the device's safe-area
+    insets. The sheet fits above the software keyboard when the browser reports a smaller visual
+    viewport. The current breakpoint and focus stay in the sheet, and the content can scroll.
   </p>
   <h2>Design tokens</h2>
   <p>

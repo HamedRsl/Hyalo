@@ -65,9 +65,12 @@ hy-icon {
 }
 :host([data-fixed='true']) {
   position: fixed;
-  inset-inline: max(var(--hy-space-3), env(safe-area-inset-left))
-    max(var(--hy-space-3), env(safe-area-inset-right));
-  inset-block-end: max(var(--hy-space-3), env(safe-area-inset-bottom));
+  inset-inline: max(var(--hy-space-3), var(--_hy-safe-area-start, 0px))
+    max(var(--hy-space-3), var(--_hy-safe-area-end, 0px));
+  inset-block-end: max(
+    var(--_hy-safe-area-bottom, 0px),
+    calc(var(--hy-space-3) + var(--_hy-keyboard-overlap, 0px))
+  );
   z-index: var(--hy-z-sticky);
 }
 @media (forced-colors: active) {

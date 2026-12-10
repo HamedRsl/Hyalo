@@ -13,7 +13,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import { HyMaterialDirective, inlineArrowStep, type HyNavigationItem } from '@hyalo/angular/core';
+import {
+  HyMaterialDirective,
+  inlineArrowStep,
+  ɵtrackMobileViewport as trackMobileViewport,
+  type HyNavigationItem,
+} from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { Directionality } from '@angular/cdk/bidi';
 import { HyMotion } from '@hyalo/angular/motion';
@@ -31,6 +36,7 @@ export interface HyNavigationContext {
   templateUrl: './tab-bar.html',
   styleUrl: './tab-bar.css',
   host: {
+    class: 'hy-mobile-insets',
     '[attr.data-orientation]': 'orientation()',
     '[attr.data-fixed]': 'fixed()',
     '(keydown)': 'keys($event)',
@@ -79,6 +85,9 @@ export class HyTabBar {
     nav.classList.add('has-indicator');
   }
   constructor() {
+    afterRenderEffect((onCleanup) => {
+      if (this.fixed()) onCleanup(trackMobileViewport(this.element));
+    });
     let initialized = false;
     afterRenderEffect(() => {
       this.activeId();

@@ -3,8 +3,13 @@
   lead="Persistent app navigation with native links, badges, logical layout, and safe-area spacing."
   ><docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column
     ><div class="mobile-demo">
+      <label><input type="checkbox" #fixedMode (change)="fixed.set(fixedMode.checked)" /> Fixed mode</label>
+      @if (fixed()) {
+        <label>Keyboard preview <input autocomplete="off" /></label>
+      }
       <hy-tab-bar
         label="Patient app"
+        [fixed]="fixed()"
         [items]="items"
         [activeId]="active()"
         (selected)="active.set($event.id)"
@@ -21,8 +26,10 @@
   <p>
     Use the tab bar for app destinations and HyTabs for panels on the same page. The active link has
     aria-current page. Every enabled destination remains in native Tab order; arrow keys add spatial
-    navigation, including RTL. Fixed mode reserves safe-area offsets; the application must reserve
-    space for fixed chrome.
+    navigation, including RTL. Fixed mode follows the cutouts on each side and moves above a
+    software keyboard when the browser reports that it covers the viewport. Set
+    <code>viewport-fit=cover</code> in the app's viewport meta tag to expose safe-area insets.
+    The application must reserve space for fixed chrome.
   </p>
   <h2>Design tokens</h2>
   <p>

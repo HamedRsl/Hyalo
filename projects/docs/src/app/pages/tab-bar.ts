@@ -16,6 +16,7 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
 })
 export default class Page {
   protected readonly example = EXAMPLE;
+  protected readonly fixed = signal(false);
   protected readonly apiRows: ApiRow[] = [
     {
       name: 'HyNavigationContext.$implicit',
