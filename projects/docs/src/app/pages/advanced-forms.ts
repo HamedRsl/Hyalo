@@ -4,8 +4,8 @@ import {
   type HyDateAdapter,
   type HyDate,
   HyGregorianDateAdapter,
-  HyJalaliDateAdapter,
 } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import { HyAuthBlock, HyBookingBlock, HySettingsBlock } from '@hyalo/angular/blocks';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';

@@ -30,8 +30,8 @@ import {
 
   type HyDateAdapter,
   type HyDate,
-  HyJalaliDateAdapter,
 } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyField } from '@hyalo/angular/field';

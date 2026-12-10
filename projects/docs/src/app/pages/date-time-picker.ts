@@ -1,7 +1,8 @@
 import { EXAMPLE } from './examples/date-time-picker';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
-import { type HyDateAdapter, type HyDate, HyGregorianDateAdapter, HyJalaliDateAdapter } from '@hyalo/angular/dates';
+import { type HyDateAdapter, type HyDate, HyGregorianDateAdapter } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import { HyDateTimePicker } from '@hyalo/angular/date-time-picker';
 import { HyField } from '@hyalo/angular/field';
 import { DocsPage } from '../shared/page';

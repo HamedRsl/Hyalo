@@ -81,10 +81,12 @@ Install the optional peers for the features you use. Hyalo loads the chart, sche
 | Scheduler | `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/list`, `@fullcalendar/interaction`, `@fullcalendar/luxon3`, `luxon` |
 | Rich text | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count` |
 | Code highlighting | `highlight.js` |
-| Date adapter | `jalaali-js` |
+| Jalali adapter (`dates-jalali`) | `jalaali-js` |
 | GSAP pointer effects | `gsap` |
 
-The `@hyalo/angular/dates` adapter imports `jalaali-js` statically. For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
+Gregorian date controls use `@hyalo/angular/dates` without optional peers. For Jalali conversions, install `jalaali-js` and import `HyJalaliDateAdapter` from `@hyalo/angular/dates-jalali`.
+
+For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
 
 ## Theming
 
