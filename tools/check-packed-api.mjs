@@ -44,7 +44,7 @@ const api = {};
 for (const [entry, targets] of exports) {
   for (const target of Object.values(targets)) assertPackedTarget(entry, target);
   if (!targets.types) {
-    api[entry] = { targets };
+    api[entry] = { status: entry === './package.json' ? 'compatibility' : 'stable', targets };
     continue;
   }
   const source = compiler.getSourceFile(resolve(dist, targets.types));
@@ -57,7 +57,7 @@ for (const [entry, targets] of exports) {
     .sort();
   // Keep the emitted declaration graph, including Angular's selector and input metadata.
   const declarationHash = createHash('sha256').update(printer.printFile(source)).digest('hex');
-  const status = entry === '.' ? 'compatibility' : preview.has(entry) ? 'preview' : 'stable-candidate';
+  const status = entry === '.' ? 'compatibility' : preview.has(entry) ? 'preview' : 'stable';
   api[entry] = { status, targets, symbols, declarationHash };
 }
 for (const entry of preview)
