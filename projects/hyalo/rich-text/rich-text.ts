@@ -18,7 +18,13 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import {
+  definedLabels,
+  HyLocale,
+  resolveLocale,
+  ɵinjectLocaleMessages,
+  type HyLocaleMessages,
+} from '@hyalo/angular/core';
 import type { Editor, EditorOptions, Extensions, JSONContent } from '@tiptap/core';
 import type { StarterKitOptions } from '@tiptap/starter-kit';
 export type HyRichTextCommand =
@@ -74,11 +80,14 @@ export interface HyRichTextLabels {
 }
 interface RichTextMessages extends HyRichTextLabels {
   readonly placeholder: string;
-  /** Names of the default toolbar buttons. */
-  readonly commands: Readonly<Partial<Record<HyRichTextCommand, string>>>;
 }
-const RICH_TEXT_MESSAGES = {
-  en: (): RichTextMessages => ({
+type RichTextPack = Omit<RichTextMessages, 'characters'> & {
+  readonly characters: (count: number, limit: number | null, digits: Intl.NumberFormat) => string;
+};
+
+/** Text and character-count formatter used by the editor. */
+export const HY_RICH_TEXT_MESSAGES: HyLocaleMessages<RichTextPack> = {
+  en: {
     placeholder: 'Write something',
     name: 'Rich text',
     toolbar: 'Text formatting',
@@ -93,20 +102,8 @@ const RICH_TEXT_MESSAGES = {
     loadFailed: 'Editor could not load.',
     retry: 'Retry',
     characters: (count, limit) => `${count} characters${limit !== null ? ' / ' + limit : ''}`,
-    commands: {
-      bold: 'Bold',
-      italic: 'Italic',
-      underline: 'Underline',
-      strike: 'Strike through',
-      bulletList: 'Bullet list',
-      orderedList: 'Numbered list',
-      blockquote: 'Quote',
-      undo: 'Undo',
-      redo: 'Redo',
-      heading2: 'Heading',
-    },
-  }),
-  fa: (digits: Intl.NumberFormat): RichTextMessages => ({
+  },
+  fa: {
     placeholder: 'چیزی بنویسید',
     name: 'ویرایشگر متن',
     toolbar: 'قالب‌بندی متن',
@@ -121,22 +118,40 @@ const RICH_TEXT_MESSAGES = {
     loading: 'در حال بارگیری ویرایشگر',
     loadFailed: 'ویرایشگر بارگیری نشد.',
     retry: 'تلاش دوباره',
-    characters: (count, limit) =>
+    characters: (count, limit, digits) =>
       `${digits.format(count)} نویسه${limit !== null ? ' / ' + digits.format(limit) : ''}`,
-    commands: {
-      bold: 'پررنگ',
-      italic: 'کج',
-      underline: 'زیرخط',
-      strike: 'خط‌خورده',
-      bulletList: 'فهرست نقطه‌ای',
-      orderedList: 'فهرست شماره‌دار',
-      blockquote: 'نقل قول',
-      undo: 'برگرداندن',
-      redo: 'انجام دوباره',
-      heading2: 'عنوان',
-    },
-  }),
-} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => RichTextMessages>;
+  },
+};
+
+/** Names of the default toolbar buttons. */
+export const HY_RICH_TEXT_COMMAND_MESSAGES: HyLocaleMessages<
+  Partial<Record<HyRichTextCommand, string>>
+> = {
+  en: {
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    strike: 'Strike through',
+    bulletList: 'Bullet list',
+    orderedList: 'Numbered list',
+    blockquote: 'Quote',
+    undo: 'Undo',
+    redo: 'Redo',
+    heading2: 'Heading',
+  },
+  fa: {
+    bold: 'پررنگ',
+    italic: 'کج',
+    underline: 'زیرخط',
+    strike: 'خط‌خورده',
+    bulletList: 'فهرست نقطه‌ای',
+    orderedList: 'فهرست شماره‌دار',
+    blockquote: 'نقل قول',
+    undo: 'برگرداندن',
+    redo: 'انجام دوباره',
+    heading2: 'عنوان',
+  },
+};
 export function getHyRichTextText(value: JSONContent | null): string {
   const visit = (node: JSONContent, depth: number): string =>
     depth > 100
@@ -178,10 +193,22 @@ export const HY_RICH_TEXT_LOADER = new InjectionToken<() => Promise<typeof impor
 export class HyRichText extends HyValueControl implements FormValueControl<JSONContent | null> {
   override readonly labelable = false;
   protected readonly commandIcons: Record<HyRichTextCommand, string> = {
-    bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', code: 'code',
-    heading1: 'heading', heading2: 'heading', heading3: 'heading', paragraph: 'paragraph',
-    bulletList: 'list-bullets', orderedList: 'list-numbers', blockquote: 'quote', horizontalRule: 'minus',
-    clear: 'text-clear', undo: 'undo', redo: 'redo',
+    bold: 'bold',
+    italic: 'italic',
+    underline: 'underline',
+    strike: 'strike',
+    code: 'code',
+    heading1: 'heading',
+    heading2: 'heading',
+    heading3: 'heading',
+    paragraph: 'paragraph',
+    bulletList: 'list-bullets',
+    orderedList: 'list-numbers',
+    blockquote: 'quote',
+    horizontalRule: 'minus',
+    clear: 'text-clear',
+    undo: 'undo',
+    redo: 'redo',
   };
   readonly value = model<JSONContent | null>(null);
   /** Defaults to the localized "Write something". */
@@ -219,9 +246,15 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
   /** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
+  private readonly pack = ɵinjectLocaleMessages(HY_RICH_TEXT_MESSAGES, this.effectiveLocale);
+  private readonly commandMessages = ɵinjectLocaleMessages(
+    HY_RICH_TEXT_COMMAND_MESSAGES,
+    this.effectiveLocale,
+  );
   private readonly messages = computed<RichTextMessages>(() => {
-    const locale = this.effectiveLocale();
-    return pickLocaleMessages(RICH_TEXT_MESSAGES, locale)(new Intl.NumberFormat(locale));
+    const pack = this.pack();
+    const digits = new Intl.NumberFormat(this.effectiveLocale());
+    return { ...pack, characters: (count, limit) => pack.characters(count, limit, digits) };
   });
   /** A plain string, so a new `labels` object with the same name does not reconfigure the running editor. */
   private readonly accessibleName = computed(() => this.label() || this.text().name);
@@ -258,7 +291,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   private readonly defaultToolbar = computed(() =>
     HY_RICH_TEXT_ACTIONS.map((action) => ({
       ...action,
-      label: this.messages().commands[action.command] ?? action.label,
+      label: this.commandMessages()[action.command] ?? action.label,
     })),
   );
   protected readonly actions = computed(() =>
@@ -309,9 +342,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
               id: this.id(),
               role: 'textbox',
               'aria-multiline': 'true',
-              ...(this.field
-                ? { 'aria-labelledby': this.field.labelId }
-                : { 'aria-label': label }),
+              ...(this.field ? { 'aria-labelledby': this.field.labelId } : { 'aria-label': label }),
               'aria-readonly': String(this.readonly()),
               'aria-disabled': String(this.disabled()),
               'aria-required': String(required),

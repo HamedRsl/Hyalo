@@ -6,7 +6,7 @@ import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
 import { CdkDrag,CdkDragHandle,CdkDropList,CdkDropListGroup,type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,ErrorHandler,TemplateRef,computed,inject,input,model,output,signal } from '@angular/core';
-import { definedLabels,HyLocale,injectId,normalizeSearch,pickLocaleMessages,resolveLocale,type HyTone } from '@hyalo/angular/core';
+import { definedLabels,HyLocale,injectId,normalizeSearch,pickLocaleMessages,resolveLocale,ɵinjectLocaleMessages,type HyLocaleMessages,type HyTone } from '@hyalo/angular/core';
 export interface HyKanbanCard<T=unknown>{readonly id:string;readonly label:string;readonly description?:string;readonly data?:T;readonly lane?:string;readonly disabled?:boolean;readonly tone?:HyTone;}
 export interface HyKanbanColumn<T=unknown>{readonly id:string;readonly label:string;readonly cards:readonly HyKanbanCard<T>[];readonly limit?:number;readonly disabled?:boolean;}
 export interface HyKanbanLane{readonly id:string;readonly label:string;}
@@ -38,8 +38,11 @@ export interface HyKanbanLabels{
 }
 interface KanbanMessages extends HyKanbanLabels{readonly label:string;readonly emptyLabel:string;}
 /** Persian positions use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
-const KANBAN_MESSAGES={
- en:():KanbanMessages=>({
+type KanbanPack = Omit<KanbanMessages, 'moved'> & {
+ readonly moved: (card: string, column: string, position: number, digits: Intl.NumberFormat) => string;
+};
+export const HY_KANBAN_MESSAGES:HyLocaleMessages<KanbanPack>={
+ en:{
   label:'Kanban board',
   emptyLabel:'No cards',
   loading:'Loading board',
@@ -56,8 +59,8 @@ const KANBAN_MESSAGES={
   moveToLane:(card)=>`Move ${card} to lane`,
   lanePlaceholder:'Change lane',
   moved:(card,column,position)=>`${card} moved to ${column}, position ${position}`,
- }),
- fa:(digits:Intl.NumberFormat):KanbanMessages=>({
+ },
+ fa:{
   label:'تختهٔ کانبان',
   emptyLabel:'کارتی وجود ندارد',
   loading:'در حال بارگیری تخته',
@@ -73,9 +76,9 @@ const KANBAN_MESSAGES={
   columnPlaceholder:'انتقال به ستون',
   moveToLane:(card)=>`انتقال ${card} به ردیف دیگر`,
   lanePlaceholder:'تغییر ردیف',
-  moved:(card,column,position)=>`${card} به ${column} رفت، جایگاه ${digits.format(position)}`,
- }),
-} satisfies Record<'en'|'fa',(digits:Intl.NumberFormat)=>KanbanMessages>;
+  moved:(card,column,position,digits)=>`${card} به ${column} رفت، جایگاه ${digits.format(position)}`,
+ },
+};
 @Component({selector:'hy-kanban',imports:[HySelect,HyButtonGroup,HyButton,HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle,CdkDropList,CdkDropListGroup],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelDrag()'},templateUrl:'./kanban.html',styleUrl:'./kanban.css'})
 export class HyKanban<T>{
  readonly columns=model.required<readonly HyKanbanColumn<T>[]>();readonly lanes=input<readonly HyKanbanLane[]>([]);
@@ -94,7 +97,12 @@ export class HyKanban<T>{
  protected readonly blocked=computed(()=>this.disabled()||this.readonly()||this.pending());
  /** Blank or invalid locales fall back to English, so filtering never throws. */
  private readonly effectiveLocale=computed(()=>resolveLocale(this.locale()||this.globalLocale.locale()));
- private readonly messages=computed(()=>pickLocaleMessages(KANBAN_MESSAGES,this.effectiveLocale())(new Intl.NumberFormat(this.effectiveLocale())));
+ private readonly pack=ɵinjectLocaleMessages(HY_KANBAN_MESSAGES,this.effectiveLocale);
+ private readonly digits=computed(()=>new Intl.NumberFormat(this.effectiveLocale()));
+ private readonly messages=computed<KanbanMessages>(()=>{
+  const pack=this.pack(),digits=this.digits();
+  return {...pack,moved:(card,column,position)=>pack.moved(card,column,position,digits)};
+ });
  protected readonly text=computed(()=>{
   const messages=this.messages();
   return {...messages,...definedLabels(this.labels()),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel};
@@ -102,7 +110,7 @@ export class HyKanban<T>{
  /** The move is already committed here, so a custom `moved` formatter that throws falls back to the built-in text. The error is reported to the ErrorHandler in a microtask, so a handler that rethrows cannot turn the move into a failure. */
  private moveAnnouncement(card:string,column:string,position:number):string{
   try{return this.text().moved(card,column,position);}
-  catch(error){queueMicrotask(()=>this.errorHandler.handleError(error));return this.messages().moved(card,column,position);}
+  catch(error){queueMicrotask(()=>this.errorHandler.handleError(error));return pickLocaleMessages<KanbanPack>(HY_KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position,this.digits());}
  }
  protected readonly view=computed(()=>{
   const columns=this.columns(),ids=new Set<string>(),keys=new Set<string>(),lanes=this.lanes().length?this.lanes():[{id:'',label:''}],query=normalizeSearch(this.filter(),this.effectiveLocale());

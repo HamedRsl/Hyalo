@@ -75,11 +75,11 @@
     <code>HY_COPY_MESSAGES</code>, and <code>localeMessages()</code> checks your keys against it.
   </p>
   <p>
-    Importing one of these can move its entry point's dependencies into the chunk that imports
-    it; for the chart or dialog that is tens of kilobytes on the first load. Give the app-wide
-    provider the text for what every page uses, and put the text for a lazily loaded page in that
-    page's own <code>providers</code>. <code>provideHyalo()</code> keeps the parent entries, so
-    both apply there.
+    Importing one of these can move its entry point's dependencies into the chunk that imports it;
+    for the chart or dialog that is tens of kilobytes on the first load. Give the app-wide provider
+    the text for what every page uses, and put the text for a lazily loaded page in that page's own
+    <code>providers</code>. <code>provideHyalo()</code> keeps the parent entries, so both apply
+    there.
   </p>
   <pre><code>{{ localeCode }}</code></pre>
   <p>
@@ -90,12 +90,19 @@
     the browser read the same providers, so a prerendered page hydrates with the same text.
   </p>
   <p>
-    Toasts, and dialogs, drawers and bottom sheets opened from a service without an
+    Toasts, the command palette, and dialogs, drawers and bottom sheets opened from a service
+    without an
     <code>injector</code> or <code>viewContainerRef</code>, read the app-wide provider, so keep
-    their text there; <code>confirm()</code> always does. An entry with a blank or invalid locale
-    is ignored, with a console warning during development. Command, data grid (including the grid
-    inside a tree table), Kanban, rich text and scheduler do not take app text yet; set their own
-    <code>labels</code> for now.
+    their text there; <code>confirm()</code> always does. An entry with a blank or invalid locale is
+    ignored, with a console warning during development.
+  </p>
+  <p>
+    Data Grid uses <code>HY_DATA_GRID_MESSAGES</code> for control labels and
+    <code>HY_DATA_GRID_STATUS_MESSAGES</code> for status and search text, including inside Tree
+    Table. Rich Text and Scheduler export separate groups for toolbar commands, view names and
+    FullCalendar text. Some message keys accept a formatter with the active locale’s number format.
+    For example, <code>HY_COMMAND_MESSAGES</code> accepts a <code>results</code> function with the
+    result count and an <code>Intl.NumberFormat</code>.
   </p>
   <docs-locale-demo />
 
@@ -103,10 +110,13 @@
   <p>
     A fluid scale from <code>--hy-step--1</code> to <code>--hy-step-6</code>, built with
     <code>clamp()</code>. Persian and Arabic text uses the bundled Vazirmatn font through
-    <code>--hy-font-fa</code>. It uses a taller line height and removes letter spacing from headings in those
-    scripts. Helper classes: <code>hy-display</code>, <code>hy-h1</code> to <code>hy-h3</code>,
-    <code>hy-lead</code>, <code>hy-muted</code>, <code>hy-clamp</code> and
+    <code>--hy-font-fa</code>. It uses a taller line height and removes letter spacing from headings
+    in those scripts. Helper classes: <code>hy-display</code>, <code>hy-h1</code> to
+    <code>hy-h3</code>, <code>hy-lead</code>, <code>hy-muted</code>, <code>hy-clamp</code> and
     <code>hy-visually-hidden</code>.
   </p>
-  <p>Vazirmatn is distributed under the SIL Open Font License with its license in the package. <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn source</a></p>
+  <p>
+    Vazirmatn is distributed under the SIL Open Font License with its license in the package.
+    <a href="https://github.com/rastikerdar/vazirmatn">Vazirmatn source</a>
+  </p>
 </docs-page>

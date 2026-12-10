@@ -1,8 +1,30 @@
 
 import {TestBed} from '@angular/core/testing';
-import {HyTreeTable} from './tree-table';
+import {HY_TREE_TABLE_MESSAGES,HyTreeTable} from './tree-table';
+import {localeMessages,provideHyalo} from '@hyalo/angular/core';
+import {HY_DATA_GRID_STATUS_MESSAGES} from '@hyalo/angular/data-grid';
 import type {HyTreeNode} from '@hyalo/angular/tree';
 describe('HyTreeTable',()=>{
+ it('uses tree and embedded grid app messages from the same provider', async () => {
+  TestBed.configureTestingModule({
+   providers: [provideHyalo({
+    locale: 'de',
+    messages: [
+     localeMessages('de', HY_TREE_TABLE_MESSAGES, { search: 'Ordner suchen' }),
+     localeMessages('de', HY_DATA_GRID_STATUS_MESSAGES, { loadingLabel: 'Dateien werden geladen' }),
+    ],
+   })],
+  });
+  const f = TestBed.createComponent(HyTreeTable);
+  f.componentRef.setInput('caption', 'Files');
+  f.componentRef.setInput('nodes', []);
+  f.componentRef.setInput('columns', [{ id: 'name', header: 'Name', cell: (node: HyTreeNode) => node.label }]);
+  f.componentRef.setInput('loading', true);
+  await f.whenStable();
+  const root = f.nativeElement as HTMLElement;
+  expect(root.querySelector('.toolbar label')?.textContent?.trim()).toBe('Ordner suchen');
+  expect(root.querySelector('hy-data-grid [role="status"]')?.textContent).toBe('Dateien werden geladen');
+ });
  it.each([
   ['ltr', 'ArrowRight', 'ArrowLeft'],
   ['rtl', 'ArrowLeft', 'ArrowRight'],
