@@ -419,9 +419,9 @@ export class HyScheduler {
     };
     const ids = new Set([arg.event, ...arg.relatedEvents].map(({ id }) => id));
     const inputStamp = inputEventFingerprints(this.events(), ids);
-    const snapshot = () => resolvedEventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+    const snapshot = (): string => resolvedEventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
     const resolved = snapshot();
-    const lookup = (id: string) => this.engine.calendar?.getEventById?.(id);
+    const lookup = (id: string): EventApi | null => this.engine.calendar?.getEventById?.(id) ?? null;
     const datedEvents = [...ids]
       .map((id) => datedEventSnapshot(lookup(id)))
       .filter((event) => event !== null);
