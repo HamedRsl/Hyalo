@@ -698,6 +698,39 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   });
 
+  test(`${engine} fixed-size virtual scroller keeps its viewport focused through RTL scroll and resize`, async () => {
+    const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
+    try {
+      const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+      await page.goto(base + '/components/virtual-scroller');
+      await page.getByRole('button', { name: 'Display settings' }).click();
+      await page.getByRole('radio', { name: 'RTL' }).check();
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Horizontal' }).click();
+
+      const scroller = page.locator('hy-virtual-scroller');
+      const viewport = scroller.getByRole('list', { name: 'Workspace activity' });
+      await expect(viewport).toHaveClass(/cdk-virtual-scroll-orientation-horizontal/);
+      await scroller.evaluate((host) => { host.style.inlineSize = '440px'; });
+      await viewport.focus();
+      await scroller.evaluate((host) => window.ng.getComponent(host).scrollToIndex(5000));
+      const target = viewport.locator('[aria-posinset="5001"]');
+      await expect(target).toBeInViewport();
+      await expect(viewport).toBeFocused();
+      assert.ok(await viewport.evaluate((host) => host.scrollLeft < 0));
+
+      const count = await viewport.getByRole('listitem').count();
+      await scroller.evaluate((host) => { host.style.inlineSize = '1040px'; });
+      await expect.poll(() => viewport.getByRole('listitem').count()).toBeGreaterThan(count);
+      await expect(target).toBeInViewport();
+      await expect(viewport).toBeFocused();
+      assert.ok(await viewport.getByRole('listitem').count() < 30);
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(`${engine} upload and retry controls and RTL divider inset`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
