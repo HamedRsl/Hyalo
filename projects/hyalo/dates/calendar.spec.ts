@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HyCalendar } from './calendar';
 import { HyDatePicker } from './date-picker';
-import { HyJalaliDateAdapter } from './date-adapter';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 describe('calendar interaction', () => {
   it('honors a custom strategy that suppresses live preview', async () => {
     const fixture = TestBed.createComponent(HyCalendar);

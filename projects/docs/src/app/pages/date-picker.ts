@@ -7,13 +7,13 @@ import {
   HyCalendar,
   HyDatePicker,
   HyDateRangePicker,
-  HyJalaliDateAdapter,
   type HyDate,
   type HyDateRange,
 
   type HyDateAdapter,
   HyGregorianDateAdapter,
 } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { EXAMPLE } from './examples/date-picker';

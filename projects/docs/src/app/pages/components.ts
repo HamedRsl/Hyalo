@@ -19,8 +19,8 @@ import { HyDatePicker, HyDateRangePicker,
   type HyDateAdapter,
   type HyDate,
   HyGregorianDateAdapter,
-  HyJalaliDateAdapter,
 } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';

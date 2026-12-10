@@ -72,9 +72,19 @@ plus known conversion fixtures. Intl supplies localized presentation; canonical
 date parts are substituted so ICU leap-year choices cannot change displayed dates.
 Gregorian support spans years 1000 through 2999.
 
-Install `jalaali-js` when importing `/dates` or the transactional `/blocks` exports:
-`npm install jalaali-js`. It is an optional package peer, isolated from basic
-controls. Full-range checks found an ICU/Borkowski difference at Jalali 1502 in this
+Gregorian date controls and transactional blocks need no optional date engine.
+For Jalali conversion, run `npm install jalaali-js` and move the adapter import
+from `@hyalo/angular/dates` to `@hyalo/angular/dates-jalali`. Existing adapter
+inputs and providers accept the same class.
+
+```ts
+import { HY_DATE_ADAPTER, HyDatePicker } from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
+
+const providers = [{ provide: HY_DATE_ADAPTER, useClass: HyJalaliDateAdapter }];
+```
+
+Full-range checks found an ICU/Borkowski difference at Jalali 1502 in this
 runtime, so conversion does not rely on Intl.
 
 Calendar keys: day/week arrows, RTL day reversal, Home/End, Page Up/Down for months,
