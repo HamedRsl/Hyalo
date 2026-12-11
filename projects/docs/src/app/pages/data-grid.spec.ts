@@ -264,6 +264,23 @@ describe('data grid saved views demo', () => {
       expect(page.button('Delete').disabled).toBe(false);
     });
 
+    it('drops ?view= for a link that matches a saved view, which then behaves like one', async () => {
+      const link = await shareLink(sortByCapacity);
+      saveViews(createHyGridView('Cap', (await openPage(link)).grid.getState()));
+      const page = await openPage(link);
+      const router = TestBed.inject(Router);
+      expect(page.shown()).toBe('Cap');
+      expect(router.url).toBe(PAGE);
+
+      // The page now stands on a saved view, so the bare page address changes nothing.
+      page.grid.toggleSort('team');
+      await page.settle();
+      await router.navigateByUrl(PAGE);
+      await page.settle();
+      expect(page.grid.sorts()).toEqual([{ column: 'team', direction: 'asc' }]);
+      expect(page.shown()).toBe('Edited view');
+    });
+
     it('drops the link from the address after leaving the shared view, so a reload shows Default', async () => {
       const page = await openPage(await shareLink(sortByCapacity));
       await page.choose('default');
@@ -362,6 +379,22 @@ describe('data grid saved views demo', () => {
       page.grid.reorderColumn('capacity', 1);
       await page.settle();
       expect(page.shown()).toBe('NoTeam');
+    });
+
+    it('keeps a saved view after one of its filters is changed and changed back', async () => {
+      const first = await openPage();
+      first.grid.setFilter({ column: 'team', operator: 'eq', value: 'Design' });
+      first.grid.setFilter({ column: 'name', operator: 'contains', value: 'Maple' });
+      await first.settle();
+      saveViews(createHyGridView('Two', first.grid.getState()));
+      const page = await openPage();
+      await page.choose('saved:Two');
+      page.grid.setFilter({ column: 'team', operator: 'eq', value: 'Support' });
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      page.grid.setFilter({ column: 'team', operator: 'eq', value: 'Design' });
+      await page.settle();
+      expect(page.shown()).toBe('Two');
     });
 
     it('keeps Default after a column is resized and resized back', async () => {

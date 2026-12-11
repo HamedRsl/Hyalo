@@ -296,25 +296,29 @@ protected readonly virtual=signal(false);
     this.viewName.set(this.current());
     this.onShared.set(!isDefault && !saved);
     if (this.onShared()) this.sharedView.set(view);
+    // A matching entry stands on its own, so the address no longer needs the link.
+    else this.forgetLink();
     this.status.set('Opened a shared view');
   }
 
-  // Compares the effective query and layout: only shown columns have an order, unlisted ones keep
-  // their definition order, and widths fall back to the column defaults.
+  // Compares the effective query and layout: filters (one per column) have no order, only shown
+  // columns have an order, unlisted ones keep their definition order, and widths fall back to the
+  // column defaults.
   private viewKey(view: HyGridView): string {
     const { query, widths, order, hidden } = view.state;
     const ids = this.columns.map((column) => column.id);
     const shown = ids.filter((id) => !hidden.includes(id));
+    const filters = [...query.filters].sort((a, b) => ids.indexOf(a.column) - ids.indexOf(b.column));
     return JSON.stringify([
-      query,
+      { ...query, filters },
       [...order.filter((id) => shown.includes(id)), ...shown.filter((id) => !order.includes(id))],
       this.columns.map((column) => widths[column.id] ?? column.width ?? null),
       ids.filter((id) => hidden.includes(id)),
     ]);
   }
 
-  // Leaving the link's view drops ?view= from the address, so a reload or bookmark keeps the view
-  // the user picked. The Shared view entry stays listed. Scrolling stays where it is.
+  // Leaving the link's view drops ?view= from the address, so a reload or bookmark does not reopen
+  // the link. The Shared view entry stays listed. Scrolling stays where it is.
   private forgetLink(): void {
     this.onShared.set(false);
     if (!this.route.snapshot.queryParamMap.has('view')) return;
