@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy,Component,DOCUMENT,DestroyRef,afterNextRender,co
 import {HyDataGrid, compareHyGridValues, createHyGridView, decodeHyGridView, encodeHyGridState, encodeHyGridView, filterHyGridValue, normalizeHyGridViewName, shareHyGridView, type HyGridColumn, type HyGridQuery, type HyGridView} from '@hyalo/angular/data-grid';
 import {HyLocale, normalizeSearch, pickLocaleMessages} from '@hyalo/angular/core';
 
+import {ActivatedRoute, Router} from '@angular/router';
 import {HyButton} from '@hyalo/angular/button';
 import {DocsPage} from '../shared/page';
 import {DocsExample} from '../shared/example';
@@ -36,6 +37,20 @@ function viewKey(view: HyGridView): string {
     order,
     [...hidden].sort(byName),
   ]);
+}
+
+// The link holds base64url of the UTF-8 JSON. It has no % escapes, so a link cut short still opens
+// this page, fails to decode and falls back to Default, instead of failing the router's URL parsing.
+function encodeViewParam(view: HyGridView): string {
+  const bytes = new TextEncoder().encode(encodeHyGridView(view));
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function decodeViewParam(text: string): string {
+  const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
 // Stands in for an HTTP API. Answers take 150 to 900 ms, so an older request can
@@ -91,7 +106,9 @@ protected readonly virtual=signal(false);
 
   private readonly document = inject(DOCUMENT);
   private readonly viewsGrid = viewChild<HyDataGrid<Project>>('viewsGrid');
-  private defaultView: HyGridView | null = null;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly defaultView = signal<HyGridView | null>(null);
   private request: AbortController | null = null;
   protected readonly remoteProjects = signal<readonly Project[]>([]);
   protected readonly remoteTotal = signal(0);
@@ -100,15 +117,33 @@ protected readonly virtual=signal(false);
   protected readonly cancelled = signal(0);
   protected readonly views = signal<readonly HyGridView[]>([]);
   protected readonly current = signal('');
-  // True while the grid shows a view opened from a link. The selector then shows a Shared view
-  // entry, so choosing Default still fires `change`. Picking Default, a saved view or saving clears it.
-  protected readonly shared = signal(false);
+  // The view opened from a link. The selector lists it as Shared view until the user picks
+  // Default or a saved view, or saves, so choosing Default from it still fires `change`.
+  protected readonly sharedView = signal<HyGridView | null>(null);
+  // The entry the grid state came from: a saved view, the shared view or Default.
+  private readonly baseView = computed(() => {
+    const name = this.current();
+    if (name) return this.views().find((view) => view.name === name) ?? null;
+    return this.sharedView() ?? this.defaultView();
+  });
+  // After a sort, filter or layout change the selector shows Edited view, so picking the entry the
+  // grid came from is a real `change` and applies that view again.
+  protected readonly edited = computed(() => {
+    const grid = this.viewsGrid(),
+      base = this.baseView();
+    return !!grid && !!base && viewKey(createHyGridView(base.name, grid.getState())) !== viewKey(base);
+  });
+  protected readonly selection = computed(() => {
+    if (this.edited()) return 'edited';
+    if (this.current()) return 'saved:' + this.current();
+    return this.sharedView() ? 'shared' : 'default';
+  });
   private readonly locale = inject(HyLocale).locale;
   protected readonly viewText = computed(() =>
     pickLocaleMessages(
       {
-        en: { defaultView: 'Default', sharedView: 'Shared view' },
-        fa: { defaultView: 'پیش‌فرض', sharedView: 'نمای اشتراکی' },
+        en: { defaultView: 'Default', sharedView: 'Shared view', editedView: 'Edited view' },
+        fa: { defaultView: 'پیش‌فرض', sharedView: 'نمای اشتراکی', editedView: 'نمای ویرایش‌شده' },
       },
       this.locale(),
     ),
@@ -128,11 +163,11 @@ protected readonly virtual=signal(false);
       if (!grid) return;
       // The grid's own starting state is the default view; restoring it is the reset path.
       const defaultView = createHyGridView('Default', grid.getState());
-      this.defaultView = defaultView;
+      this.defaultView.set(defaultView);
       const pageSizes = grid.options().pageSizes;
       this.views.set(this.readViews(pageSizes));
-      const shared = new URLSearchParams(this.document.location.search).get('view');
-      const view = shared === null ? null : this.parseView(shared, pageSizes);
+      const shared = this.route.snapshot.queryParamMap.get('view');
+      const view = shared === null ? null : this.parseLink(shared, pageSizes);
       if (view) {
         grid.restoreState(encodeHyGridState(view.state));
         // A link that matches Default or a saved view selects that entry, so Rename and Delete work on it.
@@ -142,7 +177,7 @@ protected readonly virtual=signal(false);
           if (saved) {
             this.current.set(saved.name);
             this.viewName.set(saved.name);
-          } else this.shared.set(true);
+          } else this.sharedView.set(view);
         }
         this.status.set('Opened a shared view');
       }
@@ -172,11 +207,23 @@ protected readonly virtual=signal(false);
     this.loading.set(false);
   }
 
+  // Values: default, shared, or saved: and a view name. Edited view is only listed while selected.
+  protected pickView(grid: HyDataGrid<Project>, value: string): void {
+    const shared = this.sharedView();
+    if (value !== 'shared') this.applyView(grid, value.startsWith('saved:') ? value.slice(6) : '');
+    else if (shared) {
+      grid.restoreState(encodeHyGridState(shared.state));
+      this.current.set('');
+      this.viewName.set('');
+      this.status.set('');
+    }
+  }
+
   protected applyView(grid: HyDataGrid<Project>, name: string): void {
-    const view = name ? this.views().find((item) => item.name === name) : this.defaultView;
+    const view = name ? this.views().find((item) => item.name === name) : this.defaultView();
     if (!view) return;
     grid.restoreState(encodeHyGridState(view.state));
-    this.shared.set(false);
+    this.forgetLink();
     this.current.set(name);
     this.viewName.set(name);
     this.status.set('');
@@ -191,7 +238,7 @@ protected readonly virtual=signal(false);
     const view = createHyGridView(this.draftName(), grid.getState());
     this.status.set('Saved ' + view.name);
     this.storeViews([...this.views().filter((item) => item.name !== view.name), view]);
-    this.shared.set(false);
+    this.forgetLink();
     this.current.set(view.name);
   }
 
@@ -217,12 +264,34 @@ protected readonly virtual=signal(false);
     const name = this.viewText().sharedView;
     const view = shareHyGridView(createHyGridView(name, grid.getState()), { name });
     const url = new URL(this.document.location.href);
-    url.searchParams.set('view', encodeHyGridView(view));
+    url.searchParams.set('view', encodeViewParam(view));
     try {
       await this.document.defaultView?.navigator.clipboard.writeText(url.href);
       this.status.set('Copied a link with the sort and layout, without filters or search');
     } catch {
       this.status.set('Could not copy the link');
+    }
+  }
+
+  // Leaving the link's view also drops ?view= from the address, so a reload or bookmark keeps the
+  // view the user picked. Scrolling stays where it is.
+  private forgetLink(): void {
+    this.sharedView.set(null);
+    if (!this.route.snapshot.queryParamMap.has('view')) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { view: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+      scroll: 'manual',
+    });
+  }
+
+  private parseLink(text: string, pageSizes: readonly number[]): HyGridView | null {
+    try {
+      return this.parseView(decodeViewParam(text), pageSizes);
+    } catch {
+      return null;
     }
   }
 

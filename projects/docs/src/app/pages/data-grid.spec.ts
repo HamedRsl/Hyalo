@@ -1,20 +1,32 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { HyLocale } from '@hyalo/angular/core';
 import { HyDataGrid, createHyGridView, encodeHyGridView } from '@hyalo/angular/data-grid';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DataGridPage from './data-grid';
 
 const VIEWS_KEY = 'hyalo-docs-data-grid-views';
+const PAGE = '/components/data-grid';
 
-// Opens the page at `search`, the way a visitor opens a link.
+@Component({ template: 'Home' })
+class HomePage {}
+
+let harness: RouterTestingHarness | undefined;
+
+// Opens the page through the router at `search`, the way a visitor opens a link.
 async function openPage(search = '') {
-  history.replaceState(null, '', location.pathname + search);
-  const fixture = TestBed.createComponent(DataGridPage);
+  harness ??= await RouterTestingHarness.create();
+  // Leaving first makes the router create a fresh page.
+  await harness.navigateByUrl('/');
+  await harness.navigateByUrl(PAGE + search);
+  const fixture = harness.fixture;
   await fixture.whenStable();
-  const root = fixture.nativeElement as HTMLElement;
-  const grid = fixture.debugElement.queryAll(By.directive(HyDataGrid))[1]!
-    .componentInstance as HyDataGrid<unknown>;
+  const page = harness.routeDebugElement!;
+  const root = page.nativeElement as HTMLElement;
+  const grid = page.queryAll(By.directive(HyDataGrid))[1]!.componentInstance as HyDataGrid<unknown>;
   const button = (text: string) =>
     [...root.querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!;
   // The view selector comes before the grid in the saved views demo.
@@ -26,7 +38,8 @@ async function openPage(search = '') {
   };
   const shown = () => select.selectedOptions[0]?.textContent?.trim();
   const entries = () => [...select.options].map((option) => option.textContent?.trim());
-  return { fixture, root, grid, button, select, choose, shown, entries };
+  const settle = () => fixture.whenStable();
+  return { fixture, page, root, grid, button, select, choose, shown, entries, settle };
 }
 
 // Builds the link the Copy share link button writes to the clipboard.
@@ -35,20 +48,30 @@ async function shareLink(change: (grid: HyDataGrid<unknown>) => void): Promise<s
   vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
   const page = await openPage();
   change(page.grid);
-  await page.fixture.whenStable();
+  await page.settle();
   page.button('Copy share link').click();
-  await page.fixture.whenStable();
-  page.fixture.destroy();
+  await page.settle();
   vi.unstubAllGlobals();
   return new URL(writeText.mock.calls[0]![0]).search;
 }
 
 describe('data grid saved views demo', () => {
+  beforeEach(() => {
+    harness = undefined;
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'components/data-grid', component: DataGridPage },
+          { path: '**', component: HomePage },
+        ]),
+      ],
+    });
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     localStorage.removeItem(VIEWS_KEY);
-    history.replaceState(null, '', location.pathname);
   });
 
   it('keeps a slow, outdated answer from replacing the newest query', async () => {
@@ -106,18 +129,20 @@ describe('data grid saved views demo', () => {
     await fixture.whenStable();
     save.click();
     await fixture.whenStable();
-    expect(root.querySelector('select option[value="Mine"]')).not.toBeNull();
+    expect(root.querySelector('select option[value="saved:Mine"]')).not.toBeNull();
   });
 
   describe('shared links', () => {
     const sortByCapacity = (grid: HyDataGrid<unknown>) => grid.toggleSort('capacity');
+    const saveViews = (...views: ReturnType<typeof createHyGridView>[]) =>
+      localStorage.setItem(VIEWS_KEY, JSON.stringify(views.map(encodeHyGridView)));
 
     it('selects a Shared view entry, so choosing Default resets the grid', async () => {
       const page = await openPage(await shareLink(sortByCapacity));
       expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
       expect(page.shown()).toBe('Shared view');
 
-      await page.choose('');
+      await page.choose('default');
       expect(page.grid.sorts()).toEqual([]);
       expect(page.shown()).toBe('Default');
       expect(page.entries()).not.toContain('Shared view');
@@ -127,25 +152,22 @@ describe('data grid saved views demo', () => {
       const page = await openPage(await shareLink(sortByCapacity));
       page.grid.setSearch('Maple');
       page.grid.toggleSort('name', true);
-      await page.fixture.whenStable();
-      expect(page.shown()).toBe('Shared view');
+      await page.settle();
 
-      await page.choose('');
+      await page.choose('default');
       expect(page.grid.sorts()).toEqual([]);
       expect(page.grid.search()).toBe('');
     });
 
     it('applies a saved view picked from a shared view and drops the shared entry', async () => {
-      const page = await openPage(await shareLink(sortByCapacity));
+      const page = await openPage();
       page.grid.toggleSort('team');
-      await page.fixture.whenStable();
-      const saved = createHyGridView('By team', page.grid.getState());
-      page.fixture.destroy();
-      localStorage.setItem(VIEWS_KEY, JSON.stringify([encodeHyGridView(saved)]));
+      await page.settle();
+      saveViews(createHyGridView('By team', page.grid.getState()));
 
       const next = await openPage(await shareLink(sortByCapacity));
       expect(next.shown()).toBe('Shared view');
-      await next.choose('By team');
+      await next.choose('saved:By team');
       expect(next.grid.sorts()).toEqual([{ column: 'team', direction: 'asc' }]);
       expect(next.shown()).toBe('By team');
       expect(next.entries()).toEqual(['Default', 'By team']);
@@ -156,47 +178,131 @@ describe('data grid saved views demo', () => {
       const name = page.select.closest('.heavy-demo')!.querySelector('input')!;
       name.value = 'From link';
       name.dispatchEvent(new Event('input'));
-      await page.fixture.whenStable();
+      await page.settle();
       page.button('Save view').click();
-      await page.fixture.whenStable();
+      await page.settle();
       expect(page.shown()).toBe('From link');
       expect(page.entries()).toEqual(['Default', 'From link']);
     });
 
-    it.each([
-      ['cut short', (search: string) => search.slice(0, -12)],
-      ['not a view', () => '?view=' + encodeURIComponent('{"version":1,"name":"x"}')],
-    ])('falls back to Default for a link that is %s', async (_, damage) => {
-      const page = await openPage(damage(await shareLink(sortByCapacity)));
-      expect(page.grid.sorts()).toEqual([]);
+    it('keeps the page and falls back to Default for a link cut at any point', async () => {
+      const link = await shareLink(sortByCapacity);
+      expect(link).toMatch(/^\?view=[\w-]+$/);
+      const value = link.slice('?view='.length);
+      const cuts = [
+        1,
+        2,
+        3,
+        5,
+        8,
+        13,
+        21,
+        34,
+        55,
+        value.length >> 1,
+        value.length - 3,
+        value.length - 2,
+        value.length - 1,
+      ];
+      for (const cut of cuts) {
+        const page = await openPage('?view=' + value.slice(0, cut));
+        expect(TestBed.inject(Router).url.startsWith(PAGE), 'cut at ' + cut).toBe(true);
+        expect(page.grid.sorts(), 'cut at ' + cut).toEqual([]);
+        expect(page.shown(), 'cut at ' + cut).toBe('Default');
+        expect(page.entries(), 'cut at ' + cut).toEqual(['Default']);
+      }
+    });
+
+    it('falls back to Default for a link that holds something other than a view', async () => {
+      const page = await openPage('?view=' + btoa('{"version":1,"name":"x"}'));
       expect(page.shown()).toBe('Default');
-      expect(page.entries()).not.toContain('Shared view');
+      expect(page.entries()).toEqual(['Default']);
     });
 
     it('selects Default or a saved view when the link holds the same view', async () => {
       const unchanged = await openPage(await shareLink(() => undefined));
       expect(unchanged.shown()).toBe('Default');
       expect(unchanged.entries()).toEqual(['Default']);
-      unchanged.fixture.destroy();
 
       const link = await shareLink(sortByCapacity);
       const source = await openPage(link);
-      localStorage.setItem(
-        VIEWS_KEY,
-        JSON.stringify([encodeHyGridView(createHyGridView('Capacity', source.grid.getState()))]),
-      );
-      source.fixture.destroy();
+      saveViews(createHyGridView('Capacity', source.grid.getState()));
       const page = await openPage(link);
       expect(page.shown()).toBe('Capacity');
       expect(page.entries()).toEqual(['Default', 'Capacity']);
       expect(page.button('Delete').disabled).toBe(false);
     });
 
-    it('names the shared entry in Persian', async () => {
-      TestBed.inject(HyLocale).setLocale('fa');
+    it('drops the link from the address after leaving the shared view, so a reload shows Default', async () => {
       const page = await openPage(await shareLink(sortByCapacity));
+      await page.choose('default');
+      const router = TestBed.inject(Router);
+      expect(router.url).toBe(PAGE);
+
+      const reloaded = await openPage(router.url.slice(PAGE.length));
+      expect(reloaded.grid.sorts()).toEqual([]);
+      expect(reloaded.shown()).toBe('Default');
+    });
+
+    it('opens a link copied in Persian and names its entries in Persian', async () => {
+      TestBed.inject(HyLocale).setLocale('fa');
+      const link = await shareLink(sortByCapacity);
+      expect(link).toMatch(/^\?view=[\w-]+$/);
+      const page = await openPage(link);
+      expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
       expect(page.entries()).toEqual(['پیش‌فرض', 'نمای اشتراکی']);
       expect(page.shown()).toBe('نمای اشتراکی');
+
+      page.grid.toggleSort('team', true);
+      await page.settle();
+      expect(page.shown()).toBe('نمای ویرایش‌شده');
+    });
+  });
+
+  describe('edited views', () => {
+    it('applies a saved view again after the grid changed', async () => {
+      const first = await openPage();
+      first.grid.toggleSort('team');
+      await first.settle();
+      localStorage.setItem(
+        VIEWS_KEY,
+        JSON.stringify([encodeHyGridView(createHyGridView('A', first.grid.getState()))]),
+      );
+      const page = await openPage();
+      await page.choose('saved:A');
+      expect(page.shown()).toBe('A');
+
+      page.grid.toggleSort('capacity');
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      await page.choose('saved:A');
+      expect(page.grid.sorts()).toEqual([{ column: 'team', direction: 'asc' }]);
+      expect(page.shown()).toBe('A');
+      expect(page.entries()).toEqual(['Default', 'A']);
+    });
+
+    it('returns to Default from the selector after the grid changed', async () => {
+      const page = await openPage();
+      page.grid.toggleSort('capacity');
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+
+      await page.choose('default');
+      expect(page.grid.sorts()).toEqual([]);
+      expect(page.entries()).toEqual(['Default']);
+    });
+
+    it('applies the shared view again after the grid changed', async () => {
+      const page = await openPage(await shareLink((grid) => grid.toggleSort('capacity')));
+      page.grid.toggleSort('name');
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      expect(page.entries()).toEqual(['Default', 'Shared view', 'Edited view']);
+
+      await page.choose('shared');
+      expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
+      expect(page.shown()).toBe('Shared view');
+      expect(page.entries()).toEqual(['Default', 'Shared view']);
     });
   });
 });
