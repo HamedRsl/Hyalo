@@ -112,7 +112,7 @@ export class HySelectHarness extends ComponentHarness {
   /** Whether the value is null or undefined, whatever the trigger shows. */
   async isEmpty(): Promise<boolean> {
     await this.trigger();
-    return (await (await this.host()).getAttribute('data-empty')) === 'true';
+    return (await (await this.host()).getAttribute('data-empty')) !== null;
   }
 
   async isDisabled(): Promise<boolean> {

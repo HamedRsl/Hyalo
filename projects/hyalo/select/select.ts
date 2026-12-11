@@ -132,7 +132,7 @@ const SELECT_MESSAGES = {
     '[attr.data-native]': 'useNative() || null',
     '[attr.data-compact]': 'compact() || null',
     // Read by HySelectHarness.isEmpty(); follows value == null.
-    '[attr.data-empty]': 'value() == null',
+    '[attr.data-empty]': 'value() == null || null',
     '[class.hy-select--standalone]': '!field',
     '(focusout)': 'scheduleMode()',
   },

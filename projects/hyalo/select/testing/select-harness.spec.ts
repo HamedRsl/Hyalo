@@ -125,6 +125,7 @@ describe('HySelectHarness', () => {
     const unbound = await loader.getHarness(HySelectHarness.with({ label: 'Unbound' }));
     const states = () => Promise.all([tag, owner, unbound].map((select) => select.isEmpty()));
     // The tag's option is not loaded: the template shows the value, the trigger has no label.
+    // The placeholder class only describes this scenario; isEmpty() must not depend on it.
     const tagValue = (fixture.nativeElement as HTMLElement).querySelector('.hy-select__value')!;
     expect(await tag.getValueText()).toBe('Tag archived');
     expect(tagValue.classList).toContain('hy-select__placeholder');
