@@ -32,6 +32,7 @@ async function render(displayMode = 'browser') {
 
 describe('progressive web app recipe', () => {
   afterEach(() => {
+    localStorage.clear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.querySelectorAll('.cdk-overlay-container').forEach((element) => element.remove());
@@ -155,6 +156,79 @@ describe('progressive web app recipe', () => {
     expect(note.value).toBe('Call the supplier');
     expect(document.activeElement).toBe(note);
     expect(root.textContent).toContain('Updated to the new version.');
+  });
+
+  it('marks a draft saved only after the device stores it', async () => {
+    const { fixture, root, button } = await render();
+    const note = root.querySelector('textarea')!;
+    note.value = 'Call the supplier';
+    note.dispatchEvent(new Event('input'));
+    button('Save draft')!.click();
+    await fixture.whenStable();
+    expect(localStorage.getItem('pwa-example-draft')).toBe('Call the supplier');
+    expect(root.textContent).toContain('All changes saved');
+  });
+
+  it('keeps a draft unsaved when storage refuses it, so the reload still asks', async () => {
+    const { fixture, root, button, answer } = await render();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError');
+    });
+    const note = root.querySelector('textarea')!;
+    note.value = 'Call the supplier';
+    note.dispatchEvent(new Event('input'));
+    button('Save draft')!.click();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Could not save on this device');
+    expect(root.textContent).not.toContain('All changes saved');
+
+    button('Ship an update')!.click();
+    await fixture.whenStable();
+    button('Reload')!.click();
+    await fixture.whenStable();
+    await flush();
+    expect(document.querySelector('.cdk-dialog-container')?.textContent).toContain(
+      'Reload and lose unsaved changes?',
+    );
+    await answer('Keep editing');
+    expect(note.value).toBe('Call the supplier');
+  });
+
+  it('restores the stored draft on startup and treats it as saved', async () => {
+    localStorage.setItem('pwa-example-draft', 'Call the supplier');
+    const { fixture, root, button } = await render();
+    const note = root.querySelector('textarea')!;
+    expect(note.value).toBe('Call the supplier');
+    expect(root.textContent).toContain('All changes saved');
+
+    button('Ship an update')!.click();
+    await fixture.whenStable();
+    button('Reload')!.click();
+    await fixture.whenStable();
+    await flush();
+    expect(document.querySelector('.cdk-dialog-container')).toBeNull();
+    expect(note.value).toBe('Call the supplier');
+  });
+
+  it('starts empty when storage is blocked', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is blocked', 'SecurityError');
+    });
+    const { root } = await render();
+    expect(root.querySelector('textarea')!.value).toBe('');
+    expect(root.textContent).toContain('All changes saved');
+  });
+
+  it('keeps keyboard focus in the page when the update banner is dismissed', async () => {
+    const { fixture, root, button } = await render();
+    button('Ship an update')!.click();
+    await fixture.whenStable();
+    const dismiss = root.querySelector<HTMLButtonElement>('hy-alert button[aria-label]')!;
+    dismiss.focus();
+    dismiss.click();
+    await fixture.whenStable();
+    expect(root.querySelector('hy-alert')).toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('textarea'));
   });
 
   it('switches the recipe text to Persian', async () => {

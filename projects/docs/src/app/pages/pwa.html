@@ -39,7 +39,7 @@
           announce
           dismissible
           [heading]="text().updateHeading"
-          (dismissed)="updateReady.set(false)"
+          (dismissed)="dismissUpdate()"
         >
           <div class="pwa-row">
             {{ text().updateBody }}
@@ -59,10 +59,10 @@
         ></textarea>
       </hy-field>
       <div class="pwa-row">
-        <button hyButton type="button" variant="soft" (click)="saved.set(draft())">
+        <button hyButton type="button" variant="soft" (click)="save()">
           {{ text().save }}
         </button>
-        <span class="hy-muted">{{ unsaved() ? text().unsaved : text().saved }}</span>
+        <span class="hy-muted">{{ saveStatus() }}</span>
       </div>
       <p role="status">{{ updated() ? text().updated : '' }}</p>
       <div class="pwa-row" role="group" [attr.aria-label]="text().controls">
@@ -88,7 +88,9 @@
     example reads browser events and shows them with <code>hy-status</code>,
     <code>hy-alert</code> and <code>HyDialog</code>. The demo controls stand in for a real
     connection change, install prompt and update. Remove them, along with
-    <code>offerInstall()</code> and <code>shipUpdate()</code>, when you copy the example.
+    <code>offerInstall()</code> and <code>shipUpdate()</code>, when you copy the example. Save draft
+    really stores the draft in this browser. The demo's Reload only simulates a reload, but it reads
+    the draft back from storage the same way, and reloading this page brings it back too.
   </p>
 
   <h2>Connect Angular's service worker</h2>
@@ -116,6 +118,14 @@
     <code>navigator.onLine</code> being true only means a network is connected, not that your server
     answers. Treat a failed request as offline too. Before reloading for an update, check for
     unsaved work and ask first. Cancelling keeps the banner, so the user can save and reload later.
+  </p>
+  <p>
+    A draft is safe to reload only if the reload can bring it back. Save it on the device first,
+    with <code>localStorage</code> for short text or IndexedDB for larger data, so saving works
+    offline, and send it to your server once the connection returns. Mark the draft saved only after
+    the write succeeds. Storage can be full or blocked, as in some private windows, and then the
+    draft must stay unsaved so the reload still asks. Restore the draft on startup in
+    <code>afterNextRender</code>, because storage does not exist during server rendering.
   </p>
 
   <h2>Browser limits</h2>
@@ -149,8 +159,8 @@
     </li>
     <li>The confirmation keeps focus inside and starts on Keep editing, the safe choice.</li>
     <li>
-      The Install and Reload buttons go away once used, so focus moves to the draft instead of
-      falling back to the top of the page. The installed status is announced.
+      The Install, Reload and dismiss buttons go away once used, so focus moves to the draft instead
+      of falling back to the top of the page. The installed status is announced.
     </li>
   </ul>
 </docs-page>

@@ -19,6 +19,9 @@ import { HyField, HyInput } from '@hyalo/angular/field';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 
+/** Where the draft is kept on this device, so it survives a reload and works offline. */
+const DRAFT_KEY = 'pwa-example-draft';
+
 /** Chromium's install event. Safari and Firefox never fire it. */
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<unknown>;
@@ -58,6 +61,7 @@ export default class PwaPage {
           save: 'Save draft',
           unsaved: 'Unsaved changes',
           saved: 'All changes saved',
+          saveFailed: 'Could not save on this device. Keep this tab open and try again.',
           confirmTitle: 'Reload and lose unsaved changes?',
           confirmMessage: 'Keep editing to save first. The update waits until you reload.',
           confirmLabel: 'Reload anyway',
@@ -87,6 +91,7 @@ export default class PwaPage {
           save: 'ذخیرهٔ پیش‌نویس',
           unsaved: 'تغییرات ذخیره‌نشده',
           saved: 'همهٔ تغییرات ذخیره شد',
+          saveFailed: 'روی این دستگاه ذخیره نشد. این زبانه را باز نگه دارید و دوباره امتحان کنید.',
           confirmTitle: 'صفحه دوباره بارگذاری شود؟ تغییرات ذخیره‌نشده از بین می‌رود.',
           confirmMessage:
             'برای ذخیره به ویرایش برگردید. به‌روزرسانی تا بارگذاری دوباره منتظر می‌ماند.',
@@ -111,7 +116,13 @@ export default class PwaPage {
   protected readonly updated = signal(false);
   protected readonly draft = signal('');
   protected readonly saved = signal('');
+  protected readonly saveFailed = signal(false);
   protected readonly unsaved = computed(() => this.draft() !== this.saved());
+  protected readonly saveStatus = computed(() => {
+    const text = this.text();
+    if (!this.unsaved()) return text.saved;
+    return this.saveFailed() ? text.saveFailed : text.unsaved;
+  });
   private readonly note = viewChild.required<ElementRef<HTMLTextAreaElement>>('note');
   protected readonly serviceWorkerCode = `// app.config.ts
 provideServiceWorker('ngsw-worker.js', {
@@ -136,6 +147,8 @@ document.location.reload();`;
       const listening = new AbortController();
       const options = { signal: listening.signal };
       this.destroyRef.onDestroy(() => listening.abort());
+      // Storage exists only in the browser, so restore here and not during prerendering.
+      this.restoreDraft();
       const readConnection = (): void => this.online.set(navigator.onLine);
       readConnection();
       // Any installed display mode, such as standalone or window-controls-overlay.
@@ -173,12 +186,42 @@ document.location.reload();`;
     void event?.prompt();
   }
 
+  protected save(): void {
+    const draft = this.draft();
+    try {
+      // Mark the draft saved only once the device holds it, so a reload can bring it back.
+      localStorage.setItem(DRAFT_KEY, draft);
+      this.saved.set(draft);
+      this.saveFailed.set(false);
+    } catch {
+      // Storage can be full or blocked, as in some private windows. The draft stays unsaved.
+      this.saveFailed.set(true);
+    }
+  }
+
+  private restoreDraft(): void {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(DRAFT_KEY);
+    } catch {
+      // Storage is blocked, so there is no draft to bring back.
+    }
+    this.draft.set(stored ?? '');
+    this.saved.set(stored ?? '');
+  }
+
   // Stands in for the browser: the fake prompt accepts at once, like a user would.
   protected offerInstall(): void {
     const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
       prompt: async () => window.dispatchEvent(new Event('appinstalled')),
     });
     window.dispatchEvent(offer);
+  }
+
+  protected dismissUpdate(): void {
+    this.updateReady.set(false);
+    // The dismiss button leaves with the banner, so keep keyboard focus in the page.
+    this.note().nativeElement.focus();
   }
 
   protected shipUpdate(): void {
@@ -199,7 +242,8 @@ document.location.reload();`;
       if (!confirmed) return;
     }
     // Stands in for document.location.reload(), which opens the version that is ready.
-    this.draft.set(this.saved());
+    // Like a real reload, the page starts again from the draft stored on the device.
+    this.restoreDraft();
     this.updateReady.set(false);
     this.updated.set(true);
     // The Reload button leaves with the banner, so keep keyboard focus in the page.
