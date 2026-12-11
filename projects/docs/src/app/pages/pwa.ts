@@ -160,6 +160,7 @@ document.location.reload();`;
       window.addEventListener(
         'storage',
         (event) => {
+          if (event.storageArea !== localStorage) return;
           if (event.key === DRAFT_KEY || event.key === null) this.saved.set(event.newValue ?? '');
         },
         options,

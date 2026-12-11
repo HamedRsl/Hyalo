@@ -228,7 +228,11 @@ describe('progressive web app recipe', () => {
     await fixture.whenStable();
     localStorage.setItem('pwa-example-draft', 'Tab B notes');
     window.dispatchEvent(
-      new StorageEvent('storage', { key: 'pwa-example-draft', newValue: 'Tab B notes' }),
+      new StorageEvent('storage', {
+        key: 'pwa-example-draft',
+        newValue: 'Tab B notes',
+        storageArea: localStorage,
+      }),
     );
     await fixture.whenStable();
     expect(root.textContent).toContain('Unsaved changes');
@@ -241,6 +245,14 @@ describe('progressive web app recipe', () => {
     expect(document.querySelector('.cdk-dialog-container')?.textContent).toContain(
       'Reload and lose unsaved changes?',
     );
+  });
+
+  it('ignores session storage changes', async () => {
+    localStorage.setItem('pwa-example-draft', 'Call the supplier');
+    const { fixture, root } = await render();
+    window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: sessionStorage }));
+    await fixture.whenStable();
+    expect(root.textContent).toContain('All changes saved');
   });
 
   it('starts a reloaded page without an earlier save failure', async () => {
