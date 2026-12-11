@@ -4,7 +4,6 @@ import {
   TemplateRef,
   computed,
   afterRenderEffect,
-  inject,
   input,
   linkedSignal,
   model,
@@ -13,7 +12,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 export interface HyInlineDisplayContext {
@@ -43,7 +42,7 @@ interface InlineEditMessages extends HyInlineEditLabels {
   readonly field: string;
 }
 
-const INLINE_EDIT_MESSAGES = {
+export const HY_INLINE_EDIT_MESSAGES = {
   en: {
     placeholder: 'Add text',
     field: 'text',
@@ -91,10 +90,7 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly labels = input<Partial<HyInlineEditLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() =>
-    pickLocaleMessages(INLINE_EDIT_MESSAGES, this.locale() || this.globalLocale.locale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(HY_INLINE_EDIT_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
   protected readonly effectivePlaceholder = computed(
     () => this.placeholder() ?? this.messages().placeholder,

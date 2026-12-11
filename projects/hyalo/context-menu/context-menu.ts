@@ -26,7 +26,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HyIcon } from '@hyalo/angular/icon';
 import { ɵinjectLocaleMessages, HyMaterialDirective } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_CONTEXT_MENU_MESSAGES = {
   en: {
     label: 'Context actions',
     selected: 'Selected',
@@ -207,7 +207,7 @@ export class HyContextMenuTrigger {
   styleUrl: './context-menu.css',
 })
 export class HyContextMenu<T = unknown> {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CONTEXT_MENU_MESSAGES);
   readonly items = input<readonly HyContextAction<T>[]>([]);
   readonly context = input<T | null>(null);
   readonly label = input<string>();

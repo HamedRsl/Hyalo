@@ -11,9 +11,9 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
-const TIME_PICKER_MESSAGES = {
+export const HY_TIME_PICKER_MESSAGES = {
   en: {
     hourLabel: 'Hour',
     minuteLabel: 'Minute',
@@ -56,8 +56,8 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(TIME_PICKER_MESSAGES, this.effectiveLocale()),
+  protected readonly messages = ɵinjectLocaleMessages(HY_TIME_PICKER_MESSAGES, () =>
+    this.effectiveLocale(),
   );
   readonly min = input<string | undefined>('00:00');
   readonly max = input<string | undefined>('23:59');

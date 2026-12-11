@@ -27,7 +27,7 @@ import { HyMotion } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 
-const LOCALE_MESSAGES = {
+export const HY_CAROUSEL_MESSAGES = {
   en: {
     label: 'Gallery',
     previousLabel: 'Previous slide',
@@ -77,7 +77,7 @@ export class HyCarouselNavigation {
   styleUrl: './slide.css',
 })
 export class HySlide {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CAROUSEL_MESSAGES);
   protected readonly carousel = inject(HyCarousel, { optional: true });
   readonly label = input.required<string>();
   protected readonly active = computed(
@@ -109,7 +109,7 @@ export class HySlide {
   styleUrl: './carousel.css',
 })
 export class HyCarousel {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CAROUSEL_MESSAGES);
   protected readonly motion = inject(HyMotion);
   private readonly browser = ɵinjectIsBrowser();
   private readonly destroyRef = inject(DestroyRef);

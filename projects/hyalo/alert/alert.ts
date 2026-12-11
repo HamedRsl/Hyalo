@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_ALERT_MESSAGES = {
   en: {
     dismissLabel: 'Dismiss message',
   },
@@ -27,7 +27,7 @@ const LOCALE_MESSAGES = {
   host: { '[hidden]': '!visible()', '[attr.data-tone]': 'tone()', '[attr.data-banner]': 'banner() || null' },
 })
 export class HyAlert {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_ALERT_MESSAGES);
   readonly heading = input('');
   readonly tone = input<'info' | 'success' | 'warning' | 'danger'>('info');
   readonly announce = input(false, { transform: booleanAttribute });

@@ -5,7 +5,7 @@ interface GridMessages {
   readonly labels: HyGridLabels;
 }
 
-export const GRID_MESSAGES = {
+const GRID_MESSAGES = {
   en: {
     status: {
       emptyLabel: 'No results',
@@ -93,3 +93,9 @@ export const GRID_MESSAGES = {
     },
   },
 } satisfies Record<string, GridMessages>;
+
+/** Labels and announcement formatters used by the grid. */
+export const HY_DATA_GRID_MESSAGES = { en: GRID_MESSAGES.en.labels, fa: GRID_MESSAGES.fa.labels };
+
+/** Page-level status and control names used by the grid. */
+export const HY_DATA_GRID_STATUS_MESSAGES = { en: GRID_MESSAGES.en.status, fa: GRID_MESSAGES.fa.status };

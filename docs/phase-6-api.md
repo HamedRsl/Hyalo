@@ -46,7 +46,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.retryRequested`: `void` - Typed event.
 - `HyDataGrid.cellKeydown`: `{readonly row:T;readonly column:string;readonly originalEvent:KeyboardEvent}` - Typed event.
 - `HyDataGrid.saving`: `false` - Read-only derived state.
-- `HyDataGrid.options`: `()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}` - Read-only derived state.
+- `HyDataGrid.options`: `()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.statusMessages(),...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}` - Read-only derived state.
 - `HyDataGrid.filteredData`: `()=>{   const data=this.data(),seen=new Set<HyGridKey>();for(const row of data){const key=this.rowKey()(row);if(seen.has(key))throw new Error('Duplicate row key: '+key);seen.add(key);}   if(this.lazy())return data;   const columns=new Map(this.columns().map(column=>[column.id,column])),locale=this.effectiveLocale(),query=normalizeSearch(this.search(),locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});   const result=data.filter(row=>this.filters().every(filter=>{const column=columns.get(filter.column);return !!column&&filterHyGridValue(column.cell(row),filter,locale);})&&(!query||this.columns().some(column=>normalizeSearch(String(column.cell(row)??''),locale).includes(query))));   return [...result].sort((a,b)=>{for(const sort of this.sorts()){const column=columns.get(sort.column);if(!column?.sortable)continue;const value=column.compare?column.compare(a,b):compareHyGridValues(column.cell(a),column.cell(b),collator);if(Number.isFinite(value)&&value)return value*(sort.direction==='asc'?1:-1);}return 0;});  }` - Read-only derived state.
 - `HyDataGrid.total`: `()=>this.lazy()?Math.max(0,this.totalRecords()??this.data().length):this.filteredData().length` - Read-only derived state.
 - `HyDataGrid.pageCount`: `()=>Math.max(1,Math.ceil(this.total()/this.size()))` - Read-only derived state.
@@ -83,11 +83,19 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.refresh`: `refresh():void{t` - Public method.
 
 ~~~ts
-HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status}
+HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...HY_DATA_GRID_STATUS_MESSAGES.en}
 ~~~
 
 ~~~ts
 HY_DATA_GRID_DEFAULTS=new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS',{providedIn:'root',factory:()=>HY_DATA_GRID_DEFAULT_CONFIG})
+~~~
+
+~~~ts
+HY_DATA_GRID_MESSAGES = { en: GRID_MESSAGES.en.labels, fa: GRID_MESSAGES.fa.labels }
+~~~
+
+~~~ts
+HY_DATA_GRID_STATUS_MESSAGES = { en: GRID_MESSAGES.en.status, fa: GRID_MESSAGES.fa.status }
 ~~~
 
 ~~~ts
@@ -318,6 +326,31 @@ export interface HyTreeLabels{
 }
 ~~~
 
+~~~ts
+HY_TREE_MESSAGES={
+ en:{
+  label:'Tree',
+  emptyLabel:'No matching items',
+  loadingTree:'Loading tree',
+  loading:'Loading',
+  retry:'Retry',
+  expand:(label)=>`Expand ${label}`,
+  collapse:(label)=>`Collapse ${label}`,
+  loadFailed:(label)=>`Could not load ${label}`,
+ },
+ fa:{
+  label:'درخت',
+  emptyLabel:'موردی پیدا نشد',
+  loadingTree:'در حال بارگیری درخت',
+  loading:'در حال بارگیری',
+  retry:'تلاش دوباره',
+  expand:(label)=>`باز کردن ${label}`,
+  collapse:(label)=>`بستن ${label}`,
+  loadFailed:(label)=>`${label} بارگیری نشد`,
+ },
+} satisfies Record<string,TreeMessages>
+~~~
+
 ## tree-table
 
 - `HyTreeTable.nodes`: `readonly HyTreeNode<T>[]` (default: `required`) - Two-way model; also exposes nodesChange.
@@ -363,6 +396,29 @@ export interface HyTreeTableLabels {
 ~~~
 
 ~~~ts
+HY_TREE_TABLE_MESSAGES = {
+ en: {
+  search: 'Search hierarchy',
+  expandAll: 'Expand all',
+  collapseAll: 'Collapse all',
+  exportCsv: 'Export CSV',
+  loading: 'Loading',
+  expand: (label) => `Expand ${label}`,
+  collapse: (label) => `Collapse ${label}`,
+ },
+ fa: {
+  search: 'جست‌وجو در ساختار درختی',
+  expandAll: 'باز کردن همه',
+  collapseAll: 'بستن همه',
+  exportCsv: 'خروجی CSV',
+  loading: 'در حال بارگیری',
+  expand: (label) => `باز کردن ${label}`,
+  collapse: (label) => `بستن ${label}`,
+ },
+} satisfies Record<string, HyTreeTableLabels>
+~~~
+
+~~~ts
 export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expanded:boolean;}
 ~~~
 
@@ -403,6 +459,13 @@ export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:num
 
 ~~~ts
 export interface HyVirtualScrollerLabels{readonly retry:string;}
+~~~
+
+~~~ts
+HY_VIRTUAL_SCROLLER_MESSAGES={
+ en:{label:'Scrollable items',emptyLabel:'No items',loadingLabel:'Loading items',retry:'Retry'},
+ fa:{label:'فهرست قابل پیمایش',emptyLabel:'موردی وجود ندارد',loadingLabel:'در حال بارگیری موارد',retry:'تلاش دوباره'},
+} satisfies Record<string,VirtualScrollerMessages>
 ~~~
 
 ## kanban
@@ -473,6 +536,47 @@ export interface HyKanbanLabels{
  readonly moveToLane:(card:string)=>string;
  readonly lanePlaceholder:string;
  readonly moved:(card:string,column:string,position:number)=>string;
+}
+~~~
+
+~~~ts
+HY_KANBAN_MESSAGES:HyLocaleMessages<KanbanPack>={
+ en:{
+  label:'Kanban board',
+  emptyLabel:'No cards',
+  loading:'Loading board',
+  retry:'Retry',
+  drag:(card)=>`Drag ${card}`,
+  dragHint:'Drag to move',
+  reorder:'Reorder card',
+  moveEarlier:(card)=>`Move ${card} earlier`,
+  moveEarlierHint:'Move earlier',
+  moveLater:(card)=>`Move ${card} later`,
+  moveLaterHint:'Move later',
+  moveToColumn:(card)=>`Move ${card} to column`,
+  columnPlaceholder:'Move to column',
+  moveToLane:(card)=>`Move ${card} to lane`,
+  lanePlaceholder:'Change lane',
+  moved:(card,column,position)=>`${card} moved to ${column}, position ${position}`,
+ },
+ fa:{
+  label:'تختهٔ کانبان',
+  emptyLabel:'کارتی وجود ندارد',
+  loading:'در حال بارگیری تخته',
+  retry:'تلاش دوباره',
+  drag:(card)=>`کشیدن ${card}`,
+  dragHint:'برای جابه‌جایی بکشید',
+  reorder:'تغییر ترتیب کارت',
+  moveEarlier:(card)=>`انتقال ${card} به بالا`,
+  moveEarlierHint:'انتقال به بالا',
+  moveLater:(card)=>`انتقال ${card} به پایین`,
+  moveLaterHint:'انتقال به پایین',
+  moveToColumn:(card)=>`انتقال ${card} به ستون دیگر`,
+  columnPlaceholder:'انتقال به ستون',
+  moveToLane:(card)=>`انتقال ${card} به ردیف دیگر`,
+  lanePlaceholder:'تغییر ردیف',
+  moved:(card,column,position,digits)=>`${card} به ${column} رفت، جایگاه ${digits.format(position)}`,
+ },
 }
 ~~~
 
@@ -555,6 +659,72 @@ export interface HySchedulerLabels {
 ~~~
 
 ~~~ts
+HY_SCHEDULER_MESSAGES: HyLocaleMessages<SchedulerMessages> = {
+  en: {
+    previous: 'Previous',
+    previousRange: 'Previous calendar range',
+    today: 'Today',
+    next: 'Next',
+    nextRange: 'Next calendar range',
+    loadFailed: 'Calendar could not load.',
+    retry: 'Retry',
+    viewLabel: 'View',
+    agendaLabel: 'Event summary',
+    emptyLabel: 'No events',
+    loadingLabel: 'Loading calendar',
+  },
+  fa: {
+    previous: 'قبلی',
+    previousRange: 'بازهٔ قبلی تقویم',
+    today: 'امروز',
+    next: 'بعدی',
+    nextRange: 'بازهٔ بعدی تقویم',
+    loadFailed: 'تقویم بارگیری نشد.',
+    retry: 'تلاش دوباره',
+    viewLabel: 'نما',
+    agendaLabel: 'خلاصهٔ رویدادها',
+    emptyLabel: 'رویدادی وجود ندارد',
+    loadingLabel: 'در حال بارگیری تقویم',
+  },
+}
+~~~
+
+~~~ts
+HY_SCHEDULER_VIEW_MESSAGES: HyLocaleMessages<Record<HySchedulerView, string>> = {
+  en: {
+    dayGridMonth: 'Month',
+    timeGridWeek: 'Week',
+    timeGridDay: 'Day',
+    listWeek: 'Agenda',
+  },
+  fa: {
+    dayGridMonth: 'ماه',
+    timeGridWeek: 'هفته',
+    timeGridDay: 'روز',
+    listWeek: 'فهرست',
+  },
+}
+~~~
+
+~~~ts
+HY_SCHEDULER_CALENDAR_MESSAGES: HyLocaleMessages<CalendarPack> = {
+  en: {},
+  fa: {
+    allDayText: 'تمام روز',
+    noEventsText: 'رویدادی برای نمایش وجود ندارد',
+    moreLinkText: (count, digits) => `${digits.format(count)} مورد دیگر`,
+    moreLinkHint: (count, digits) => `نمایش ${digits.format(count)} رویداد دیگر`,
+    timeHint: 'زمان',
+    eventHint: 'رویداد',
+    closeHint: 'بستن',
+    navLinkHint: 'رفتن به $0',
+    weekText: 'هفته',
+    weekTextLong: 'هفته',
+  },
+}
+~~~
+
+~~~ts
 HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')>>(
   'HY_SCHEDULER_LOADER',
   { providedIn: 'root', factory: () => loadEngine },
@@ -571,7 +741,7 @@ HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')
 - `HySplitter.gutterSize`: `12` (default: `12`) - Input.
 - `HySplitter.keyboardStep`: `2` (default: `2`) - Input.
 - `HySplitter.minPaneSize`: `0` (default: `0`) - Input.
-- `HySplitter.label`: `'Resizable panes'` (default: `'Resizable panes'`) - Input.
+- `HySplitter.label`: `string` - Input.
 - `HySplitter.paneTemplate`: `TemplateRef<HySplitterContext<T>>` - Input.
 - `HySplitter.height`: `string` (default: `'24rem'`) - Input.
 - `HySplitter.resizeStarted`: `HySplitterResizeEvent` - Typed event.
@@ -602,6 +772,19 @@ export function resizeHyPanes(sizes:readonly number[],index:number,delta:number,
 ~~~
 
 ~~~ts
+HY_SPLITTER_MESSAGES = {
+  en: {
+    label: 'Resizable panes',
+    resize: 'Resize',
+  },
+  fa: {
+    label: 'پنل‌های تغییراندازه‌پذیر',
+    resize: 'تغییر اندازهٔ',
+  },
+}
+~~~
+
+~~~ts
 export interface HySplitterPane<T=unknown>{readonly id:string;readonly label:string;readonly data?:T;readonly size?:number;readonly min?:number;readonly max?:number;readonly collapsible?:boolean;readonly template?:TemplateRef<HySplitterContext<T>>;}
 ~~~
 
@@ -620,7 +803,7 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.rowHeight`: `80` (default: `80`) - Input.
 - `HyDashboardLayout.gap`: `16` (default: `16`) - Input.
 - `HyDashboardLayout.maxRows`: `100` (default: `100`) - Input.
-- `HyDashboardLayout.label`: `'Dashboard layout'` (default: `'Dashboard layout'`) - Input.
+- `HyDashboardLayout.label`: `string` - Input.
 - `HyDashboardLayout.disabled`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.readonly`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.draggable`: `true` (default: `true`) - Input.
@@ -643,6 +826,35 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.setLayout`: `setLayout(layout:readonly HyTileRect[]):void{` - Public method.
 - `HyDashboardLayout.saveLayout`: `saveLayout():string{r` - Public method.
 - `HyDashboardLayout.restoreLayout`: `restoreLayout(text:string):void{t` - Public method.
+
+~~~ts
+HY_DASHBOARD_LAYOUT_MESSAGES = {
+  en: {
+    label: 'Dashboard layout',
+    move: 'Move',
+    resize: 'Resize',
+    keyHint: 'use arrow keys',
+    moveTile: 'Move tile',
+    resizeTile: 'Resize tile',
+    start: 'inline start',
+    up: 'up',
+    down: 'down',
+    end: 'inline end',
+  },
+  fa: {
+    label: 'چیدمان داشبورد',
+    move: 'جابجایی',
+    resize: 'تغییر اندازهٔ',
+    keyHint: 'از کلیدهای جهت‌نما استفاده کنید',
+    moveTile: 'جابجایی کاشی',
+    resizeTile: 'تغییر اندازهٔ کاشی',
+    start: 'ابتدای خط',
+    up: 'بالا',
+    down: 'پایین',
+    end: 'انتهای خط',
+  },
+}
+~~~
 
 ~~~ts
 export interface HyDashboardTile<T=unknown> extends HyTileRect{readonly label:string;readonly data?:T;readonly locked?:boolean;readonly minWidth?:number;readonly maxWidth?:number;readonly minHeight?:number;readonly maxHeight?:number;readonly template?:TemplateRef<HyDashboardTileContext<T>>;}
@@ -697,11 +909,24 @@ export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly 
 - `HyContextMenuTrigger.closed`: `cdkContextMenuClosed` - Forwarded outputs from the CDK/material host directive.
 - `HyContextMenu.items`: `readonly HyContextAction<T>[]` (default: `[]`) - Input.
 - `HyContextMenu.context`: `T | null` (default: `null`) - Input.
-- `HyContextMenu.label`: `'Context actions'` (default: `'Context actions'`) - Input.
+- `HyContextMenu.label`: `string` - Input.
 - `HyContextMenu.itemTemplate`: `TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>` - Input.
 - `HyContextMenu.activated`: `HyContextActionEvent<T>` - Typed event.
 - `HyContextMenu.activate`: `activate(action: HyContextAction<T>): void {` - Public method.
 - `HyContextMenu.material`: `hyMaterial` - Forwarded inputs from the CDK/material host directive.
+
+~~~ts
+HY_CONTEXT_MENU_MESSAGES = {
+  en: {
+    label: 'Context actions',
+    selected: 'Selected',
+  },
+  fa: {
+    label: 'اقدام‌های زمینه‌ای',
+    selected: 'انتخاب شده',
+  },
+}
+~~~
 
 ~~~ts
 export interface HyContextAction<T = unknown> {
@@ -834,6 +1059,76 @@ export interface HyRichTextLabels {
   readonly loadFailed: string;
   readonly retry: string;
   readonly characters: (count: number, limit: number | null) => string;
+}
+~~~
+
+~~~ts
+HY_RICH_TEXT_MESSAGES: HyLocaleMessages<RichTextPack> = {
+  en: {
+    placeholder: 'Write something',
+    name: 'Rich text',
+    toolbar: 'Text formatting',
+    link: 'Link',
+    image: 'Image',
+    linkUrl: 'Link URL',
+    imageUrl: 'Image URL',
+    apply: 'Apply',
+    cancel: 'Cancel',
+    invalidUrl: 'Enter an absolute HTTP or HTTPS URL. Links also accept mailto and tel.',
+    loading: 'Loading editor',
+    loadFailed: 'Editor could not load.',
+    retry: 'Retry',
+    characters: (count, limit) => `${count} characters${limit !== null ? ' / ' + limit : ''}`,
+  },
+  fa: {
+    placeholder: 'چیزی بنویسید',
+    name: 'ویرایشگر متن',
+    toolbar: 'قالب‌بندی متن',
+    link: 'پیوند',
+    image: 'تصویر',
+    linkUrl: 'نشانی پیوند',
+    imageUrl: 'نشانی تصویر',
+    apply: 'اعمال',
+    cancel: 'لغو',
+    invalidUrl:
+      'یک نشانی کامل با HTTP یا HTTPS وارد کنید. پیوند نشانی mailto و tel را هم می‌پذیرد.',
+    loading: 'در حال بارگیری ویرایشگر',
+    loadFailed: 'ویرایشگر بارگیری نشد.',
+    retry: 'تلاش دوباره',
+    characters: (count, limit, digits) =>
+      `${digits.format(count)} نویسه${limit !== null ? ' / ' + digits.format(limit) : ''}`,
+  },
+}
+~~~
+
+~~~ts
+HY_RICH_TEXT_COMMAND_MESSAGES: HyLocaleMessages<
+  Partial<Record<HyRichTextCommand, string>>
+> = {
+  en: {
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    strike: 'Strike through',
+    bulletList: 'Bullet list',
+    orderedList: 'Numbered list',
+    blockquote: 'Quote',
+    undo: 'Undo',
+    redo: 'Redo',
+    heading2: 'Heading',
+  },
+  fa: {
+    bold: 'پررنگ',
+    italic: 'کج',
+    underline: 'زیرخط',
+    strike: 'خط‌خورده',
+    bulletList: 'فهرست نقطه‌ای',
+    orderedList: 'فهرست شماره‌دار',
+    blockquote: 'نقل قول',
+    undo: 'برگرداندن',
+    redo: 'انجام دوباره',
+    heading2: 'عنوان',
+  },
 }
 ~~~
 

@@ -55,6 +55,8 @@ export class Product {}
 
 Import `provideHyalo` from `@hyalo/angular/core` and add `provideHyalo({ material: 'frosted', size: 'md', locale: 'en' })` to the providers in `app.config.ts` to set app-wide defaults.
 
+Components ship English and Persian text. For another language, pass entries made with `localeMessages()` to `provideHyalo({ messages })`; any key you leave out stays English.
+
 ## Components
 
 Import each one from `@hyalo/angular/<name>`.

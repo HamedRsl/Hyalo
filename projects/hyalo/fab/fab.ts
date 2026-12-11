@@ -26,7 +26,7 @@ import { ɵinjectLocaleMessages,
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 
-const LOCALE_MESSAGES = {
+export const HY_FAB_MESSAGES = {
   en: {
     closeLabel: 'Close actions',
   },
@@ -48,7 +48,7 @@ export interface HyFabItemContext {
   host: { '[attr.data-direction]': 'direction()', '[attr.data-layout]': 'layout()' },
 })
 export class HyFab {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_FAB_MESSAGES);
   private readonly config = inject(HY_CONFIG);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

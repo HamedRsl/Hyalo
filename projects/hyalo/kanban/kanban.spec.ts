@@ -1,8 +1,8 @@
 
-import {HyLocale,provideHyalo} from '@hyalo/angular/core';
+import {HyLocale,localeMessages,provideHyalo} from '@hyalo/angular/core';
 import {ErrorHandler} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
-import {HyKanban,moveHyKanbanCard} from './kanban';
+import {HY_KANBAN_MESSAGES,HyKanban,moveHyKanbanCard} from './kanban';
 const columns=[{id:'todo',label:'Todo',cards:[{id:'a',label:'A'},{id:'b',label:'B'}]},{id:'done',label:'Done',limit:1,cards:[]}];
 describe('Kanban moves',()=>{
  it('moves immutable cards and enforces WIP, disabled, and index constraints',()=>{const next=moveHyKanbanCard(columns,'a','done',0)!;expect(next[1]?.cards[0]?.id).toBe('a');expect(columns[0]?.cards).toHaveLength(2);expect(moveHyKanbanCard(next,'b','done',1)).toBeNull();expect(moveHyKanbanCard(columns,'a','done',3)).toBeNull();});
@@ -13,6 +13,26 @@ describe('Kanban moves',()=>{
 describe('Kanban localization', () => {
  const board = [{ id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A' }] }, { id: 'done', label: 'Done', cards: [] }];
  const labelsOf = (root: HTMLElement) => [...root.querySelectorAll('[aria-label]')].map((element) => element.getAttribute('aria-label'));
+
+ it('uses an app pack for board names and move announcements', async () => {
+  TestBed.configureTestingModule({
+   providers: [provideHyalo({
+    locale: 'de-AT',
+    messages: [localeMessages('de', HY_KANBAN_MESSAGES, {
+     label: 'Aufgaben',
+     moved: (card, column, position, digits) => `${card} nach ${column}, Platz ${digits.format(position)}`,
+    })],
+   })],
+  });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  await f.whenStable();
+  const root = f.nativeElement as HTMLElement;
+  expect(labelsOf(root)).toContain('Aufgaben');
+  expect(await f.componentInstance.moveCard('a', 'done', 0, undefined, 'keyboard')).toBe(true);
+  await f.whenStable();
+  expect(root.textContent).toContain('A nach Done, Platz 1');
+ });
 
  it('keeps the English text by default', async () => {
   const f = TestBed.createComponent(HyKanban);
@@ -90,6 +110,17 @@ describe('Kanban move announcement', () => {
   await Promise.resolve();
   expect(handleError).toHaveBeenCalledWith(failure);
   expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A به Done رفت، جایگاه ۱');
+ });
+
+ it('falls back to the app locale pack when a custom formatter throws', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'de', messages: [localeMessages('de', HY_KANBAN_MESSAGES, { moved: (card, column, position, digits) => `${card} nach ${column}, Platz ${digits.format(position)}` })] }), { provide: ErrorHandler, useValue: { handleError: vi.fn() } }] });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('labels', { moved: () => { throw new Error('formatter failed'); } });
+  await f.whenStable();
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A nach Done, Platz 1');
  });
 
  it('keeps the move result when the ErrorHandler rethrows', async () => {

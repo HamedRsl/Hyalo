@@ -18,6 +18,11 @@ It owns a temporary HTTP server on 127.0.0.1:4301 and closes it and the browser 
 
 ## Assertions and real execution
 
+Pass `--locale-pack-only` to check the localized copy button independently.
+The runner reads its German accessible name from the prerendered HTML while
+client boot is blocked, then verifies that hydration retains the same label
+and button node. The server and browser both register the same German pack.
+
 The initial main module request is held behind an explicit promise gate. Inline
 Angular event capture still executes from the actual SSR HTML. While bootstrap
 is blocked, Playwright keyboard input changes the focused native select. The

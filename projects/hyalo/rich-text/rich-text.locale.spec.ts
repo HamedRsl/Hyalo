@@ -1,8 +1,13 @@
 import { ApplicationRef, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Editor } from '@tiptap/core';
-import { HyLocale, provideHyalo } from '@hyalo/angular/core';
-import { HyRichText, HY_RICH_TEXT_LOADER } from './rich-text';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
+import {
+  HyRichText,
+  HY_RICH_TEXT_COMMAND_MESSAGES,
+  HY_RICH_TEXT_LOADER,
+  HY_RICH_TEXT_MESSAGES,
+} from './rich-text';
 import type { createEditor } from './engine';
 
 const pending = () => new Promise<never>(() => undefined);
@@ -28,6 +33,29 @@ const render = async (
 };
 
 describe('rich text localization', () => {
+  it('overrides a toolbar command independently of editor and counter text', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({
+          locale: 'de',
+          messages: [
+            localeMessages('de', HY_RICH_TEXT_COMMAND_MESSAGES, { bold: 'Fett' }),
+            localeMessages('de', HY_RICH_TEXT_MESSAGES, {
+              placeholder: 'Text eingeben',
+              characters: (count, _limit, digits) => `${digits.format(count)} Zeichen`,
+            }),
+          ],
+        }),
+      ],
+    });
+    const { root, buttons } = await render({
+      characterLimit: 100,
+      placeholder: 'Nachricht eingeben',
+    });
+    expect(buttons.slice(0, 2)).toEqual(['Fett', 'Italic']);
+    expect(root.querySelector('.fallback')?.textContent).toBe('Nachricht eingeben');
+    expect(root.querySelector('.count')?.textContent).toBe('0 Zeichen');
+  });
   it('keeps the English text by default', async () => {
     const { root, buttons } = await render({ characterLimit: 100 });
     expect(buttons.slice(0, 2)).toEqual(['Bold', 'Italic']);

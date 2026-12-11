@@ -1,13 +1,44 @@
 
 import {TestBed} from '@angular/core/testing';
 import {HyDataGrid} from './data-grid';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
+import { HY_DATA_GRID_MESSAGES, HY_DATA_GRID_STATUS_MESSAGES } from './grid-labels';
 interface Row{readonly id:number;readonly name:string;}
 function fixture(){
  const f=TestBed.createComponent(HyDataGrid<Row>);f.componentRef.setInput('caption','Projects');f.componentRef.setInput('rowKey',(row:Row)=>row.id);
  f.componentRef.setInput('data',[{id:1,name:'B'},{id:2,name:'A'}]);f.componentRef.setInput('columns',[{id:'name',header:'Name',cell:(row:Row)=>row.name,sortable:true,write:(row:Row,value:unknown)=>({...row,name:String(value)})}]);return f;
 }
 describe('HyDataGrid',()=>{
+ it('resolves app status and control labels before applying instance config', async () => {
+  TestBed.configureTestingModule({
+   providers: [provideHyalo({
+    locale: 'de-AT',
+    messages: [
+     localeMessages('de', HY_DATA_GRID_MESSAGES, { reset: 'Zurücksetzen' }),
+     localeMessages('de', HY_DATA_GRID_STATUS_MESSAGES, { loadingLabel: 'Zeilen werden geladen' }),
+    ],
+   })],
+  });
+  const f = fixture();
+  f.componentRef.setInput('loading', true);
+  await f.whenStable();
+  const root = f.nativeElement as HTMLElement;
+  expect(root.querySelector('[aria-label="Zurücksetzen"]')).not.toBeNull();
+  expect(root.textContent).toContain('Zeilen werden geladen');
+  f.componentRef.setInput('config', { loadingLabel: 'Projekte werden geladen', labels: { reset: 'Meine Ansicht zurücksetzen' } });
+  await f.whenStable();
+  expect(root.querySelector('[aria-label="Meine Ansicht zurücksetzen"]')).not.toBeNull();
+  expect(root.textContent).toContain('Projekte werden geladen');
+ });
+ it('treats a blank locale input as no locale and keeps the app pack', async () => {
+  TestBed.configureTestingModule({
+   providers: [provideHyalo({ locale: 'de', messages: [localeMessages('de', HY_DATA_GRID_MESSAGES, { reset: 'Zurücksetzen' })] })],
+  });
+  const f = fixture();
+  f.componentRef.setInput('locale', '');
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-label="Zurücksetzen"]')).not.toBeNull();
+ });
  it('sorts, selects, edits, and preserves caller-owned row objects',async()=>{
   const f=fixture();f.componentRef.setInput('config',{selectionMode:'multiple'});await f.whenStable();const original=f.componentInstance.data()[0]!;
   f.componentInstance.toggleSort('name');expect(f.componentInstance.filteredData().map(row=>row.id)).toEqual([2,1]);

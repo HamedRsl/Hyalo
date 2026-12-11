@@ -11,23 +11,16 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, pickLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
-const OTP_MESSAGES = {
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
+export const HY_OTP_MESSAGES = {
   en: {
     verification: 'Verification code',
-  },
-  fa: {
-    verification: 'کد تأیید',
-  },
-};
-
-const OTP_TEXT = {
-  en: {
     cell: (position: string, count: string) => `Character ${position} of ${count}`,
     instructions: (count: string, numeric: boolean) =>
       `Enter ${count} ${numeric ? 'digits' : 'characters'}. You can paste the complete code.`,
   },
   fa: {
+    verification: 'کد تأیید',
     cell: (position: string, count: string) => `نویسهٔ ${position} از ${count}`,
     instructions: (count: string, numeric: boolean) =>
       `${count} ${numeric ? 'رقم' : 'نویسه'} وارد کنید. می‌توانید کد کامل را جای‌گذاری کنید.`,
@@ -44,7 +37,7 @@ const OTP_TEXT = {
 })
 export class HyOtp extends HyValueControl implements FormValueControl<string> {
   private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(OTP_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(HY_OTP_MESSAGES);
   readonly value = model('');
   readonly length = input(6);
   readonly masked = input(false);
@@ -53,13 +46,12 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
   /** Accessible name of one slot; the position is one-based. */
   readonly cellLabel = input<(position: number, count: number) => string>();
   private readonly number = computed(() => new Intl.NumberFormat(resolveLocale(this.globalLocale.locale())));
-  private readonly otpText = computed(() => pickLocaleMessages(OTP_TEXT, this.globalLocale.locale()));
   protected cellDescription(position: number): string {
     return this.cellLabel()?.(position, this.count()) ??
-      this.otpText().cell(this.number().format(position), this.number().format(this.count()));
+      this.messages().cell(this.number().format(position), this.number().format(this.count()));
   }
   protected readonly instructions = computed(() =>
-    this.otpText().instructions(this.number().format(this.count()), this.mode() === 'numeric'),
+    this.messages().instructions(this.number().format(this.count()), this.mode() === 'numeric'),
   );
   readonly formatter = input<(text: string) => string>();
   readonly cellTemplate = input<TemplateRef<{ $implicit: string; index: number }>>();

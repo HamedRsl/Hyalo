@@ -9,7 +9,7 @@ import {
   model,
   output,
 } from '@angular/core';
-import { HyLocale, pickLocaleMessages, resolveLocale, type HyAction } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale, type HyAction } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HY_CARD_STACK } from '@hyalo/angular/card-stack';
 import { HyNumericKeypad } from '@hyalo/angular/keypad';
@@ -35,7 +35,7 @@ interface MobileMessages {
 }
 
 /** Default text of the mobile blocks, picked by locale. Every value can be replaced by its input. */
-const MOBILE_MESSAGES = {
+export const HY_MOBILE_BLOCKS_MESSAGES = {
   en: {
     walletHeading: 'Wallet',
     accounts: 'Accounts',
@@ -111,8 +111,9 @@ export class HyWalletBlock {
   private readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
+  private readonly messages = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(MOBILE_MESSAGES, this.effectiveLocale());
+    const messages = this.messages();
     return {
       heading: this.heading() ?? messages.walletHeading,
       accounts: this.accountsLabel() ?? messages.accounts,
@@ -125,7 +126,7 @@ export class HyWalletBlock {
   protected readonly key = (account: HyWalletAccount): string => account.id;
   protected readonly cards = computed(() => {
     const formatters = new Map<string, Intl.NumberFormat>();
-    const unavailable = pickLocaleMessages(MOBILE_MESSAGES, this.effectiveLocale()).unavailable;
+    const unavailable = this.messages().unavailable;
     return this.accounts().map((account) => {
       let format = formatters.get(account.currency);
       if (!format) {
@@ -178,12 +179,9 @@ export class HyTransferBlock {
   readonly successLabel = input<string>();
   /** Defaults to the localized "Sending transfer". */
   readonly loadingLabel = input<string>();
-  private readonly globalLocale = inject(HyLocale);
+  private readonly messages = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(
-      MOBILE_MESSAGES,
-      this.locale() || this.globalLocale.locale(),
-    );
+    const messages = this.messages();
     return {
       heading: this.heading() ?? messages.transferHeading,
       recipient: this.recipientLabel() ?? messages.recipient,
@@ -239,12 +237,9 @@ export class HyOrderTrackerBlock {
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly action = input<HyAction>();
-  private readonly globalLocale = inject(HyLocale);
+  private readonly messages = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(
-      MOBILE_MESSAGES,
-      this.locale() || this.globalLocale.locale(),
-    );
+    const messages = this.messages();
     return {
       heading: this.heading() ?? messages.orderHeading,
       loading: this.loadingLabel() ?? messages.updatingOrder,

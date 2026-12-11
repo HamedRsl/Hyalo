@@ -6,7 +6,7 @@ import type { HyAction } from '@hyalo/angular/core';
 import { HyBottomSheetHost, type HyBottomSheetConfig } from '@hyalo/angular/bottom-sheet';
 import { DestroyRef, effect, inject, model, signal } from '@angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_ACTION_SHEET_MESSAGES = {
   en: {
     cancelLabel: 'Cancel',
   },
@@ -28,7 +28,7 @@ export interface HySheetAction extends HyAction {
   styleUrl: './action-sheet.css',
 })
 export class HyActionSheet {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_ACTION_SHEET_MESSAGES);
   readonly open = model(false);
   readonly heading = input.required<string>();
   readonly description = input('');

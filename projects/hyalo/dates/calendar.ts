@@ -2,7 +2,7 @@ import {
   definedLabels,
   HyLocale,
   inlineArrowStep,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
   resolveLocale,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -29,7 +29,7 @@ import {
   type HyDateAdapter,
   type HyDateRange,
 } from './date-adapter';
-const CALENDAR_MESSAGES = {
+export const HY_CALENDAR_MESSAGES = {
   en: {
     previous: 'Previous month',
     next: 'Next month',
@@ -110,8 +110,8 @@ export class HyCalendar {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(CALENDAR_MESSAGES, this.effectiveLocale()),
+  protected readonly messages = ɵinjectLocaleMessages(HY_CALENDAR_MESSAGES, () =>
+    this.effectiveLocale(),
   );
   readonly value = model<HyDate | undefined>(undefined);
   /** Supply a deterministic reference date from the host for SSR and hydration. */

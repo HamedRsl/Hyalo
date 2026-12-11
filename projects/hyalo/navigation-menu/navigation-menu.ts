@@ -18,7 +18,7 @@ import {
   type ConnectedPosition,
 } from '@angular/cdk/overlay';
 
-const LOCALE_MESSAGES = {
+export const HY_NAVIGATION_MENU_MESSAGES = {
   en: {
     label: 'Main navigation',
   },
@@ -70,7 +70,7 @@ export interface HyNavigationItem extends HyNavigationMetadata {
   host: { '(keydown.escape)': 'escape($event)', '(focusout)': 'focusOut($event)' },
 })
 export class HyNavigationMenu {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NAVIGATION_MENU_MESSAGES);
   readonly items = input.required<readonly HyNavigationItem[]>();
   readonly label = input<string>();
   readonly open = signal<string | null>(null);

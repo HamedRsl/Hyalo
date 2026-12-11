@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { HyMotion, injectHyVisibility } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_MESH_MESSAGES = {
   en: {
     pauseLabel: 'Pause background',
     playLabel: 'Play background',
@@ -31,7 +31,7 @@ const LOCALE_MESSAGES = {
   styleUrl: './mesh.css',
 })
 export class HyMesh {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_MESH_MESSAGES);
   private readonly motion = inject(HyMotion);
   private readonly visible = injectHyVisibility();
   readonly animated = input(false, { transform: booleanAttribute });

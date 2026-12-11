@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,aft
 import { compactHyDashboardLayout,decodeHyDashboardLayout,validateHyDashboardLayout,type HyTileRect } from './layout-model';
 import { ɵinjectLocaleMessages, inlineArrowStep, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_DASHBOARD_LAYOUT_MESSAGES = {
   en: {
     label: 'Dashboard layout',
     move: 'Move',
@@ -38,7 +38,7 @@ export interface HyDashboardChange{readonly id:string;readonly previous:HyTileRe
 interface ResizeGesture{readonly pointer:number;readonly x:number;readonly y:number;readonly direction:number;readonly width:number;readonly tile:HyTileRect;readonly target:HTMLElement;}
 @Component({selector:'hy-dashboard-layout',imports:[HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()','[class.narrow]':'narrow()'},templateUrl:'./dashboard-layout.html',styleUrl:'./dashboard-layout.css'})
 export class HyDashboardLayout<T>{
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_DASHBOARD_LAYOUT_MESSAGES);
  readonly tiles=model.required<readonly HyDashboardTile<T>[]>();readonly columns=input(12);readonly rowHeight=input(80);readonly gap=input(16);readonly maxRows=input(100);readonly label = input<string>();readonly disabled=input(false);readonly readonly=input(false);readonly draggable=input(true);readonly resizable=input(true);readonly mobileBreakpoint=input(640);
  readonly tileTemplate=input<TemplateRef<HyDashboardTileContext<T>>>();readonly headerTemplate=input<TemplateRef<HyDashboardTileContext<T>>>();
  readonly canChange=input<(change:HyDashboardChange)=>boolean>(()=>true);

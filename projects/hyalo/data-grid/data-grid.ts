@@ -5,11 +5,11 @@ import { Grid,GridRow,GridCell,GridCellWidget } from '@angular/aria/grid';
 import { CdkVirtualScrollViewport,CdkVirtualForOf,CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import { CdkDrag,CdkDragHandle,CdkDropList,type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,InjectionToken,TemplateRef,afterNextRender,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
-import { HyLocale,inlineArrowStep,isRtl,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
+import { HyLocale,inlineArrowStep,isRtl,normalizeSearch,parseLocaleNumber,resolveLocale,ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { aggregateHyGrid,compareHyGridValues,filterHyGridValue,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
-import { GRID_MESSAGES } from './grid-labels';
+import { HY_DATA_GRID_MESSAGES, HY_DATA_GRID_STATUS_MESSAGES } from './grid-labels';
 
-export const HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status};
+export const HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...HY_DATA_GRID_STATUS_MESSAGES.en};
 export const HY_DATA_GRID_DEFAULTS=new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS',{providedIn:'root',factory:()=>HY_DATA_GRID_DEFAULT_CONFIG});
 interface Cell<T>{readonly column:HyGridColumn<T>;readonly value:HyGridValue;readonly text:string;readonly context:HyGridCellContext<T>;readonly editorContext:HyGridEditorContext<T>;readonly width:number;readonly pinStart:number|null;readonly pinEnd:number|null;}
 interface Row<T>{readonly kind:'row'|'group';readonly key:string;readonly domKey:string;readonly row:T|null;readonly rowKey:HyGridKey;readonly label:string;readonly cells:readonly Cell<T>[];readonly level:number;readonly expanded:boolean|undefined;readonly position?:number;readonly siblingCount?:number;readonly count:number;readonly selected:boolean;readonly disabled:boolean;readonly groupId?:string;}
@@ -31,10 +31,11 @@ export class HyDataGrid<T>{
  private readonly viewport=viewChild(CdkVirtualScrollViewport);private readonly header=viewChild<ElementRef<HTMLElement>>('header');
  protected readonly ready=signal(false);protected readonly editing=signal<EditSession<T>|null>(null);protected readonly editMessage=signal('');readonly saving=signal(false);
  private dragCancelled=false;private editToken=0;private activeSave=0;private columnGesture:ColumnGesture|null=null;
- readonly options=computed(()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
- protected readonly effectiveLocale=computed(()=>this.locale()??this.globalLocale.locale());
- private readonly messages = computed(() => GRID_MESSAGES[new Intl.Locale(this.effectiveLocale()).language === 'fa' ? 'fa' : 'en']);
- protected readonly labels = computed(() => ({ ...this.messages().labels, ...this.defaults.labels, ...this.config().labels }));
+ readonly options=computed(()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.statusMessages(),...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
+ protected readonly effectiveLocale=computed(()=>resolveLocale(this.locale()||this.globalLocale.locale()));
+ private readonly statusMessages=ɵinjectLocaleMessages(HY_DATA_GRID_STATUS_MESSAGES,this.effectiveLocale);
+ private readonly messages=ɵinjectLocaleMessages(HY_DATA_GRID_MESSAGES,this.effectiveLocale);
+ protected readonly labels=computed(()=>({...this.messages(),...this.defaults.labels,...this.config().labels}));
  protected readonly numberFormat = computed(() => new Intl.NumberFormat(this.effectiveLocale()));
  protected readonly visibleColumns=computed(()=>{if(!this.columns().length)throw new Error('A data grid needs at least one column');
   const hidden=new Set(this.hiddenColumns()),order=this.columnOrder(),ids=new Set<string>();

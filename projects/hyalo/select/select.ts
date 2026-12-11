@@ -38,7 +38,7 @@ import {
   HyLocale,
   injectId,
   normalizeSearch,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HY_FIELD, type HyFieldControl } from '@hyalo/angular/field';
@@ -78,7 +78,7 @@ interface SelectMessages extends HySelectLabels {
   readonly emptyLabel: string;
 }
 
-const SELECT_MESSAGES = {
+export const HY_SELECT_MESSAGES = {
   en: {
     placeholder: 'Select',
     customValueLabel: 'Add option',
@@ -203,9 +203,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() || this.globalLocale.locale());
-  private readonly messages = computed(() =>
-    pickLocaleMessages(SELECT_MESSAGES, this.effectiveLocale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(HY_SELECT_MESSAGES, () => this.effectiveLocale());
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
