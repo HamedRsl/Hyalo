@@ -316,12 +316,19 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   // progress bar rather than Cancel, and on the status text after a success, so a repeated
   // Enter cannot cancel the upload or remove the file.
   private keepResultFocus(file: File): void {
-    const active = this.element.ownerDocument.activeElement;
+    const doc = this.element.ownerDocument;
+    const active = doc.activeElement;
     if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
       return;
     afterNextRender(
       () => {
         const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
+        // A host can move focus before this runs, for example from an uploadCompleted
+        // handler. Only focus still on this row's result, or dropped to the body when that
+        // control was hidden, moves on.
+        const now = doc.activeElement;
+        const result = row?.querySelector(':scope > .hy-upload-actions > .hy-upload-result');
+        if (now && now !== doc.body && !result?.contains(now)) return;
         (
           row?.querySelector<HTMLElement>(
             ':scope > .hy-upload-actions > .hy-upload-result > .shown :is(progress, button)',

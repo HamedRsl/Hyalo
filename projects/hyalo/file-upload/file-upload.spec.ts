@@ -385,6 +385,15 @@ describe('upload result', () => {
     expect(status(0).getAttribute('aria-label')).toBe('Completed report.pdf');
   });
 
+  it('still moves focus when the browser drops it to the body as the control hides', async () => {
+    const { fixture, row, button } = await setup(['report.pdf']);
+    button(0, 'Upload').focus();
+    button(0, 'Upload').click();
+    (document.activeElement as HTMLElement).blur();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(row(0).querySelector('progress'));
+  });
+
   it('leaves focus alone when it is not on the result controls', async () => {
     const { requests, button, settle } = await setup(['report.pdf']);
     button(0, 'Upload').click();
@@ -485,4 +494,33 @@ it('finds its own rows when templates render lists and look-alike classes', asyn
   await fixture.whenStable();
   expect(document.activeElement).toBe(host.querySelector('.hy-upload-remove'));
   expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove b.pdf');
+});
+
+@Component({
+  imports: [HyFileUpload],
+  template: `
+    <hy-file-upload [value]="files" [uploader]="uploader" (uploadCompleted)="next.focus()" />
+    <button #next type="button" class="next">Next</button>
+  `,
+})
+class UploadNextStepHost {
+  readonly files = [new File(['a'], 'a.pdf')];
+  readonly requests: ((value: unknown) => void)[] = [];
+  readonly uploader: HyUploader = () => new Promise((done) => this.requests.push(done));
+}
+
+it('keeps focus where an uploadCompleted handler moves it', async () => {
+  const fixture = TestBed.createComponent(UploadNextStepHost);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const upload = host.querySelector<HTMLButtonElement>('.hy-upload-result button')!;
+  upload.focus();
+  upload.click();
+  await fixture.whenStable();
+  expect(document.activeElement).toBe(host.querySelector('progress'));
+  fixture.componentInstance.requests[0]!('ok');
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  expect(host.querySelector('[role="status"]')?.textContent).toContain('Completed');
+  expect(document.activeElement).toBe(host.querySelector('.next'));
 });
