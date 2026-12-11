@@ -226,13 +226,14 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   protected async remove(index: number): Promise<void> {
     const file = this.value()[index];
     const row = this.rows()[index]?.nativeElement;
-    if (!file || !(await this.removeFile(file))) return;
+    if (!file) return;
+    // beforeRemove can wait and the list can change meanwhile, so use the file's place in
+    // the list at the moment it was removed, not the index from the click.
+    const at = await this.confirmRemove(file);
+    if (at === null || at < 0) return;
     // The row is still in the DOM here. Only if it still holds focus does focus move on,
     // to the Remove button that takes its place.
     if (!row?.contains(this.activeElement())) return;
-    // beforeRemove can wait, and the list can change meanwhile, so read the row's place now,
-    // while rows() still lists it, rather than trusting the index from the click.
-    const at = this.rows().findIndex((item) => item.nativeElement === row);
     afterNextRender(
       () => {
         if (!this.focusStillIn(row)) return;
@@ -247,16 +248,22 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     );
   }
   async removeFile(file: File): Promise<boolean> {
-    if (this.blocked()) return false;
+    return (await this.confirmRemove(file)) !== null;
+  }
+  // Removes the file once beforeRemove allows it. Returns the file's index in the list at
+  // that moment (-1 if it was already gone), or null when nothing was removed.
+  private async confirmRemove(file: File): Promise<number | null> {
+    if (this.blocked()) return null;
     try {
       if ((await this.beforeRemove()?.(file)) === false || this.destroyed || this.blocked())
-        return false;
+        return null;
       this.cancel(file);
+      const at = this.value().indexOf(file);
       this.value.update((files) => files.filter((item) => item !== file));
-      return true;
+      return at;
     } catch (error) {
       this.actionFailed.emit({ file, error });
-      return false;
+      return null;
     }
   }
   state(file: File): HyUploadState {

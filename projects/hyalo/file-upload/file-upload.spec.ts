@@ -597,3 +597,29 @@ it('runs uploads and teardown on a server DOM without getRootNode', async () => 
   expect(upload.states()[0]?.status).toBe('uploading');
   expect(() => fixture.destroy()).not.toThrow();
 });
+
+it('moves focus to the right neighbour when removals confirmed together finish in one tick', async () => {
+  const fixture = TestBed.createComponent(HyFileUpload);
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((name) => new File([name], name + '.pdf')) as [
+    File,
+    File,
+    File,
+    File,
+  ];
+  let confirm!: (ok: boolean) => void;
+  // One dialog confirms a batch, so every removal waits on the same promise.
+  const batch = new Promise<boolean>((resolve) => (confirm = resolve));
+  fixture.componentRef.setInput('value', [a, b, c, d]);
+  fixture.componentRef.setInput('beforeRemove', () => batch);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  host.querySelector<HTMLButtonElement>('[aria-label="Remove a.pdf"]')!.click();
+  const removeB = host.querySelector<HTMLButtonElement>('[aria-label="Remove b.pdf"]')!;
+  removeB.focus();
+  removeB.click();
+  confirm(true);
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  expect(fixture.componentInstance.value()).toEqual([c, d]);
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove c.pdf');
+});
