@@ -42,6 +42,10 @@ async function openPage(search = '') {
   return { fixture, page, root, grid, button, select, choose, shown, entries, settle };
 }
 
+function saveViews(...views: ReturnType<typeof createHyGridView>[]): void {
+  localStorage.setItem(VIEWS_KEY, JSON.stringify(views.map(encodeHyGridView)));
+}
+
 // Builds the link the Copy share link button writes to the clipboard.
 async function shareLink(change: (grid: HyDataGrid<unknown>) => void): Promise<string> {
   const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
@@ -134,8 +138,6 @@ describe('data grid saved views demo', () => {
 
   describe('shared links', () => {
     const sortByCapacity = (grid: HyDataGrid<unknown>) => grid.toggleSort('capacity');
-    const saveViews = (...views: ReturnType<typeof createHyGridView>[]) =>
-      localStorage.setItem(VIEWS_KEY, JSON.stringify(views.map(encodeHyGridView)));
 
     it('selects a Shared view entry, so choosing Default resets the grid', async () => {
       const page = await openPage(await shareLink(sortByCapacity));
@@ -148,6 +150,18 @@ describe('data grid saved views demo', () => {
 
       // The link's view stays listed, so a stray arrow key on the closed select is not final.
       await page.choose('shared');
+      expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
+      expect(page.shown()).toBe('Shared view');
+    });
+
+    it('keeps a view picked while the page is still removing ?view=', async () => {
+      const page = await openPage(await shareLink(sortByCapacity));
+      // Two quick arrow keys on the closed select: Default, then back to Shared view.
+      page.select.value = 'default';
+      page.select.dispatchEvent(new Event('change'));
+      page.select.value = 'shared';
+      page.select.dispatchEvent(new Event('change'));
+      await page.settle();
       expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
       expect(page.shown()).toBe('Shared view');
     });
@@ -333,6 +347,21 @@ describe('data grid saved views demo', () => {
       page.grid.moveColumn('team', 'capacity');
       await page.settle();
       expect(page.shown()).toBe('Default');
+    });
+
+    it('keeps a saved view with a hidden column after a column moves away and back', async () => {
+      const first = await openPage();
+      first.grid.setColumnVisible('team', false);
+      await first.settle();
+      saveViews(createHyGridView('NoTeam', first.grid.getState()));
+      const page = await openPage();
+      await page.choose('saved:NoTeam');
+      page.grid.reorderColumn('capacity', 0);
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      page.grid.reorderColumn('capacity', 1);
+      await page.settle();
+      expect(page.shown()).toBe('NoTeam');
     });
 
     it('keeps Default after a column is resized and resized back', async () => {

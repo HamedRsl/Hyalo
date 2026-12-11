@@ -111,6 +111,9 @@ protected readonly virtual=signal(false);
   protected readonly sharedView = signal<HyGridView | null>(null);
   // True while the grid state came from the shared view rather than Default or a saved view.
   private readonly onShared = signal(false);
+  // Set while the page's own removal of ?view= is on its way, so openLink does not treat it as the
+  // user leaving the link from outside.
+  private droppedLink = false;
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly viewParam = computed(() => this.queryParams().get('view'));
   // The entry the grid state came from: a saved view, the shared view or Default.
@@ -273,7 +276,9 @@ protected readonly virtual=signal(false);
 
   private openLink(grid: HyDataGrid<Project>, text: string | null, defaultView: HyGridView): void {
     if (text === null) {
-      if (this.onShared()) this.applyView(grid, '');
+      // The page's own removal must not reset a view the user picked while it was on its way.
+      if (!this.droppedLink && this.onShared()) this.applyView(grid, '');
+      this.droppedLink = false;
       return;
     }
     const view = this.parseLink(text, grid.options().pageSizes);
@@ -294,14 +299,15 @@ protected readonly virtual=signal(false);
     this.status.set('Opened a shared view');
   }
 
-  // Compares the effective query and layout: unlisted columns keep their definition order and
-  // default width, and hidden columns have no order.
+  // Compares the effective query and layout: only shown columns have an order, unlisted ones keep
+  // their definition order, and widths fall back to the column defaults.
   private viewKey(view: HyGridView): string {
     const { query, widths, order, hidden } = view.state;
     const ids = this.columns.map((column) => column.id);
+    const shown = ids.filter((id) => !hidden.includes(id));
     return JSON.stringify([
       query,
-      [...order.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.includes(id))],
+      [...order.filter((id) => shown.includes(id)), ...shown.filter((id) => !order.includes(id))],
       this.columns.map((column) => widths[column.id] ?? column.width ?? null),
       ids.filter((id) => hidden.includes(id)),
     ]);
@@ -312,6 +318,7 @@ protected readonly virtual=signal(false);
   private forgetLink(): void {
     this.onShared.set(false);
     if (!this.route.snapshot.queryParamMap.has('view')) return;
+    this.droppedLink = true;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { view: null },
