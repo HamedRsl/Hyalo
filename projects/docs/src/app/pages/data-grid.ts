@@ -1,7 +1,7 @@
 import { EXAMPLE } from './examples/data-grid';
 import {ChangeDetectionStrategy,Component,DOCUMENT,DestroyRef,afterNextRender,computed,inject,signal,viewChild} from '@angular/core';
 import {HyDataGrid, compareHyGridValues, createHyGridView, decodeHyGridView, encodeHyGridState, encodeHyGridView, filterHyGridValue, normalizeHyGridViewName, shareHyGridView, type HyGridColumn, type HyGridQuery, type HyGridView} from '@hyalo/angular/data-grid';
-import {normalizeSearch} from '@hyalo/angular/core';
+import {HyLocale, normalizeSearch, pickLocaleMessages} from '@hyalo/angular/core';
 
 import {HyButton} from '@hyalo/angular/button';
 import {DocsPage} from '../shared/page';
@@ -25,6 +25,18 @@ const PROJECTS: readonly Project[] = Array.from({ length: 500 }, (_, index) => (
 }));
 
 const VIEWS_KEY = 'hyalo-docs-data-grid-views';
+
+// Compares the query and layout. Widths and hidden columns have no order, so they are sorted first.
+function viewKey(view: HyGridView): string {
+  const { query, widths, order, hidden } = view.state;
+  const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+  return JSON.stringify([
+    query,
+    Object.entries(widths).sort(([a], [b]) => byName(a, b)),
+    order,
+    [...hidden].sort(byName),
+  ]);
+}
 
 // Stands in for an HTTP API. Answers take 150 to 900 ms, so an older request can
 // finish after a newer one.
@@ -88,6 +100,19 @@ protected readonly virtual=signal(false);
   protected readonly cancelled = signal(0);
   protected readonly views = signal<readonly HyGridView[]>([]);
   protected readonly current = signal('');
+  // True while the grid shows a view opened from a link. The selector then shows a Shared view
+  // entry, so choosing Default still fires `change`. Picking Default, a saved view or saving clears it.
+  protected readonly shared = signal(false);
+  private readonly locale = inject(HyLocale).locale;
+  protected readonly viewText = computed(() =>
+    pickLocaleMessages(
+      {
+        en: { defaultView: 'Default', sharedView: 'Shared view' },
+        fa: { defaultView: 'پیش‌فرض', sharedView: 'نمای اشتراکی' },
+      },
+      this.locale(),
+    ),
+  );
   protected readonly viewName = signal('');
   protected readonly status = signal('');
   protected readonly draftName = computed(() => normalizeHyGridViewName(this.viewName()));
@@ -102,13 +127,23 @@ protected readonly virtual=signal(false);
       const grid = this.viewsGrid();
       if (!grid) return;
       // The grid's own starting state is the default view; restoring it is the reset path.
-      this.defaultView = createHyGridView('Default', grid.getState());
+      const defaultView = createHyGridView('Default', grid.getState());
+      this.defaultView = defaultView;
       const pageSizes = grid.options().pageSizes;
       this.views.set(this.readViews(pageSizes));
       const shared = new URLSearchParams(this.document.location.search).get('view');
       const view = shared === null ? null : this.parseView(shared, pageSizes);
       if (view) {
         grid.restoreState(encodeHyGridState(view.state));
+        // A link that matches Default or a saved view selects that entry, so Rename and Delete work on it.
+        const key = viewKey(view);
+        if (viewKey(defaultView) !== key) {
+          const saved = this.views().find((item) => viewKey(item) === key);
+          if (saved) {
+            this.current.set(saved.name);
+            this.viewName.set(saved.name);
+          } else this.shared.set(true);
+        }
         this.status.set('Opened a shared view');
       }
     });
@@ -141,6 +176,7 @@ protected readonly virtual=signal(false);
     const view = name ? this.views().find((item) => item.name === name) : this.defaultView;
     if (!view) return;
     grid.restoreState(encodeHyGridState(view.state));
+    this.shared.set(false);
     this.current.set(name);
     this.viewName.set(name);
     this.status.set('');
@@ -155,6 +191,7 @@ protected readonly virtual=signal(false);
     const view = createHyGridView(this.draftName(), grid.getState());
     this.status.set('Saved ' + view.name);
     this.storeViews([...this.views().filter((item) => item.name !== view.name), view]);
+    this.shared.set(false);
     this.current.set(view.name);
   }
 
@@ -177,9 +214,8 @@ protected readonly virtual=signal(false);
 
   // Filter values, search text and view names can be personal data, so the link leaves them out.
   protected async copyLink(grid: HyDataGrid<Project>): Promise<void> {
-    const view = shareHyGridView(createHyGridView('Shared view', grid.getState()), {
-      name: 'Shared view',
-    });
+    const name = this.viewText().sharedView;
+    const view = shareHyGridView(createHyGridView(name, grid.getState()), { name });
     const url = new URL(this.document.location.href);
     url.searchParams.set('view', encodeHyGridView(view));
     try {
