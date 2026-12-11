@@ -31,7 +31,7 @@ for(const entry of entries){
      const visit=child=>{if(ts.isPropertyAssignment(child)&&['inputs','outputs'].includes(text(child.name))&&ts.isArrayLiteralExpression(child.initializer))for(const binding of child.initializer.elements){if(!ts.isStringLiteral(binding))continue;const [original,alias]=binding.text.split(':');rows.push({name:node.name.text+'.'+(alias??original),type:original,description:'Forwarded '+text(child.name)+' from the CDK/material host directive.'});}ts.forEachChild(child,visit);};visit(hosts);
     }
    }else if(ts.isInterfaceDeclaration(node)||ts.isTypeAliasDeclaration(node))types.push({entry,name:node.name.text,source:text(node)});
-   else if(ts.isFunctionDeclaration(node))types.push({entry,name:node.name.text,source:text(node).slice(0,node.body.pos-node.pos).trim()+';'});
+   else if(ts.isFunctionDeclaration(node))types.push({entry,name:node.name.text,source:text(node).slice(0,node.body.pos-node.getStart(source)).trim()+';'});
    else if(ts.isVariableStatement(node))for(const declaration of node.declarationList.declarations)if(text(declaration.name).startsWith('HY_'))types.push({entry,name:text(declaration.name),source:text(declaration)});
   }
  }
