@@ -112,9 +112,6 @@ const SELECT_MESSAGES = {
  *
  * Use `native` for the platform picker, or `nativeOnLowFidelity` for an
  * adaptive platform fallback.
- *
- * The host's `data-empty` is `true` while the value is null or undefined. It
- * follows the value alone, so a value whose option is not loaded is not empty.
  */
 @Component({
   selector: 'hy-select',
@@ -134,6 +131,7 @@ const SELECT_MESSAGES = {
     class: 'hy-select',
     '[attr.data-native]': 'useNative() || null',
     '[attr.data-compact]': 'compact() || null',
+    // Read by HySelectHarness.isEmpty(); follows value == null.
     '[attr.data-empty]': 'value() == null',
     '[class.hy-select--standalone]': '!field',
     '(focusout)': 'scheduleMode()',

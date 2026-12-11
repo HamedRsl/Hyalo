@@ -17,7 +17,7 @@ import { HySelectHarness } from '@hyalo/angular/select/testing';
   `,
 })
 class Checkout {
-  readonly model = signal({ strap: '' });
+  readonly model = signal<{ strap: string | null }>({ strap: null });
   readonly f = form(this.model, (p) => required(p.strap));
   readonly straps = [
     { value: 'leather', label: 'Leather' },

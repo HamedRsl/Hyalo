@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { manualChangeDetection } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { FormField, form, required } from '@angular/forms/signals';
 import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
@@ -67,11 +68,15 @@ class Host {
 class PagedHost {
   readonly tag = signal<string | null>('archived');
   readonly none: readonly HySelectOption<string | null>[] = [];
+  /** Page requests held until the test releases them. */
+  readonly waiting: (() => void)[] = [];
   // The bound tag is on the second page, which is never loaded.
-  readonly loadPage = async ({ offset }: HySelectPageRequest): Promise<HySelectPage<string | null>> =>
-    offset === 0
+  readonly loadPage = async ({ offset }: HySelectPageRequest): Promise<HySelectPage<string | null>> => {
+    await new Promise<void>((resolve) => this.waiting.push(resolve));
+    return offset === 0
       ? { options: [{ value: null, label: 'Unassigned' }, { value: 'new', label: 'New' }], hasMore: true }
       : { options: [{ value: 'archived', label: 'Archived' }], hasMore: false };
+  };
 }
 
 describe('HySelectHarness', () => {
@@ -111,25 +116,38 @@ describe('HySelectHarness', () => {
     expect(await size.isRequired()).toBe(false);
   });
 
-  it('reports empty from the value alone, before, while and after loading a page', async () => {
+  it('reports empty from the value alone, while a page loads and after it lands', async () => {
     const fixture = TestBed.createComponent(PagedHost);
+    const host = fixture.componentInstance;
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const tag = await loader.getHarness(HySelectHarness.with({ label: 'Tag' }));
     const owner = await loader.getHarness(HySelectHarness.with({ label: 'Owner' }));
     const unbound = await loader.getHarness(HySelectHarness.with({ label: 'Unbound' }));
     const states = () => Promise.all([tag, owner, unbound].map((select) => select.isEmpty()));
+    // The tag's option is not loaded: the template shows the value, the trigger has no label.
+    const tagValue = (fixture.nativeElement as HTMLElement).querySelector('.hy-select__value')!;
     expect(await tag.getValueText()).toBe('Tag archived');
+    expect(tagValue.classList).toContain('hy-select__placeholder');
     expect(await states()).toEqual([false, true, true]);
     for (const select of [tag, owner, unbound]) {
-      await select.open();
+      // A pending page keeps the app unstable, so hold change detection while it loads.
+      await manualChangeDetection(async () => {
+        await select.open();
+        fixture.detectChanges();
+        expect(await select.isOpen()).toBe(true);
+        expect(host.waiting).toHaveLength(1);
+        expect(await states()).toEqual([false, true, true]);
+      });
+      host.waiting.splice(0).forEach((release) => release());
       expect(await select.getOptions()).toHaveLength(2);
       expect(await states()).toEqual([false, true, true]);
       await select.close();
       expect(await states()).toEqual([false, true, true]);
     }
-    fixture.componentInstance.tag.set(null);
+    expect(tagValue.classList).toContain('hy-select__placeholder');
+    host.tag.set(null);
     expect(await tag.isEmpty()).toBe(true);
-    fixture.componentInstance.tag.set('');
+    host.tag.set('');
     expect(await tag.isEmpty()).toBe(false);
   });
 
