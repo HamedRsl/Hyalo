@@ -62,7 +62,7 @@
         <button hyButton type="button" variant="soft" (click)="save()">
           {{ text().save }}
         </button>
-        <span class="hy-muted">{{ saveStatus() }}</span>
+        <span class="hy-muted" role="status">{{ saveStatus() }}</span>
       </div>
       <p role="status">{{ updated() ? text().updated : '' }}</p>
       <div class="pwa-row" role="group" [attr.aria-label]="text().controls">
@@ -125,7 +125,9 @@
     offline, and send it to your server once the connection returns. Mark the draft saved only after
     the write succeeds. Storage can be full or blocked, as in some private windows, and then the
     draft must stay unsaved so the reload still asks. Restore the draft on startup in
-    <code>afterNextRender</code>, because storage does not exist during server rendering.
+    <code>afterNextRender</code>, because storage does not exist during server rendering. Another
+    tab can replace the stored draft, so listen for the <code>storage</code> event and treat the
+    draft as unsaved when the stored copy no longer matches it.
   </p>
 
   <h2>Browser limits</h2>
@@ -153,6 +155,7 @@
   <h2>Accessibility</h2>
   <ul>
     <li>The connection status is a live region, so a change is announced once.</li>
+    <li>The save status is a live region too, so a failed save is announced, not only shown.</li>
     <li>
       The update banner announces itself when it appears. The offline banner stays quiet to avoid
       announcing the change twice.

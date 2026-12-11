@@ -155,6 +155,15 @@ document.location.reload();`;
       this.installed.set(matchMedia('not (display-mode: browser)').matches);
       // Only Chromium browsers can offer the prompt; elsewhere, explain the manual steps.
       this.promptSupported.set('onbeforeinstallprompt' in window);
+      // Another tab of the app can replace the stored draft. Compare against what storage now
+      // holds, so this tab stops calling its own draft saved and the reload asks again.
+      window.addEventListener(
+        'storage',
+        (event) => {
+          if (event.key === DRAFT_KEY || event.key === null) this.saved.set(event.newValue ?? '');
+        },
+        options,
+      );
       window.addEventListener('online', readConnection, options);
       window.addEventListener('offline', readConnection, options);
       window.addEventListener(
@@ -208,6 +217,7 @@ document.location.reload();`;
     }
     this.draft.set(stored ?? '');
     this.saved.set(stored ?? '');
+    this.saveFailed.set(false);
   }
 
   // Stands in for the browser: the fake prompt accepts at once, like a user would.

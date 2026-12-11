@@ -219,6 +219,63 @@ describe('progressive web app recipe', () => {
     expect(root.textContent).toContain('All changes saved');
   });
 
+  it('stops calling the draft saved when another tab replaces it', async () => {
+    const { fixture, root, button } = await render();
+    const note = root.querySelector('textarea')!;
+    note.value = 'Second note';
+    note.dispatchEvent(new Event('input'));
+    button('Save draft')!.click();
+    await fixture.whenStable();
+    localStorage.setItem('pwa-example-draft', 'Tab B notes');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'pwa-example-draft', newValue: 'Tab B notes' }),
+    );
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Unsaved changes');
+
+    button('Ship an update')!.click();
+    await fixture.whenStable();
+    button('Reload')!.click();
+    await fixture.whenStable();
+    await flush();
+    expect(document.querySelector('.cdk-dialog-container')?.textContent).toContain(
+      'Reload and lose unsaved changes?',
+    );
+  });
+
+  it('starts a reloaded page without an earlier save failure', async () => {
+    const { fixture, root, button, answer } = await render();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError');
+    });
+    const note = root.querySelector('textarea')!;
+    note.value = 'Call the supplier';
+    note.dispatchEvent(new Event('input'));
+    button('Save draft')!.click();
+    await fixture.whenStable();
+    setItem.mockRestore();
+
+    button('Ship an update')!.click();
+    await fixture.whenStable();
+    button('Reload')!.click();
+    await fixture.whenStable();
+    await flush();
+    await answer('Reload anyway');
+    note.value = 'fresh';
+    note.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Unsaved changes');
+    expect(root.textContent).not.toContain('Could not save on this device');
+  });
+
+  it('announces the save status', async () => {
+    const { root } = await render();
+    const status = [...root.querySelectorAll('span')].find((span) =>
+      span.textContent?.includes('All changes saved'),
+    );
+    expect(status?.getAttribute('role')).toBe('status');
+  });
+
   it('keeps keyboard focus in the page when the update banner is dismissed', async () => {
     const { fixture, root, button } = await render();
     button('Ship an update')!.click();
