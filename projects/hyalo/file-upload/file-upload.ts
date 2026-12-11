@@ -229,9 +229,10 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     if (!file || !(await this.removeFile(file))) return;
     // The row is still in the DOM here. Only if it still holds focus does focus move on,
     // to the Remove button that takes its place.
-    if (!row?.contains(row.ownerDocument.activeElement)) return;
+    if (!row?.contains(this.activeElement())) return;
     afterNextRender(
       () => {
+        if (!this.focusStillIn(row)) return;
         const rows = this.rows();
         const next = (rows[index] ?? rows[index - 1])?.nativeElement;
         (
@@ -316,19 +317,16 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   // progress bar rather than Cancel, and on the status text after a success, so a repeated
   // Enter cannot cancel the upload or remove the file.
   private keepResultFocus(file: File): void {
-    const doc = this.element.ownerDocument;
-    const active = doc.activeElement;
+    const active = this.activeElement();
     if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
       return;
     afterNextRender(
       () => {
         const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
-        // A host can move focus before this runs, for example from an uploadCompleted
-        // handler. Only focus still on this row's result, or dropped to the body when that
-        // control was hidden, moves on.
-        const now = doc.activeElement;
-        const result = row?.querySelector(':scope > .hy-upload-actions > .hy-upload-result');
-        if (now && now !== doc.body && !result?.contains(now)) return;
+        if (
+          !this.focusStillIn(row?.querySelector(':scope > .hy-upload-actions > .hy-upload-result'))
+        )
+          return;
         (
           row?.querySelector<HTMLElement>(
             ':scope > .hy-upload-actions > .hy-upload-result > .shown :is(progress, button)',
@@ -337,6 +335,19 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       },
       { injector: this.injector },
     );
+  }
+  // The focused element in this component's own tree, so focus inside a shadow root counts.
+  private activeElement(): Element | null {
+    return (this.element.getRootNode() as Document | ShadowRoot).activeElement;
+  }
+  // A deferred focus move runs only if focus is still where this component left it: inside
+  // `area`, or dropped to the body because the focused control was hidden or removed. A host
+  // can move focus before the move runs, for example from an output handler or an effect on
+  // value, and that move is left alone.
+  private focusStillIn(area: Element | null | undefined): boolean {
+    const active = this.activeElement();
+    const { activeElement, body } = this.element.ownerDocument;
+    return (!!active && !!area?.contains(active)) || activeElement === body;
   }
   cancel(file: File): void {
     const request = this.requests.get(file);

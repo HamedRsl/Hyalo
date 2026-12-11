@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Component, signal } from '@angular/core';
+import { Component, ElementRef, effect, signal, viewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { HyFileUpload, type HyUploader } from './file-upload';
@@ -385,10 +385,11 @@ describe('upload result', () => {
     expect(status(0).getAttribute('aria-label')).toBe('Completed report.pdf');
   });
 
-  it('still moves focus when the browser drops it to the body as the control hides', async () => {
+  it('still moves focus that was on the result control and has fallen to the body', async () => {
     const { fixture, row, button } = await setup(['report.pdf']);
     button(0, 'Upload').focus();
     button(0, 'Upload').click();
+    // blur() stands in for an engine that drops focus from the disabled control before the move.
     (document.activeElement as HTMLElement).blur();
     await fixture.whenStable();
     expect(document.activeElement).toBe(row(0).querySelector('progress'));
@@ -523,4 +524,34 @@ it('keeps focus where an uploadCompleted handler moves it', async () => {
   await fixture.whenStable();
   expect(host.querySelector('[role="status"]')?.textContent).toContain('Completed');
   expect(document.activeElement).toBe(host.querySelector('.next'));
+});
+
+@Component({
+  imports: [HyFileUpload],
+  template: `
+    <hy-file-upload [(value)]="files" />
+    <button #add type="button" class="add">Add files</button>
+  `,
+})
+class UploadEmptyStateHost {
+  readonly files = signal<readonly File[]>([new File(['a'], 'a.pdf')]);
+  private readonly add = viewChild.required<ElementRef<HTMLButtonElement>>('add');
+  constructor() {
+    effect(() => {
+      if (!this.files().length) this.add().nativeElement.focus();
+    });
+  }
+}
+
+it('keeps focus where the host moves it when the last file is removed', async () => {
+  const fixture = TestBed.createComponent(UploadEmptyStateHost);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const remove = host.querySelector<HTMLButtonElement>('.hy-upload-remove')!;
+  remove.focus();
+  remove.click();
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  expect(fixture.componentInstance.files()).toEqual([]);
+  expect(document.activeElement).toBe(host.querySelector('.add'));
 });
