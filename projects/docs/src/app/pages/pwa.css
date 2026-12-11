@@ -1,0 +1,12 @@
+.pwa-demo {
+  display: grid;
+  gap: var(--hy-space-4);
+  inline-size: 100%;
+  max-inline-size: 36rem;
+}
+.pwa-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hy-space-3);
+}
