@@ -241,9 +241,18 @@ export class HyScheduler {
     const pack = options.locales?.find(
       (item) => item.code.toLowerCase().split('-')[0] === language,
     );
+    const calendar = this.localizedCalendarText();
+    return pack
+      ? (Object.fromEntries(
+          Object.entries(calendar).filter(([key]) => !(key in pack)),
+        ) as CalendarText)
+      : calendar;
+  }
+  /** Built once per locale, so the count formatters keep their identity and options-by-reference checks do not see a change. */
+  private readonly localizedCalendarText = computed<CalendarText>(() => {
     const { moreLinkText, moreLinkHint, ...text } = this.calendarMessages();
     const digits = new Intl.NumberFormat(this.effectiveLocale());
-    const calendar: CalendarText = {
+    return {
       ...text,
       ...(moreLinkText !== undefined && {
         moreLinkText:
@@ -258,12 +267,7 @@ export class HyScheduler {
             : moreLinkHint,
       }),
     };
-    return pack
-      ? (Object.fromEntries(
-          Object.entries(calendar).filter(([key]) => !(key in pack)),
-        ) as CalendarText)
-      : calendar;
-  }
+  });
   protected readonly text = computed(() => {
     const messages = this.messages(),
       labels = definedLabels(this.labels());

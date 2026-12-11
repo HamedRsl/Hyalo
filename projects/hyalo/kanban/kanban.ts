@@ -107,10 +107,10 @@ export class HyKanban<T>{
   const messages=this.messages();
   return {...messages,...definedLabels(this.labels()),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel};
  });
- /** The move is already committed here, so a custom `moved` formatter that throws falls back to the built-in text. The error is reported to the ErrorHandler in a microtask, so a handler that rethrows cannot turn the move into a failure. */
+ /** The move is already committed here, so a custom `moved` formatter that throws falls back to the app's locale pack, then to the built-in text. The error is reported to the ErrorHandler in a microtask, so a handler that rethrows cannot turn the move into a failure. */
  private moveAnnouncement(card:string,column:string,position:number):string{
   try{return this.text().moved(card,column,position);}
-  catch(error){queueMicrotask(()=>this.errorHandler.handleError(error));return pickLocaleMessages<KanbanPack>(HY_KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position,this.digits());}
+  catch(error){queueMicrotask(()=>this.errorHandler.handleError(error));try{return this.messages().moved(card,column,position);}catch{return pickLocaleMessages<KanbanPack>(HY_KANBAN_MESSAGES,this.effectiveLocale()).moved(card,column,position,this.digits());}}
  }
  protected readonly view=computed(()=>{
   const columns=this.columns(),ids=new Set<string>(),keys=new Set<string>(),lanes=this.lanes().length?this.lanes():[{id:'',label:''}],query=normalizeSearch(this.filter(),this.effectiveLocale());

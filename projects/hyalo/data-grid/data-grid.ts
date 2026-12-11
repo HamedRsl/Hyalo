@@ -32,7 +32,7 @@ export class HyDataGrid<T>{
  protected readonly ready=signal(false);protected readonly editing=signal<EditSession<T>|null>(null);protected readonly editMessage=signal('');readonly saving=signal(false);
  private dragCancelled=false;private editToken=0;private activeSave=0;private columnGesture:ColumnGesture|null=null;
  readonly options=computed(()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.statusMessages(),...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
- protected readonly effectiveLocale=computed(()=>resolveLocale(this.locale()??this.globalLocale.locale()));
+ protected readonly effectiveLocale=computed(()=>resolveLocale(this.locale()||this.globalLocale.locale()));
  private readonly statusMessages=ɵinjectLocaleMessages(HY_DATA_GRID_STATUS_MESSAGES,this.effectiveLocale);
  private readonly messages=ɵinjectLocaleMessages(HY_DATA_GRID_MESSAGES,this.effectiveLocale);
  protected readonly labels=computed(()=>({...this.messages(),...this.defaults.labels,...this.config().labels}));

@@ -112,6 +112,17 @@ describe('Kanban move announcement', () => {
   expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A به Done رفت، جایگاه ۱');
  });
 
+ it('falls back to the app locale pack when a custom formatter throws', async () => {
+  TestBed.configureTestingModule({ providers: [provideHyalo({ locale: 'de', messages: [localeMessages('de', HY_KANBAN_MESSAGES, { moved: (card, column, position, digits) => `${card} nach ${column}, Platz ${digits.format(position)}` })] }), { provide: ErrorHandler, useValue: { handleError: vi.fn() } }] });
+  const f = TestBed.createComponent(HyKanban);
+  f.componentRef.setInput('columns', board);
+  f.componentRef.setInput('labels', { moved: () => { throw new Error('formatter failed'); } });
+  await f.whenStable();
+  expect(await f.componentInstance.moveCard('a', 'done', 0)).toBe(true);
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-live]')?.textContent).toBe('A nach Done, Platz 1');
+ });
+
  it('keeps the move result when the ErrorHandler rethrows', async () => {
   const rethrown: unknown[] = [];
   const microtask = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => {

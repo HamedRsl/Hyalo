@@ -73,6 +73,9 @@
     <code>locale</code> option. The kit has no other translations; for any other language, the app
     adds the text itself. Entry points export their built-in text, such as
     <code>HY_COPY_MESSAGES</code>, and <code>localeMessages()</code> checks your keys against it.
+    A few entry points still have English-only text that a pack cannot reach yet: file upload,
+    bottom sheet, selectable card, rating, range slider, gauge and meter. Set their label inputs
+    directly.
   </p>
   <p>
     Importing one of these can move its entry point's dependencies into the chunk that imports it;

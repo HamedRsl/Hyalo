@@ -30,6 +30,15 @@ describe('HyDataGrid',()=>{
   expect(root.querySelector('[aria-label="Meine Ansicht zurücksetzen"]')).not.toBeNull();
   expect(root.textContent).toContain('Projekte werden geladen');
  });
+ it('treats a blank locale input as no locale and keeps the app pack', async () => {
+  TestBed.configureTestingModule({
+   providers: [provideHyalo({ locale: 'de', messages: [localeMessages('de', HY_DATA_GRID_MESSAGES, { reset: 'Zurücksetzen' })] })],
+  });
+  const f = fixture();
+  f.componentRef.setInput('locale', '');
+  await f.whenStable();
+  expect((f.nativeElement as HTMLElement).querySelector('[aria-label="Zurücksetzen"]')).not.toBeNull();
+ });
  it('sorts, selects, edits, and preserves caller-owned row objects',async()=>{
   const f=fixture();f.componentRef.setInput('config',{selectionMode:'multiple'});await f.whenStable();const original=f.componentInstance.data()[0]!;
   f.componentInstance.toggleSort('name');expect(f.componentInstance.filteredData().map(row=>row.id)).toEqual([2,1]);
