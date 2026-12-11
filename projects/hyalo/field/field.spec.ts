@@ -89,19 +89,59 @@ describe('HyField', () => {
     );
   });
 
-  it('keeps the error region rendered and hides it only with paint until an error shows', async () => {
+  it('keeps the empty error region as a live region out of flow in a valid field', async () => {
+    const { emailField, notesField } = await setup();
+    // Dynamic subscript mode, with and without a hint: the empty region must not
+    // become a flex item, or it adds a full field gap under a valid field.
+    for (const field of [emailField, notesField]) {
+      expect(field.getAttribute('data-subscript')).toBe('dynamic');
+      const error = field.querySelector<HTMLElement>('.hy-field__error')!;
+      expect(error.getAttribute('aria-live')).toBe('polite');
+      const style = getComputedStyle(error);
+      expect([
+        style.display,
+        style.position,
+        style.inlineSize,
+        style.blockSize,
+        style.margin,
+        style.overflow,
+        style.clipPath,
+        style.opacity,
+        style.translate,
+      ]).toEqual([
+        'block',
+        'absolute',
+        '1px',
+        '1px',
+        '-1px',
+        'hidden',
+        'inset(50%)',
+        '0',
+        '0 calc(-0.25rem * var(--hy-move))',
+      ]);
+    }
+    expect(getComputedStyle(emailField.querySelector('.hy-field__hint')!).position).not.toBe(
+      'absolute',
+    );
+  });
+
+  it('brings the same live region back into flow when an error shows', async () => {
     const { fixture, notesField } = await setup();
     const error = notesField.querySelector<HTMLElement>('.hy-field__error')!;
-    let style = getComputedStyle(error);
-    expect([style.display, style.opacity, style.translate]).toEqual([
-      'block',
-      '0',
-      '0 calc(-0.25rem * var(--hy-move))',
-    ]);
     fixture.componentInstance.serverError.set('Too long');
     await fixture.whenStable();
-    style = getComputedStyle(error);
-    expect([style.display, style.opacity]).toEqual(['block', '1']);
+    expect(notesField.querySelector('.hy-field__error')).toBe(error);
+    expect(error.textContent!.trim()).toBe('Too long');
+    const style = getComputedStyle(error);
+    expect([style.display, style.position, style.clipPath, style.opacity]).toEqual([
+      'block',
+      'static',
+      'none',
+      '1',
+    ]);
+    fixture.componentInstance.serverError.set(undefined);
+    await fixture.whenStable();
+    expect(getComputedStyle(error).position).toBe('absolute');
   });
 
   it('shows an explicit error without a form', async () => {

@@ -78,6 +78,44 @@ for (const [engine, type, width] of [
 }
 
 for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`${engine} valid fields keep their layout around the empty error region`, async () => {
+    const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
+    try {
+      const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
+      await page.goto(base + '/components/text-field', { waitUntil: 'networkidle' });
+      // The gap below the last visible part of the field, and the error region's box.
+      const measure = (control) => control.evaluate((input) => {
+        const field = input.closest('hy-field');
+        const error = field.querySelector('.hy-field__error');
+        const last = field.querySelector('.hy-field__hint') ?? field.querySelector('.hy-field__box');
+        const box = error.getBoundingClientRect();
+        return {
+          subscript: field.dataset.subscript,
+          live: error.getAttribute('aria-live'),
+          trailing: field.getBoundingClientRect().bottom - (error.textContent.trim() ? box : last.getBoundingClientRect()).bottom,
+          error: [box.width, box.height],
+        };
+      });
+
+      const email = page.getByRole('textbox', { name: 'Email', exact: true });
+      // Without a hint and with one.
+      for (const control of [page.getByRole('searchbox', { name: 'Search', exact: true }), email]) {
+        const valid = await measure(control);
+        assert.deepEqual(valid, { subscript: 'dynamic', live: 'polite', trailing: 0, error: [1, 1] }, JSON.stringify(valid));
+      }
+
+      await email.focus();
+      await email.blur();
+      await expect(email).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.locator('hy-field', { has: email }).locator('.hy-field__error')).toHaveCSS('opacity', '1');
+      const invalid = await measure(email);
+      assert.equal(invalid.trailing, 0, JSON.stringify(invalid));
+      assert.ok(invalid.error[0] > 1 && invalid.error[1] > 1, JSON.stringify(invalid));
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(`${engine} field errors fade in without moving the focused input`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
