@@ -7,6 +7,7 @@ import {
   TemplateRef,
   afterNextRender,
   ElementRef,
+  PendingTasks,
   booleanAttribute,
   computed,
   effect,
@@ -130,6 +131,8 @@ const SELECT_MESSAGES = {
     class: 'hy-select',
     '[attr.data-native]': 'useNative() || null',
     '[attr.data-compact]': 'compact() || null',
+    // Read by HySelectHarness.isEmpty(); the same rule floats the hy-field label.
+    '[attr.data-empty]': '!filled() || null',
     '[class.hy-select--standalone]': '!field',
     '(focusout)': 'scheduleMode()',
   },
@@ -142,12 +145,15 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly ready = signal(false);
   private pendingNativeKey: string | undefined;
   protected readonly field = inject(HY_FIELD, { optional: true });
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly nativeSelect = viewChild<ElementRef<HTMLSelectElement>>('nativeSelect');
   private readonly overlay = viewChild(CdkConnectedOverlay);
+  /** Whether a value is chosen; null and undefined mean empty. */
+  readonly filled = computed(() => this.value() != null);
   private readonly connectedDefaults = inject(CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, { optional: true });
   private readonly overlayDefaults = inject(OVERLAY_DEFAULT_CONFIG, { optional: true });
   private readonly presence = new HyPresence();
@@ -481,6 +487,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       errorMessage: this.errorMessage,
       required: this.required,
       disabled: this.effectiveDisabled,
+      filled: this.filled,
       labelable: true,
     });
   }
@@ -715,10 +722,16 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   }
 
   protected scheduleMode(): void {
+    // Tracked so whenStable() also waits for the first switch away from the native picker.
+    const finished = this.pendingTasks.add();
     queueMicrotask(() => {
-      if (this.destroy.destroyed || !this.ready()) return;
-      if (this.expanded() || this.host.contains(this.document.activeElement)) return;
-      this.useNative.set(this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'));
+      try {
+        if (this.destroy.destroyed || !this.ready()) return;
+        if (this.expanded() || this.host.contains(this.document.activeElement)) return;
+        this.useNative.set(this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'));
+      } finally {
+        finished();
+      }
     });
   }
 

@@ -28,6 +28,22 @@ class Host {
   ];
 }
 
+@Component({
+  imports: [HY_TEXT_FIELD, HySelect],
+  template: `
+    <hy-field label="Material" floatLabel="auto">
+      <hy-select [options]="materials" [(value)]="material" />
+    </hy-field>
+  `,
+})
+class FloatingHost {
+  readonly material = signal<string | null | undefined>(undefined);
+  readonly materials = [
+    { value: 'steel', label: 'Steel' },
+    { value: 'oak', label: 'Oak' },
+  ];
+}
+
 describe('HySelect', () => {
   afterEach(() =>
     document.querySelectorAll('.cdk-overlay-container').forEach((el) => (el.innerHTML = '')),
@@ -53,6 +69,16 @@ describe('HySelect', () => {
     expect(trigger.getAttribute('aria-labelledby')).toContain(labelId);
   });
 
+  it('settles on the themed control before whenStable resolves', async () => {
+    const fixture = TestBed.createComponent(Host);
+    // Test harnesses render synchronously first, then wait for stability.
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('hy-select')!.hasAttribute('data-native')).toBe(false);
+    expect(el.querySelector<HTMLElement>('[role="combobox"]')!.hidden).toBe(false);
+  });
+
   it('opens with the keyboard and picks an option', async () => {
     const { fixture, trigger } = await setup();
     trigger.focus();
@@ -67,6 +93,25 @@ describe('HySelect', () => {
     expect(fixture.componentInstance.model().strap).toBe('steel');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.textContent).toContain('Steel');
+  });
+
+  it('floats an auto hy-field label while a value is chosen', async () => {
+    const fixture = TestBed.createComponent(FloatingHost);
+    await fixture.whenStable();
+    const field = (fixture.nativeElement as HTMLElement).querySelector('hy-field')!;
+    const select = (fixture.nativeElement as HTMLElement).querySelector('hy-select')!;
+    expect(field.hasAttribute('data-filled')).toBe(false);
+    expect(select.hasAttribute('data-empty')).toBe(true);
+
+    fixture.componentInstance.material.set('steel');
+    await fixture.whenStable();
+    expect(field.hasAttribute('data-filled')).toBe(true);
+    expect(select.hasAttribute('data-empty')).toBe(false);
+
+    fixture.componentInstance.material.set(null);
+    await fixture.whenStable();
+    expect(field.hasAttribute('data-filled')).toBe(false);
+    expect(select.hasAttribute('data-empty')).toBe(true);
   });
 
   it('shows the form error after blur', async () => {
