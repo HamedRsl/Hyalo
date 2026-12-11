@@ -87,10 +87,16 @@ test('nested entry points are listed by full subpath, like ng-packagr discovers 
     entry('chat', 'export declare class HyChat {}');
     entry('select', 'export declare class HySelect {}');
     entry('select/testing', 'export declare class HySelectHarness {}');
+    // ng-packagr reads ng-package.json leniently: a BOM, comments and trailing commas are fine.
+    write(
+      'projects/hyalo/select/testing/ng-package.json',
+      '\uFEFF{\n  // harness entry\n  "lib": { "entryFile": "public-api.ts", },\n}',
+    );
     entry('select-panel', 'export declare class HySelectPanel {}');
-    // Not entry points: third-party packages and the build output.
+    // Not entry points: third-party packages, the build output and dot folders.
     entry('node_modules/vendor', 'export declare class Vendor {}');
     entry('dist/select', 'export declare class Built {}');
+    entry('.cache/select', 'export declare class Cached {}');
 
     const generate = run();
     assert.equal(generate.status, 0, generate.stderr);

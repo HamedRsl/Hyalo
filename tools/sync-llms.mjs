@@ -19,11 +19,22 @@ const { NAV, PREVIEW_PATHS } = await import(
 // at any depth, outside node_modules, .git and the build output. Each keeps its full subpath
 // (select/testing). Sorted folders walked parent first put select/testing right after select.
 const library = 'projects/hyalo';
-const readNgPackage = (dir) => JSON.parse(readFileSync(`${dir}/ng-package.json`, 'utf8'));
+// ng-packagr accepts comments, trailing commas and a BOM in ng-package.json, so parse it the same lenient way.
+const readNgPackage = (dir) => {
+  const file = `${dir}/ng-package.json`;
+  const { config, error } = ts.parseConfigFileTextToJson(file, readFileSync(file, 'utf8'));
+  if (error)
+    throw new Error(
+      `Cannot read ${file}: ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`,
+    );
+  return config;
+};
 const dest = resolve(library, readNgPackage(library).dest ?? 'dist');
 const findEntries = (subpath) =>
   readdirSync(subpath ? `${library}/${subpath}` : library, { withFileTypes: true })
-    .filter((item) => item.isDirectory() && !['node_modules', '.git'].includes(item.name))
+    .filter(
+      (item) => item.isDirectory() && !item.name.startsWith('.') && item.name !== 'node_modules',
+    )
     .map((item) => (subpath ? `${subpath}/${item.name}` : item.name))
     .filter((child) => resolve(library, child) !== dest)
     .sort()
