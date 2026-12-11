@@ -112,6 +112,10 @@ const SELECT_MESSAGES = {
  *
  * Use `native` for the platform picker, or `nativeOnLowFidelity` for an
  * adaptive platform fallback.
+ *
+ * The host has `data-empty` while nothing is selected: the value is null,
+ * undefined or the empty string, and no option carries it. It follows the
+ * value, so a value whose option is not loaded still counts as selected.
  */
 @Component({
   selector: 'hy-select',
@@ -131,6 +135,7 @@ const SELECT_MESSAGES = {
     class: 'hy-select',
     '[attr.data-native]': 'useNative() || null',
     '[attr.data-compact]': 'compact() || null',
+    '[attr.data-empty]': 'empty() || null',
     '[class.hy-select--standalone]': '!field',
     '(focusout)': 'scheduleMode()',
   },
@@ -390,6 +395,10 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     if (display) return display(value);
     const created = this.createdSelection();
     return created && this.compareWith()(created.value, value) ? created.label : undefined;
+  });
+  protected readonly empty = computed(() => {
+    const value = this.value();
+    return (value == null || value === '') && !this.selectedOption();
   });
   protected readonly showsError = computed(() =>
     this.field ? this.field.errorShown() : this.invalid() && this.touched(),

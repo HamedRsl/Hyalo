@@ -50,6 +50,24 @@ class Host {
   ];
 }
 
+@Component({
+  imports: [HySelect],
+  template: `
+    <ng-template #chosen let-value let-option="option">{{ option?.label ?? 'Tag ' + value }}</ng-template>
+    <hy-select label="Tag" [options]="loadedPage" [value]="tag()" [selectedTemplate]="chosen" />
+    <hy-select label="Owner" [options]="owners" [value]="null" />
+  `,
+})
+class PagedHost {
+  readonly tag = signal<string | null | undefined>('archived');
+  // The bound tag lives on a page that is not loaded.
+  readonly loadedPage = [{ value: 'new', label: 'New' }];
+  readonly owners = [
+    { value: null, label: 'Unassigned' },
+    { value: 'mo', label: 'Mohadeseh' },
+  ];
+}
+
 describe('HySelectHarness', () => {
   async function setup() {
     // The detected tier follows the machine's cores, and Size falls back to native on low.
@@ -85,6 +103,22 @@ describe('HySelectHarness', () => {
     expect(await size.getValueText()).toBe('40 mm');
     expect(await size.isEmpty()).toBe(false);
     expect(await size.isRequired()).toBe(false);
+  });
+
+  it('reports empty from the value, not from the resolved label', async () => {
+    const fixture = TestBed.createComponent(PagedHost);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const tag = await loader.getHarness(HySelectHarness.with({ label: 'Tag' }));
+    expect(await tag.getValueText()).toBe('Tag archived');
+    expect(await tag.isEmpty()).toBe(false);
+    for (const value of [null, undefined, '']) {
+      fixture.componentInstance.tag.set(value);
+      expect(await tag.isEmpty()).toBe(true);
+    }
+    // A null option is a choice with its own label.
+    const owner = await loader.getHarness(HySelectHarness.with({ label: 'Owner' }));
+    expect(await owner.getValueText()).toBe('Unassigned');
+    expect(await owner.isEmpty()).toBe(false);
   });
 
   it('marks the form field as touched on blur', async () => {
