@@ -109,10 +109,10 @@ export class HySelectHarness extends ComponentHarness {
     return (await this.locatorFor('.hy-select__value')()).text();
   }
 
-  /** Whether nothing is selected. Reads the value, not the trigger text. */
+  /** Whether the value is null or undefined, whatever the trigger shows. */
   async isEmpty(): Promise<boolean> {
     await this.trigger();
-    return (await (await this.host()).getAttribute('data-empty')) !== null;
+    return (await (await this.host()).getAttribute('data-empty')) === 'true';
   }
 
   async isDisabled(): Promise<boolean> {

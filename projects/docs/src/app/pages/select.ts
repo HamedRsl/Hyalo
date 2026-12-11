@@ -105,7 +105,7 @@ it('saves the chosen strap', async () => {
       name: 'getValueText() / isEmpty()',
       type: 'Promise<string> / Promise<boolean>',
       description:
-        'The selected text, or the placeholder while nothing is selected. isEmpty() reads the value, so a value whose option is not loaded is not empty.',
+        'The selected text, or the placeholder while nothing is selected. isEmpty() is true for a null or undefined value, even when its option is not loaded.',
     },
     {
       name: 'open() / close() / isOpen()',

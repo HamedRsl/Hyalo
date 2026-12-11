@@ -95,8 +95,8 @@ describe('HySelect serialized native baseline', () => {
     );
     expect(grouped!.value).toBe('string:medium');
     expect(
-      [...parsedDocument.querySelectorAll('hy-select')].map((host) => host.hasAttribute('data-empty')),
-    ).toEqual([false, true, false]);
+      [...parsedDocument.querySelectorAll('hy-select')].map((host) => host.getAttribute('data-empty')),
+    ).toEqual(['false', 'true', 'false']);
     expect(
       [...parsedDocument.querySelectorAll('hy-select')].every(
         (host) => !host.querySelector('select')!.hidden && host.querySelector('button')!.hidden,

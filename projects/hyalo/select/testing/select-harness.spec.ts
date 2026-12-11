@@ -4,7 +4,12 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { FormField, form, required } from '@angular/forms/signals';
 import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
 import { HY_TEXT_FIELD } from '@hyalo/angular/field';
-import { HySelect } from '@hyalo/angular/select';
+import {
+  HySelect,
+  type HySelectOption,
+  type HySelectPage,
+  type HySelectPageRequest,
+} from '@hyalo/angular/select';
 import { HySelectHarness } from '@hyalo/angular/select/testing';
 
 @Component({
@@ -29,7 +34,7 @@ import { HySelectHarness } from '@hyalo/angular/select/testing';
 })
 class Host {
   readonly countryDisabled = signal(false);
-  readonly model = signal({ strap: '' });
+  readonly model = signal<{ strap: string | null }>({ strap: null });
   readonly f = form(this.model, (p) => required(p.strap));
   readonly straps = [
     { value: 'leather', label: 'Leather' },
@@ -54,18 +59,19 @@ class Host {
   imports: [HySelect],
   template: `
     <ng-template #chosen let-value let-option="option">{{ option?.label ?? 'Tag ' + value }}</ng-template>
-    <hy-select label="Tag" [options]="loadedPage" [value]="tag()" [selectedTemplate]="chosen" />
-    <hy-select label="Owner" [options]="owners" [value]="null" />
+    <hy-select label="Tag" [options]="none" [loadPage]="loadPage" [value]="tag()" [selectedTemplate]="chosen" />
+    <hy-select label="Owner" [options]="none" [loadPage]="loadPage" [value]="null" />
+    <hy-select label="Unbound" [options]="none" [loadPage]="loadPage" />
   `,
 })
 class PagedHost {
-  readonly tag = signal<string | null | undefined>('archived');
-  // The bound tag lives on a page that is not loaded.
-  readonly loadedPage = [{ value: 'new', label: 'New' }];
-  readonly owners = [
-    { value: null, label: 'Unassigned' },
-    { value: 'mo', label: 'Mohadeseh' },
-  ];
+  readonly tag = signal<string | null>('archived');
+  readonly none: readonly HySelectOption<string | null>[] = [];
+  // The bound tag is on the second page, which is never loaded.
+  readonly loadPage = async ({ offset }: HySelectPageRequest): Promise<HySelectPage<string | null>> =>
+    offset === 0
+      ? { options: [{ value: null, label: 'Unassigned' }, { value: 'new', label: 'New' }], hasMore: true }
+      : { options: [{ value: 'archived', label: 'Archived' }], hasMore: false };
 }
 
 describe('HySelectHarness', () => {
@@ -105,20 +111,26 @@ describe('HySelectHarness', () => {
     expect(await size.isRequired()).toBe(false);
   });
 
-  it('reports empty from the value, not from the resolved label', async () => {
+  it('reports empty from the value alone, before, while and after loading a page', async () => {
     const fixture = TestBed.createComponent(PagedHost);
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const tag = await loader.getHarness(HySelectHarness.with({ label: 'Tag' }));
-    expect(await tag.getValueText()).toBe('Tag archived');
-    expect(await tag.isEmpty()).toBe(false);
-    for (const value of [null, undefined, '']) {
-      fixture.componentInstance.tag.set(value);
-      expect(await tag.isEmpty()).toBe(true);
-    }
-    // A null option is a choice with its own label.
     const owner = await loader.getHarness(HySelectHarness.with({ label: 'Owner' }));
-    expect(await owner.getValueText()).toBe('Unassigned');
-    expect(await owner.isEmpty()).toBe(false);
+    const unbound = await loader.getHarness(HySelectHarness.with({ label: 'Unbound' }));
+    const states = () => Promise.all([tag, owner, unbound].map((select) => select.isEmpty()));
+    expect(await tag.getValueText()).toBe('Tag archived');
+    expect(await states()).toEqual([false, true, true]);
+    for (const select of [tag, owner, unbound]) {
+      await select.open();
+      expect(await select.getOptions()).toHaveLength(2);
+      expect(await states()).toEqual([false, true, true]);
+      await select.close();
+      expect(await states()).toEqual([false, true, true]);
+    }
+    fixture.componentInstance.tag.set(null);
+    expect(await tag.isEmpty()).toBe(true);
+    fixture.componentInstance.tag.set('');
+    expect(await tag.isEmpty()).toBe(false);
   });
 
   it('marks the form field as touched on blur', async () => {
@@ -162,7 +174,7 @@ describe('HySelectHarness', () => {
     const [rubber] = await strap.getOptions({ disabled: true });
     expect(await rubber!.getText()).toBe('Rubber');
     await rubber!.click();
-    expect(fixture.componentInstance.model().strap).toBe('');
+    expect(fixture.componentInstance.model().strap).toBeNull();
     expect(await strap.isOpen()).toBe(true);
   });
 
