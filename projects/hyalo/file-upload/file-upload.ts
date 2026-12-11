@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -11,6 +14,7 @@ import {
   model,
   output,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -54,6 +58,13 @@ export interface HyUploadToolbarContext {
   readonly $implicit: readonly File[];
   readonly upload: (file?: File) => Promise<void>;
 }
+const RESULT_LAYER = {
+  idle: 'upload',
+  uploading: 'progress',
+  success: 'done',
+  error: 'retry',
+  cancelled: 'retry',
+} as const satisfies Record<HyUploadState['status'], string>;
 const UPLOAD_STATUS: Readonly<Record<HyUploadState['status'], string>> = {
   idle: 'Ready',
   uploading: 'Uploading',
@@ -97,6 +108,9 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   readonly previewRequested = output<File>();
   readonly states = signal<readonly HyUploadState[]>([]);
   readonly preparing = signal(false);
+  protected readonly resultLayer = RESULT_LAYER;
+  // The file whose result controls hold focus, so a state change can move focus with them.
+  protected focusedResult: File | undefined;
   protected readonly runUpload = (file?: File): Promise<void> => this.upload(file);
   protected readonly readyFiles = computed(() =>
     this.value().filter((file) => {
@@ -104,6 +118,8 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       return status !== 'uploading' && status !== 'success';
     }),
   );
+  private readonly injector = inject(Injector);
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   private readonly requests = new Map<File, AbortController>();
   private preparation: AbortController | undefined;
   private traversal?: AbortController;
@@ -207,21 +223,47 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
       }
     }
   }
-  protected remove(index: number): void {
+  protected async remove(index: number): Promise<void> {
     const file = this.value()[index];
-    if (file) void this.removeFile(file);
+    const row = this.rows()[index]?.nativeElement;
+    if (!file) return;
+    // beforeRemove can wait and the list can change meanwhile, so use the file's place in
+    // the list at the moment it was removed, not the index from the click.
+    const at = await this.confirmRemove(file);
+    if (at === null || at < 0) return;
+    // The row is still in the DOM here. Only if it still holds focus does focus move on,
+    // to the Remove button that takes its place.
+    if (!row?.contains(this.activeElement())) return;
+    afterNextRender(
+      () => {
+        if (!this.focusStillIn(row)) return;
+        const rows = this.rows();
+        const next = (rows[at] ?? rows[at - 1])?.nativeElement;
+        (
+          next?.querySelector<HTMLElement>(':scope > .hy-upload-actions > .hy-upload-remove') ??
+          this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
+        )?.focus();
+      },
+      { injector: this.injector },
+    );
   }
   async removeFile(file: File): Promise<boolean> {
-    if (this.blocked()) return false;
+    return (await this.confirmRemove(file)) !== null;
+  }
+  // Removes the file once beforeRemove allows it. Returns the file's index in the list at
+  // that moment (-1 if it was already gone), or null when nothing was removed.
+  private async confirmRemove(file: File): Promise<number | null> {
+    if (this.blocked()) return null;
     try {
       if ((await this.beforeRemove()?.(file)) === false || this.destroyed || this.blocked())
-        return false;
+        return null;
       this.cancel(file);
+      const at = this.value().indexOf(file);
       this.value.update((files) => files.filter((item) => item !== file));
-      return true;
+      return at;
     } catch (error) {
       this.actionFailed.emit({ file, error });
-      return false;
+      return null;
     }
   }
   state(file: File): HyUploadState {
@@ -230,6 +272,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     );
   }
   private update(file: File, patch: Partial<HyUploadState>): HyUploadState {
+    if (patch.status && patch.status !== this.state(file).status) this.keepResultFocus(file);
     const state = { ...this.state(file), ...patch, file };
     this.states.update((states) => [...states.filter((item) => item.file !== file), state]);
     return state;
@@ -279,6 +322,43 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
         }
       }),
     );
+  }
+  // The shown result control changes in place, so focus follows it. Focus lands on the
+  // progress bar rather than Cancel, and on the status text after a success, so a repeated
+  // Enter cannot cancel the upload or remove the file.
+  private keepResultFocus(file: File): void {
+    // Check the cheap state first: on the server no control was ever focused, and its DOM
+    // has no getRootNode.
+    if (this.destroyed || this.focusedResult !== file) return;
+    if (!this.activeElement()?.closest('.hy-upload-result')) return;
+    afterNextRender(
+      () => {
+        const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
+        if (
+          !this.focusStillIn(row?.querySelector(':scope > .hy-upload-actions > .hy-upload-result'))
+        )
+          return;
+        (
+          row?.querySelector<HTMLElement>(
+            ':scope > .hy-upload-actions > .hy-upload-result > .shown :is(progress, button)',
+          ) ?? row?.querySelector<HTMLElement>(':scope > .hy-upload-name > .hy-upload-status')
+        )?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  // The focused element in this component's own tree, so focus inside a shadow root counts.
+  private activeElement(): Element | null {
+    return (this.element.getRootNode() as Document | ShadowRoot).activeElement;
+  }
+  // A deferred focus move runs only if focus is still where this component left it: inside
+  // `area`, or dropped to the body because the focused control was hidden or removed. A host
+  // can move focus before the move runs, for example from an output handler or an effect on
+  // value, and that move is left alone.
+  private focusStillIn(area: Element | null | undefined): boolean {
+    const active = this.activeElement();
+    const { activeElement, body } = this.element.ownerDocument;
+    return (!!active && !!area?.contains(active)) || activeElement === body;
   }
   cancel(file: File): void {
     const request = this.requests.get(file);
