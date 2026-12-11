@@ -145,7 +145,19 @@ describe('data grid saved views demo', () => {
       await page.choose('default');
       expect(page.grid.sorts()).toEqual([]);
       expect(page.shown()).toBe('Default');
-      expect(page.entries()).not.toContain('Shared view');
+
+      // The link's view stays listed, so a stray arrow key on the closed select is not final.
+      await page.choose('shared');
+      expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
+      expect(page.shown()).toBe('Shared view');
+    });
+
+    it('applies Default when a sidebar link drops ?view= while the page stays open', async () => {
+      const page = await openPage(await shareLink(sortByCapacity));
+      await TestBed.inject(Router).navigateByUrl(PAGE);
+      await page.settle();
+      expect(page.grid.sorts()).toEqual([]);
+      expect(page.shown()).toBe('Default');
     });
 
     it('still resets to Default after the visitor changes the shared view', async () => {
@@ -159,7 +171,7 @@ describe('data grid saved views demo', () => {
       expect(page.grid.search()).toBe('');
     });
 
-    it('applies a saved view picked from a shared view and drops the shared entry', async () => {
+    it('applies a saved view picked from a shared view', async () => {
       const page = await openPage();
       page.grid.toggleSort('team');
       await page.settle();
@@ -170,10 +182,10 @@ describe('data grid saved views demo', () => {
       await next.choose('saved:By team');
       expect(next.grid.sorts()).toEqual([{ column: 'team', direction: 'asc' }]);
       expect(next.shown()).toBe('By team');
-      expect(next.entries()).toEqual(['Default', 'By team']);
+      expect(next.entries()).toEqual(['Default', 'Shared view', 'By team']);
     });
 
-    it('replaces the shared entry with a view saved from it', async () => {
+    it('selects a view saved from the shared view', async () => {
       const page = await openPage(await shareLink(sortByCapacity));
       const name = page.select.closest('.heavy-demo')!.querySelector('input')!;
       name.value = 'From link';
@@ -182,7 +194,7 @@ describe('data grid saved views demo', () => {
       page.button('Save view').click();
       await page.settle();
       expect(page.shown()).toBe('From link');
-      expect(page.entries()).toEqual(['Default', 'From link']);
+      expect(page.entries()).toEqual(['Default', 'Shared view', 'From link']);
     });
 
     it('keeps the page and falls back to Default for a link cut at any point', async () => {
@@ -210,6 +222,11 @@ describe('data grid saved views demo', () => {
         expect(page.grid.sorts(), 'cut at ' + cut).toEqual([]);
         expect(page.shown(), 'cut at ' + cut).toBe('Default');
         expect(page.entries(), 'cut at ' + cut).toEqual(['Default']);
+        expect(page.root.textContent, 'cut at ' + cut).toContain(
+          'This shared link could not be opened',
+        );
+        // The broken link leaves the address, so a reload does not repeat the message.
+        expect(TestBed.inject(Router).url, 'cut at ' + cut).toBe(PAGE);
       }
     });
 
@@ -256,6 +273,9 @@ describe('data grid saved views demo', () => {
       page.grid.toggleSort('team', true);
       await page.settle();
       expect(page.shown()).toBe('نمای ویرایش‌شده');
+
+      const broken = await openPage(link.slice(0, -1));
+      expect(broken.root.textContent).toContain('این پیوند اشتراکی باز نشد');
     });
   });
 
@@ -303,6 +323,26 @@ describe('data grid saved views demo', () => {
       expect(page.grid.sorts()).toEqual([{ column: 'capacity', direction: 'asc' }]);
       expect(page.shown()).toBe('Shared view');
       expect(page.entries()).toEqual(['Default', 'Shared view']);
+    });
+
+    it('keeps Default after a column moves away and back', async () => {
+      const page = await openPage();
+      page.grid.moveColumn('capacity', 'team');
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      page.grid.moveColumn('team', 'capacity');
+      await page.settle();
+      expect(page.shown()).toBe('Default');
+    });
+
+    it('keeps Default after a column is resized and resized back', async () => {
+      const page = await openPage();
+      page.grid.resizeColumn('team', 178);
+      await page.settle();
+      expect(page.shown()).toBe('Edited view');
+      page.grid.resizeColumn('team', 170);
+      await page.settle();
+      expect(page.shown()).toBe('Default');
     });
   });
 });

@@ -1,5 +1,6 @@
 import { EXAMPLE } from './examples/data-grid';
-import {ChangeDetectionStrategy,Component,DOCUMENT,DestroyRef,afterNextRender,computed,inject,signal,viewChild} from '@angular/core';
+import {ChangeDetectionStrategy,Component,DOCUMENT,DestroyRef,afterNextRender,computed,effect,inject,signal,untracked,viewChild} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {HyDataGrid, compareHyGridValues, createHyGridView, decodeHyGridView, encodeHyGridState, encodeHyGridView, filterHyGridValue, normalizeHyGridViewName, shareHyGridView, type HyGridColumn, type HyGridQuery, type HyGridView} from '@hyalo/angular/data-grid';
 import {HyLocale, normalizeSearch, pickLocaleMessages} from '@hyalo/angular/core';
 
@@ -26,18 +27,6 @@ const PROJECTS: readonly Project[] = Array.from({ length: 500 }, (_, index) => (
 }));
 
 const VIEWS_KEY = 'hyalo-docs-data-grid-views';
-
-// Compares the query and layout. Widths and hidden columns have no order, so they are sorted first.
-function viewKey(view: HyGridView): string {
-  const { query, widths, order, hidden } = view.state;
-  const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-  return JSON.stringify([
-    query,
-    Object.entries(widths).sort(([a], [b]) => byName(a, b)),
-    order,
-    [...hidden].sort(byName),
-  ]);
-}
 
 // The link holds base64url of the UTF-8 JSON. It has no % escapes, so a link cut short still opens
 // this page, fails to decode and falls back to Default, instead of failing the router's URL parsing.
@@ -117,33 +106,49 @@ protected readonly virtual=signal(false);
   protected readonly cancelled = signal(0);
   protected readonly views = signal<readonly HyGridView[]>([]);
   protected readonly current = signal('');
-  // The view opened from a link. The selector lists it as Shared view until the user picks
-  // Default or a saved view, or saves, so choosing Default from it still fires `change`.
+  // The view opened from a link. The selector keeps listing it as Shared view for the life of the
+  // page, so it can be picked again after the user leaves it.
   protected readonly sharedView = signal<HyGridView | null>(null);
+  // True while the grid state came from the shared view rather than Default or a saved view.
+  private readonly onShared = signal(false);
+  private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
+  private readonly viewParam = computed(() => this.queryParams().get('view'));
   // The entry the grid state came from: a saved view, the shared view or Default.
   private readonly baseView = computed(() => {
     const name = this.current();
     if (name) return this.views().find((view) => view.name === name) ?? null;
-    return this.sharedView() ?? this.defaultView();
+    return (this.onShared() && this.sharedView()) || this.defaultView();
   });
   // After a sort, filter or layout change the selector shows Edited view, so picking the entry the
   // grid came from is a real `change` and applies that view again.
   protected readonly edited = computed(() => {
     const grid = this.viewsGrid(),
       base = this.baseView();
-    return !!grid && !!base && viewKey(createHyGridView(base.name, grid.getState())) !== viewKey(base);
+    return (
+      !!grid && !!base && this.viewKey(createHyGridView(base.name, grid.getState())) !== this.viewKey(base)
+    );
   });
   protected readonly selection = computed(() => {
     if (this.edited()) return 'edited';
     if (this.current()) return 'saved:' + this.current();
-    return this.sharedView() ? 'shared' : 'default';
+    return this.onShared() ? 'shared' : 'default';
   });
   private readonly locale = inject(HyLocale).locale;
   protected readonly viewText = computed(() =>
     pickLocaleMessages(
       {
-        en: { defaultView: 'Default', sharedView: 'Shared view', editedView: 'Edited view' },
-        fa: { defaultView: 'پیش‌فرض', sharedView: 'نمای اشتراکی', editedView: 'نمای ویرایش‌شده' },
+        en: {
+          defaultView: 'Default',
+          sharedView: 'Shared view',
+          editedView: 'Edited view',
+          brokenLink: 'This shared link could not be opened',
+        },
+        fa: {
+          defaultView: 'پیش‌فرض',
+          sharedView: 'نمای اشتراکی',
+          editedView: 'نمای ویرایش‌شده',
+          brokenLink: 'این پیوند اشتراکی باز نشد',
+        },
       },
       this.locale(),
     ),
@@ -164,23 +169,15 @@ protected readonly virtual=signal(false);
       // The grid's own starting state is the default view; restoring it is the reset path.
       const defaultView = createHyGridView('Default', grid.getState());
       this.defaultView.set(defaultView);
-      const pageSizes = grid.options().pageSizes;
-      this.views.set(this.readViews(pageSizes));
-      const shared = this.route.snapshot.queryParamMap.get('view');
-      const view = shared === null ? null : this.parseLink(shared, pageSizes);
-      if (view) {
-        grid.restoreState(encodeHyGridState(view.state));
-        // A link that matches Default or a saved view selects that entry, so Rename and Delete work on it.
-        const key = viewKey(view);
-        if (viewKey(defaultView) !== key) {
-          const saved = this.views().find((item) => viewKey(item) === key);
-          if (saved) {
-            this.current.set(saved.name);
-            this.viewName.set(saved.name);
-          } else this.sharedView.set(view);
-        }
-        this.status.set('Opened a shared view');
-      }
+      this.views.set(this.readViews(grid.options().pageSizes));
+    });
+    // Follows ?view= after the first render, also when a navigation the page did not start, such
+    // as a sidebar link or Back, adds or removes it while the page stays open.
+    effect(() => {
+      const text = this.viewParam(),
+        grid = this.viewsGrid(),
+        defaultView = this.defaultView();
+      if (grid && defaultView) untracked(() => this.openLink(grid, text, defaultView));
     });
   }
 
@@ -213,6 +210,7 @@ protected readonly virtual=signal(false);
     if (value !== 'shared') this.applyView(grid, value.startsWith('saved:') ? value.slice(6) : '');
     else if (shared) {
       grid.restoreState(encodeHyGridState(shared.state));
+      this.onShared.set(true);
       this.current.set('');
       this.viewName.set('');
       this.status.set('');
@@ -273,10 +271,46 @@ protected readonly virtual=signal(false);
     }
   }
 
-  // Leaving the link's view also drops ?view= from the address, so a reload or bookmark keeps the
-  // view the user picked. Scrolling stays where it is.
+  private openLink(grid: HyDataGrid<Project>, text: string | null, defaultView: HyGridView): void {
+    if (text === null) {
+      if (this.onShared()) this.applyView(grid, '');
+      return;
+    }
+    const view = this.parseLink(text, grid.options().pageSizes);
+    if (!view) {
+      this.status.set(this.viewText().brokenLink);
+      this.forgetLink();
+      return;
+    }
+    grid.restoreState(encodeHyGridState(view.state));
+    // A link that matches Default or a saved view selects that entry, so Rename and Delete work on it.
+    const key = this.viewKey(view);
+    const saved = this.views().find((item) => this.viewKey(item) === key);
+    const isDefault = this.viewKey(defaultView) === key;
+    this.current.set(isDefault ? '' : (saved?.name ?? ''));
+    this.viewName.set(this.current());
+    this.onShared.set(!isDefault && !saved);
+    if (this.onShared()) this.sharedView.set(view);
+    this.status.set('Opened a shared view');
+  }
+
+  // Compares the effective query and layout: unlisted columns keep their definition order and
+  // default width, and hidden columns have no order.
+  private viewKey(view: HyGridView): string {
+    const { query, widths, order, hidden } = view.state;
+    const ids = this.columns.map((column) => column.id);
+    return JSON.stringify([
+      query,
+      [...order.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.includes(id))],
+      this.columns.map((column) => widths[column.id] ?? column.width ?? null),
+      ids.filter((id) => hidden.includes(id)),
+    ]);
+  }
+
+  // Leaving the link's view drops ?view= from the address, so a reload or bookmark keeps the view
+  // the user picked. The Shared view entry stays listed. Scrolling stays where it is.
   private forgetLink(): void {
-    this.sharedView.set(null);
+    this.onShared.set(false);
     if (!this.route.snapshot.queryParamMap.has('view')) return;
     void this.router.navigate([], {
       relativeTo: this.route,
