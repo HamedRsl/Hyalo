@@ -15,26 +15,51 @@ const { NAV, PREVIEW_PATHS } = await import(
   'data:text/javascript,' + encodeURIComponent(navSource)
 );
 
-const entries = readdirSync('projects/hyalo', { withFileTypes: true })
-  .filter((dir) => dir.isDirectory() && existsSync(`projects/hyalo/${dir.name}/ng-package.json`))
-  .map((dir) => dir.name)
-  .sort();
+// Find secondary entry points the way ng-packagr does: every ng-package.json below the library,
+// at any depth, outside node_modules, .git and the build output. Each keeps its full subpath
+// (select/testing). Sorted folders walked parent first put select/testing right after select.
+const library = 'projects/hyalo';
+const readNgPackage = (dir) => JSON.parse(readFileSync(`${dir}/ng-package.json`, 'utf8'));
+const dest = resolve(library, readNgPackage(library).dest ?? 'dist');
+const findEntries = (subpath) =>
+  readdirSync(subpath ? `${library}/${subpath}` : library, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && !['node_modules', '.git'].includes(item.name))
+    .map((item) => (subpath ? `${subpath}/${item.name}` : item.name))
+    .filter((child) => resolve(library, child) !== dest)
+    .sort()
+    .flatMap((child) => [
+      ...(existsSync(`${library}/${child}/ng-package.json`) ? [child] : []),
+      ...findEntries(child),
+    ]);
+const entries = findEntries('');
+// ng-packagr's default entry file applies when ng-package.json does not name one.
+const entryFiles = new Map(
+  entries.map((entry) => [
+    entry,
+    resolve(
+      library,
+      entry,
+      readNgPackage(`${library}/${entry}`).lib?.entryFile ?? 'src/public_api.ts',
+    ),
+  ]),
+);
 
 // Value exports are what consumers import; types and internal ɵ names are left out.
-const program = ts.createProgram(
-  entries.map((entry) => `projects/hyalo/${entry}/public-api.ts`),
-  {
-    noEmit: true,
-    skipLibCheck: true,
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.Preserve,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    paths: { [`${pkg.name}/*`]: [resolve('projects/hyalo/*/public-api.ts')] },
-  },
-);
+const program = ts.createProgram([...entryFiles.values()], {
+  noEmit: true,
+  skipLibCheck: true,
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.Preserve,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  paths: Object.fromEntries(
+    entries.map((entry) => [`${pkg.name}/${entry}`, [entryFiles.get(entry)]]),
+  ),
+});
 const checker = program.getTypeChecker();
 const valueExports = (entry) => {
-  const source = program.getSourceFile(`projects/hyalo/${entry}/public-api.ts`);
+  const source = program.getSourceFile(entryFiles.get(entry));
+  if (!source)
+    throw new Error(`Missing entry file for ${pkg.name}/${entry}: ${entryFiles.get(entry)}`);
   const names = checker
     .getExportsOfModule(checker.getSymbolAtLocation(source))
     .filter((symbol) => {
