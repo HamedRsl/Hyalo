@@ -555,3 +555,45 @@ it('keeps focus where the host moves it when the last file is removed', async ()
   expect(fixture.componentInstance.files()).toEqual([]);
   expect(document.activeElement).toBe(host.querySelector('.add'));
 });
+
+it('moves focus to the neighbour of the removed row after the list changed during beforeRemove', async () => {
+  const fixture = TestBed.createComponent(HyFileUpload);
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((name) => new File([name], name + '.pdf')) as [
+    File,
+    File,
+    File,
+    File,
+  ];
+  let confirm!: (ok: boolean) => void;
+  fixture.componentRef.setInput('value', [a, b, c, d]);
+  fixture.componentRef.setInput('beforeRemove', (file: File) =>
+    file === b ? new Promise<boolean>((resolve) => (confirm = resolve)) : true,
+  );
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const removeB = host.querySelector<HTMLButtonElement>('[aria-label="Remove b.pdf"]')!;
+  removeB.focus();
+  removeB.click();
+  await fixture.componentInstance.removeFile(a);
+  await fixture.whenStable();
+  confirm(true);
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  expect(fixture.componentInstance.value()).toEqual([c, d]);
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove c.pdf');
+});
+
+it('runs uploads and teardown on a server DOM without getRootNode', async () => {
+  const fixture = TestBed.createComponent(HyFileUpload);
+  const file = new File(['pdf'], 'report.pdf');
+  fixture.componentRef.setInput('value', [file]);
+  fixture.componentRef.setInput('uploader', () => new Promise(() => undefined));
+  await fixture.whenStable();
+  // Domino, the server DOM, has no getRootNode.
+  Object.defineProperty(fixture.nativeElement, 'getRootNode', { value: undefined });
+  const upload = fixture.componentInstance;
+  void upload.upload(file);
+  await fixture.whenStable();
+  expect(upload.states()[0]?.status).toBe('uploading');
+  expect(() => fixture.destroy()).not.toThrow();
+});

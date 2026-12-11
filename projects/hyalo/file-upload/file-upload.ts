@@ -230,11 +230,14 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     // The row is still in the DOM here. Only if it still holds focus does focus move on,
     // to the Remove button that takes its place.
     if (!row?.contains(this.activeElement())) return;
+    // beforeRemove can wait, and the list can change meanwhile, so read the row's place now,
+    // while rows() still lists it, rather than trusting the index from the click.
+    const at = this.rows().findIndex((item) => item.nativeElement === row);
     afterNextRender(
       () => {
         if (!this.focusStillIn(row)) return;
         const rows = this.rows();
-        const next = (rows[index] ?? rows[index - 1])?.nativeElement;
+        const next = (rows[at] ?? rows[at - 1])?.nativeElement;
         (
           next?.querySelector<HTMLElement>(':scope > .hy-upload-actions > .hy-upload-remove') ??
           this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
@@ -317,9 +320,10 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   // progress bar rather than Cancel, and on the status text after a success, so a repeated
   // Enter cannot cancel the upload or remove the file.
   private keepResultFocus(file: File): void {
-    const active = this.activeElement();
-    if (this.destroyed || this.focusedResult !== file || !active?.closest('.hy-upload-result'))
-      return;
+    // Check the cheap state first: on the server no control was ever focused, and its DOM
+    // has no getRootNode.
+    if (this.destroyed || this.focusedResult !== file) return;
+    if (!this.activeElement()?.closest('.hy-upload-result')) return;
     afterNextRender(
       () => {
         const row = this.rows()[this.value().indexOf(file)]?.nativeElement;
