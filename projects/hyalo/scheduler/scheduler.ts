@@ -40,6 +40,7 @@ import {
   occurrenceEditDiscarded,
   overlappingOccurrencesChanged,
   resolvedEventFingerprints,
+  revertSurvivingGroupInstances,
 } from './internal/scheduler-events';
 import type { AgendaGroup } from './internal/scheduler-events';
 export type HySchedulerView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
@@ -203,10 +204,7 @@ export class HyScheduler {
   private revision = 0;
   private request = 0;
   private rangeRevision = 0;
-  private readonly interactionSnapshots = new WeakMap<
-    EventApi,
-    readonly NonNullable<ReturnType<typeof datedEventSnapshot>>[]
-  >();
+  private readonly interactionSnapshots = new WeakMap<EventApi, readonly EventApi[]>();
   private readonly resolvedEvents = signal<readonly EventApi[] | null>(null);
   private readonly range = signal<DatesSetArg | null>(null);
   private pendingInput:
@@ -419,10 +417,9 @@ export class HyScheduler {
     // FullCalendar emits the stop event before applying the mutation, and passes the
     // same EventApi as oldEvent to the drop/resize callback. Capture the full group
     // here: relatedEvents in the change callback contains only post-edit values.
-    const before = (this.engine.calendar?.getEvents() ?? [])
-      .filter((candidate) => candidate.id === event.id || candidate.groupId === event.groupId)
-      .map(datedEventSnapshot)
-      .filter((snapshot) => snapshot !== null);
+    const before = (this.engine.calendar?.getEvents() ?? []).filter(
+      (candidate) => candidate.id === event.id || candidate.groupId === event.groupId,
+    );
     this.interactionSnapshots.set(event, before);
   }
   private async changed(
@@ -446,11 +443,12 @@ export class HyScheduler {
     const datedEvents = [...ids]
       .map((id) => datedEventSnapshot(lookup(id)))
       .filter((event) => event !== null);
-    // The fingerprint above already handles replacements to the component's array input.
-    // FullCalendar rematerializes those occurrences on navigation, losing local drag offsets.
-    // Only externally sourced occurrences can be authoritatively refetched during navigation.
-    const inputIds = new Set(this.events().map((event) => String(event.id ?? '')));
-    const recurringIds = new Set([...ids].filter((id) => !inputIds.has(id) && !lookup(id)?.start));
+    const recurringIds = new Set(
+      [...ids].filter((id) => {
+        const event = lookup(id);
+        return event && !event.start;
+      }),
+    );
     const occurrences = resolvedEvents()
       .filter((event) => recurringIds.has(event.id))
       .map(datedEventSnapshot)
@@ -459,19 +457,27 @@ export class HyScheduler {
     const originalOccurrence = editedOccurrence ? datedEventSnapshot(arg.oldEvent) : null;
     const preInteraction = this.interactionSnapshots.get(arg.oldEvent);
     this.interactionSnapshots.delete(arg.oldEvent);
-    const authoritativeOccurrences = preInteraction
-      ? preInteraction.filter((event) => recurringIds.has(event.id))
+    const originals = preInteraction?.map(datedEventSnapshot).filter((event) => event !== null);
+    const authoritativeOccurrences = originals
+      ? originals.filter((event) => recurringIds.has(event.id))
       : beforeOccurrenceEdit(occurrences, editedOccurrence, originalOccurrence);
-    const edits = [arg.event, ...arg.relatedEvents].map(datedEventSnapshot);
     const range = this.range();
     const rangeRevision = this.rangeRevision;
     const revert = (): void => {
+      if (rangeRevision !== this.rangeRevision && preInteraction) {
+        revertSurvivingGroupInstances(
+          preInteraction,
+          arg.event,
+          arg.relatedEvents,
+          resolvedEvents(),
+        );
+        return;
+      }
       // Range changes can already have discarded the optimistic occurrence. The engine's
       // original revert would merge its old instance into the rebuilt store a second time.
       if (
         rangeRevision !== this.rangeRevision &&
-        (preInteraction || arg.relatedEvents.length === 0) &&
-        edits.every((event) => event !== null && recurringIds.has(event.id)) &&
+        arg.relatedEvents.length === 0 &&
         occurrenceEditDiscarded(authoritativeOccurrences, occurrences, resolvedEvents())
       )
         return;
@@ -492,24 +498,33 @@ export class HyScheduler {
       inputStamp !== inputEventFingerprints(this.events(), ids) ||
       (rangeRevision === this.rangeRevision
         ? resolved !== snapshot()
-        : datedEvents.some((event) =>
-            datedEventChanged(event, lookup(event.id), range, this.range()),
-          ) || recurringOccurrencesChanged());
+        : datedEvents.some((event) => {
+            const latest = lookup(event.id);
+            const currentRange = this.range();
+            const original = originals?.find(({ id }) => id === event.id);
+            return (
+              datedEventChanged(event, latest, range, currentRange) &&
+              (!original || datedEventChanged(original, latest, range, currentRange))
+            );
+          }) || recurringOccurrencesChanged());
     const recurringOccurrencesChanged = (): boolean => {
       const latest = resolvedEvents();
       const currentRange = this.range();
-      // A view change may keep the optimistic occurrence or regenerate it from unchanged source data.
-      // Only a difference against both versions means the source actually changed.
-      return (
-        overlappingOccurrencesChanged(occurrences, latest, recurringIds, range, currentRange) &&
-        overlappingOccurrencesChanged(
-          authoritativeOccurrences,
-          latest,
-          recurringIds,
-          range,
-          currentRange,
-        )
-      );
+      // Different sources in a group can independently retain an edit or regenerate
+      // their original occurrences. Compare each series against both known versions.
+      return [...recurringIds].some((id) => {
+        const one = new Set([id]);
+        return (
+          overlappingOccurrencesChanged(
+            occurrences.filter((event) => event.id === id),
+            latest, one, range, currentRange,
+          ) &&
+          overlappingOccurrencesChanged(
+            authoritativeOccurrences.filter((event) => event.id === id),
+            latest, one, range, currentRange,
+          )
+        );
+      });
     };
     try {
       const accepted = !this.disabled() && (await this.canChange()(proposal));

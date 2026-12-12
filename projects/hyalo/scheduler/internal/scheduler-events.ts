@@ -1,4 +1,4 @@
-import type { DatesSetArg, EventApi, EventInput } from '@fullcalendar/core';
+import type { DatesSetArg, EventApi, EventDropArg, EventInput } from '@fullcalendar/core';
 
 export interface AgendaRow {
   id: string;
@@ -196,6 +196,60 @@ export function occurrenceEditDiscarded(
   return added.every(
     ([fingerprint]) => (latest.get(fingerprint) ?? 0) <= (originals.get(fingerprint) ?? 0),
   );
+}
+
+/**
+ * FullCalendar's native revert merges the entire pre-edit store. After navigation,
+ * restore only still-live optimistic instances; a recurring event may already have
+ * been replaced with a fresh instance, even though its public event ID is unchanged.
+ * The optional FullCalendar 6.1 peer exposes its store through the callback
+ * event implementation. This adapter mirrors its native MERGE_EVENTS action
+ * with a subset; it never replaces the store or touches unrelated events.
+ */
+export function revertSurvivingGroupInstances(
+  before: readonly EventApi[],
+  edited: EventDropArg['event'],
+  related: readonly EventApi[],
+  current: readonly EventApi[],
+): void {
+  type EngineEvent = EventDropArg['event'];
+  type Instance = NonNullable<EngineEvent['_instance']>;
+  const engineEvent = (event: EventApi): EngineEvent | undefined =>
+    '_instance' in event && '_def' in event ? (event as EngineEvent) : undefined;
+  const byInstance = (events: readonly EventApi[]): Map<string, EngineEvent> => {
+    const result = new Map<string, EngineEvent>();
+    for (const event of events) {
+      const match = engineEvent(event);
+      if (match?._instance) result.set(match._instance.instanceId, match);
+    }
+    return result;
+  };
+  if (typeof edited._context?.dispatch !== 'function' || !edited._instance) return;
+  const originals = byInstance(before);
+  const latest = byInstance(current);
+  const instances: Record<string, Instance> = {};
+  const defs: Record<string, EngineEvent['_def']> = {};
+  for (const event of [edited, ...related]) {
+    const optimistic = engineEvent(event);
+    const id = optimistic?._instance?.instanceId;
+    if (!id) continue;
+    const original = originals.get(id);
+    const live = latest.get(id);
+    // A refetch can preserve the internal ID while replacing the instance object.
+    // Avoid reverting fresh source data, even if it matches the optimistic value.
+    if (
+      !original?._instance ||
+      !live ||
+      live._instance !== optimistic._instance ||
+      live._def !== optimistic._def
+    )
+      continue;
+    instances[id] = original._instance;
+    defs[original._def.defId] = original._def;
+  }
+  if (Object.keys(instances).length) {
+    edited._context.dispatch({ type: 'MERGE_EVENTS', eventStore: { defs, instances } });
+  }
 }
 
 /** Detect authoritative differences between resolved occurrences in the dates both views cover. */
