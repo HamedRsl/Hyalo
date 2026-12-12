@@ -133,8 +133,8 @@ export function resolvedEventFingerprints(
 function resolvedEventFingerprint(event: EventApi): string {
   return JSON.stringify([
     event.id,
-    event.startStr,
-    event.endStr,
+    event.start?.getTime(),
+    event.end?.getTime(),
     event.allDay,
     event.title,
     event.groupId,

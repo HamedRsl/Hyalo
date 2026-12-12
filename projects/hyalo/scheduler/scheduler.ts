@@ -294,7 +294,7 @@ export class HyScheduler {
     eventsSet: (events) =>
       untracked(() => {
         this.resolvedEvents.set([...events]);
-        this.options().eventsSet?.(events);
+        this.options().eventsSet?.call(this.engine.calendar, events);
       }),
     eventAllow: (drop, event) =>
       !this.disabled() &&

@@ -130,6 +130,18 @@ describe('Scheduler source and mutation integration', () => {
     };
   }
 
+  it('keeps the calendar as eventsSet context and separates the agenda time and title', async () => {
+    const eventsSet = vi.fn();
+    const { fixture, api } = await mount(
+      [{ id: 'meeting', title: '10 min standup', start: '2026-11-18T09:05:00Z' }],
+      { eventsSet },
+    );
+    expect(eventsSet).toHaveBeenCalled();
+    expect(eventsSet.mock.contexts.every((context) => context === api)).toBe(true);
+    const row: HTMLElement = fixture.nativeElement.querySelector('.agenda-event');
+    expect(row.textContent?.trim().replace(/\s+/gu, ' ')).toBe('09:05 10 min standup');
+  });
+
   it('updates the visible summary and preserves other sources on input-only changes', async () => {
     const eventsSet = vi.fn();
     const loadEvents = vi.fn(async () => [
@@ -236,6 +248,49 @@ describe('Scheduler source and mutation integration', () => {
   }
 
   const primary = { id: 'primary', title: 'Main', start: '2026-11-18' };
+
+  it('preserves a pending move when equivalent source arrays are rebuilt', async () => {
+    const source = vi.fn(async () => []);
+    const { fixture, api, accepted, revert, resolve } = await pendingDrop([primary], {
+      moveLastOccurrence: true,
+      options: { eventSources: [source], dayMaxEvents: 2 },
+    });
+    const moved = api.getEventById('primary')?.startStr;
+    expect(moved).toBe('2026-11-19');
+    fixture.componentRef.setInput('options', { eventSources: [source], dayMaxEvents: 3 });
+    await fixture.whenStable();
+    expect(api.getEventById('primary')?.startStr).toBe(moved);
+    expect(source).toHaveBeenCalledOnce();
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('settles when a time zone update only reformats the same moved instant', async () => {
+    const event = {
+      ...primary,
+      start: '2026-11-18T14:00:00Z',
+      end: '2026-11-18T14:30:00Z',
+    };
+    const { fixture, api, accepted, revert, resolve } = await pendingDrop([event], {
+      moveLastOccurrence: true,
+    });
+    const prior = api.getEventById('primary')!;
+    const start = prior.start?.getTime();
+    const end = prior.end?.getTime();
+    const label = prior.startStr;
+    fixture.componentRef.setInput('timeZone', 'America/New_York');
+    await fixture.whenStable();
+    const updated = api.getEventById('primary')!;
+    expect(updated.start?.getTime()).toBe(start);
+    expect(updated.end?.getTime()).toBe(end);
+    expect(updated.startStr).not.toBe(label);
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(revert).not.toHaveBeenCalled();
+  });
 
   it('does not discard an approved proposal because unrelated inputs refreshed', async () => {
     const { fixture, accepted, revert, resolve } = await pendingDrop([primary]);
