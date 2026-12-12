@@ -162,6 +162,30 @@ export function datedEventSnapshot(event: EventApi | null | undefined): DatedEve
   } : null;
 }
 
+/** Detect authoritative differences between resolved occurrences in the dates both views cover. */
+export function overlappingOccurrencesChanged(
+  before: readonly DatedEvent[],
+  after: readonly EventApi[],
+  ids: ReadonlySet<string>,
+  previousRange: DatesSetArg | null,
+  currentRange: DatesSetArg | null,
+): boolean {
+  if (!previousRange || !currentRange || ids.size === 0) return false;
+  const start = Math.max(previousRange.start.getTime(), currentRange.start.getTime());
+  const end = Math.min(previousRange.end.getTime(), currentRange.end.getTime());
+  if (start >= end) return false;
+  const compare = (events: readonly DatedEvent[]): string => JSON.stringify(
+    events.filter((event) => intersects(event, start, end)).map((event) => event.fingerprint).sort(),
+  );
+  const current = after.filter((event) => ids.has(event.id))
+    .map(datedEventSnapshot).filter((event) => event !== null);
+  return compare(before) !== compare(current);
+}
+
+function intersects(event: DatedEvent, start: number, end: number): boolean {
+  return event.start < end && (event.end === undefined ? event.start >= start : event.end > start);
+}
+
 export function datedEventChanged(
   before: DatedEvent,
   after: EventApi | null | undefined,
@@ -173,6 +197,5 @@ export function datedEventChanged(
   const start = Math.max(previousRange.start.getTime(), currentRange.start.getTime());
   const end = Math.min(previousRange.end.getTime(), currentRange.end.getTime());
   // A range source may legitimately omit the event once its dates leave the view.
-  return start < end && before.start < end &&
-    (before.end === undefined ? before.start >= start : before.end > start);
+  return start < end && intersects(before, start, end);
 }

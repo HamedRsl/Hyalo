@@ -36,6 +36,7 @@ import {
   datedEventSnapshot,
   inputAgendaRows,
   inputEventFingerprints,
+  overlappingOccurrencesChanged,
   resolvedEventFingerprints,
 } from './internal/scheduler-events';
 import type { AgendaGroup } from './internal/scheduler-events';
@@ -419,12 +420,20 @@ export class HyScheduler {
     };
     const ids = new Set([arg.event, ...arg.relatedEvents].map(({ id }) => id));
     const inputStamp = inputEventFingerprints(this.events(), ids);
-    const snapshot = (): string => resolvedEventFingerprints(this.engine.calendar?.getEvents?.() ?? [], ids);
+    const resolvedEvents = (): readonly EventApi[] => this.engine.calendar?.getEvents?.() ?? [];
+    const snapshot = (): string => resolvedEventFingerprints(resolvedEvents(), ids);
     const resolved = snapshot();
     const lookup = (id: string): EventApi | null => this.engine.calendar?.getEventById?.(id) ?? null;
     const datedEvents = [...ids]
       .map((id) => datedEventSnapshot(lookup(id)))
       .filter((event) => event !== null);
+    // The fingerprint above already handles replacements to the component's array input.
+    // FullCalendar rematerializes those occurrences on navigation, losing local drag offsets.
+    // Only externally sourced occurrences can be authoritatively refetched during navigation.
+    const inputIds = new Set(this.events().map((event) => String(event.id ?? '')));
+    const recurringIds = new Set([...ids].filter((id) => !inputIds.has(id) && !lookup(id)?.start));
+    const occurrences = resolvedEvents().filter((event) => recurringIds.has(event.id))
+      .map(datedEventSnapshot).filter((event) => event !== null);
     const range = this.range();
     const rangeRevision = this.rangeRevision;
     const request = ++this.request;
@@ -435,7 +444,8 @@ export class HyScheduler {
       inputStamp !== inputEventFingerprints(this.events(), ids) ||
       (rangeRevision === this.rangeRevision
         ? resolved !== snapshot()
-        : datedEvents.some((event) => datedEventChanged(event, lookup(event.id), range, this.range())));
+        : datedEvents.some((event) => datedEventChanged(event, lookup(event.id), range, this.range())) ||
+          overlappingOccurrencesChanged(occurrences, resolvedEvents(), recurringIds, range, this.range()));
     try {
       const accepted = !this.disabled() && (await this.canChange()(proposal));
       if (!active()) return;

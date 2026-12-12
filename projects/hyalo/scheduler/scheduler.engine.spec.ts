@@ -345,6 +345,29 @@ describe('Scheduler source and mutation integration', () => {
     },
   );
 
+  it.each(['11:00', null])('keeps an authoritative recurring refetch across overlapping ranges (%s)', async (startTime) => {
+    const recurring = { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' };
+    const source = vi.fn(async () => [recurring]);
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop([], {
+      moveLastOccurrence: true,
+      options: { eventSources: [source] },
+    });
+    const before = api.view.activeEnd.getTime();
+    source.mockResolvedValue(startTime ? [{ ...recurring, startTime }] : []);
+    fixture.componentInstance.next();
+    expect(api.view.activeStart.getTime()).toBeLessThan(before);
+    await vi.waitFor(() => {
+      const times = api.getEvents().filter((item) => item.id === 'primary').map((item) => item.startStr);
+      if (startTime) expect(times).toContain('2026-12-09T11:00:00Z');
+      else expect(times).toHaveLength(0);
+    });
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).not.toHaveBeenCalled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
   it.each([
     [{ id: 'primary', title: 'Main', date: '2026-11-18' }, { date: '2026-11-21' }, '2026-11-21'],
     [
