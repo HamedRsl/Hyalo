@@ -1,5 +1,5 @@
 import {
-  DestroyRef, Directive, ElementRef, Injector, effect, forwardRef, inject, input,
+  DestroyRef, Directive, ElementRef, Injector, PendingTasks, effect, forwardRef, inject, input,
   signal, untracked, type DoCheck, type ModelSignal, type OutputRef, type WritableSignal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, NgControl, Validators, type AbstractControl, type ControlValueAccessor } from '@angular/forms';
@@ -35,6 +35,7 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   readonly hyForms = input<HyFormsControl<T> | ''>();
   private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly formState = signal<HyClassicFormState | null>(null);
   readonly state = this.formState.asReadonly();
@@ -48,6 +49,7 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   private empty!: T;
   private control: AbstractControl | null = null;
   private subscription?: Subscription;
+  private controlLookupQueued = false;
 
   constructor() {
     effect((cleanup) => {
@@ -75,7 +77,25 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
 
   ngDoCheck(): void {
     // Resolve NgControl here, after Angular has created its value accessor.
-    const control = this.injector.get(NgControl, null, { self: true })?.control ?? null;
+    const binding = this.injector.get(NgControl, null, { self: true });
+    this.observeControl(binding?.control ?? null);
+    if (!binding || this.control || this.controlLookupQueued) return;
+
+    // FormControlName may register with its group later in this render. Wait
+    // until the check finishes before publishing that first metadata snapshot.
+    this.controlLookupQueued = true;
+    const finished = this.pendingTasks.add();
+    queueMicrotask(() => {
+      try {
+        if (!this.destroy.destroyed) this.observeControl(binding.control);
+      } finally {
+        this.controlLookupQueued = false;
+        finished();
+      }
+    });
+  }
+
+  private observeControl(control: AbstractControl | null): void {
     if (control !== this.control) {
       this.subscription?.unsubscribe();
       this.control = control;
