@@ -73,7 +73,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.commitEdit`: `commitEdit():Promise<boolean>` - Public method.
 - `HyDataGrid.cancelEdit`: `cancelEdit():void` - Public method.
 - `HyDataGrid.cancelResize`: `cancelResize():void` - Public method.
-- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports local rows or the rows currently loaded in a server-backed grid.
+- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching.
 - `HyDataGrid.requestServerExport`: `requestServerExport<TResult>(   exporter: (request: HyGridServerExportRequest) => TResult | Promise<TResult>,  ): Promise<TResult>` - Passes the active query to the app's exporter and returns its result or failure.
 - `HyDataGrid.getState`: `getState():HyGridState` - Public method.
 - `HyDataGrid.saveState`: `saveState():string` - Public method.

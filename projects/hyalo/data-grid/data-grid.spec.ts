@@ -65,7 +65,7 @@ describe('HyDataGrid',()=>{
   expect(element.textContent).toContain('Export loaded selection as CSV');
   expect(grid.exportCsv()).toBe('"Name"\r\n"B"\r\n"A"');
   expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"B"');
-  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(/requestServerExport/);
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe(grid.exportCsv({ scope: 'loaded-page' }));
 
   grid.page.set(2);
   grid.data.set([{ id: 3, name: 'C' }]);

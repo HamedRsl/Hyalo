@@ -305,7 +305,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyDataGrid.exportCsv',
       type: 'exportCsv(options:HyGridCsvOptions={}):string',
-      description: 'Exports local rows or the rows currently loaded in a server-backed grid.',
+      description:
+        'Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching.',
     },
     {
       name: 'HyDataGrid.requestServerExport',

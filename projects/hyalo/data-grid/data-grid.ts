@@ -165,12 +165,9 @@ export class HyDataGrid<T>{
  private releaseResize():void{const gesture=this.columnGesture;this.columnGesture=null;if(gesture?.target.hasPointerCapture(gesture.pointer))gesture.target.releasePointerCapture(gesture.pointer);}
  protected widthKeys(event:KeyboardEvent,id:string,width:number):void{const step=inlineArrowStep(event.key,this.element);if(step===0&&event.key!=='Home'&&event.key!=='End')return;event.preventDefault();event.stopPropagation();const column=this.columns().find(column=>column.id===id);this.resizeColumn(id,event.key==='Home'?column?.minWidth??80:event.key==='End'?column?.maxWidth??1000:width+step*(event.shiftKey?32:8));}
  protected syncScroll(event:Event):void{const header=this.header();if(header)header.nativeElement.scrollLeft=(event.target as HTMLElement).scrollLeft;}
- /** Exports local rows or the rows currently loaded in a server-backed grid. */
+ /** Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching. */
  exportCsv(options:HyGridCsvOptions={}):string{
   const scope = options.scope ?? (this.lazy() ? 'loaded-page' : 'filtered');
-  if (this.lazy() && scope === 'filtered') {
-   throw new RangeError('Use requestServerExport to export all matching records in a server-backed grid.');
-  }
   let rows: readonly T[];
   switch (scope) {
    case 'page':
