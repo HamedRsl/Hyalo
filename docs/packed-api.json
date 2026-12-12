@@ -607,7 +607,7 @@
       "HyRangeStrategy",
       "dateEpoch"
     ],
-    "declarationHash": "2c9ec8e42e1eb2e02b186a5a95383079f12fc5a1205e1e498902c0b6832e3b43"
+    "declarationHash": "1e82f63acf9f9d60446b53ae904e4b81620de68c7e0242f5de4ed80d4870949d"
   },
   "./dates-jalali": {
     "status": "stable",
@@ -723,12 +723,9 @@
       "default": "./fesm2022/hyalo-angular-field.mjs"
     },
     "symbols": [
-      "HY_CLASSIC_FORM_STATE",
       "HY_FIELD",
       "HY_FIELD_IMPORTS",
-      "HY_FORMS_CONTROL",
       "HY_TEXT_FIELD",
-      "HyClassicFormState",
       "HyErrorState",
       "HyErrorStateMatcher",
       "HyField",
@@ -745,7 +742,7 @@
       "HySuffix",
       "HyValueControl"
     ],
-    "declarationHash": "dc27f32e5508940c1ee4692421c3089137cc9fc3efe95c3d435d82785509ef8c"
+    "declarationHash": "13810726e7017fe0b1c8514491878d962c864bdae5272de96bfec31f41700940"
   },
   "./file-upload": {
     "status": "stable",
@@ -1151,7 +1148,7 @@
       "HyNumberInput",
       "HyNumberInputLabels"
     ],
-    "declarationHash": "2a0e60d0a871d0c852359e54cc900cdf2b7e584caa077ccaa8b34b64637abf3c"
+    "declarationHash": "ba49e84289a998d6e2b23024422c413f3850a29ed68ad998d3f399cb09a3721a"
   },
   "./number-ticker": {
     "status": "stable",
@@ -1413,7 +1410,7 @@
       "HySelectPage",
       "HySelectPageRequest"
     ],
-    "declarationHash": "7372ed2a356cb68e5bd32e11d385dc1725174b1cc254b18f97168d7bb7390420"
+    "declarationHash": "4181deed5727ca3baa71ed63839cae0ab21b59149d5693ff05dd9a272e8a194a"
   },
   "./selectable-card": {
     "status": "stable",

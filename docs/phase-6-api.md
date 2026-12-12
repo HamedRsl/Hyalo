@@ -790,7 +790,7 @@ export interface HyContextActionEvent<T> {
 - `HyValueControl.pending`: `false` (default: `false`) - Input.
 - `HyValueControl.errors`: `readonly { readonly kind: string; readonly message?: string }[]` (default: `[]`) - Input.
 - `HyValueControl.touch`: `void` - Typed event.
-- `HyValueControl.errorMessage`: `() => this.errors()[0]?.message ?? this.errors()[0]?.kind` - Read-only derived state.
+- `HyValueControl.errorMessage`: `() => {     const first = this.errors()[0];     return first?.message ?? first?.kind ?? this.classic?.()?.errorMessage;   }` - Read-only derived state.
 - `HyValueControl.focus`: `focus(): void` - Public method.
 
 ~~~ts

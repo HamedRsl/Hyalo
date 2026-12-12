@@ -1382,7 +1382,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyValueControl.touch', type: 'void', description: 'Typed event.' },
     {
       name: 'HyValueControl.errorMessage',
-      type: '() => this.errors()[0]?.message ?? this.errors()[0]?.kind',
+      type: '() => {\n    const first = this.errors()[0];\n    return first?.message ?? first?.kind ?? this.classic?.()?.errorMessage;\n  }',
       description: 'Read-only derived state.',
     },
     { name: 'HyValueControl.focus', type: 'focus(): void', description: 'Public method.' },
