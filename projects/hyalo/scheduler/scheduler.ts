@@ -32,6 +32,7 @@ import { SchedulerEngine } from './internal/scheduler-engine';
 import {
   agendaGroups,
   agendaRows,
+  beforeOccurrenceEdit,
   datedEventChanged,
   datedEventSnapshot,
   inputAgendaRows,
@@ -411,19 +412,13 @@ export class HyScheduler {
       );
       return;
     }
-    const proposal: HySchedulerChange = {
-      kind,
-      event: arg.event,
-      previous: arg.oldEvent,
-      related: arg.relatedEvents,
-      revert: arg.revert,
-    };
     const ids = new Set([arg.event, ...arg.relatedEvents].map(({ id }) => id));
     const inputStamp = inputEventFingerprints(this.events(), ids);
     const resolvedEvents = (): readonly EventApi[] => this.engine.calendar?.getEvents?.() ?? [];
     const snapshot = (): string => resolvedEventFingerprints(resolvedEvents(), ids);
     const resolved = snapshot();
-    const lookup = (id: string): EventApi | null => this.engine.calendar?.getEventById?.(id) ?? null;
+    const lookup = (id: string): EventApi | null =>
+      this.engine.calendar?.getEventById?.(id) ?? null;
     const datedEvents = [...ids]
       .map((id) => datedEventSnapshot(lookup(id)))
       .filter((event) => event !== null);
@@ -432,10 +427,42 @@ export class HyScheduler {
     // Only externally sourced occurrences can be authoritatively refetched during navigation.
     const inputIds = new Set(this.events().map((event) => String(event.id ?? '')));
     const recurringIds = new Set([...ids].filter((id) => !inputIds.has(id) && !lookup(id)?.start));
-    const occurrences = resolvedEvents().filter((event) => recurringIds.has(event.id))
-      .map(datedEventSnapshot).filter((event) => event !== null);
+    const occurrences = resolvedEvents()
+      .filter((event) => recurringIds.has(event.id))
+      .map(datedEventSnapshot)
+      .filter((event) => event !== null);
+    const editedOccurrence = recurringIds.has(arg.event.id) ? datedEventSnapshot(arg.event) : null;
+    const originalOccurrence = editedOccurrence ? datedEventSnapshot(arg.oldEvent) : null;
+    const authoritativeOccurrences = beforeOccurrenceEdit(
+      occurrences,
+      editedOccurrence,
+      originalOccurrence,
+    );
     const range = this.range();
     const rangeRevision = this.rangeRevision;
+    const revert = (): void => {
+      // Range changes can already have discarded the optimistic occurrence. The engine's
+      // original revert would merge its old instance into the rebuilt store a second time.
+      if (
+        rangeRevision !== this.rangeRevision &&
+        arg.relatedEvents.length === 0 &&
+        editedOccurrence &&
+        originalOccurrence &&
+        editedOccurrence.fingerprint !== originalOccurrence.fingerprint &&
+        !resolvedEvents().some(
+          (event) => datedEventSnapshot(event)?.fingerprint === editedOccurrence.fingerprint,
+        )
+      )
+        return;
+      arg.revert();
+    };
+    const proposal: HySchedulerChange = {
+      kind,
+      event: arg.event,
+      previous: arg.oldEvent,
+      related: arg.relatedEvents,
+      revert,
+    };
     const request = ++this.request;
     this.pendingInput = { events: this.inputEvents(), ids, fingerprint: inputStamp };
     this.pending.set(1);
@@ -444,22 +471,39 @@ export class HyScheduler {
       inputStamp !== inputEventFingerprints(this.events(), ids) ||
       (rangeRevision === this.rangeRevision
         ? resolved !== snapshot()
-        : datedEvents.some((event) => datedEventChanged(event, lookup(event.id), range, this.range())) ||
-          overlappingOccurrencesChanged(occurrences, resolvedEvents(), recurringIds, range, this.range()));
+        : datedEvents.some((event) =>
+            datedEventChanged(event, lookup(event.id), range, this.range()),
+          ) || recurringOccurrencesChanged());
+    const recurringOccurrencesChanged = (): boolean => {
+      const latest = resolvedEvents();
+      const currentRange = this.range();
+      // A view change may keep the optimistic occurrence or regenerate it from unchanged source data.
+      // Only a difference against both versions means the source actually changed.
+      return (
+        overlappingOccurrencesChanged(occurrences, latest, recurringIds, range, currentRange) &&
+        overlappingOccurrencesChanged(
+          authoritativeOccurrences,
+          latest,
+          recurringIds,
+          range,
+          currentRange,
+        )
+      );
+    };
     try {
       const accepted = !this.disabled() && (await this.canChange()(proposal));
       if (!active()) return;
       // Refetched or replacement data for an affected event takes precedence over a stale proposal.
       if (stale()) return;
       if (!accepted) {
-        arg.revert();
+        revert();
         this.changeRejected.emit(proposal);
       } else {
         this.eventChanged.emit(proposal);
       }
     } catch (error) {
       if (!active()) return;
-      if (!stale()) arg.revert();
+      if (!stale()) revert();
       this.failed.emit(error);
     } finally {
       if (active()) {
