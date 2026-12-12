@@ -30,7 +30,7 @@ interface Item {
     <ng-template #footer><p>Choices footer</p></ng-template>`,
 })
 class Host {
-  readonly value = signal<Item | undefined>({ id: 2 });
+  readonly value = signal<Item | null>({ id: 2 });
   readonly compare = (a: Item, b: Item) => a.id === b.id;
   readonly options = signal<readonly HySelectOption<Item>[]>([
     { key: 'a', value: { id: 1 }, label: 'Same' },

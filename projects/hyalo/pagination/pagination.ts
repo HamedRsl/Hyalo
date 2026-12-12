@@ -40,8 +40,8 @@ export class HyPagination {
     const format = new Intl.NumberFormat(this.effectiveLocale());
     return this.pageSizes().map((value) => ({ value, label: format.format(value) }));
   });
-  protected selectPageSize(value: number | undefined): void {
-    if (value !== undefined) this.changePageSize(value);
+  protected selectPageSize(value: number | null): void {
+    if (value !== null) this.changePageSize(value);
   }
   readonly showJump = input(false); readonly showFirstLast = input(true); readonly showLinks = input(true); readonly siblingCount = input(1);
   readonly pageSizeLabel = input<string>(); readonly jumpLabel = input<string>();
