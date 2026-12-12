@@ -11,7 +11,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 import {
   definedLabels,
   HyLocale,
@@ -45,6 +45,7 @@ const NUMBER_INPUT_MESSAGES = {
 
 @Component({
   selector: 'hy-number-input',
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HyNumberInput }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)', '[attr.data-buttons]': 'buttonLayout()' },
   templateUrl: './number-input.html',
@@ -52,6 +53,7 @@ const NUMBER_INPUT_MESSAGES = {
 })
 export class HyNumberInput extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
+  readonly ɵformNullValue = null;
   /** Formats numbers and picks the text. Without it, numbers stay English and the text follows the Hyalo locale. */
   readonly locale = input<string>();
   /** Replaces the accessible names of the decrease and increase buttons. */
@@ -177,6 +179,10 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     this.spin(event.key === 'ArrowUp' ? 1 : -1);
+  }
+  /** @internal Clear transient display state after a programmatic classic form write. */
+  ɵafterClassicWrite(): void {
+    this.reset();
   }
   reset(): void {
     this.parseError.set(false);

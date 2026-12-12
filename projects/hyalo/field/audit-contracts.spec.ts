@@ -9,7 +9,7 @@ import { HyField, type HyErrorStateMatcher } from './field';
 @Component({
   imports: [HyNumberInput, HyForms, ReactiveFormsModule, FormsModule],
   template: `<form [formGroup]="group"><hy-number-input #amount [hyForms]="amount" formControlName="amount" /></form>
-    <hy-number-input #other [hyForms]="other" [(ngModel)]="value" />`,
+    <hy-number-input hyForms [(ngModel)]="value" />`,
 })
 class BridgeHost {
   readonly group = new FormGroup({ amount: new FormControl<number | null>(4) });
