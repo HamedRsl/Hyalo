@@ -56,6 +56,69 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
   }
 });
 
+test('chromium bottom-sheet touch sizing leaves application-owned native editor styles intact', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
+  try {
+    for (const touch of [true, false]) {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 664 },
+        isMobile: touch,
+        hasTouch: touch,
+        reducedMotion: 'reduce',
+      });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        assert.equal(
+          await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches),
+          touch,
+        );
+        await page.addStyleTag({
+          content: '.app-amount { font-size: 28px; } .app-note { font-size: 24px; }',
+        });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Expand fully' }).click();
+        await sheet.evaluate((panel) => {
+          const fixture = document.createElement('div');
+          fixture.style.fontSize = '14px';
+          fixture.innerHTML =
+            '<input aria-label="Ordinary editor">' +
+            '<input class="app-amount" aria-label="Application amount">' +
+            '<textarea class="app-note" aria-label="Application note"></textarea>' +
+            '<input type="range" aria-label="Non-text editor">';
+          panel.prepend(fixture);
+        });
+        await expect(sheet.getByRole('textbox', { name: 'Application amount' })).toHaveCSS(
+          'font-size',
+          '28px',
+        );
+        await expect(sheet.getByRole('textbox', { name: 'Application note' })).toHaveCSS(
+          'font-size',
+          '24px',
+        );
+        if (touch) {
+          await expect(sheet.getByRole('textbox', { name: 'Ordinary editor' })).toHaveCSS(
+            'font-size',
+            '16px',
+          );
+        } else {
+          const fontSize = await sheet
+            .getByRole('textbox', { name: 'Ordinary editor' })
+            .evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
+          assert.ok(fontSize < 16, `fine-pointer editor unexpectedly has a ${fontSize}px floor`);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const [engine, type, width] of [
   ['chromium', chromium, 360],
   ['webkit', webkit, 320],

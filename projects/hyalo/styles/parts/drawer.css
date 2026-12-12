@@ -157,3 +157,25 @@
 :is(.hy-drawer--top, .hy-drawer--bottom)[data-state='closing'] > .cdk-dialog-container {
   animation-name: hy-sheet-out;
 }
+
+/* Keep the baseline in hy.base so app-owned editors retain their typography. */
+@media (hover: none) and (pointer: coarse) {
+  .hy-bottom-sheet-pane
+    > .cdk-dialog-container
+    :where(
+      input:not([type]),
+      input:is(
+        [type='text'],
+        [type='email'],
+        [type='number'],
+        [type='password'],
+        [type='search'],
+        [type='tel'],
+        [type='url']
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    font-size: max(1em, 16px);
+  }
+}

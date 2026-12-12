@@ -7,8 +7,8 @@
  * overlays the app uses, list those next to hyalo-core.css instead.
  *
  * Baseline styles use cascade layers. The touch-only Bottom Sheet editor
- * font-size floor is unlayered so it can also size native inputs styled by
- * Angular components.
+ * floor is unlayered only for Hyalo composite inputs, whose component styles
+ * are themselves unlayered.
  */
 @layer hy.reset, hy.tokens, hy.base, hy.utilities;
 
