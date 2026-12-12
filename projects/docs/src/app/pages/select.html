@@ -71,8 +71,12 @@
     remains editable.
   </p>
 
-  <p>Use clear() to restore the placeholder when the field is optional. An undefined option is
-    a reset action. A null option can carry its own label.</p>
+  <p>
+    An empty select has a value of <code>null</code>. For an optional field, call
+    <code>clear()</code> or choose an option whose value is <code>null</code> to restore
+    the placeholder. An existing <code>undefined</code> option also resets the field.
+    Use a distinct value such as <code>'unassigned'</code> if that choice should remain selected.
+  </p>
   <h2>API</h2>
   <p><code>hy-select</code></p>
   <docs-api-table [rows]="rows" />

@@ -1712,23 +1712,22 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   });
 
-  test(`${engine} select distinguishes null choice and undefined reset`, async () => {
+  test(`${engine} select restores the placeholder after repeated nullable resets`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
       const page = await browser.newPage();
       await page.goto(base + '/components/select', { waitUntil: 'networkidle' });
       const custom = page.getByRole('combobox', { name: /^Resettable material/ });
-      await custom.press('ArrowDown');
-      await page.getByRole('listbox').getByRole('option', { name: 'Unassigned' }).click();
-      await expect(custom).toContainText('Unassigned');
-      await custom.press('ArrowDown');
-      await page.getByRole('listbox').getByRole('option', { name: 'Reset selection' }).click();
-      await expect(custom).toContainText('Choose material');
       const native = page.getByRole('combobox', { name: 'Native resettable material' });
-      await native.selectOption({ label: 'Unassigned' });
-      await expect(native).toHaveValue('object:null');
-      await native.selectOption({ label: 'Reset selection' });
-      await expect(native).toHaveValue('');
+      await expect(custom).toContainText('Steel');
+      await expect(native).toHaveValue('string:steel');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await custom.press('ArrowDown');
+        await page.getByRole('listbox').getByRole('option', { name: 'Reset selection' }).click();
+        await expect(custom).toContainText('Choose material');
+        await native.selectOption({ label: 'Reset selection' });
+        await expect(native).toHaveValue('');
+      }
     } finally {
       await browser.close();
     }
