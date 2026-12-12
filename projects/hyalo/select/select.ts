@@ -532,6 +532,11 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   clear(): void {
     if (this.required() || this.effectiveDisabled()) return;
     this.value.set(null);
+    const select = this.nativeSelect()?.nativeElement;
+    if (this.useNative() && select) {
+      // The DOM selection can change even when the empty model value does not.
+      select.value = '';
+    }
     this.createdSelection.set(undefined);
     this.close();
   }
