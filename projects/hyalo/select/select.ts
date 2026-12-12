@@ -298,6 +298,9 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     const first = this.errors()[0];
     return this.classic?.()?.errorMessage ?? (first?.message ?? first?.kind);
   });
+  protected readonly effectiveRequired = computed(
+    () => this.required() || !!this.classic?.()?.required,
+  );
   private readonly invalidState = computed(() => this.invalid() || !!this.classic?.()?.invalid);
   private readonly hasTouched = computed(() => this.touched() || !!this.classic?.()?.touched);
 
@@ -326,7 +329,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
         disabled: !!(
           option.disabled ||
           option.group?.disabled ||
-          (value == null && (this.required() || !this.canSelectNullable()))
+          (value == null && (this.effectiveRequired() || !this.canSelectNullable()))
         ),
         context: { $implicit: option },
       };
@@ -490,7 +493,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       dirty: computed(() => !!this.classic?.()?.dirty),
       pending: computed(() => !!this.classic?.()?.pending),
       errorMessage: this.errorMessage,
-      required: computed(() => this.required() || !!this.classic?.()?.required),
+      required: this.effectiveRequired,
       disabled: this.effectiveDisabled,
       labelable: true,
     });
@@ -539,7 +542,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
 
   /** Clears the current value and restores the placeholder when selection is optional. */
   clear(): void {
-    if (this.required() || this.effectiveDisabled()) return;
+    if (this.effectiveRequired() || this.effectiveDisabled()) return;
     this.value.set(null);
     this.createdSelection.set(undefined);
     this.close();
@@ -613,7 +616,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       this.customValueRejected.emit({ text, error });
       return;
     }
-    if (value === undefined || (value === null && (this.required() || !this.canSelectNullable()))) {
+    if (value === undefined || (value === null && (this.effectiveRequired() || !this.canSelectNullable()))) {
       this.customValueRejected.emit({ text });
       return;
     }

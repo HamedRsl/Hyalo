@@ -76,10 +76,12 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   ngDoCheck(): void {
     // Resolve NgControl here, after Angular has created its value accessor.
     const control = this.injector.get(NgControl, null, { self: true })?.control ?? null;
-    if (control === this.control) return;
-    this.subscription?.unsubscribe();
-    this.control = control;
-    this.subscription = control?.events.subscribe(() => this.readState());
+    if (control !== this.control) {
+      this.subscription?.unsubscribe();
+      this.control = control;
+      this.subscription = control?.events.subscribe(() => this.readState());
+    }
+    // Reactive Forms callers can change validity or touch state without emitting.
     this.readState();
   }
 
@@ -95,12 +97,24 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     const errorMessage =
       typeof detail === 'object' && detail !== null &&
       'message' in detail && typeof detail.message === 'string' ? detail.message : first;
+    const required = control.hasValidator(Validators.required);
+    const current = untracked(this.formState);
+    if (
+      current &&
+      current.invalid === control.invalid &&
+      current.touched === control.touched &&
+      current.dirty === control.dirty &&
+      current.pending === control.pending &&
+      current.required === required &&
+      current.errorMessage === errorMessage
+    ) return;
+
     this.formState.set({
       invalid: control.invalid,
       touched: control.touched,
       dirty: control.dirty,
       pending: control.pending,
-      required: control.hasValidator(Validators.required),
+      required,
       errorMessage,
     });
   }
