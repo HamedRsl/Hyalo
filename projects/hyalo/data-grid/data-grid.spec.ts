@@ -65,7 +65,7 @@ describe('HyDataGrid',()=>{
   expect(element.textContent).toContain('Export loaded selection as CSV');
   expect(grid.exportCsv()).toBe('"Name"\r\n"B"\r\n"A"');
   expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"B"');
-  expect(grid.exportCsv({ scope: 'filtered' })).toBe(grid.exportCsv({ scope: 'loaded-page' }));
+  expect(grid.exportCsv({ scope: 'loaded-page' })).toBe(grid.exportCsv());
 
   grid.page.set(2);
   grid.data.set([{ id: 3, name: 'C' }]);
@@ -75,6 +75,48 @@ describe('HyDataGrid',()=>{
   grid.data.set([]);
   expect(grid.exportCsv({ scope: 'loaded-page' })).toBe('"Name"');
   expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"');
+ });
+ it('refuses partial filtered and selected scopes before emitting or downloading', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  f.componentRef.setInput('totalRecords', 200);
+  const grid = f.componentInstance;
+  grid.selected.set([1, 99, 150]);
+  await f.whenStable();
+  const events: number[] = [];
+  grid.exported.subscribe(event => events.push(event.count));
+
+  expect(() => grid.exportCsv({ scope: 'filtered', download: true })).toThrow(/complete filtered result/);
+  expect(() => grid.exportCsv({ scope: 'selected', download: true })).toThrow(/selected rows are not loaded/);
+  expect(events).toEqual([]);
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"B"');
+  expect(grid.exportCsv({ scope: 'loaded-page' })).toBe('"Name"\r\n"B"\r\n"A"');
+  expect(events).toEqual([1, 2]);
+ });
+ it('allows full scopes when their records are available and distinguishes empty from unknown', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  const grid = f.componentInstance;
+  grid.selected.set([2, 2]);
+  await f.whenStable();
+
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  expect(grid.exportCsv({ scope: 'selected' })).toBe('"Name"\r\n"A"');
+  f.componentRef.setInput('totalRecords', 2);
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe('"Name"\r\n"B"\r\n"A"');
+
+  f.componentRef.setInput('loading', true);
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  f.componentRef.setInput('loading', false);
+  f.componentRef.setInput('error', 'Offline');
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+
+  f.componentRef.setInput('error', '');
+  f.componentRef.setInput('totalRecords', 0);
+  grid.data.set([]);
+  grid.selected.set([]);
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe('"Name"');
+  expect(grid.exportCsv({ scope: 'selected' })).toBe('"Name"');
  });
  it('gives the app the current server query even when the page is empty', async () => {
   const f = fixture();
@@ -102,5 +144,7 @@ describe('HyDataGrid',()=>{
   grid.setSearch('formula');
   expect(grid.exportCsv({ scope: 'filtered' })).toBe(`"Name"\r\n"'=Formula"`);
   expect(grid.exportCsv()).toBe(`"Name"\r\n"'=Formula"`);
+  grid.selected.set([1, 2]);
+  expect(grid.exportCsv({ scope: 'selected' })).toBe(`"Name"\r\n"'=Formula"`);
  });
 });

@@ -73,7 +73,7 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.commitEdit`: `commitEdit():Promise<boolean>` - Public method.
 - `HyDataGrid.cancelEdit`: `cancelEdit():void` - Public method.
 - `HyDataGrid.cancelResize`: `cancelResize():void` - Public method.
-- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching.
+- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports local or explicitly loaded rows; lazy full scopes throw when the requested rows are unavailable.
 - `HyDataGrid.requestServerExport`: `requestServerExport<TResult>(   exporter: (request: HyGridServerExportRequest) => TResult | Promise<TResult>,  ): Promise<TResult>` - Passes the active query to the app's exporter and returns its result or failure.
 - `HyDataGrid.getState`: `getState():HyGridState` - Public method.
 - `HyDataGrid.saveState`: `saveState():string` - Public method.
@@ -364,7 +364,7 @@ export interface HyTreeLabels{
 - `HyTreeTable.expandAll`: `expandAll():void` - Public method.
 - `HyTreeTable.collapseAll`: `collapseAll():void` - Public method.
 - `HyTreeTable.focusNode`: `focusNode(key:HyTreeKey):void` - Public method.
-- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Public method.
+- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports flattened tree rows. Here 'filtered' means the tree's current visible projection.
 - `HyTreeTable.saveState`: `saveState():string` - Public method.
 - `HyTreeTable.restoreState`: `restoreState(text:string):void` - Public method.
 

@@ -87,7 +87,11 @@ export class HyTreeTable<T>{
   else if(step===-1){const item=this.records().find(item=>item.node.key===node.key);if(this.expandedKeys().includes(node.key)){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.toggle(node.key,false);}else if(item?.parent!==null&&item?.parent!==undefined){event.originalEvent.preventDefault();event.originalEvent.stopPropagation();this.focusNode(item.parent);}}
  }
  focusNode(key:HyTreeKey):void{const column=this.columns()[0];if(column)this.grid()?.focusCell(key,column.id);}
- exportCsv(options:HyGridCsvOptions={}):string{return this.grid()?.exportCsv(options)??'';}
+ /** Exports flattened tree rows. Here 'filtered' means the tree's current visible projection. */
+ exportCsv(options:HyGridCsvOptions={}):string{
+  // The embedded grid is lazy to preserve tree order, not to represent server pagination.
+  return this.grid()?.exportCsv(options.scope === 'filtered' ? {...options, scope:'loaded-page'} : options)??'';
+ }
  saveState():string{const grid=this.grid()?.getState();return JSON.stringify({version:1,grid:grid?{...grid,query:{...grid.query,sorts:this.sorts(),filters:this.filters(),search:this.search()}}:null,expanded:this.expandedKeys()});}
  restoreState(text:string):void{const state:unknown=JSON.parse(text);if(!state||typeof state!=='object'||!('version'in state)||state.version!==1||!('grid'in state)||!('expanded'in state)||!Array.isArray(state.expanded))throw new Error('Invalid tree-table state');const ids=new Set(flattenHyTree(this.nodes()).map(item=>item.node.key));if(!state.expanded.every(key=>ids.has(key)))throw new Error('Unknown expanded tree key');const grid=decodeHyGridState(JSON.stringify(state.grid),this.columns().map(column=>column.id));this.grid()?.restoreState(JSON.stringify(grid));this.sorts.set(grid.query.sorts);this.filters.set(grid.query.filters);this.search.set(grid.query.search);this.expandedKeys.set(state.expanded);}
 }
