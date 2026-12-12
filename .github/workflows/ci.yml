@@ -18,6 +18,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run check:packed-api
       - run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund playwright@1.65.2
       - run: node "$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
       - run: npm run check:docs-routes
