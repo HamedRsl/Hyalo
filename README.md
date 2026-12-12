@@ -78,7 +78,7 @@ Install the optional peers for the features you use. Hyalo loads the chart, sche
 | Feature | Packages |
 | --- | --- |
 | Charts | `chart.js` |
-| Scheduler | `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/list`, `@fullcalendar/interaction`, `@fullcalendar/luxon3`, `luxon` |
+| [Scheduler](docs/scheduler.md) | `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/list`, `@fullcalendar/interaction`, `@fullcalendar/luxon3`, `luxon` |
 | Rich text | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count` |
 | Code highlighting | `highlight.js` |
 | Jalali date adapter | `jalaali-js` |

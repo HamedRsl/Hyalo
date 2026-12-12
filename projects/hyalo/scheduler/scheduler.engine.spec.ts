@@ -1,3 +1,4 @@
+import type { Calendar, CalendarOptions, EventInput } from '@fullcalendar/core';
 import { TestBed } from '@angular/core/testing';
 import { HyScheduler, HY_SCHEDULER_LOADER } from './scheduler';
 import * as engine from './engine';
@@ -5,7 +6,9 @@ import timeGrid from '@fullcalendar/timegrid';
 
 describe('HyScheduler real FullCalendar', () => {
   it('retains built-in plugins removed from redundant consumer options', async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: HY_SCHEDULER_LOADER, useValue: async () => engine }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_SCHEDULER_LOADER, useValue: async () => engine }],
+    });
     const f = TestBed.createComponent(HyScheduler);
     f.componentRef.setInput('label', 'Team');
     f.componentRef.setInput('options', { plugins: [timeGrid] });
@@ -86,13 +89,16 @@ describe('HyScheduler real FullCalendar', () => {
       { value: 'timeGridWeek', label: 'Weekly' },
     ]);
     await fixture.whenStable();
-    const select = fixture.nativeElement.querySelector('button[role="combobox"]') as HTMLButtonElement;
+    const select = fixture.nativeElement.querySelector(
+      'button[role="combobox"]',
+    ) as HTMLButtonElement;
     expect(select.getAttribute('aria-label')).toBe('Calendar layout');
     expect(select.textContent).toContain('Monthly');
     select.click();
     await fixture.whenStable();
-    const weekly = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'))
-      .find((option) => option.textContent?.includes('Weekly'));
+    const weekly = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+      (option) => option.textContent?.includes('Weekly'),
+    );
     expect(weekly).toBeDefined();
     weekly?.click();
     await fixture.whenStable();
@@ -101,5 +107,315 @@ describe('HyScheduler real FullCalendar', () => {
     await fixture.whenStable();
     expect(select.textContent).toContain('listWeek');
     expect(select.querySelector('hy-icon')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('Scheduler source and mutation integration', () => {
+  async function mount(events: EventInput[], options: CalendarOptions = {}) {
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_SCHEDULER_LOADER, useValue: async () => engine }],
+    });
+    const fixture = TestBed.createComponent(HyScheduler);
+    fixture.componentRef.setInput('label', 'Team');
+    fixture.componentRef.setInput('date', '2026-11-18');
+    fixture.componentRef.setInput('timeZone', 'UTC');
+    fixture.componentRef.setInput('events', events);
+    fixture.componentRef.setInput('options', options);
+    await fixture.whenStable();
+    const api = fixture.componentInstance.getApi() as Calendar;
+    return {
+      fixture,
+      api,
+      agenda: () => fixture.nativeElement.querySelector('.agenda').textContent,
+    };
+  }
+
+  it('updates the visible summary and preserves other sources on input-only changes', async () => {
+    const eventsSet = vi.fn();
+    const loadEvents = vi.fn(async () => [
+      { id: 'source', title: 'Remote event', start: '2026-11-19' },
+    ]);
+    const { fixture, api, agenda } = await mount(
+      [
+        { id: 'plain', title: 'Old input', start: '2026-11-18' },
+        { id: 'outside', title: 'Outside view', start: '2027-01-18' },
+      ],
+      { eventSources: [loadEvents], eventsSet },
+    );
+    await vi.waitFor(() => expect(agenda()).toContain('Remote event'));
+    expect(
+      fixture.nativeElement.querySelector('.agenda-day time[datetime="2026-11-19"]'),
+    ).not.toBeNull();
+    expect(agenda()).not.toContain('Outside view');
+    api.addEventSource([{ id: 'imperative', title: 'Other source', start: '2026-11-20' }]);
+    const reset = vi.spyOn(api, 'resetOptions');
+    const size = vi.spyOn(api, 'updateSize');
+    fixture.componentRef.setInput('events', [
+      { id: 'plain', title: 'New input', start: '2026-11-18' },
+    ]);
+    await fixture.whenStable();
+    expect(reset).not.toHaveBeenCalled();
+    expect(size).not.toHaveBeenCalled();
+    expect(loadEvents).toHaveBeenCalledOnce();
+    expect(agenda()).toContain('New input');
+    expect(agenda()).toContain('Remote event');
+    expect(agenda()).toContain('Other source');
+    expect(eventsSet).toHaveBeenCalled();
+    fixture.componentInstance.gotoDate('2027-01-18');
+    await fixture.whenStable();
+    expect(agenda()).not.toContain('Remote event');
+  });
+
+  it('retains the input source when configured external sources change', async () => {
+    const { fixture, api } = await mount([{ id: 'plain', title: 'Input', start: '2026-11-18' }], {
+      eventSources: [[{ id: 'previous', title: 'Previous source', start: '2026-11-19' }]],
+    });
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'fresh', title: 'Fresh source', start: '2026-11-19' }]],
+    });
+    await fixture.whenStable();
+    expect(api.getEventById('plain')).not.toBeNull();
+    expect(api.getEventById('fresh')).not.toBeNull();
+    expect(api.getEventById('previous')).toBeNull();
+    fixture.componentRef.setInput('options', {});
+    await fixture.whenStable();
+    expect(api.getEventById('plain')).not.toBeNull();
+    expect(api.getEventById('fresh')).toBeNull();
+  });
+
+  it('keeps the first configured array alongside the owned input source', async () => {
+    const { fixture, api, agenda } = await mount([
+      { id: 'plain', title: 'Input event', start: '2026-11-18' },
+    ]);
+    expect(api.getEventSources()).toHaveLength(1);
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'source', title: 'Configured event', start: '2026-11-19' }]],
+    });
+    await fixture.whenStable();
+    expect(api.getEventSources()).toHaveLength(2);
+    expect(api.getEventById('source')).not.toBeNull();
+    expect(agenda()).toContain('Input event');
+    expect(agenda()).toContain('Configured event');
+  });
+
+  async function pendingDrop(
+    initial: EventInput[],
+    { relatedId, moveLastOccurrence, options }: {
+      relatedId?: string;
+      moveLastOccurrence?: boolean;
+      options?: CalendarOptions;
+    } = {},
+  ) {
+    const { fixture, api } = await mount(initial, options);
+    await vi.waitFor(() => expect(api.getEventById('primary')).not.toBeNull());
+    const accepted = vi.fn();
+    const rejected = vi.fn();
+    const revert = vi.fn();
+    fixture.componentInstance.eventChanged.subscribe(accepted);
+    fixture.componentInstance.changeRejected.subscribe(rejected);
+    let resolve!: (approved: boolean) => void;
+    fixture.componentRef.setInput(
+      'canChange',
+      () => new Promise<boolean>((done) => (resolve = done)),
+    );
+    const event = moveLastOccurrence
+      ? api.getEvents().filter((item) => item.id === 'primary').at(-1)!
+      : api.getEventById('primary')!;
+    const oldEvent = api.getEvents().find(
+      (item) => item.id === event.id && item.startStr === event.startStr,
+    )!;
+    if (moveLastOccurrence) event.moveDates({ days: 1 });
+    const related = relatedId ? [api.getEventById(relatedId)!] : [];
+    api.getOption('eventDrop')!({
+      event,
+      oldEvent,
+      relatedEvents: related,
+      revert,
+    } as unknown as Parameters<NonNullable<CalendarOptions['eventDrop']>>[0]);
+    return { fixture, api, accepted, rejected, revert, resolve };
+  }
+
+  const primary = { id: 'primary', title: 'Main', start: '2026-11-18' };
+
+  it('does not discard an approved proposal because unrelated inputs refreshed', async () => {
+    const { fixture, accepted, revert, resolve } = await pendingDrop([primary]);
+    fixture.componentRef.setInput('events', [
+      { ...primary },
+      { id: 'unrelated', title: 'Refreshed', start: '2026-11-18' },
+    ]);
+    await fixture.whenStable();
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('does not roll back an authoritative update to a related event', async () => {
+    const related = { id: 'related', title: 'Related', start: '2026-11-19' };
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop(
+      [primary, related],
+      { relatedId: 'related' },
+    );
+    fixture.componentRef.setInput('events', [primary, { ...related, start: '2026-11-21' }]);
+    await fixture.whenStable();
+    resolve(false);
+    await fixture.whenStable();
+    expect(api.getEventById('related')?.startStr).toBe('2026-11-21');
+    expect(accepted).not.toHaveBeenCalled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('settles a recurring proposal after range navigation (%s)', async (approved) => {
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop(
+      [{ id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' }],
+      { moveLastOccurrence: true },
+    );
+    const occurrences = api.getEvents().map((event) => event.startStr);
+    expect(occurrences).toContain('2026-12-10T10:00:00Z');
+    fixture.componentInstance.next();
+    await fixture.whenStable();
+    expect(api.getEvents().map((event) => event.startStr)).not.toEqual(occurrences);
+
+    resolve(approved);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledTimes(approved ? 1 : 0);
+    expect(rejected).toHaveBeenCalledTimes(approved ? 0 : 1);
+    expect(revert).toHaveBeenCalledTimes(approved ? 0 : 1);
+  });
+
+  it('settles a recurring proposal after changing the calendar view', async () => {
+    const { fixture, api, accepted, resolve } = await pendingDrop([
+      { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' },
+    ]);
+    fixture.componentInstance.changeView('timeGridWeek');
+    await fixture.whenStable();
+    expect(api.view.type).toBe('timeGridWeek');
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+  });
+
+  it('settles a proposal when navigating refetches events for a different range', async () => {
+    const source = vi.fn(async () => [primary]);
+    const { fixture, api, accepted, resolve } = await pendingDrop([], {
+      options: { eventSources: [source] },
+    });
+    source.mockResolvedValue([]);
+    fixture.componentInstance.next();
+    await vi.waitFor(() => expect(api.getEventById('primary')).toBeNull());
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+  });
+
+  it('keeps an authoritative refetch in the current range', async () => {
+    const source = vi.fn(async () => [primary]);
+    const { fixture, api, accepted, revert, resolve } = await pendingDrop([], {
+      options: { eventSources: [source] },
+    });
+    source.mockResolvedValue([{ ...primary, start: '2026-11-21' }]);
+    api.refetchEvents();
+    await vi.waitFor(() => expect(api.getEventById('primary')?.startStr).toBe('2026-11-21'));
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it.each(['2026-12-10', null])(
+    'keeps a refetch that changes an event in overlapping ranges (%s)',
+    async (updatedDate) => {
+      const event = { ...primary, start: '2026-12-09' };
+      const source = vi.fn(async () => [event]);
+      const { fixture, api, accepted, revert, resolve } = await pendingDrop([], {
+        options: { eventSources: [source] },
+      });
+      expect(api.view.activeEnd.getTime()).toBeGreaterThan(Date.parse(event.start));
+      source.mockResolvedValue(updatedDate ? [{ ...event, start: updatedDate }] : []);
+      fixture.componentInstance.next();
+      expect(api.view.activeStart.getTime()).toBeLessThan(Date.parse(event.start));
+      await vi.waitFor(() =>
+        expect(api.getEventById('primary')?.startStr ?? null).toBe(updatedDate),
+      );
+      resolve(true);
+      await fixture.whenStable();
+      expect(accepted).not.toHaveBeenCalled();
+      expect(revert).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['11:00', null])('keeps an authoritative recurring refetch across overlapping ranges (%s)', async (startTime) => {
+    const recurring = { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' };
+    const source = vi.fn(async () => [recurring]);
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop([], {
+      moveLastOccurrence: true,
+      options: { eventSources: [source] },
+    });
+    const before = api.view.activeEnd.getTime();
+    source.mockResolvedValue(startTime ? [{ ...recurring, startTime }] : []);
+    fixture.componentInstance.next();
+    expect(api.view.activeStart.getTime()).toBeLessThan(before);
+    await vi.waitFor(() => {
+      const times = api.getEvents().filter((item) => item.id === 'primary').map((item) => item.startStr);
+      if (startTime) expect(times).toContain('2026-12-09T11:00:00Z');
+      else expect(times).toHaveLength(0);
+    });
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).not.toHaveBeenCalled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ id: 'primary', title: 'Main', date: '2026-11-18' }, { date: '2026-11-21' }, '2026-11-21'],
+    [
+      { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' },
+      { daysOfWeek: [4], startTime: '11:00' },
+      '2026-11-19T11:00:00Z',
+    ],
+  ] as const)('keeps authoritative updates to time fields on an affected input (%j)', async (event, update, expected) => {
+    const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop([event]);
+    fixture.componentRef.setInput('events', [{ ...event, ...update }]);
+    await fixture.whenStable();
+    resolve(true);
+    await fixture.whenStable();
+    expect(api.getEvents().map((item) => item.startStr)).toContain(expected);
+    expect(accepted).not.toHaveBeenCalled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('honors approval when the host disables interactions during a save', async () => {
+    const { fixture, accepted, rejected, revert, resolve } = await pendingDrop([primary]);
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('reverts a proposal made while already disabled without asking the app', async () => {
+    const { fixture, api } = await mount([primary]);
+    const canChange = vi.fn(() => true);
+    const rejected = vi.fn();
+    const revert = vi.fn();
+    fixture.componentInstance.changeRejected.subscribe(rejected);
+    fixture.componentRef.setInput('canChange', canChange);
+    fixture.componentRef.setInput('disabled', true);
+    const event = api.getEventById('primary')!;
+    api.getOption('eventDrop')!({
+      event,
+      oldEvent: event,
+      relatedEvents: [],
+      revert,
+    } as unknown as Parameters<NonNullable<CalendarOptions['eventDrop']>>[0]);
+    await fixture.whenStable();
+    expect(canChange).not.toHaveBeenCalled();
+    expect(rejected).toHaveBeenCalledOnce();
+    expect(revert).toHaveBeenCalledOnce();
   });
 });
