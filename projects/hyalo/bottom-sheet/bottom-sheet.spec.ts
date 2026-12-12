@@ -13,7 +13,7 @@ class Body {
 @Component({ template: '<label>Delivery note <input /></label>' })
 class EditorBody {}
 @Component({
-  selector: 'test-shadow-editor',
+  selector: 'hy-test-shadow-editor',
   encapsulation: ViewEncapsulation.ShadowDom,
   template: '<label>Delivery note <input /></label>',
 })
@@ -71,7 +71,7 @@ describe('HyBottomSheet', () => {
       await ref.opened;
       const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
       const body = pane.querySelector<HTMLElement>('.body')!;
-      const host = pane.querySelector<HTMLElement>('test-shadow-editor')!;
+      const host = pane.querySelector<HTMLElement>('hy-test-shadow-editor')!;
       const editor = host.shadowRoot!.querySelector('input')!;
       vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
       vi.spyOn(editor, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 110, 30, 25));
