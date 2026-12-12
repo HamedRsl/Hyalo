@@ -49,7 +49,7 @@
           @for (event of group.rows; track event.id) {
             <li class="agenda-event">
               @if (event.start) {
-                <time [attr.datetime]="event.dateTime || null">{{ event.start }}</time>
+                <time [attr.datetime]="event.dateTime || null">{{ event.start }}</time>&ngsp;
               }
               <bdi>{{ event.title }}</bdi>
             </li>

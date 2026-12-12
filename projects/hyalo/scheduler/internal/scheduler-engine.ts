@@ -38,6 +38,17 @@ export class SchedulerEngine {
     if (!calendar) return;
 
     const previous = this.previous;
+    const previousSources = previous.eventSources ?? NO_EVENT_SOURCES;
+    const currentSources = options.eventSources ?? NO_EVENT_SOURCES;
+    // Computed options often recreate the outer array without replacing any source.
+    // Keep the accepted reference so a simultaneous options reset leaves that source mounted.
+    if (
+      options.eventSources !== previous.eventSources &&
+      currentSources.length === previousSources.length &&
+      currentSources.every((source, index) => source === previousSources[index])
+    ) {
+      options = { ...options, eventSources: previous.eventSources };
+    }
     const changed = [...new Set(Object.keys(previous).concat(Object.keys(options)))].filter(
       (key) => previous[key as keyof CalendarOptions] !== options[key as keyof CalendarOptions],
     );
