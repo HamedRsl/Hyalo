@@ -6,7 +6,9 @@
  * It is hyalo-core.css plus every file in overlays/. To ship only the
  * overlays the app uses, list those next to hyalo-core.css instead.
  *
- * Everything sits in cascade layers, so unlayered app CSS always wins.
+ * Baseline styles use cascade layers. The touch-only Bottom Sheet editor
+ * font-size floor is unlayered so it can also size native inputs styled by
+ * Angular components.
  */
 @layer hy.reset, hy.tokens, hy.base, hy.utilities;
 

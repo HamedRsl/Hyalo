@@ -67,28 +67,6 @@
   );
 }
 
-/* Keep touch editors at the usual iOS focus-zoom threshold while leaving pinch zoom to the browser. */
-@media (hover: none) and (pointer: coarse) {
-  .hy-bottom-sheet-pane
-    > .cdk-dialog-container
-    :where(
-      input:not([type]),
-      input:is(
-        [type='text'],
-        [type='email'],
-        [type='number'],
-        [type='password'],
-        [type='search'],
-        [type='tel'],
-        [type='url']
-      ),
-      textarea,
-      [contenteditable]:not([contenteditable='false'])
-    ) {
-    font-size: max(1em, 16px);
-  }
-}
-
 /* The handle that says "this can be pulled down". */
 .hy-drawer__grabber {
   position: absolute;

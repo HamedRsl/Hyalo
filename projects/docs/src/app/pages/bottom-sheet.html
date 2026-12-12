@@ -17,6 +17,10 @@
         </p>
         <button hyButton type="button" (click)="sheet.snapTo(1)">Expand fully</button>
         <label>Delivery note <input autocomplete="off" /></label>
+        <hy-number-input label="Number of packages" />
+        <hy-password label="Delivery password" />
+        <hy-date-picker label="Delivery date" />
+        <hy-search-field label="Search delivery updates" />
         @for (row of rowsOfContent; track row) {
           <p>Delivery update {{ row }}</p>
         }

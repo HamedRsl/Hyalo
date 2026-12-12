@@ -2,13 +2,28 @@ import { EXAMPLE } from './examples/bottom-sheet';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
 import { HyButton } from '@hyalo/angular/button';
+import { HyDatePicker } from '@hyalo/angular/dates';
+import { HyNumberInput } from '@hyalo/angular/number-input';
+import { HyPassword } from '@hyalo/angular/password';
+import { HySearchField } from '@hyalo/angular/search-field';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 @Component({
   selector: 'docs-bottom-sheet-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyBottomSheetHost, HyButton],
+  imports: [
+    DocsPage,
+    DocsExample,
+    DocsImport,
+    DocsApiTable,
+    HyBottomSheetHost,
+    HyButton,
+    HyDatePicker,
+    HyNumberInput,
+    HyPassword,
+    HySearchField,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bottom-sheet.html',
   styleUrl: './mobile-demos.css',

@@ -7,3 +7,30 @@
 
 @import '../parts/dialog.css' layer(hy.base);
 @import '../parts/drawer.css' layer(hy.base);
+
+/*
+ * The touch editor floor is intentionally unlayered: Angular component styles
+ * use unlayered font: inherit on their native inputs. A layered font-size
+ * cannot override that shorthand, even with a more specific selector.
+ * Scope this to the sheet so it prevents iOS focus zoom without disabling pinch zoom.
+ */
+@media (hover: none) and (pointer: coarse) {
+  .hy-bottom-sheet-pane
+    > .cdk-dialog-container
+    :where(
+      input:not([type]),
+      input:is(
+        [type='text'],
+        [type='email'],
+        [type='number'],
+        [type='password'],
+        [type='search'],
+        [type='tel'],
+        [type='url']
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    font-size: max(1em, 16px);
+  }
+}
