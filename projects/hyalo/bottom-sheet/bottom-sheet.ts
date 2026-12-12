@@ -25,7 +25,11 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { HyDialogRef, HY_DIALOG_DATA, type HyDrawerConfig } from '@hyalo/angular/dialog';
-import { HyFidelity } from '@hyalo/angular/core';
+import {
+  HyFidelity,
+  ɵfocusedMobileEditor as focusedMobileEditor,
+  ɵtrackMobileViewport as trackMobileViewport,
+} from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/angular/motion';
 
 export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
@@ -186,14 +190,20 @@ export class HyBottomSheet {
       height: signal(0),
     };
     let surface!: SheetSurfaceRef<R>;
-    const position = createGlobalPositionStrategy(this.injector).bottom('0').centerHorizontally();
+    const position = createGlobalPositionStrategy(this.injector)
+      .bottom('var(--_hy-keyboard-overlap, 0px)')
+      .centerHorizontally();
     const cdkRef = this.cdk.open<R, SheetContext>(HyBottomSheetPanel, {
       data: context,
       injector: config.injector,
       viewContainerRef: config.viewContainerRef,
       direction: config.direction,
-      minHeight: config.minHeight,
-      maxHeight: config.maxHeight,
+      // Cap the positioned pane, not only its child; otherwise the pane
+      // reserves its previous height and anchors the capped child off-screen.
+      minHeight: config.minHeight
+        ? `min(${config.minHeight}, var(--_hy-keyboard-viewport, 100dvh))`
+        : undefined,
+      maxHeight: `min(${config.maxHeight && config.maxHeight !== 'none' ? config.maxHeight : '85dvh'}, var(--_hy-keyboard-viewport, 100dvh))`,
       scrollStrategy: config.scrollStrategy,
       closeOnNavigation: config.closeOnNavigation,
       role: config.role ?? 'dialog',
@@ -207,6 +217,8 @@ export class HyBottomSheet {
       panelClass: [
         'hy-drawer-pane',
         'hy-drawer--bottom',
+        'hy-bottom-sheet-pane',
+        'hy-mobile-insets',
         ...(typeof config.panelClass === 'string'
           ? [config.panelClass]
           : (config.panelClass ?? [])),
@@ -283,8 +295,9 @@ export class HyBottomSheetPanel {
   constructor() {
     afterNextRender(() => {
       const panel = this.element.closest<HTMLElement>('.cdk-dialog-container');
+      const pane = panel?.closest<HTMLElement>('.hy-bottom-sheet-pane');
       const body = this.element.querySelector<HTMLElement>('.body');
-      if (!panel || !body) return;
+      if (!panel || !pane || !body) return;
       panel.classList.add('hy-sheet-driven');
       panel.style.overflow = 'hidden';
       let entrance: Animation | undefined;
@@ -419,7 +432,23 @@ export class HyBottomSheetPanel {
       };
       const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
       observer?.observe(panel);
+      const stopViewport = trackMobileViewport(pane, (overlap) => {
+        measure();
+        if (!overlap || exiting) return;
+        afterNextRender(
+          () => {
+            const active = focusedMobileEditor(body);
+            if (!active) return;
+            const bounds = body.getBoundingClientRect();
+            const field = active.getBoundingClientRect();
+            if (field.bottom > bounds.bottom) body.scrollTop += field.bottom - bounds.bottom;
+            else if (field.top < bounds.top) body.scrollTop += field.top - bounds.top;
+          },
+          { injector: this.injector },
+        );
+      });
       this.destroy.onDestroy(() => {
+        stopViewport();
         observer?.disconnect();
         clearTimeout(exitTimer);
         entrance?.cancel();

@@ -12,6 +12,50 @@ const { chromium, firefox, webkit } = require('playwright');
 const { expect } = require('playwright/test');
 const base = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4200';
 
+test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear the keyboard', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 664 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    });
+    await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+    assert.ok(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches));
+    await page.getByRole('button', { name: 'Open sheet' }).tap();
+    const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+    await sheet.getByRole('button', { name: 'Expand fully' }).tap();
+
+    for (const tag of ['hy-number-input', 'hy-password', 'hy-date-picker', 'hy-search-field']) {
+      const field = sheet.locator(`${tag} input`);
+      await expect(field, tag).toBeVisible();
+      const fontSize = await field.evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
+      assert.ok(fontSize >= 16, `${tag} font-size is ${fontSize}px; expected at least 16px`);
+    }
+
+    const input = sheet.locator('hy-search-field input');
+    await input.tap();
+    await expect(input).toBeFocused();
+    const keyboardViewport = 364;
+    await page.evaluate((height) => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: height });
+      visualViewport.dispatchEvent(new Event('resize'));
+    }, keyboardViewport);
+    await expect.poll(async () => (await sheet.boundingBox()).y).toBeGreaterThanOrEqual(-1);
+    const close = sheet.getByRole('button', { name: 'Close' });
+    await expect(close).toBeVisible();
+    await expect.poll(async () => {
+      const { y, height } = await sheet.boundingBox();
+      return y + height;
+    }).toBeLessThanOrEqual(keyboardViewport + 1);
+    await expect(input).toBeFocused();
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const [engine, type, width] of [
   ['chromium', chromium, 360],
   ['webkit', webkit, 320],

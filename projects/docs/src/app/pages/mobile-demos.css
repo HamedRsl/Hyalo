@@ -94,3 +94,8 @@
   margin: 0;
   font-size: var(--hy-step-1);
 }
+
+/* Safari zooms smaller text fields when they receive focus. */
+label.composer input {
+  font-size: max(1rem, 16px);
+}
