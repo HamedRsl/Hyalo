@@ -96,7 +96,11 @@ if (process.argv.includes('--built')) {
       // Optional engines must remain outside the static import closure of basic controls.
       const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
       for (const node of ast.statements)
-        if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+        if (
+          (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+          node.moduleSpecifier &&
+          ts.isStringLiteral(node.moduleSpecifier)
+        ) {
           const name = node.moduleSpecifier.text;
           if (/^(gsap|chart\.js|highlight\.js|jalaali-js|@fullcalendar\/[^/]+|@tiptap\/[^/]+|luxon)(\/|$)/.test(name))
             problems.push(`${entry}: eagerly imports ${name}`);
@@ -104,7 +108,7 @@ if (process.argv.includes('--built')) {
             inspect(name.slice('@hyalo/angular/'.length), visited);
         }
     };
-    for (const entry of ['core', 'button', 'select', 'sparkline', 'dates-gregorian', 'date-time-picker']) inspect(entry);
+    for (const entry of ['core', 'button', 'select', 'sparkline', 'dates', 'dates-gregorian', 'date-time-picker', 'blocks']) inspect(entry);
     for (const dependency of ['gsap', 'chart.js', 'highlight.js', 'jalaali-js', '@fullcalendar/core', '@fullcalendar/daygrid', '@fullcalendar/timegrid', '@fullcalendar/list', '@fullcalendar/interaction', '@fullcalendar/luxon3', 'luxon', '@tiptap/core', '@tiptap/pm', '@tiptap/starter-kit', '@tiptap/extension-image', '@tiptap/extension-placeholder', '@tiptap/extension-character-count'])
       if (!pkg.peerDependenciesMeta?.[dependency]?.optional)
         problems.push(`${dependency}: missing optional peer metadata`);
