@@ -306,7 +306,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       name: 'HyDataGrid.exportCsv',
       type: 'exportCsv(options:HyGridCsvOptions={}):string',
       description:
-        'Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching.',
+        'Exports local or explicitly loaded rows; lazy full scopes throw when the requested rows are unavailable.',
     },
     {
       name: 'HyDataGrid.requestServerExport',
@@ -572,7 +572,8 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     {
       name: 'HyTreeTable.exportCsv',
       type: 'exportCsv(options:HyGridCsvOptions={}):string',
-      description: 'Public method.',
+      description:
+        "Exports flattened tree rows. Here 'filtered' means the tree's current visible projection.",
     },
     {
       name: 'HyTreeTable.saveState',

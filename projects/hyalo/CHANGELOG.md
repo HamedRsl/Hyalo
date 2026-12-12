@@ -8,7 +8,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 
 - Select uses `null` consistently for an empty selection, including standalone values. Initialize nullable signals with `null` and update bindings and templates that checked for `undefined`. Existing nullish reset options still clear the control.
 - `@hyalo/angular/dates` no longer requires `jalaali-js`. Move `HyJalaliDateAdapter` imports to `@hyalo/angular/dates-jalali`; the Gregorian `dates-gregorian` entry point remains available.
-- For lazy Data Grid CSV, use `loaded-page` or `loaded-selection` to describe the locally available rows. The earlier `filtered` scope remains a loaded-data alias. Use the app-owned integration for full server results.
+- For lazy Data Grid CSV, use `loaded-page` or `loaded-selection` to export only the rows loaded in the browser. The toolbar and default export use the loaded page. An explicit `filtered` or `selected` export throws if any requested rows are unavailable. Use `requestServerExport` to hand the active query to your app for a complete server export.
 
 ### Added and fixed
 

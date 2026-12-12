@@ -41,6 +41,20 @@ describe('HyTreeTable',()=>{
   const table=f.componentInstance;table.search.set('Notes');await f.whenStable();const grid=table.grid()!;expect(grid.data().map(node=>node.key)).toEqual(['root','child']);const saved=table.saveState();table.search.set('missing');table.expandedKeys.set([]);table.restoreState(saved);await f.whenStable();expect(table.search()).toBe('Notes');expect(table.expandedKeys()).toEqual(['root']);
   grid.beginEdit(grid.data()[1]!,'name');grid.updateEdit('name','Updated');expect(await grid.commitEdit()).toBe(true);expect(table.nodes()[0]?.children?.[0]?.label).toBe('Updated');
  });
+ it('exports the current filtered tree projection including ancestors', async () => {
+  const f = TestBed.createComponent(HyTreeTable);
+  f.componentRef.setInput('caption', 'Files');
+  f.componentRef.setInput('nodes', [{
+   key: 'root', label: 'Workspace', children: [{ key: 'child', label: 'Notes' }, { key: 'sibling', label: 'Draft' }],
+  }]);
+  f.componentRef.setInput('columns', [{ id: 'name', header: 'Name', cell: (node: HyTreeNode) => node.label }]);
+  const table = f.componentInstance;
+  table.search.set('Notes');
+  await f.whenStable();
+
+  expect(table.exportCsv({ scope: 'filtered' })).toBe('"Name"\r\n"Workspace"\r\n"Notes"');
+  expect(table.exportCsv()).toBe(table.exportCsv({ scope: 'filtered' }));
+ });
  it('localizes hierarchy actions and passes the locale to the underlying grid', async () => {
   const f = TestBed.createComponent(HyTreeTable);
   f.componentRef.setInput('caption', 'فایل‌ها');

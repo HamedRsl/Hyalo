@@ -165,7 +165,7 @@ export class HyDataGrid<T>{
  private releaseResize():void{const gesture=this.columnGesture;this.columnGesture=null;if(gesture?.target.hasPointerCapture(gesture.pointer))gesture.target.releasePointerCapture(gesture.pointer);}
  protected widthKeys(event:KeyboardEvent,id:string,width:number):void{const step=inlineArrowStep(event.key,this.element);if(step===0&&event.key!=='Home'&&event.key!=='End')return;event.preventDefault();event.stopPropagation();const column=this.columns().find(column=>column.id===id);this.resizeColumn(id,event.key==='Home'?column?.minWidth??80:event.key==='End'?column?.maxWidth??1000:width+step*(event.shiftKey?32:8));}
  protected syncScroll(event:Event):void{const header=this.header();if(header)header.nativeElement.scrollLeft=(event.target as HTMLElement).scrollLeft;}
- /** Exports local or loaded rows. Server-backed grids keep the legacy filtered alias; use requestServerExport for all matching. */
+ /** Exports local or explicitly loaded rows; lazy full scopes throw when the requested rows are unavailable. */
  exportCsv(options:HyGridCsvOptions={}):string{
   const scope = options.scope ?? (this.lazy() ? 'loaded-page' : 'filtered');
   let rows: readonly T[];
@@ -180,10 +180,17 @@ export class HyDataGrid<T>{
    case 'selected': {
     const selected = new Set(this.selected());
     rows = this.filteredData().filter(row => selected.has(this.rowKey()(row)));
+    if (this.lazy() && rows.length !== selected.size) {
+     throw new RangeError("Some selected rows are not loaded. Use 'loaded-selection' or export all selected keys in your app.");
+    }
     break;
    }
-   default:
+   case 'filtered':
     rows = this.filteredData();
+    if (this.lazy() && (this.totalRecords() !== rows.length || this.loading() || this.error())) {
+     throw new RangeError("The complete filtered result is not loaded. Use 'loaded-page' or requestServerExport.");
+    }
+    break;
   }
   const csv=exportHyGridCsv(rows,this.visibleColumns(),options),filename=options.filename??'export.csv';this.exported.emit({csv,filename,count:rows.length});
   if(options.download&&typeof window!=='undefined'){const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),anchor=this.element.ownerDocument.createElement('a');anchor.href=url;anchor.download=filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),0);}return csv;
