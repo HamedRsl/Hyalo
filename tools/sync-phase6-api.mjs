@@ -21,7 +21,7 @@ for(const entry of entries){
       const type=call.typeArguments?.map(text).join(', ')??(argument?text(argument):'void');
       rows.push({name,type,default:kind.includes('required')?'required':isSignal&&argument?text(argument):undefined,description:description||(kind.startsWith('model')?'Two-way model; also exposes '+text(member.name)+'Change.':kind==='output'?'Typed event.':kind.startsWith('input')?'Input.':'Read-only derived state.')});
      }else if(ts.isMethodDeclaration(member)){
-      const signature=text(member).slice(0,member.body?member.body.pos-member.pos:undefined).trim().replace(/^(public|override|async)\s+/g,'');
+      const signature=text(member).slice(0,member.body?member.body.getStart(source)-member.getStart(source):undefined).trim().replace(/^(public|override|async)\s+/g,'');
       rows.push({name,type:signature,description:description||'Public method.'});
      }
     }
