@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
 import { HyNumberInput } from '@hyalo/angular/number-input';
 import { HyPassword } from '@hyalo/angular/password';
@@ -137,7 +138,10 @@ describe('HyForms', () => {
     input.value = '30';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
+    const numberInput = fixture.debugElement.query(By.directive(HyNumberInput)).injector.get(HyNumberInput);
     expect(fixture.componentInstance.control.value).toBe(30);
+    expect(numberInput.value()).toBe(30);
+    expect(input.value).toBe('30');
     input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     expect(fixture.componentInstance.control.touched).toBe(true);
     fixture.componentInstance.control.disable();

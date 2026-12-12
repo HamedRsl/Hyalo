@@ -62,7 +62,9 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
       this.target = target;
       this.empty = 'ɵformNullValue' in target ? target.ɵformNullValue as T : untracked(model);
       target.formDisabled.set(this.disabled);
-      if (this.hasValue) this.apply(this.pending);
+      // Classic writes can reset drafts by reading the model and its formatting inputs.
+      // Keep those reads out of the attachment effect so edits can't replay stale writes.
+      if (this.hasValue) untracked(() => this.apply(this.pending));
       const change = model.subscribe((value) => {
         if (!this.writing) this.onChange(value);
       });
