@@ -1,5 +1,6 @@
 import type { Calendar, CalendarOptions, EventChangeArg, EventInput } from '@fullcalendar/core';
 import { TestBed } from '@angular/core/testing';
+import { getRelevantEvents } from '@fullcalendar/core/internal';
 import { HyScheduler, HY_SCHEDULER_LOADER } from './scheduler';
 import * as engine from './engine';
 import timeGrid from '@fullcalendar/timegrid';
@@ -336,7 +337,8 @@ describe('Scheduler source and mutation integration', () => {
     await fixture.whenStable();
     expect(accepted).toHaveBeenCalledTimes(approved ? 1 : 0);
     expect(rejected).toHaveBeenCalledTimes(approved ? 0 : 1);
-    expect(revert).toHaveBeenCalledTimes(approved ? 0 : 1);
+    expect(revert).not.toHaveBeenCalled();
+    expect(api.getEvents().filter((event) => event.startStr === '2026-12-09T10:00:00Z')).toHaveLength(1);
   });
 
   it('settles a recurring proposal after changing the calendar view', async () => {
@@ -439,19 +441,32 @@ describe('Scheduler source and mutation integration', () => {
   );
 
   it.each([
-    ['drop', true, false],
-    ['drop', false, false],
-    ['drop', true, true],
-    ['resize', true, false],
+    ['drop', true, false, 'external'],
+    ['drop', false, false, 'external'],
+    ['drop', true, true, 'external'],
+    ['resize', true, false, 'external'],
+    ['drop', false, false, 'input'],
+    ['drop', false, false, 'mixed-recurring'],
+    ['drop', false, false, 'mixed-fixed'],
+    ['drop', false, false, 'external-fixed'],
   ] as const)(
-    'settles a grouped external recurring %s after navigation (approved=%s, refetched=%s)',
-    async (kind, approved, refetched) => {
+    'settles a grouped external recurring %s after navigation (approved=%s, refetched=%s, source=%s)',
+    async (kind, approved, refetched, sourceKind) => {
       const first = { ...weeklyOccurrence, groupId: 'series', endTime: '11:00' };
-      const second = { ...first, id: 'secondary', startTime: '13:00', endTime: '14:00' };
-      const source = vi.fn(async () => [first, second]);
+      const secondRecurring = { ...first, id: 'secondary', startTime: '13:00', endTime: '14:00' };
+      const second = sourceKind.endsWith('fixed') ? {
+        id: 'secondary', title: 'Fixed', groupId: 'series',
+        start: '2026-12-09T13:00:00Z', end: '2026-12-09T14:00:00Z',
+      } : secondRecurring;
+      const inputs = sourceKind === 'input' ? [first, second] :
+        sourceKind.startsWith('mixed') ? [second] : [];
+      const source = vi.fn(async () => inputs.length ? [first] : [first, second]);
+      const unrelated = vi.fn(async () => [
+        { id: 'outside', title: 'Unrelated', start: '2026-12-09' },
+      ]);
       const onStop = vi.fn();
-      const { fixture, api } = await mount([], {
-        eventSources: [source],
+      const { fixture, api } = await mount(inputs, {
+        eventSources: sourceKind === 'input' ? [] : [source, unrelated],
         eventDragStop: onStop,
         eventResizeStop: onStop,
       });
@@ -469,6 +484,10 @@ describe('Scheduler source and mutation integration', () => {
       );
       const event = api.getEvents().find((item) => item.startStr === '2026-12-09T10:00:00Z')!;
       const oldEvent = api.getEvents().find((item) => item.startStr === event.startStr)!;
+      const context = oldEvent._context;
+      const relevantEvents = getRelevantEvents(
+        context.getCurrentData().eventStore, oldEvent._instance!.instanceId,
+      );
       const stop = api.getOption(kind === 'drop' ? 'eventDragStop' : 'eventResizeStop')!;
       // Match the native interaction plugin lifecycle: stop before FullCalendar's
       // mutation and the same EventApi snapshot as oldEvent in drop/resize.
@@ -488,7 +507,11 @@ describe('Scheduler source and mutation integration', () => {
       else event.moveEnd({ minutes: 30 });
       api.off('eventChange', capture);
       expect(changed.relatedEvents.some((item) => item.id === 'secondary')).toBe(true);
-      const revert = vi.fn(changed.revert);
+      // Pointer interactions merge only the old relevant data; unlike moveDates(),
+      // they don't restore the whole prior store. This exposes stale instance duplicates.
+      const revert = vi.fn(() => {
+        context.dispatch({ type: 'MERGE_EVENTS', eventStore: relevantEvents });
+      });
       const change = { ...interaction, ...changed, oldEvent, revert };
       const zero = { years: 0, months: 0, days: 0, milliseconds: 0 };
       if (kind === 'drop') api.getOption('eventDrop')!({ ...change, delta: { ...zero, days: 1 } });
@@ -498,13 +521,19 @@ describe('Scheduler source and mutation integration', () => {
           startDelta: zero,
           endDelta: { ...zero, milliseconds: 30 * 60 * 1000 },
         });
-      if (refetched) source.mockResolvedValue([first, { ...second, startTime: '12:00' }]);
+      if (refetched) source.mockResolvedValue([first, { ...secondRecurring, startTime: '12:00' }]);
+      unrelated.mockResolvedValue([{ id: 'outside', title: 'Unrelated refreshed', start: '2026-12-11' }]);
       fixture.componentInstance.next();
       const secondaryStart = refetched ? '12:00' : '13:00';
       const restored = `2026-12-09T${secondaryStart}:00Z`;
       await vi.waitFor(() => {
-        expect(starts()).toContain(restored);
         expect(starts()).toContain('2026-12-09T10:00:00Z');
+        if (sourceKind === 'mixed-fixed') {
+          expect(starts()).toContain('2026-12-10T13:00:00Z');
+          expect(starts()).not.toContain(restored);
+        } else expect(starts()).toContain(restored);
+        if (sourceKind !== 'input')
+          expect(api.getEventById('outside')?.title).toBe('Unrelated refreshed');
       });
       resolve(approved);
       await fixture.whenStable();
@@ -512,6 +541,10 @@ describe('Scheduler source and mutation integration', () => {
       expect(rejected).toHaveBeenCalledTimes(approved || refetched ? 0 : 1);
       expect(revert).not.toHaveBeenCalled();
       expect(starts().filter((start) => start === restored)).toHaveLength(1);
+      expect(starts().filter((start) => start === '2026-12-09T10:00:00Z')).toHaveLength(1);
+      if (sourceKind === 'mixed-fixed') expect(starts()).not.toContain('2026-12-10T13:00:00Z');
+      if (sourceKind !== 'input')
+        expect(api.getEventById('outside')?.title).toBe('Unrelated refreshed');
     },
   );
 
