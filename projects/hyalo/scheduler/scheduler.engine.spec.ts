@@ -1,4 +1,4 @@
-import type { Calendar, CalendarOptions, EventInput } from '@fullcalendar/core';
+import type { Calendar, CalendarOptions, EventChangeArg, EventInput } from '@fullcalendar/core';
 import { TestBed } from '@angular/core/testing';
 import { HyScheduler, HY_SCHEDULER_LOADER } from './scheduler';
 import * as engine from './engine';
@@ -399,6 +399,75 @@ describe('Scheduler source and mutation integration', () => {
       expect(revert).not.toHaveBeenCalled();
     },
   );
+
+  const weeklyOccurrence = {
+    id: 'primary',
+    title: 'Weekly',
+    daysOfWeek: [3],
+    startTime: '10:00',
+  };
+
+  it.each([
+    ['array', 'month', true],
+    ['function', 'month', true],
+    ['function', 'week', true],
+    ['array', 'week', false],
+  ] as const)(
+    'settles an unchanged external %s source in the new %s view (%s)',
+    async (kind, view, approved) => {
+      const source = kind === 'array' ? [weeklyOccurrence] : vi.fn(async () => [weeklyOccurrence]);
+      const { fixture, api, accepted, rejected, revert, resolve } = await pendingDrop([], {
+        moveLastOccurrence: true,
+        options: { eventSources: [source] },
+      });
+      expect(api.getEvents().map((item) => item.startStr)).toContain('2026-12-10T10:00:00Z');
+      if (view === 'week') fixture.componentInstance.changeView('timeGridWeek', '2026-12-09');
+      else fixture.componentInstance.next();
+      await vi.waitFor(() =>
+        expect(api.getEvents().map((item) => item.startStr)).toContain('2026-12-09T10:00:00Z'),
+      );
+      resolve(approved);
+      await fixture.whenStable();
+      expect(accepted).toHaveBeenCalledTimes(approved ? 1 : 0);
+      expect(rejected).toHaveBeenCalledTimes(approved ? 0 : 1);
+      // The engine already restored the occurrence while rebuilding the range.
+      expect(revert).not.toHaveBeenCalled();
+      expect(
+        api.getEvents().filter((item) => item.startStr === '2026-12-09T10:00:00Z'),
+      ).toHaveLength(1);
+    },
+  );
+
+  it('settles a resized occurrence using FullCalendar’s original event snapshot', async () => {
+    const source = [{ ...weeklyOccurrence, endTime: '11:00' }];
+    const { fixture, api } = await mount([], { eventSources: [source] });
+    const accepted = vi.fn();
+    fixture.componentInstance.eventChanged.subscribe(accepted);
+    let resolve!: (approved: boolean) => void;
+    fixture.componentRef.setInput(
+      'canChange',
+      () => new Promise<boolean>((done) => (resolve = done)),
+    );
+    let changed!: EventChangeArg;
+    const capture = (change: EventChangeArg): void => {
+      changed = change;
+    };
+    api.on('eventChange', capture);
+    const event = api.getEvents().find((item) => item.startStr === '2026-12-09T10:00:00Z')!;
+    event.moveEnd({ minutes: 30 });
+    api.off('eventChange', capture);
+    expect(changed.oldEvent.endStr).toBe('2026-12-09T11:00:00Z');
+    expect(changed.event.endStr).toBe('2026-12-09T11:30:00Z');
+    const resize = api.getOption('eventResize')!;
+    resize(changed as Parameters<typeof resize>[0]);
+    fixture.componentInstance.next();
+    await vi.waitFor(() =>
+      expect(api.getEvents().map((item) => item.endStr)).toContain('2026-12-09T11:00:00Z'),
+    );
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledWith(expect.objectContaining({ kind: 'resize' }));
+  });
 
   it.each(['11:00', null])('keeps an authoritative recurring refetch across overlapping ranges (%s)', async (startTime) => {
     const recurring = { id: 'primary', title: 'Weekly', daysOfWeek: [3], startTime: '10:00' };

@@ -162,6 +162,19 @@ export function datedEventSnapshot(event: EventApi | null | undefined): DatedEve
   } : null;
 }
 
+/** Restore only the dragged occurrence, not every occurrence sharing its public ID. */
+export function beforeOccurrenceEdit(
+  occurrences: readonly DatedEvent[],
+  edited: DatedEvent | null,
+  original: DatedEvent | null,
+): readonly DatedEvent[] {
+  if (!edited || !original || edited.fingerprint === original.fingerprint) return occurrences;
+  const index = occurrences.findIndex(({ fingerprint }) => fingerprint === edited.fingerprint);
+  return index < 0
+    ? occurrences
+    : occurrences.map((event, position) => (position === index ? original : event));
+}
+
 /** Detect authoritative differences between resolved occurrences in the dates both views cover. */
 export function overlappingOccurrencesChanged(
   before: readonly DatedEvent[],
