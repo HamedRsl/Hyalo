@@ -1556,12 +1556,31 @@
     "status": "stable",
     "targets": {
       "default": "./styles/overlays/*"
+    },
+    "wildcardPaths": {
+      "default": [
+        "styles/overlays/dialog.css",
+        "styles/overlays/popover.css",
+        "styles/overlays/rich-text.css",
+        "styles/overlays/select.css",
+        "styles/overlays/toast.css"
+      ]
     }
   },
   "./styles/palettes/*": {
     "status": "stable",
     "targets": {
       "default": "./styles/palettes/*"
+    },
+    "wildcardPaths": {
+      "default": [
+        "styles/palettes/aurora.css",
+        "styles/palettes/ember.css",
+        "styles/palettes/graphite.css",
+        "styles/palettes/ocean.css",
+        "styles/palettes/orchid.css",
+        "styles/palettes/rose.css"
+      ]
     }
   },
   "./swipe-actions": {

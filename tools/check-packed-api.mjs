@@ -30,21 +30,37 @@ const compiler = ts.createProgram(declarations, {
 const checker = compiler.getTypeChecker();
 const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed, removeComments: true });
 
-function assertPackedTarget(entry, target) {
+function resolvePackedTarget(entry, target) {
   const path = target.replace(/^\.\//u, '');
-  const [prefix, suffix] = path.split('*');
-  const packed =
-    suffix === undefined
-      ? paths.has(path)
-      : files.some(({ path }) => path.startsWith(prefix) && path.endsWith(suffix));
-  if (!packed) throw new Error(`${entry} points to ${target}, which is missing from the package.`);
+  if (!path.includes('*')) {
+    if (paths.has(path)) return;
+  } else {
+    // All stars in an exports target substitute the same public subpath.
+    const fragments = path.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'));
+    const pattern = new RegExp(`^${fragments[0]}(.+)${fragments.slice(1).join('(?:\\1)')}$`, 'u');
+    const matches = [...paths].filter((file) => pattern.test(file)).sort();
+    if (matches.length) return matches;
+  }
+  throw new Error(`${entry} points to ${target}, which is missing from the package.`);
 }
 
 const api = {};
 for (const [entry, targets] of exports) {
-  for (const target of Object.values(targets)) assertPackedTarget(entry, target);
+  const wildcardPaths = Object.fromEntries(
+    Object.entries(targets).flatMap(([condition, target]) => {
+      const matches = resolvePackedTarget(entry, target);
+      return matches ? [[condition, matches]] : [];
+    }),
+  );
+  const targetSnapshot = {
+    targets,
+    ...(Object.keys(wildcardPaths).length && { wildcardPaths }),
+  };
   if (!targets.types) {
-    api[entry] = { status: entry === './package.json' ? 'compatibility' : 'stable', targets };
+    api[entry] = {
+      status: entry === './package.json' ? 'compatibility' : 'stable',
+      ...targetSnapshot,
+    };
     continue;
   }
   const source = compiler.getSourceFile(resolve(dist, targets.types));
@@ -58,7 +74,7 @@ for (const [entry, targets] of exports) {
   // Keep the emitted declaration graph, including Angular's selector and input metadata.
   const declarationHash = createHash('sha256').update(printer.printFile(source)).digest('hex');
   const status = entry === '.' ? 'compatibility' : preview.has(entry) ? 'preview' : 'stable';
-  api[entry] = { status, targets, symbols, declarationHash };
+  api[entry] = { status, ...targetSnapshot, symbols, declarationHash };
 }
 for (const entry of preview)
   if (!api[entry]?.symbols) throw new Error(`Preview entry ${entry} is missing from the package.`);
@@ -76,7 +92,9 @@ if (process.argv.includes('--write')) {
         console.error(`Packed API changed: ${entry}`);
       }
     }
-    throw new Error('For intentional changes, run npm run docs:packed-api and update migration notes.');
+    throw new Error(
+      'For intentional changes, run npm run docs:packed-api and update migration notes.',
+    );
   }
   console.log(`Verified packed public API for ${exports.length} package exports.`);
 }
