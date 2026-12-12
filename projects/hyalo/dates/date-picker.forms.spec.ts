@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HyField, HyForms } from '@hyalo/angular/field';
 import { HyDatePicker } from './date-picker';
@@ -9,11 +10,12 @@ import type { HyDate } from './date-adapter';
   imports: [HyDatePicker, HyField, HyForms, ReactiveFormsModule],
   template: `
     <hy-field label="Arrival" hint="Use YYYY/MM/DD">
-      <hy-date-picker hyForms value="2026-01-12" [formControl]="date" />
+      <hy-date-picker hyForms value="2026-01-12" [formControl]="date" [locale]="locale()" />
     </hy-field>
   `,
 })
 class DateHost {
+  readonly locale = signal('en');
   readonly date = new FormControl<HyDate | null>('2026-02-10', Validators.required);
 }
 
@@ -36,7 +38,15 @@ describe('HyDatePicker with classic forms', () => {
     input.value = '2026/02/11';
     input.dispatchEvent(new Event('change'));
     await fixture.whenStable();
+    const picker = fixture.debugElement.query(By.directive(HyDatePicker)).injector.get(HyDatePicker);
     expect(date.value).toBe('2026-02-11');
+    expect(picker.value()).toBe('2026-02-11');
+    expect(input.value).toBe('2026/02/11');
+
+    fixture.componentInstance.locale.set('fa');
+    await fixture.whenStable();
+    expect(picker.value()).toBe('2026-02-11');
+    expect(input.value).toBe('۲۰۲۶/۰۲/۱۱');
 
     date.reset(null);
     await fixture.whenStable();
