@@ -745,7 +745,7 @@
       "HySuffix",
       "HyValueControl"
     ],
-    "declarationHash": "ab29db515dea1a37cdb80771af6b443d8361cf754c15fe7b19b72183dafdebdc"
+    "declarationHash": "dc27f32e5508940c1ee4692421c3089137cc9fc3efe95c3d435d82785509ef8c"
   },
   "./file-upload": {
     "status": "stable",
@@ -1596,12 +1596,31 @@
     "status": "stable",
     "targets": {
       "default": "./styles/overlays/*"
+    },
+    "wildcardPaths": {
+      "default": [
+        "styles/overlays/dialog.css",
+        "styles/overlays/popover.css",
+        "styles/overlays/rich-text.css",
+        "styles/overlays/select.css",
+        "styles/overlays/toast.css"
+      ]
     }
   },
   "./styles/palettes/*": {
     "status": "stable",
     "targets": {
       "default": "./styles/palettes/*"
+    },
+    "wildcardPaths": {
+      "default": [
+        "styles/palettes/aurora.css",
+        "styles/palettes/ember.css",
+        "styles/palettes/graphite.css",
+        "styles/palettes/ocean.css",
+        "styles/palettes/orchid.css",
+        "styles/palettes/rose.css"
+      ]
     }
   },
   "./swipe-actions": {
