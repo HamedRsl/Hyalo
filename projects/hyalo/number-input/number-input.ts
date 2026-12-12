@@ -10,6 +10,7 @@ import {
   output,
   linkedSignal,
 } from '@angular/core';
+import type { InputSignal } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 import {
@@ -25,6 +26,8 @@ export interface HyNumberInputLabels {
   readonly decrease: string;
   readonly increase: string;
 }
+
+type CurrencyDisplay = 'symbol' | 'narrowSymbol' | 'code' | 'name';
 
 interface NumberInputMessages extends HyNumberInputLabels {
   readonly validationMessage: string;
@@ -80,7 +83,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   readonly buttonLayout = input<'horizontal' | 'stacked' | 'hidden'>('horizontal');
   readonly stepMode = input<'add' | 'snap'>('add');
   readonly stepped = output<{ value: number; direction: number }>();
-  readonly currencyDisplay = input<'symbol' | 'narrowSymbol' | 'code' | 'name'>('symbol');
+  readonly currencyDisplay: InputSignal<CurrencyDisplay> = input<CurrencyDisplay>('symbol');
   protected readonly formatted = computed(() =>
     this.value() === null
       ? ''

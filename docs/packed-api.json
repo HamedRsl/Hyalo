@@ -1148,7 +1148,7 @@
       "HyNumberInput",
       "HyNumberInputLabels"
     ],
-    "declarationHash": "54b0145dbe055bb4340f622f94774f0691bf7f0ccfd0d820d9d82a077c51784e"
+    "declarationHash": "8af6645bed9aec3184dc8bebff41b794a370c0fbaf992cb8f2de09767dc90e75"
   },
   "./number-ticker": {
     "status": "stable",
