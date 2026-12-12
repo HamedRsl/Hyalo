@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, NgControl, Validators, type AbstractControl, type ControlValueAccessor } from '@angular/forms';
 import type { Subscription } from 'rxjs';
-import { HY_CLASSIC_FORM_STATE, HY_FORMS_CONTROL, type HyClassicFormState } from './field-control';
+import { ɵHY_CLASSIC_FORM_STATE, ɵHY_FORMS_CONTROL, type ɵHyClassicFormState } from './field-control';
 
 /** Value and disabled ownership used by the opt-in classic forms adapter. */
 export interface HyFormsControl<T> {
@@ -12,8 +12,10 @@ export interface HyFormsControl<T> {
   readonly checked?: ModelSignal<T>;
   readonly formDisabled: WritableSignal<boolean>;
   readonly touch?: OutputRef<void>;
-  /** Model value used for a null classic write, when declared by the control. */
-  readonly formNullValue?: T;
+  /** @internal Built-in model value for a null classic write. */
+  readonly ɵformNullValue?: T;
+  /** @internal Reset a built-in draft after a classic write, even if the value is unchanged. */
+  ɵafterClassicWrite?(): void;
 }
 
 /**
@@ -27,7 +29,7 @@ export interface HyFormsControl<T> {
   exportAs: 'hyForms',
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HyForms), multi: true },
-    { provide: HY_CLASSIC_FORM_STATE, useFactory: () => inject(HyForms).state },
+    { provide: ɵHY_CLASSIC_FORM_STATE, useFactory: () => inject(HyForms).state },
   ],
   host: { '(focusout)': 'leave($event)' },
 })
@@ -37,7 +39,7 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   private readonly destroy = inject(DestroyRef);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly formState = signal<HyClassicFormState | null>(null);
+  private readonly formState = signal<ɵHyClassicFormState | null>(null);
   readonly state = this.formState.asReadonly();
   private onChange: (value: T) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -54,11 +56,11 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   constructor() {
     effect((cleanup) => {
       const explicit = this.hyForms();
-      const target = explicit || (this.injector.get(HY_FORMS_CONTROL, null, { self: true }) as HyFormsControl<T> | null);
+      const target = explicit || (this.injector.get(ɵHY_FORMS_CONTROL, null, { self: true }) as HyFormsControl<T> | null);
       const model = target?.value ?? target?.checked;
       if (!target || !model) throw new Error('hyForms requires a value or checked model.');
       this.target = target;
-      this.empty = 'formNullValue' in target ? target.formNullValue as T : untracked(model);
+      this.empty = 'ɵformNullValue' in target ? target.ɵformNullValue as T : untracked(model);
       target.formDisabled.set(this.disabled);
       if (this.hasValue) this.apply(this.pending);
       const change = model.subscribe((value) => {
@@ -157,7 +159,9 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     const model = this.target?.value ?? this.target?.checked;
     if (!model) return;
     this.writing = true;
-    try { model.set(value === null ? this.empty : value); }
-    finally { this.writing = false; }
+    try {
+      model.set(value === null ? this.empty : value);
+      this.target?.ɵafterClassicWrite?.();
+    } finally { this.writing = false; }
   }
 }

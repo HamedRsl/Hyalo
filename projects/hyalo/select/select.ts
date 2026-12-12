@@ -41,7 +41,7 @@ import {
   pickLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
-import { HY_CLASSIC_FORM_STATE, HY_FIELD, HY_FORMS_CONTROL, type HyFieldControl } from '@hyalo/angular/field';
+import { ɵHY_CLASSIC_FORM_STATE, HY_FIELD, ɵHY_FORMS_CONTROL, type HyFieldControl } from '@hyalo/angular/field';
 import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
 
 /** One choice in a select. */
@@ -114,7 +114,7 @@ const SELECT_MESSAGES = {
  */
 @Component({
   selector: 'hy-select',
-  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HySelect }],
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HySelect }],
   imports: [
     NgTemplateOutlet,
     Combobox,
@@ -146,7 +146,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private readonly ready = signal(false);
   private pendingNativeKey: string | undefined;
   protected readonly field = inject(HY_FIELD, { optional: true });
-  private readonly classic = inject(HY_CLASSIC_FORM_STATE, { self: true, optional: true });
+  private readonly classic = inject(ɵHY_CLASSIC_FORM_STATE, { self: true, optional: true });
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly nativeSelect = viewChild<ElementRef<HTMLSelectElement>>('nativeSelect');
   private readonly overlay = viewChild(CdkConnectedOverlay);
@@ -293,7 +293,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected readonly triggerId = this.nativeId + '-trigger';
   protected readonly listboxId = this.nativeId + '-listbox';
   readonly id = computed(() => (this.useNative() ? this.nativeId : this.triggerId));
-  readonly formNullValue = this.value();
+  readonly ɵformNullValue = null;
   readonly errorMessage = computed(() => {
     const first = this.errors()[0];
     return first?.message ?? first?.kind ?? this.classic?.()?.errorMessage;

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
-import { HY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
+import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 @Component({
   selector: 'hy-selectable-checkbox',
-  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HySelectableCheckbox }],
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HySelectableCheckbox }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './selectable-checkbox.html',

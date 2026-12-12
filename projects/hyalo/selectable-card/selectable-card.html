@@ -5,7 +5,7 @@
   [attr.aria-labelledby]="field?.labelId ?? null"
   [attr.aria-describedby]="describedBy()"
   [attr.aria-invalid]="showsError() || null"
-  [attr.aria-required]="required() || null"
+  [attr.aria-required]="effectiveRequired() || null"
 >
   @for (option of options(); track option.value; let first = $first) {
     <label class="card"
@@ -16,7 +16,7 @@
         [value]="option.value"
         [checked]="value() === option.value"
         [disabled]="blocked() || option.disabled"
-        [required]="required()"
+        [required]="effectiveRequired()"
         (change)="choose($event)"
       />
       <span

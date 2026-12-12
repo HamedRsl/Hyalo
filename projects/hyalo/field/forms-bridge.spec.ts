@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
 import { HyNumberInput } from '@hyalo/angular/number-input';
+import { HyPassword } from '@hyalo/angular/password';
 import { HySelect } from '@hyalo/angular/select';
 import { HyForms } from './forms-bridge';
 import { HyField } from './field';
@@ -35,7 +36,7 @@ class SelectHost {
 }
 
 @Component({
-  imports: [HyField, HyNumberInput, HySelect, HyForms, ReactiveFormsModule],
+  imports: [HyField, HyNumberInput, HySelect, HyPassword, HyForms, ReactiveFormsModule],
   template: `
     <form [formGroup]="form">
       <hy-field label="Amount">
@@ -44,6 +45,9 @@ class SelectHost {
       <hy-field label="Size">
         <hy-select native hyForms formControlName="size" [options]="options" [errors]="sizeErrors" />
       </hy-field>
+      <hy-field label="Password">
+        <hy-password hyForms formControlName="password" />
+      </hy-field>
     </form>
   `,
 })
@@ -51,6 +55,7 @@ class NamedHost {
   readonly form = new FormGroup({
     amount: new FormControl<number | null>(null, Validators.required),
     size: new FormControl<number | null>(null, Validators.required),
+    password: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
   readonly options = [{ value: 12, label: 'Twelve' }];
   readonly amountErrors = [{ kind: 'required', message: 'Enter the amount' }];
@@ -68,9 +73,12 @@ describe('HyForms', () => {
     await fixture.whenStable();
     expect(() => fixture.checkNoChanges()).not.toThrow();
 
-    const [amount, size] = Array.from(fixture.nativeElement.querySelectorAll('hy-field')) as HTMLElement[];
+    const [amount, size, password] = Array.from(fixture.nativeElement.querySelectorAll('hy-field')) as HTMLElement[];
     expect(amount?.querySelector('.hy-field__error')?.textContent?.trim()).toBe('Enter the amount');
     expect(amount?.querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
+    expect(amount?.querySelector('input')?.required).toBe(true);
+    expect(password?.querySelector('input')?.required).toBe(true);
+    expect(password?.querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
     expect(size?.querySelector('.hy-field__error')?.textContent?.trim()).toBe('Choose a size');
     expect(size?.querySelector('select')?.required).toBe(true);
     expect(size?.querySelector('select')?.getAttribute('aria-invalid')).toBe('true');

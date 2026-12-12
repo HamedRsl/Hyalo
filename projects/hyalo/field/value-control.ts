@@ -9,13 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { injectId } from '@hyalo/angular/core';
-import { HY_CLASSIC_FORM_STATE, HY_FIELD } from './field-control';
+import { ɵHY_CLASSIC_FORM_STATE, HY_FIELD } from './field-control';
 
 /** Shared field metadata for composite controls; value ownership stays with each control. */
 @Directive()
 export abstract class HyValueControl {
   protected readonly field = inject(HY_FIELD, { optional: true });
-  private readonly classic = inject(HY_CLASSIC_FORM_STATE, { self: true, optional: true });
+  private readonly classic = inject(ɵHY_CLASSIC_FORM_STATE, { self: true, optional: true });
   protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly id = signal(injectId('control')).asReadonly();
   readonly labelable: boolean = true;
@@ -27,6 +27,7 @@ export abstract class HyValueControl {
   protected readonly effectiveDisabled = computed(() => this.disabled() || this.formDisabled());
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
+  protected readonly effectiveRequired = computed(() => this.required() || !!this.classic?.()?.required);
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touched = input(false, { transform: booleanAttribute });
   readonly dirty = input(false, { transform: booleanAttribute });
@@ -53,7 +54,7 @@ export abstract class HyValueControl {
       },
       composite: true,
       disabled: this.effectiveDisabled,
-      required: computed(() => this.required() || !!this.classic?.()?.required),
+      required: this.effectiveRequired,
       invalid: computed(() => this.rawInvalid() && this.hasTouched()),
       rawInvalid: this.rawInvalid,
       touched: this.hasTouched,
