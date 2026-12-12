@@ -55,6 +55,31 @@ describe('HyTreeTable',()=>{
   expect(table.exportCsv({ scope: 'filtered' })).toBe('"Name"\r\n"Workspace"\r\n"Notes"');
   expect(table.exportCsv()).toBe(table.exportCsv({ scope: 'filtered' }));
  });
+ it.each([
+  ['collapsing the branch', (table: HyTreeTable<unknown>) => table.toggle('root', false)],
+  ['searching for another child', (table: HyTreeTable<unknown>) => table.search.set('Draft')],
+ ])('exports visible selected rows after %s without clearing hidden selections', async (_title, hideChild) => {
+  const f = TestBed.createComponent(HyTreeTable);
+  f.componentRef.setInput('caption', 'Files');
+  f.componentRef.setInput('nodes', [{
+   key: 'root', label: 'Workspace', children: [{ key: 'child', label: 'Notes' }, { key: 'sibling', label: 'Draft' }],
+  }]);
+  f.componentRef.setInput('columns', [{ id: 'name', header: 'Name', cell: (node: HyTreeNode) => node.label }]);
+  const table = f.componentInstance;
+  table.expandedKeys.set(['root']);
+  table.selected.set(['root', 'child']);
+  await f.whenStable();
+  expect(table.exportCsv({ scope: 'selected' })).toBe('"Name"\r\n"Workspace"\r\n"Notes"');
+
+  hideChild(table);
+  await f.whenStable();
+  expect(table.selected()).toEqual(['root', 'child']);
+  expect(table.exportCsv({ scope: 'selected' })).toBe('"Name"\r\n"Workspace"');
+
+  table.selected.set(['child']);
+  await f.whenStable();
+  expect(table.exportCsv({ scope: 'selected' })).toBe('"Name"');
+ });
  it('localizes hierarchy actions and passes the locale to the underlying grid', async () => {
   const f = TestBed.createComponent(HyTreeTable);
   f.componentRef.setInput('caption', 'فایل‌ها');
