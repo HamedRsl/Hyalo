@@ -296,7 +296,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   readonly formNullValue = this.value();
   readonly errorMessage = computed(() => {
     const first = this.errors()[0];
-    return this.classic?.()?.errorMessage ?? (first?.message ?? first?.kind);
+    return first?.message ?? first?.kind ?? this.classic?.()?.errorMessage;
   });
   protected readonly effectiveRequired = computed(
     () => this.required() || !!this.classic?.()?.required,

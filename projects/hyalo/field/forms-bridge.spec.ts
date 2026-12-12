@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
 import { HyNumberInput } from '@hyalo/angular/number-input';
 import { HySelect } from '@hyalo/angular/select';
 import { HyForms } from './forms-bridge';
@@ -34,7 +34,48 @@ class SelectHost {
   ];
 }
 
+@Component({
+  imports: [HyField, HyNumberInput, HySelect, HyForms, ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form">
+      <hy-field label="Amount">
+        <hy-number-input hyForms formControlName="amount" [errors]="amountErrors" />
+      </hy-field>
+      <hy-field label="Size">
+        <hy-select native hyForms formControlName="size" [options]="options" [errors]="sizeErrors" />
+      </hy-field>
+    </form>
+  `,
+})
+class NamedHost {
+  readonly form = new FormGroup({
+    amount: new FormControl<number | null>(null, Validators.required),
+    size: new FormControl<number | null>(null, Validators.required),
+  });
+  readonly options = [{ value: 12, label: 'Twelve' }];
+  readonly amountErrors = [{ kind: 'required', message: 'Enter the amount' }];
+  readonly sizeErrors = [{ kind: 'required', message: 'Choose a size' }];
+
+  constructor() {
+    this.form.markAllAsTouched();
+  }
+}
+
 describe('HyForms', () => {
+  it('initializes named controls in a FormGroup without an expression change or raw validation keys', async () => {
+    const fixture = TestBed.createComponent(NamedHost);
+    expect(() => fixture.detectChanges()).not.toThrow();
+    await fixture.whenStable();
+    expect(() => fixture.checkNoChanges()).not.toThrow();
+
+    const [amount, size] = Array.from(fixture.nativeElement.querySelectorAll('hy-field')) as HTMLElement[];
+    expect(amount?.querySelector('.hy-field__error')?.textContent?.trim()).toBe('Enter the amount');
+    expect(amount?.querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
+    expect(size?.querySelector('.hy-field__error')?.textContent?.trim()).toBe('Choose a size');
+    expect(size?.querySelector('select')?.required).toBe(true);
+    expect(size?.querySelector('select')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('applies classic required state to native and themed selects', async () => {
     const fixture = TestBed.createComponent(SelectHost);
     await fixture.whenStable();
