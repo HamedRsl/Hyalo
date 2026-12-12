@@ -3,13 +3,14 @@ import { HyTabBar } from './tab-bar';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { mockMobileViewport } from '../src/testing/mobile-viewport';
 describe('HyTabBar', () => {
-  it('tracks a keyboard only in fixed mode and leaves focus with the editor', async () => {
+  it('hides fixed navigation while typing and restores it without taking focus', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const editor = document.body.appendChild(document.createElement('input'));
     const fixture = TestBed.createComponent(HyTabBar);
     fixture.componentRef.setInput('label', 'Navigation');
     fixture.componentRef.setInput('items', [{ id: 'home', label: 'Home', href: '#home' }]);
     const overlap = () => fixture.nativeElement.style.getPropertyValue('--_hy-keyboard-overlap');
+    const hidden = () => fixture.nativeElement.hasAttribute('data-keyboard-hidden');
     try {
       await fixture.whenStable();
       editor.focus();
@@ -17,16 +18,33 @@ describe('HyTabBar', () => {
       viewport.dispatchEvent(new Event('resize'));
       await nextFrame();
       expect(overlap()).toBe('');
+      expect(hidden()).toBe(false);
 
       fixture.componentRef.setInput('fixed', true);
       await fixture.whenStable();
       await nextFrame();
       expect(overlap()).toBe('240px');
+      await fixture.whenStable();
+      expect(hidden()).toBe(true);
       expect(document.activeElement).toBe(editor);
+
+      viewport.height += 240;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      await fixture.whenStable();
+      expect(hidden()).toBe(false);
+      expect(document.activeElement).toBe(editor);
+
+      viewport.height -= 240;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      await fixture.whenStable();
+      expect(hidden()).toBe(true);
 
       fixture.componentRef.setInput('fixed', false);
       await fixture.whenStable();
       expect(overlap()).toBe('');
+      expect(hidden()).toBe(false);
     } finally {
       fixture.destroy();
       editor.remove();

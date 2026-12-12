@@ -198,8 +198,12 @@ export class HyBottomSheet {
       injector: config.injector,
       viewContainerRef: config.viewContainerRef,
       direction: config.direction,
-      minHeight: config.minHeight,
-      maxHeight: config.maxHeight,
+      // Cap the positioned pane, not only its child; otherwise the pane
+      // reserves its previous height and anchors the capped child off-screen.
+      minHeight: config.minHeight
+        ? `min(${config.minHeight}, var(--_hy-keyboard-viewport, 100dvh))`
+        : undefined,
+      maxHeight: `min(${config.maxHeight && config.maxHeight !== 'none' ? config.maxHeight : '85dvh'}, var(--_hy-keyboard-viewport, 100dvh))`,
       scrollStrategy: config.scrollStrategy,
       closeOnNavigation: config.closeOnNavigation,
       role: config.role ?? 'dialog',

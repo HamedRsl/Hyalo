@@ -12,10 +12,12 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import {
   HyMaterialDirective,
   inlineArrowStep,
+  ɵfocusedMobileEditor as focusedMobileEditor,
   ɵtrackMobileViewport as trackMobileViewport,
   type HyNavigationItem,
 } from '@hyalo/angular/core';
@@ -39,6 +41,7 @@ export interface HyNavigationContext {
     class: 'hy-mobile-insets',
     '[attr.data-orientation]': 'orientation()',
     '[attr.data-fixed]': 'fixed()',
+    '[attr.data-keyboard-hidden]': '(fixed() && keyboardHidden()) || null',
     '(keydown)': 'keys($event)',
   },
 })
@@ -49,6 +52,7 @@ export class HyTabBar {
   readonly activeId = input<string>();
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly fixed = input(false, { transform: booleanAttribute });
+  protected readonly keyboardHidden = signal(false);
   readonly selected = output<HyNavigationItem>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly showLabels = input(true, { transform: booleanAttribute });
@@ -86,7 +90,15 @@ export class HyTabBar {
   }
   constructor() {
     afterRenderEffect((onCleanup) => {
-      if (this.fixed()) onCleanup(trackMobileViewport(this.element));
+      if (!this.fixed()) return;
+      const dispose = trackMobileViewport(this.element, (overlap) => {
+        // Never hide the editable itself if a custom item contains the focus.
+        this.keyboardHidden.set(overlap > 0 && !focusedMobileEditor(this.element));
+      });
+      onCleanup(() => {
+        dispose();
+        this.keyboardHidden.set(false);
+      });
     });
     let initialized = false;
     afterRenderEffect(() => {

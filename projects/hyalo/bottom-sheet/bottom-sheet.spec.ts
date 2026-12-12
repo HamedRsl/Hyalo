@@ -50,6 +50,7 @@ describe('HyBottomSheet', () => {
       viewport.dispatchEvent(new Event('resize'));
       await nextFrame();
       expect(pane.style.marginBottom).toContain('--_hy-keyboard-overlap');
+      expect(pane.style.maxHeight).toContain('--_hy-keyboard-viewport');
       expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
       expect(ref.breakpoint()).toBe(0.5);
       expect(document.activeElement).toBe(editor);

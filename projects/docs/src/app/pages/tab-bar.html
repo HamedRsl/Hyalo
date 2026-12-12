@@ -5,7 +5,7 @@
     ><div class="mobile-demo">
       <label><input type="checkbox" #fixedMode (change)="fixed.set(fixedMode.checked)" /> Fixed mode</label>
       @if (fixed()) {
-        <label>Keyboard preview <input autocomplete="off" /></label>
+        <label class="composer">Keyboard preview <input autocomplete="off" /></label>
       }
       <hy-tab-bar
         label="Patient app"
@@ -26,10 +26,11 @@
   <p>
     Use the tab bar for app destinations and HyTabs for panels on the same page. The active link has
     aria-current page. Every enabled destination remains in native Tab order; arrow keys add spatial
-    navigation, including RTL. Fixed mode follows the cutouts on each side and moves above a
-    software keyboard when the browser reports that it covers the viewport. Set
+    navigation, including RTL. Fixed mode follows the cutouts on each side and hides while a software
+    keyboard covers the viewport so the navigation does not obscure the focused editor. Set
     <code>viewport-fit=cover</code> in the app's viewport meta tag to expose safe-area insets.
-    Focused editors in open shadow roots are supported. Reserve space for fixed chrome in the app.
+    Focused editors in open shadow roots are supported. Reserve space for fixed chrome and mount it
+    outside transformed or filtered containers such as <code>.hy-glass-scope</code>.
     In iOS Safari, use at least 16 CSS pixels for page input text to avoid automatic focus zoom
     without disabling pinch zoom.
   </p>

@@ -53,8 +53,6 @@
 }
 
 .hy-bottom-sheet-pane > .cdk-dialog-container {
-  /* CDK emits an unlayered max-height: inherit on its dialog container. */
-  max-block-size: min(85dvh, var(--_hy-keyboard-viewport, 100dvh)) !important;
   padding-inline-start: max(
     var(--hy-drawer-padding, var(--hy-space-7)),
     var(--_hy-safe-area-start, 0px)
