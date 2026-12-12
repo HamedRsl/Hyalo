@@ -2,6 +2,33 @@ import { mockMobileViewport } from '../../../src/testing/mobile-viewport';
 import { focusedMobileEditor, trackMobileViewport } from './mobile-viewport';
 
 describe('trackMobileViewport', () => {
+  it('does not count the desktop horizontal scrollbar as a software keyboard', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const height = vi
+      .spyOn(document.documentElement, 'clientHeight', 'get')
+      .mockReturnValue(window.innerHeight - 17);
+    const target = document.body.appendChild(document.createElement('div'));
+    const input = target.appendChild(document.createElement('input'));
+    const changed = vi.fn();
+    const stop = trackMobileViewport(target, changed);
+    try {
+      viewport.height = height();
+      input.focus();
+      await nextFrame();
+      expect(changed).not.toHaveBeenCalled();
+      expect(target.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('');
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(changed).toHaveBeenCalledExactlyOnceWith(220);
+    } finally {
+      stop();
+      height.mockRestore();
+      target.remove();
+      restore();
+    }
+  });
+
   it('updates when focus moves within nested open shadow roots', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const target = document.body.appendChild(document.createElement('div'));

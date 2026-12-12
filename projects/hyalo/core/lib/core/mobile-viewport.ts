@@ -56,9 +56,11 @@ export function trackMobileViewport(
       const { element: active, roots } = activeFocus(document);
       syncRoots(roots);
       const editor = editableControl(active);
+      // The layout viewport excludes classic scrollbars, as does visualViewport.
+      const layoutHeight = document.documentElement.clientHeight || view.innerHeight;
       const overlap =
         Math.abs(viewport.scale - 1) < 0.01 && editor
-          ? Math.max(0, Math.round(view.innerHeight - viewport.height - viewport.offsetTop))
+          ? Math.max(0, Math.round(layoutHeight - viewport.height - viewport.offsetTop))
           : 0;
       const height = overlap ? Math.round(viewport.height) : 0;
       if (

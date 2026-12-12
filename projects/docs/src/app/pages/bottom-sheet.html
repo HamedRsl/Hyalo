@@ -38,6 +38,8 @@
     insets. The sheet fits above the software keyboard when the browser reports a smaller visual
     viewport. The current breakpoint and focus stay in the sheet, and the content can scroll.
     Editors inside open shadow roots are supported; closed roots hide their focused element.
+    Keep touch editors at least 16 CSS pixels to avoid focus zoom in iOS Safari, including
+    editors styled inside a shadow root. Leave pinch zoom available.
   </p>
   <h2>Design tokens</h2>
   <p>

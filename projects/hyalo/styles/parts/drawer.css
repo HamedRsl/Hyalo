@@ -53,10 +53,42 @@
 }
 
 .hy-bottom-sheet-pane > .cdk-dialog-container {
-  max-block-size: min(85dvh, var(--_hy-keyboard-viewport, 100dvh));
-  padding-inline-start: max(var(--hy-drawer-padding, var(--hy-space-7)), var(--_hy-safe-area-start, 0px));
-  padding-inline-end: max(var(--hy-drawer-padding, var(--hy-space-7)), var(--_hy-safe-area-end, 0px));
-  padding-block-end: max(var(--hy-drawer-padding, var(--hy-space-7)), var(--_hy-safe-area-bottom, 0px));
+  /* CDK emits an unlayered max-height: inherit on its dialog container. */
+  max-block-size: min(85dvh, var(--_hy-keyboard-viewport, 100dvh)) !important;
+  padding-inline-start: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-start, 0px)
+  );
+  padding-inline-end: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-end, 0px)
+  );
+  padding-block-end: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-bottom, 0px)
+  );
+}
+
+/* Keep touch editors at the usual iOS focus-zoom threshold while leaving pinch zoom to the browser. */
+@media (hover: none) and (pointer: coarse) {
+  .hy-bottom-sheet-pane
+    > .cdk-dialog-container
+    :where(
+      input:not([type]),
+      input:is(
+        [type='text'],
+        [type='email'],
+        [type='number'],
+        [type='password'],
+        [type='search'],
+        [type='tel'],
+        [type='url']
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    font-size: max(1em, 16px);
+  }
 }
 
 /* The handle that says "this can be pulled down". */

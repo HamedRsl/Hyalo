@@ -1,5 +1,5 @@
 class MockVisualViewport extends EventTarget {
-  height = window.innerHeight;
+  height = document.documentElement.clientHeight || window.innerHeight;
   offsetTop = 0;
   scale = 1;
 }
