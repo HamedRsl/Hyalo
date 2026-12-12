@@ -1,3 +1,4 @@
+import type { HyGridServerExportRequest } from './grid-model';
 import { HySelect } from '@hyalo/angular/select';
 import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
@@ -42,6 +43,10 @@ export class HyDataGrid<T>{
   return [...columns].sort((a,b)=>{const left=order.indexOf(a.id),right=order.indexOf(b.id);return (left<0?1e6:left)-(right<0?1e6:right);}).map(column=>({...column,width:Math.min(column.maxWidth??1000,Math.max(column.minWidth??80,this.columnWidths()[column.id]??column.width??160))}));
  });
  protected readonly selectionEnabled=computed(()=>this.options().selectionMode!=='none');
+ protected readonly loadedSelection = computed(() => {
+  const selected = new Set(this.selected());
+  return this.pageData().filter(row => selected.has(this.rowKey()(row)));
+ });
  protected readonly selectionWidth=computed(()=>this.selectionEnabled()?48:0);
  protected readonly virtualHeight=computed(()=>Math.min(this.options().height, this.viewRows().length*this.options().rowHeight));
  protected readonly columnsWidth=computed(()=>this.visibleColumns().reduce((sum,column)=>sum+column.width,this.selectionWidth()));
@@ -160,10 +165,46 @@ export class HyDataGrid<T>{
  private releaseResize():void{const gesture=this.columnGesture;this.columnGesture=null;if(gesture?.target.hasPointerCapture(gesture.pointer))gesture.target.releasePointerCapture(gesture.pointer);}
  protected widthKeys(event:KeyboardEvent,id:string,width:number):void{const step=inlineArrowStep(event.key,this.element);if(step===0&&event.key!=='Home'&&event.key!=='End')return;event.preventDefault();event.stopPropagation();const column=this.columns().find(column=>column.id===id);this.resizeColumn(id,event.key==='Home'?column?.minWidth??80:event.key==='End'?column?.maxWidth??1000:width+step*(event.shiftKey?32:8));}
  protected syncScroll(event:Event):void{const header=this.header();if(header)header.nativeElement.scrollLeft=(event.target as HTMLElement).scrollLeft;}
+ /** Exports local or explicitly loaded rows; lazy full scopes throw when the requested rows are unavailable. */
  exportCsv(options:HyGridCsvOptions={}):string{
-  const rows=options.scope==='page'?this.pageData():options.scope==='selected'?this.filteredData().filter(row=>this.selected().includes(this.rowKey()(row))):this.filteredData();
+  const scope = options.scope ?? (this.lazy() ? 'loaded-page' : 'filtered');
+  let rows: readonly T[];
+  switch (scope) {
+   case 'page':
+   case 'loaded-page':
+    rows = this.pageData();
+    break;
+   case 'loaded-selection':
+    rows = this.loadedSelection();
+    break;
+   case 'selected': {
+    const selected = new Set(this.selected());
+    rows = this.filteredData().filter(row => selected.has(this.rowKey()(row)));
+    if (this.lazy() && rows.length !== selected.size) {
+     throw new RangeError("Some selected rows are not loaded. Use 'loaded-selection' or export all selected keys in your app.");
+    }
+    break;
+   }
+   case 'filtered':
+    rows = this.filteredData();
+    if (this.lazy() && (this.totalRecords() !== rows.length || this.loading() || this.error())) {
+     throw new RangeError("The complete filtered result is not loaded. Use 'loaded-page' or requestServerExport.");
+    }
+    break;
+  }
   const csv=exportHyGridCsv(rows,this.visibleColumns(),options),filename=options.filename??'export.csv';this.exported.emit({csv,filename,count:rows.length});
   if(options.download&&typeof window!=='undefined'){const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),anchor=this.element.ownerDocument.createElement('a');anchor.href=url;anchor.download=filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),0);}return csv;
+ }
+ /** Passes the active query to the app's exporter and returns its result or failure. */
+ async requestServerExport<TResult>(
+  exporter: (request: HyGridServerExportRequest) => TResult | Promise<TResult>,
+ ): Promise<TResult> {
+  if (!this.lazy()) throw new RangeError('Server export requires a server-backed grid.');
+  return exporter({
+   scope: 'all-matching',
+   query: this.query(),
+   columns: this.visibleColumns().filter(column => column.exportable !== false).map(column => column.id),
+  });
  }
  getState():HyGridState{return {version:1,query:this.query(),widths:this.columnWidths(),order:this.columnOrder(),hidden:this.hiddenColumns(),selected:this.selected(),expandedGroups:this.expandedGroups(),expandedRows:this.expandedRows()};}
  saveState():string{return encodeHyGridState(this.getState());}

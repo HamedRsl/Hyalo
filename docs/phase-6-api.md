@@ -54,33 +54,34 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.pageData`: `()=>this.lazy()||!this.options().pagination?this.filteredData():this.filteredData().slice((this.currentPage()-1)*this.size(),this.currentPage()*this.size())` - Read-only derived state.
 - `HyDataGrid.allSelected`: `()=>{const rows=this.selectionData().filter(row=>!this.rowDisabled()(row)),selected=new Set(this.selected());return rows.length>0&&rows.every(row=>selected.has(this.rowKey()(row)));}` - Read-only derived state.
 - `HyDataGrid.someSelected`: `()=>!this.allSelected()&&this.selectionData().some(row=>this.selected().includes(this.rowKey()(row)))` - Read-only derived state.
-- `HyDataGrid.setPage`: `setPage(page:number):void{i` - Public method.
-- `HyDataGrid.setPageSize`: `setPageSize(size:number):void{i` - Public method.
-- `HyDataGrid.setFilter`: `setFilter(filter:HyGridFilter|null,column?:string):void{i` - Public method.
-- `HyDataGrid.setSearch`: `setSearch(search:string):void{i` - Public method.
-- `HyDataGrid.toggleSort`: `toggleSort(column:string,multiple=false):void{` - Public method.
-- `HyDataGrid.toggleRow`: `toggleRow(key:HyGridKey):void{` - Public method.
-- `HyDataGrid.toggleAll`: `toggleAll():void{i` - Public method.
-- `HyDataGrid.toggleGroup`: `toggleGroup(id:string):void{i` - Public method.
-- `HyDataGrid.toggleDetails`: `toggleDetails(key:HyGridKey):void{i` - Public method.
-- `HyDataGrid.setColumnVisible`: `setColumnVisible(id:string,visible:boolean):void{i` - Public method.
-- `HyDataGrid.resizeColumn`: `resizeColumn(id:string,width:number):boolean{c` - Public method.
-- `HyDataGrid.moveColumn`: `moveColumn(id:string,before:string):void{i` - Public method.
-- `HyDataGrid.cancelInteractions`: `cancelInteractions():void{t` - Public method.
-- `HyDataGrid.reorderColumn`: `reorderColumn(id:string,index:number):void{i` - Public method.
-- `HyDataGrid.beginEdit`: `beginEdit(row:T,column:string|null=null):void{` - Public method.
-- `HyDataGrid.updateEdit`: `updateEdit(column:string,value:HyGridValue):void{c` - Public method.
-- `HyDataGrid.commitEdit`: `commitEdit():Promise<boolean>{` - Public method.
-- `HyDataGrid.cancelEdit`: `cancelEdit():void{c` - Public method.
-- `HyDataGrid.cancelResize`: `cancelResize():void{c` - Public method.
-- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string{` - Public method.
-- `HyDataGrid.getState`: `getState():HyGridState{r` - Public method.
-- `HyDataGrid.saveState`: `saveState():string{r` - Public method.
-- `HyDataGrid.restoreState`: `restoreState(text:string):void{c` - Public method.
-- `HyDataGrid.reset`: `reset():void{t` - Public method.
-- `HyDataGrid.scrollToRow`: `scrollToRow(key:HyGridKey):void{c` - Public method.
-- `HyDataGrid.focusCell`: `focusCell(key:HyGridKey,column:string):void{t` - Public method.
-- `HyDataGrid.refresh`: `refresh():void{t` - Public method.
+- `HyDataGrid.setPage`: `setPage(page:number):void` - Public method.
+- `HyDataGrid.setPageSize`: `setPageSize(size:number):void` - Public method.
+- `HyDataGrid.setFilter`: `setFilter(filter:HyGridFilter|null,column?:string):void` - Public method.
+- `HyDataGrid.setSearch`: `setSearch(search:string):void` - Public method.
+- `HyDataGrid.toggleSort`: `toggleSort(column:string,multiple=false):void` - Public method.
+- `HyDataGrid.toggleRow`: `toggleRow(key:HyGridKey):void` - Public method.
+- `HyDataGrid.toggleAll`: `toggleAll():void` - Public method.
+- `HyDataGrid.toggleGroup`: `toggleGroup(id:string):void` - Public method.
+- `HyDataGrid.toggleDetails`: `toggleDetails(key:HyGridKey):void` - Public method.
+- `HyDataGrid.setColumnVisible`: `setColumnVisible(id:string,visible:boolean):void` - Public method.
+- `HyDataGrid.resizeColumn`: `resizeColumn(id:string,width:number):boolean` - Public method.
+- `HyDataGrid.moveColumn`: `moveColumn(id:string,before:string):void` - Public method.
+- `HyDataGrid.cancelInteractions`: `cancelInteractions():void` - Public method.
+- `HyDataGrid.reorderColumn`: `reorderColumn(id:string,index:number):void` - Public method.
+- `HyDataGrid.beginEdit`: `beginEdit(row:T,column:string|null=null):void` - Public method.
+- `HyDataGrid.updateEdit`: `updateEdit(column:string,value:HyGridValue):void` - Public method.
+- `HyDataGrid.commitEdit`: `commitEdit():Promise<boolean>` - Public method.
+- `HyDataGrid.cancelEdit`: `cancelEdit():void` - Public method.
+- `HyDataGrid.cancelResize`: `cancelResize():void` - Public method.
+- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports local or explicitly loaded rows; lazy full scopes throw when the requested rows are unavailable.
+- `HyDataGrid.requestServerExport`: `requestServerExport<TResult>(   exporter: (request: HyGridServerExportRequest) => TResult | Promise<TResult>,  ): Promise<TResult>` - Passes the active query to the app's exporter and returns its result or failure.
+- `HyDataGrid.getState`: `getState():HyGridState` - Public method.
+- `HyDataGrid.saveState`: `saveState():string` - Public method.
+- `HyDataGrid.restoreState`: `restoreState(text:string):void` - Public method.
+- `HyDataGrid.reset`: `reset():void` - Public method.
+- `HyDataGrid.scrollToRow`: `scrollToRow(key:HyGridKey):void` - Public method.
+- `HyDataGrid.focusCell`: `focusCell(key:HyGridKey,column:string):void` - Public method.
+- `HyDataGrid.refresh`: `refresh():void` - Public method.
 
 ~~~ts
 HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status}
@@ -143,6 +144,8 @@ export interface HyGridQuery{readonly page:number;readonly pageSize:number;reado
 export interface HyGridLabels {
   readonly reset: string;
   readonly exportCsv: string;
+  readonly exportLoadedPage?: string;
+  readonly exportLoadedSelection?: string;
   readonly columns: string;
   readonly earlier: string;
   readonly later: string;
@@ -198,7 +201,22 @@ export interface HyGridState{readonly version:1;readonly query:HyGridQuery;reado
 ~~~
 
 ~~~ts
-export interface HyGridCsvOptions{readonly scope?:'page'|'filtered'|'selected';readonly delimiter?:','|';'|'\t';readonly filename?:string;readonly bom?:boolean;readonly download?:boolean;readonly escapeFormulae?:boolean;}
+export interface HyGridCsvOptions {
+ readonly scope?: 'page' | 'filtered' | 'selected' | 'loaded-page' | 'loaded-selection';
+ readonly delimiter?: ',' | ';' | '\t';
+ readonly filename?: string;
+ readonly bom?: boolean;
+ readonly download?: boolean;
+ readonly escapeFormulae?: boolean;
+}
+~~~
+
+~~~ts
+export interface HyGridServerExportRequest {
+ readonly scope: 'all-matching';
+ readonly query: HyGridQuery;
+ readonly columns: readonly string[];
+}
 ~~~
 
 ~~~ts
@@ -252,15 +270,15 @@ export function exportHyGridCsv<T>(rows:readonly T[],columns:readonly HyGridColu
 - `HyTree.loadError`: `{readonly node:HyTreeNode<T>;readonly error:unknown}` - Typed event.
 - `HyTree.moveRequested`: `HyTreeMove` - Typed event.
 - `HyTree.resolved`: `()=>{flattenHyTree(this.nodes());const cache=this.loaded(),seen=new Set<HyTreeKey>();const visit=(nodes:readonly HyTreeNode<T>[]):readonly HyTreeNode<T>[]=>nodes.map(node=>{if(seen.has(node.key))throw new Error('Tree keys must be unique and acyclic');seen.add(node.key);return {...node,children:node.children?visit(node.children):cache.has(node.key)?visit(cache.get(node.key)??[]):undefined};});const nodes=visit(this.nodes());flattenHyTree(nodes);return nodes;}` - Read-only derived state.
-- `HyTree.toggle`: `toggle(key:HyTreeKey,open?:boolean):void{` - Public method.
-- `HyTree.expandAll`: `expandAll():void{i` - Public method.
-- `HyTree.collapseAll`: `collapseAll():void{i` - Public method.
-- `HyTree.selectAll`: `selectAll():void{i` - Public method.
-- `HyTree.clearSelection`: `clearSelection():void{i` - Public method.
-- `HyTree.focusNode`: `focusNode(key:HyTreeKey):void{t` - Public method.
-- `HyTree.scrollActiveItemIntoView`: `scrollActiveItemIntoView():void{t` - Public method.
-- `HyTree.requestMove`: `requestMove(move:HyTreeMove):boolean{i` - Public method.
-- `HyTree.load`: `load(key:HyTreeKey):Promise<void>{` - Public method.
+- `HyTree.toggle`: `toggle(key:HyTreeKey,open?:boolean):void` - Public method.
+- `HyTree.expandAll`: `expandAll():void` - Public method.
+- `HyTree.collapseAll`: `collapseAll():void` - Public method.
+- `HyTree.selectAll`: `selectAll():void` - Public method.
+- `HyTree.clearSelection`: `clearSelection():void` - Public method.
+- `HyTree.focusNode`: `focusNode(key:HyTreeKey):void` - Public method.
+- `HyTree.scrollActiveItemIntoView`: `scrollActiveItemIntoView():void` - Public method.
+- `HyTree.requestMove`: `requestMove(move:HyTreeMove):boolean` - Public method.
+- `HyTree.load`: `load(key:HyTreeKey):Promise<void>` - Public method.
 
 ~~~ts
 export type HyTreeKey=string|number;
@@ -342,13 +360,13 @@ export interface HyTreeLabels{
 - `HyTreeTable.rowActivated`: `HyTreeNode<T>` - Typed event.
 - `HyTreeTable.retryRequested`: `void` - Typed event.
 - `HyTreeTable.labels`: `Partial<HyTreeTableLabels>` (default: `{}`) - Input.
-- `HyTreeTable.toggle`: `toggle(key:HyTreeKey,open?:boolean):void{` - Public method.
-- `HyTreeTable.expandAll`: `expandAll():void{i` - Public method.
-- `HyTreeTable.collapseAll`: `collapseAll():void{i` - Public method.
-- `HyTreeTable.focusNode`: `focusNode(key:HyTreeKey):void{c` - Public method.
-- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string{r` - Public method.
-- `HyTreeTable.saveState`: `saveState():string{c` - Public method.
-- `HyTreeTable.restoreState`: `restoreState(text:string):void{c` - Public method.
+- `HyTreeTable.toggle`: `toggle(key:HyTreeKey,open?:boolean):void` - Public method.
+- `HyTreeTable.expandAll`: `expandAll():void` - Public method.
+- `HyTreeTable.collapseAll`: `collapseAll():void` - Public method.
+- `HyTreeTable.focusNode`: `focusNode(key:HyTreeKey):void` - Public method.
+- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports flattened tree rows. Here 'filtered' means the tree's current visible projection.
+- `HyTreeTable.saveState`: `saveState():string` - Public method.
+- `HyTreeTable.restoreState`: `restoreState(text:string):void` - Public method.
 
 ~~~ts
 export interface HyTreeTableLabels {
@@ -390,12 +408,12 @@ export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expan
 - `HyVirtualScroller.rangeChanged`: `ListRange` - Typed event.
 - `HyVirtualScroller.indexChanged`: `number` - Typed event.
 - `HyVirtualScroller.retryRequested`: `void` - Typed event.
-- `HyVirtualScroller.scrollToIndex`: `scrollToIndex(index:number,behavior:ScrollBehavior='auto'):void{t` - Public method.
-- `HyVirtualScroller.scrollToOffset`: `scrollToOffset(offset:number,behavior:ScrollBehavior='auto'):void{t` - Public method.
-- `HyVirtualScroller.scrollToEnd`: `scrollToEnd():void{t` - Public method.
-- `HyVirtualScroller.checkViewportSize`: `checkViewportSize():void{t` - Public method.
-- `HyVirtualScroller.measureScrollOffset`: `measureScrollOffset():number{r` - Public method.
-- `HyVirtualScroller.getRenderedRange`: `getRenderedRange():ListRange{r` - Public method.
+- `HyVirtualScroller.scrollToIndex`: `scrollToIndex(index:number,behavior:ScrollBehavior='auto'):void` - Public method.
+- `HyVirtualScroller.scrollToOffset`: `scrollToOffset(offset:number,behavior:ScrollBehavior='auto'):void` - Public method.
+- `HyVirtualScroller.scrollToEnd`: `scrollToEnd():void` - Public method.
+- `HyVirtualScroller.checkViewportSize`: `checkViewportSize():void` - Public method.
+- `HyVirtualScroller.measureScrollOffset`: `measureScrollOffset():number` - Public method.
+- `HyVirtualScroller.getRenderedRange`: `getRenderedRange():ListRange` - Public method.
 
 ~~~ts
 export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
@@ -429,9 +447,9 @@ export interface HyVirtualScrollerLabels{readonly retry:string;}
 - `HyKanban.cardActivated`: `HyKanbanCard<T>` - Typed event.
 - `HyKanban.retryRequested`: `void` - Typed event.
 - `HyKanban.pending`: `false` - Read-only derived state.
-- `HyKanban.moveCard`: `moveCard(id:string,to:string,index?:number,lane?:string,source:'pointer'|'keyboard'|'api'='api'):Promise<boolean>{` - Public method.
-- `HyKanban.cancelMove`: `cancelMove():void{t` - Public method.
-- `HyKanban.cancelDrag`: `cancelDrag():void{t` - Public method.
+- `HyKanban.moveCard`: `moveCard(id:string,to:string,index?:number,lane?:string,source:'pointer'|'keyboard'|'api'='api'):Promise<boolean>` - Public method.
+- `HyKanban.cancelMove`: `cancelMove():void` - Public method.
+- `HyKanban.cancelDrag`: `cancelDrag():void` - Public method.
 
 ~~~ts
 export interface HyKanbanCard<T=unknown>{readonly id:string;readonly label:string;readonly description?:string;readonly data?:T;readonly lane?:string;readonly disabled?:boolean;readonly tone?:HyTone;}
@@ -509,15 +527,15 @@ export interface HyKanbanLabels{
 - `HyScheduler.loadingChanged`: `boolean` - Typed event.
 - `HyScheduler.failed`: `unknown` - Typed event.
 - `HyScheduler.pending`: `0` - Read-only derived state.
-- `HyScheduler.retry`: `retry(): void {` - Public method.
-- `HyScheduler.getApi`: `getApi(): CalendarApi | undefined {` - Public method.
-- `HyScheduler.next`: `next(): void {` - Public method.
-- `HyScheduler.previous`: `previous(): void {` - Public method.
-- `HyScheduler.today`: `today(): void {` - Public method.
-- `HyScheduler.gotoDate`: `gotoDate(date: string): void {` - Public method.
-- `HyScheduler.changeView`: `changeView(view: string, date?: string): void {` - Public method.
-- `HyScheduler.refetchEvents`: `refetchEvents(): void {` - Public method.
-- `HyScheduler.updateSize`: `updateSize(): void {` - Public method.
+- `HyScheduler.retry`: `retry(): void` - Public method.
+- `HyScheduler.getApi`: `getApi(): CalendarApi | undefined` - Public method.
+- `HyScheduler.next`: `next(): void` - Public method.
+- `HyScheduler.previous`: `previous(): void` - Public method.
+- `HyScheduler.today`: `today(): void` - Public method.
+- `HyScheduler.gotoDate`: `gotoDate(date: string): void` - Public method.
+- `HyScheduler.changeView`: `changeView(view: string, date?: string): void` - Public method.
+- `HyScheduler.refetchEvents`: `refetchEvents(): void` - Public method.
+- `HyScheduler.updateSize`: `updateSize(): void` - Public method.
 
 ~~~ts
 export type HySchedulerView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
@@ -571,7 +589,7 @@ HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')
 - `HySplitter.gutterSize`: `12` (default: `12`) - Input.
 - `HySplitter.keyboardStep`: `2` (default: `2`) - Input.
 - `HySplitter.minPaneSize`: `0` (default: `0`) - Input.
-- `HySplitter.label`: `'Resizable panes'` (default: `'Resizable panes'`) - Input.
+- `HySplitter.label`: `string` - Input.
 - `HySplitter.paneTemplate`: `TemplateRef<HySplitterContext<T>>` - Input.
 - `HySplitter.height`: `string` (default: `'24rem'`) - Input.
 - `HySplitter.resizeStarted`: `HySplitterResizeEvent` - Typed event.
@@ -580,10 +598,10 @@ HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof import('./engine')
 - `HySplitter.resizeCancelled`: `HySplitterResizeEvent` - Typed event.
 - `HySplitter.paneCollapsed`: `{readonly id:string;readonly collapsed:boolean}` - Typed event.
 - `HySplitter.effectiveSizes`: `()=>constrainHyPaneSizes(this.sizes().length?this.sizes():this.panes().map(pane=>pane.size??1),this.constraints())` - Read-only derived state.
-- `HySplitter.resize`: `resize(index:number,delta:number,source:'pointer'|'keyboard'|'api'='api'):boolean{` - Public method.
-- `HySplitter.setSizes`: `setSizes(sizes:readonly number[]):void{i` - Public method.
-- `HySplitter.togglePane`: `togglePane(id:string):void{` - Public method.
-- `HySplitter.cancel`: `cancel():void{c` - Public method.
+- `HySplitter.resize`: `resize(index:number,delta:number,source:'pointer'|'keyboard'|'api'='api'):boolean` - Public method.
+- `HySplitter.setSizes`: `setSizes(sizes:readonly number[]):void` - Public method.
+- `HySplitter.togglePane`: `togglePane(id:string):void` - Public method.
+- `HySplitter.cancel`: `cancel():void` - Public method.
 
 ~~~ts
 export interface HyPaneConstraint{readonly min?:number;readonly max?:number;}
@@ -620,7 +638,7 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.rowHeight`: `80` (default: `80`) - Input.
 - `HyDashboardLayout.gap`: `16` (default: `16`) - Input.
 - `HyDashboardLayout.maxRows`: `100` (default: `100`) - Input.
-- `HyDashboardLayout.label`: `'Dashboard layout'` (default: `'Dashboard layout'`) - Input.
+- `HyDashboardLayout.label`: `string` - Input.
 - `HyDashboardLayout.disabled`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.readonly`: `false` (default: `false`) - Input.
 - `HyDashboardLayout.draggable`: `true` (default: `true`) - Input.
@@ -635,14 +653,14 @@ export interface HySplitterResizeEvent{readonly index:number;readonly sizes:read
 - `HyDashboardLayout.changeCancelled`: `HyTileRect` - Typed event.
 - `HyDashboardLayout.tileActivated`: `HyDashboardTile<T>` - Typed event.
 - `HyDashboardLayout.layout`: `()=>{const tiles=this.tiles();if(!validateHyDashboardLayout(tiles,{columns:this.columns(),maxRows:this.maxRows()}))throw new Error('Dashboard tiles must be unique, non-overlapping, and within bounds');return tiles;}` - Read-only derived state.
-- `HyDashboardLayout.moveTile`: `moveTile(id:string,x:number,y:number,source:'pointer'|'keyboard'|'api'='api'):boolean{i` - Public method.
-- `HyDashboardLayout.resizeTile`: `resizeTile(id:string,width:number,height:number,source:'pointer'|'keyboard'|'api'='api'):boolean{i` - Public method.
-- `HyDashboardLayout.cancelInteractions`: `cancelInteractions():void{t` - Public method.
-- `HyDashboardLayout.cancelResize`: `cancelResize():void{c` - Public method.
-- `HyDashboardLayout.compact`: `compact():void{i` - Public method.
-- `HyDashboardLayout.setLayout`: `setLayout(layout:readonly HyTileRect[]):void{` - Public method.
-- `HyDashboardLayout.saveLayout`: `saveLayout():string{r` - Public method.
-- `HyDashboardLayout.restoreLayout`: `restoreLayout(text:string):void{t` - Public method.
+- `HyDashboardLayout.moveTile`: `moveTile(id:string,x:number,y:number,source:'pointer'|'keyboard'|'api'='api'):boolean` - Public method.
+- `HyDashboardLayout.resizeTile`: `resizeTile(id:string,width:number,height:number,source:'pointer'|'keyboard'|'api'='api'):boolean` - Public method.
+- `HyDashboardLayout.cancelInteractions`: `cancelInteractions():void` - Public method.
+- `HyDashboardLayout.cancelResize`: `cancelResize():void` - Public method.
+- `HyDashboardLayout.compact`: `compact():void` - Public method.
+- `HyDashboardLayout.setLayout`: `setLayout(layout:readonly HyTileRect[]):void` - Public method.
+- `HyDashboardLayout.saveLayout`: `saveLayout():string` - Public method.
+- `HyDashboardLayout.restoreLayout`: `restoreLayout(text:string):void` - Public method.
 
 ~~~ts
 export interface HyDashboardTile<T=unknown> extends HyTileRect{readonly label:string;readonly data?:T;readonly locked?:boolean;readonly minWidth?:number;readonly maxWidth?:number;readonly minHeight?:number;readonly maxHeight?:number;readonly template?:TemplateRef<HyDashboardTileContext<T>>;}
@@ -684,11 +702,11 @@ export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly 
 
 - `HyContextMenuTrigger.longPressDelay`: `0` (default: `0`) - Touch hold duration in milliseconds. Zero leaves native touch handling in place.
 - `HyContextMenuTrigger.restoreFocus`: `boolean | HTMLElement` (default: `true`) - Restore focus on keyboard dismissal. May target a separate action button.
-- `HyContextMenuTrigger.openAt`: `openAt(point: { readonly x: number; readonly y: number }): void {` - Public method.
-- `HyContextMenuTrigger.openFromEvent`: `openFromEvent(event: MouseEvent): void {     const view = this.element.ownerDocument.defaultView;     if (!view || this.` - Opens this trigger at a context-menu event that originated elsewhere.
-- `HyContextMenuTrigger.open`: `open(): void {` - Public method.
-- `HyContextMenuTrigger.close`: `close(): void {` - Public method.
-- `HyContextMenuTrigger.isOpen`: `isOpen(): boolean {` - Public method.
+- `HyContextMenuTrigger.openAt`: `openAt(point: { readonly x: number; readonly y: number }): void` - Public method.
+- `HyContextMenuTrigger.openFromEvent`: `openFromEvent(event: MouseEvent): void` - Opens this trigger at a context-menu event that originated elsewhere.
+- `HyContextMenuTrigger.open`: `open(): void` - Public method.
+- `HyContextMenuTrigger.close`: `close(): void` - Public method.
+- `HyContextMenuTrigger.isOpen`: `isOpen(): boolean` - Public method.
 - `HyContextMenuTrigger.hyContextMenuTriggerFor`: `cdkContextMenuTriggerFor` - Forwarded inputs from the CDK/material host directive.
 - `HyContextMenuTrigger.hyContextMenuData`: `cdkContextMenuTriggerData` - Forwarded inputs from the CDK/material host directive.
 - `HyContextMenuTrigger.positions`: `cdkContextMenuPosition` - Forwarded inputs from the CDK/material host directive.
@@ -697,10 +715,10 @@ export function compactHyDashboardLayout(layout:readonly HyTileRect[]):readonly 
 - `HyContextMenuTrigger.closed`: `cdkContextMenuClosed` - Forwarded outputs from the CDK/material host directive.
 - `HyContextMenu.items`: `readonly HyContextAction<T>[]` (default: `[]`) - Input.
 - `HyContextMenu.context`: `T | null` (default: `null`) - Input.
-- `HyContextMenu.label`: `'Context actions'` (default: `'Context actions'`) - Input.
+- `HyContextMenu.label`: `string` - Input.
 - `HyContextMenu.itemTemplate`: `TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>` - Input.
 - `HyContextMenu.activated`: `HyContextActionEvent<T>` - Typed event.
-- `HyContextMenu.activate`: `activate(action: HyContextAction<T>): void {` - Public method.
+- `HyContextMenu.activate`: `activate(action: HyContextAction<T>): void` - Public method.
 - `HyContextMenu.material`: `hyMaterial` - Forwarded inputs from the CDK/material host directive.
 
 ~~~ts
@@ -749,16 +767,16 @@ export interface HyContextActionEvent<T> {
 - `HyRichText.focused`: `void` - Typed event.
 - `HyRichText.blurred`: `void` - Typed event.
 - `HyRichText.failed`: `unknown` - Typed event.
-- `HyRichText.run`: `run(command: HyRichTextCommand): boolean {` - Public method.
-- `HyRichText.setLink`: `setLink(href: string): boolean {` - Public method.
-- `HyRichText.insertImage`: `insertImage(src: string, alt = ''): boolean {` - Public method.
-- `HyRichText.getEditor`: `getEditor(): Editor | undefined {` - Public method.
-- `HyRichText.getHTML`: `getHTML(): string {` - Public method.
-- `HyRichText.getText`: `getText(): string {` - Public method.
-- `HyRichText.setHTML`: `setHTML(html: string): boolean {` - Public method.
-- `HyRichText.focus`: `focus(): void {` - Public method.
-- `HyRichText.reset`: `reset(): void {` - Public method.
-- `HyRichText.retry`: `retry(): void {` - Public method.
+- `HyRichText.run`: `run(command: HyRichTextCommand): boolean` - Public method.
+- `HyRichText.setLink`: `setLink(href: string): boolean` - Public method.
+- `HyRichText.insertImage`: `insertImage(src: string, alt = ''): boolean` - Public method.
+- `HyRichText.getEditor`: `getEditor(): Editor | undefined` - Public method.
+- `HyRichText.getHTML`: `getHTML(): string` - Public method.
+- `HyRichText.getText`: `getText(): string` - Public method.
+- `HyRichText.setHTML`: `setHTML(html: string): boolean` - Public method.
+- `HyRichText.focus`: `focus(): void` - Public method.
+- `HyRichText.reset`: `reset(): void` - Public method.
+- `HyRichText.retry`: `retry(): void` - Public method.
 - `HyValueControl.id`: `void` - Read-only derived state.
 - `HyValueControl.label`: `''` (default: `''`) - Input.
 - `HyValueControl.name`: `''` (default: `''`) - Input.
@@ -773,7 +791,7 @@ export interface HyContextActionEvent<T> {
 - `HyValueControl.errors`: `readonly { readonly kind: string; readonly message?: string }[]` (default: `[]`) - Input.
 - `HyValueControl.touch`: `void` - Typed event.
 - `HyValueControl.errorMessage`: `() => this.errors()[0]?.message ?? this.errors()[0]?.kind` - Read-only derived state.
-- `HyValueControl.focus`: `focus(): void {` - Public method.
+- `HyValueControl.focus`: `focus(): void` - Public method.
 
 ~~~ts
 export type HyRichTextCommand =
