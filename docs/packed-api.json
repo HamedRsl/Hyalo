@@ -1148,7 +1148,7 @@
       "HyNumberInput",
       "HyNumberInputLabels"
     ],
-    "declarationHash": "ba49e84289a998d6e2b23024422c413f3850a29ed68ad998d3f399cb09a3721a"
+    "declarationHash": "54b0145dbe055bb4340f622f94774f0691bf7f0ccfd0d820d9d82a077c51784e"
   },
   "./number-ticker": {
     "status": "stable",
@@ -1348,7 +1348,7 @@
       "HySchedulerView",
       "HySchedulerViewOption"
     ],
-    "declarationHash": "4d2d2adf8f942c0fb9be037c8a292a4fcf785a6a1cf035178774f818e60e2d62"
+    "declarationHash": "5fee120e77b9873c77711df5ee44f2072296c194965314acfa41a18278a5b207"
   },
   "./scroll-area": {
     "status": "stable",
