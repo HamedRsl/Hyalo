@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
@@ -12,6 +12,12 @@ class Body {
 }
 @Component({ template: '<label>Delivery note <input /></label>' })
 class EditorBody {}
+@Component({
+  selector: 'test-shadow-editor',
+  encapsulation: ViewEncapsulation.ShadowDom,
+  template: '<label>Delivery note <input /></label>',
+})
+class ShadowEditorBody {}
 @Component({
   imports: [HyBottomSheetHost],
   template:
@@ -50,6 +56,39 @@ describe('HyBottomSheet', () => {
       ref.close();
       await ref.closed;
       expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('');
+    } finally {
+      restore();
+    }
+  });
+  it('scrolls a focused shadow-root input into the visible sheet body', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(ShadowEditorBody, {
+      label: 'Details',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const body = pane.querySelector<HTMLElement>('.body')!;
+      const host = pane.querySelector<HTMLElement>('test-shadow-editor')!;
+      const editor = host.shadowRoot!.querySelector('input')!;
+      vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+      vi.spyOn(editor, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 110, 30, 25));
+      const setScrollTop = vi.fn();
+      Object.defineProperty(body, 'scrollTop', { get: () => 0, set: setScrollTop });
+
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      TestBed.tick();
+      expect(document.activeElement).toBe(host);
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
+      expect(setScrollTop).toHaveBeenCalledWith(35);
+      expect(ref.breakpoint()).toBe(0.5);
+      ref.close();
+      await ref.closed;
     } finally {
       restore();
     }

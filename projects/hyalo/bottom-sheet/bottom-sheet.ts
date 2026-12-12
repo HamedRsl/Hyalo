@@ -25,7 +25,11 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { HyDialogRef, HY_DIALOG_DATA, type HyDrawerConfig } from '@hyalo/angular/dialog';
-import { HyFidelity, ɵtrackMobileViewport as trackMobileViewport } from '@hyalo/angular/core';
+import {
+  HyFidelity,
+  ɵfocusedMobileEditor as focusedMobileEditor,
+  ɵtrackMobileViewport as trackMobileViewport,
+} from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/angular/motion';
 
 export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
@@ -429,8 +433,8 @@ export class HyBottomSheetPanel {
         if (!overlap || exiting) return;
         afterNextRender(
           () => {
-            const active = body.ownerDocument.activeElement;
-            if (!active || !body.contains(active)) return;
+            const active = focusedMobileEditor(body);
+            if (!active) return;
             const bounds = body.getBoundingClientRect();
             const field = active.getBoundingClientRect();
             if (field.bottom > bounds.bottom) body.scrollTop += field.bottom - bounds.bottom;
