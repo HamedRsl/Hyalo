@@ -364,7 +364,7 @@ export interface HyTreeLabels{
 - `HyTreeTable.expandAll`: `expandAll():void` - Public method.
 - `HyTreeTable.collapseAll`: `collapseAll():void` - Public method.
 - `HyTreeTable.focusNode`: `focusNode(key:HyTreeKey):void` - Public method.
-- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports flattened tree rows. Here 'filtered' means the tree's current visible projection.
+- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string` - Exports visible tree rows. The 'selected' scope includes only visible selected rows.
 - `HyTreeTable.saveState`: `saveState():string` - Public method.
 - `HyTreeTable.restoreState`: `restoreState(text:string):void` - Public method.
 

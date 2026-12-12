@@ -573,7 +573,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       name: 'HyTreeTable.exportCsv',
       type: 'exportCsv(options:HyGridCsvOptions={}):string',
       description:
-        "Exports flattened tree rows. Here 'filtered' means the tree's current visible projection.",
+        "Exports visible tree rows. The 'selected' scope includes only visible selected rows.",
     },
     {
       name: 'HyTreeTable.saveState',
