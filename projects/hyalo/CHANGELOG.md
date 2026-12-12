@@ -2,6 +2,20 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## 0.8.0
+
+### Migration
+
+- Select uses `null` consistently for an empty selection, including standalone values. Initialize nullable signals with `null` and update bindings and templates that checked for `undefined`. Existing nullish reset options still clear the control.
+- `@hyalo/angular/dates` no longer requires `jalaali-js`. Move `HyJalaliDateAdapter` imports to `@hyalo/angular/dates-jalali`; the Gregorian `dates-gregorian` entry point remains available.
+- For lazy Data Grid CSV, use `loaded-page` or `loaded-selection` to describe the locally available rows. The earlier `filtered` scope remains a loaded-data alias. Use the app-owned integration for full server results.
+
+### Added and fixed
+
+- Separate Scheduler synchronization from its calendar engine, expose a mobile-friendly agenda and discard a pending edit when the affected server-sourced occurrence changes.
+- Discover linked Angular Reactive Forms controls without forwarding template references, and synchronize required state and validation feedback.
+- Inventory the packed public API in CI and publish consistent `HY_*_IMPORTS` aliases without removing the originals.
+
 ## 0.7.1
 
 ### Fixed

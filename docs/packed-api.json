@@ -192,7 +192,7 @@
       "HyWalletAccount",
       "HyWalletBlock"
     ],
-    "declarationHash": "527832c51f1931e4589a2663371184d9374dd6743cf6ea671f003c2cc49bb275"
+    "declarationHash": "77d6435435dff76950b3bd342a1a3733ebadb0b0e0c5360ac665ae82073b9074"
   },
   "./border-beam": {
     "status": "stable",
@@ -532,6 +532,7 @@
       "HyGridPrimitive",
       "HyGridQuery",
       "HyGridRowMetadata",
+      "HyGridServerExportRequest",
       "HyGridSort",
       "HyGridState",
       "HyGridValue",
@@ -542,7 +543,7 @@
       "exportHyGridCsv",
       "filterHyGridValue"
     ],
-    "declarationHash": "7f10d46032568f179a6147eae57daeb586e3364e35886e8e27c287244855a28b"
+    "declarationHash": "414fefdc56f3861123c3c03bc2c81c9d7570d25f75ab4b3f7e27fc79d437c6cd"
   },
   "./date-time-picker": {
     "status": "stable",
@@ -554,7 +555,7 @@
       "HyDateTimeDisambiguation",
       "HyDateTimePicker"
     ],
-    "declarationHash": "bce2c9c145839ecb27cc11eaa032587ca085db29472c29895feca69b68ca8b0e"
+    "declarationHash": "2f220680fef08b77330e27aeb578f52464bb65c176d80ddde5d58f27ebea66c1"
   },
   "./dates": {
     "status": "stable",
@@ -577,11 +578,47 @@
       "HyDateRangePicker",
       "HyDateRangePreset",
       "HyGregorianDateAdapter",
-      "HyJalaliDateAdapter",
       "HyRangeStrategy",
       "dateEpoch"
     ],
-    "declarationHash": "d1f6cd12434db730ccc706a4f547ab5698674d5adb45b0385b4bbb4747f96ecd"
+    "declarationHash": "42fc3a3eb0f2cf7ca0657eadb25a9e34d9786055a773d120b43879637bf87820"
+  },
+  "./dates-gregorian": {
+    "status": "stable",
+    "targets": {
+      "types": "./types/hyalo-angular-dates-gregorian.d.ts",
+      "default": "./fesm2022/hyalo-angular-dates-gregorian.mjs"
+    },
+    "symbols": [
+      "HY_DATE_ADAPTER",
+      "HyCalendar",
+      "HyCalendarCellContext",
+      "HyCalendarLabels",
+      "HyCalendarOptions",
+      "HyCalendarView",
+      "HyDate",
+      "HyDateAdapter",
+      "HyDateParts",
+      "HyDatePicker",
+      "HyDateRange",
+      "HyDateRangePicker",
+      "HyDateRangePreset",
+      "HyGregorianDateAdapter",
+      "HyRangeStrategy",
+      "dateEpoch"
+    ],
+    "declarationHash": "2c9ec8e42e1eb2e02b186a5a95383079f12fc5a1205e1e498902c0b6832e3b43"
+  },
+  "./dates-jalali": {
+    "status": "stable",
+    "targets": {
+      "types": "./types/hyalo-angular-dates-jalali.d.ts",
+      "default": "./fesm2022/hyalo-angular-dates-jalali.mjs"
+    },
+    "symbols": [
+      "HyJalaliDateAdapter"
+    ],
+    "declarationHash": "d6e3ad409db6af9cfeb7789c85fe097e395c06dd81e9d3cacc9ea568a4450102"
   },
   "./description-list": {
     "status": "stable",
@@ -686,9 +723,12 @@
       "default": "./fesm2022/hyalo-angular-field.mjs"
     },
     "symbols": [
+      "HY_CLASSIC_FORM_STATE",
       "HY_FIELD",
       "HY_FIELD_IMPORTS",
+      "HY_FORMS_CONTROL",
       "HY_TEXT_FIELD",
+      "HyClassicFormState",
       "HyErrorState",
       "HyErrorStateMatcher",
       "HyField",
@@ -705,7 +745,7 @@
       "HySuffix",
       "HyValueControl"
     ],
-    "declarationHash": "8fcd4f250325441ac26ff9b49d377807a3c42b9fe56f14d49848057c89e0125b"
+    "declarationHash": "ab29db515dea1a37cdb80771af6b443d8361cf754c15fe7b19b72183dafdebdc"
   },
   "./file-upload": {
     "status": "stable",
@@ -864,7 +904,7 @@
       "HyKanbanMove",
       "moveHyKanbanCard"
     ],
-    "declarationHash": "a1d9e978eba373bc99d6f0df994386f91c09b45dc3b1c9296c56ff965205b1a6"
+    "declarationHash": "a049a242b812f97774150fcac9c12ebb01049ec462e3368cec3f6f7360ab9cd8"
   },
   "./kbd": {
     "status": "stable",
@@ -1041,7 +1081,7 @@
       "provideHyGestures",
       "rubberband"
     ],
-    "declarationHash": "f1511dc3028deef9dbc817dd3717e68803fa5dbafbd3da4b51e3a0ffe647032e"
+    "declarationHash": "c851016858e74f88f347521502ed9ba71fdd2598fd5634de7e8358cb4daa9c04"
   },
   "./multi-select": {
     "status": "stable",
@@ -1111,7 +1151,7 @@
       "HyNumberInput",
       "HyNumberInputLabels"
     ],
-    "declarationHash": "059266977e3b1e426eb5b74a5f297ee4f4a30f9f062dd42118675dbc0563d287"
+    "declarationHash": "2a0e60d0a871d0c852359e54cc900cdf2b7e584caa077ccaa8b34b64637abf3c"
   },
   "./number-ticker": {
     "status": "stable",
@@ -1166,7 +1206,7 @@
       "HyPagination",
       "HyPaginationReport"
     ],
-    "declarationHash": "bc2ef8666202d4af9fa10bc2402fcf97e26eb7883163973c1d3c4a17d64c4d18"
+    "declarationHash": "9a4321ce9be3a890904d91fced3e87e4ad71cf5ff1e3bb54e5e80604e92e3b00"
   },
   "./password": {
     "status": "stable",
@@ -1311,7 +1351,7 @@
       "HySchedulerView",
       "HySchedulerViewOption"
     ],
-    "declarationHash": "15959551107bdf473823790fc4733dee5b4e50c1660664598e68b4a615f49ab1"
+    "declarationHash": "4d2d2adf8f942c0fb9be037c8a292a4fcf785a6a1cf035178774f818e60e2d62"
   },
   "./scroll-area": {
     "status": "stable",
@@ -1373,7 +1413,7 @@
       "HySelectPage",
       "HySelectPageRequest"
     ],
-    "declarationHash": "165bc50e70219dc28140c2f2c8a1172d2c9b9ddf0cf0efa27fa825b4776551f9"
+    "declarationHash": "7372ed2a356cb68e5bd32e11d385dc1725174b1cc254b18f97168d7bb7390420"
   },
   "./selectable-card": {
     "status": "stable",
