@@ -14,7 +14,7 @@
     [id]="id()"
     [name]="name()"
     [disabled]="effectiveDisabled()"
-    [required]="required()"
+    [required]="effectiveRequired()"
     [readOnly]="readonly()"
     [attr.aria-label]="label() || null"
     [attr.aria-labelledby]="field?.labelId ?? null"

@@ -17,7 +17,7 @@ import {
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { HyValueControl, ɵHY_FORMS_CONTROL } from '@hyalo/angular/field';
 import { hyDropdownPositions } from '@hyalo/angular/overlay';
 import { HyCalendar, type HyCalendarOptions } from './calendar';
 import { HY_DATE_ADAPTER, type HyDate, type HyDateAdapter } from './date-adapter';
@@ -44,6 +44,7 @@ const DATE_PICKER_MESSAGES = {
 
 @Component({
   selector: 'hy-date-picker',
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HyDatePicker }],
   imports: [HyIcon, HyCalendar, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
@@ -52,6 +53,8 @@ const DATE_PICKER_MESSAGES = {
 })
 export class HyDatePicker extends HyValueControl implements FormValueControl<HyDate | null> {
   readonly value = model<HyDate | null>(null);
+  /** @internal A classic null write clears the date rather than restoring a template value. */
+  readonly ɵformNullValue = null;
   readonly adapter = input<HyDateAdapter<HyDate>>(inject(HY_DATE_ADAPTER));
   private readonly globalLocale = inject(HyLocale);
   readonly locale = input<string>();
@@ -222,6 +225,10 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
       event.preventDefault();
       this.close();
     }
+  }
+  /** @internal Clear transient display state after a programmatic classic form write. */
+  ɵafterClassicWrite(): void {
+    this.reset();
   }
   reset(): void {
     this.open.set(false);

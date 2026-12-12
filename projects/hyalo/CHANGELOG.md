@@ -13,7 +13,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 ### Added and fixed
 
 - Separate Scheduler synchronization from its calendar engine, expose a mobile-friendly agenda and discard a pending edit when the affected server-sourced occurrence changes.
-- Discover linked Angular Reactive Forms controls without forwarding template references, and synchronize required state and validation feedback.
+- Discover linked Angular Reactive Forms controls without forwarding template references, and synchronize required state and validation feedback, including Number Input, Password, and Date Picker.
 - Inventory the packed public API in CI and publish consistent `HY_*_IMPORTS` aliases without removing the originals.
 
 ## 0.7.1

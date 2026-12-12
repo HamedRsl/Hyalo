@@ -53,13 +53,13 @@ Use `FormField` for Signal Forms. For Reactive Forms, import `HyForms` from
 <hy-number-input hyForms [formControl]="amount" />
 ```
 
-The bare `hyForms` attribute works with Number Input, Select, Password,
+The bare `hyForms` attribute works with Number Input, Select, Date Picker, Password,
 Selectable Card, and Selectable Checkbox. It also works with `formControlName`
 or `ngModel` when their Angular forms module is imported. A custom control can
 still pass its value model using the explicit `[hyForms]="control"` binding.
 Use one forms binding per control.
 
-Nullable number and select controls clear on reset, even if a template supplied
+Nullable number, select, and date picker controls clear on reset, even if a template supplied
 an initial selection or value. A non-nullable Angular control writes its own
 configured default on reset. A wrapped `hy-field` uses classic validation
 status and shows errors after touch. The focusable element points to the

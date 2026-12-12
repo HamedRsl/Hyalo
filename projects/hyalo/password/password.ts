@@ -21,7 +21,7 @@ export interface HyPasswordVisibilityContext {
 }
 import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
+import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 
 /** @deprecated Use hyInput with hyPassword and a field action instead. */
 const PASSWORD_MESSAGES = {
@@ -53,7 +53,7 @@ const PASSWORD_MESSAGES = {
 
 @Component({
   selector: 'hy-password',
-  providers: [{ provide: HY_FORMS_CONTROL, useExisting: HyPassword }],
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HyPassword }],
   imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
