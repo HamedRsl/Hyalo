@@ -175,6 +175,29 @@ export function beforeOccurrenceEdit(
     : occurrences.map((event, position) => (position === index ? original : event));
 }
 
+/** Whether the engine has already discarded every optimistic change in a rebuilt range. */
+export function occurrenceEditDiscarded(
+  before: readonly DatedEvent[],
+  edited: readonly DatedEvent[],
+  current: readonly EventApi[],
+): boolean {
+  const count = (events: readonly DatedEvent[]): Map<string, number> => {
+    const counts = new Map<string, number>();
+    for (const { fingerprint } of events)
+      counts.set(fingerprint, (counts.get(fingerprint) ?? 0) + 1);
+    return counts;
+  };
+  const originals = count(before);
+  const added = [...count(edited)].filter(
+    ([fingerprint, total]) => total > (originals.get(fingerprint) ?? 0),
+  );
+  if (added.length === 0) return false;
+  const latest = count(current.map(datedEventSnapshot).filter((event) => event !== null));
+  return added.every(
+    ([fingerprint]) => (latest.get(fingerprint) ?? 0) <= (originals.get(fingerprint) ?? 0),
+  );
+}
+
 /** Detect authoritative differences between resolved occurrences in the dates both views cover. */
 export function overlappingOccurrencesChanged(
   before: readonly DatedEvent[],

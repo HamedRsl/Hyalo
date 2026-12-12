@@ -438,6 +438,83 @@ describe('Scheduler source and mutation integration', () => {
     },
   );
 
+  it.each([
+    ['drop', true, false],
+    ['drop', false, false],
+    ['drop', true, true],
+    ['resize', true, false],
+  ] as const)(
+    'settles a grouped external recurring %s after navigation (approved=%s, refetched=%s)',
+    async (kind, approved, refetched) => {
+      const first = { ...weeklyOccurrence, groupId: 'series', endTime: '11:00' };
+      const second = { ...first, id: 'secondary', startTime: '13:00', endTime: '14:00' };
+      const source = vi.fn(async () => [first, second]);
+      const onStop = vi.fn();
+      const { fixture, api } = await mount([], {
+        eventSources: [source],
+        eventDragStop: onStop,
+        eventResizeStop: onStop,
+      });
+      const starts = () => api.getEvents().map((item) => item.startStr);
+      await vi.waitFor(() => expect(starts()).toContain('2026-12-09T13:00:00Z'));
+
+      const accepted = vi.fn();
+      const rejected = vi.fn();
+      fixture.componentInstance.eventChanged.subscribe(accepted);
+      fixture.componentInstance.changeRejected.subscribe(rejected);
+      let resolve!: (approved: boolean) => void;
+      fixture.componentRef.setInput(
+        'canChange',
+        () => new Promise<boolean>((done) => (resolve = done)),
+      );
+      const event = api.getEvents().find((item) => item.startStr === '2026-12-09T10:00:00Z')!;
+      const oldEvent = api.getEvents().find((item) => item.startStr === event.startStr)!;
+      const stop = api.getOption(kind === 'drop' ? 'eventDragStop' : 'eventResizeStop')!;
+      // Match the native interaction plugin lifecycle: stop before FullCalendar's
+      // mutation and the same EventApi snapshot as oldEvent in drop/resize.
+      const interaction = {
+        el: fixture.nativeElement,
+        jsEvent: new MouseEvent('mouseup'),
+        view: api.view,
+      };
+      stop({ ...interaction, event: oldEvent });
+      expect(onStop).toHaveBeenCalledOnce();
+      let changed!: EventChangeArg;
+      const capture = (change: EventChangeArg): void => {
+        changed = change;
+      };
+      api.on('eventChange', capture);
+      if (kind === 'drop') event.moveDates({ days: 1 });
+      else event.moveEnd({ minutes: 30 });
+      api.off('eventChange', capture);
+      expect(changed.relatedEvents.some((item) => item.id === 'secondary')).toBe(true);
+      const revert = vi.fn(changed.revert);
+      const change = { ...interaction, ...changed, oldEvent, revert };
+      const zero = { years: 0, months: 0, days: 0, milliseconds: 0 };
+      if (kind === 'drop') api.getOption('eventDrop')!({ ...change, delta: { ...zero, days: 1 } });
+      else
+        api.getOption('eventResize')!({
+          ...change,
+          startDelta: zero,
+          endDelta: { ...zero, milliseconds: 30 * 60 * 1000 },
+        });
+      if (refetched) source.mockResolvedValue([first, { ...second, startTime: '12:00' }]);
+      fixture.componentInstance.next();
+      const secondaryStart = refetched ? '12:00' : '13:00';
+      const restored = `2026-12-09T${secondaryStart}:00Z`;
+      await vi.waitFor(() => {
+        expect(starts()).toContain(restored);
+        expect(starts()).toContain('2026-12-09T10:00:00Z');
+      });
+      resolve(approved);
+      await fixture.whenStable();
+      expect(accepted).toHaveBeenCalledTimes(approved && !refetched ? 1 : 0);
+      expect(rejected).toHaveBeenCalledTimes(approved || refetched ? 0 : 1);
+      expect(revert).not.toHaveBeenCalled();
+      expect(starts().filter((start) => start === restored)).toHaveLength(1);
+    },
+  );
+
   it('settles a resized occurrence using FullCalendar’s original event snapshot', async () => {
     const source = [{ ...weeklyOccurrence, endTime: '11:00' }];
     const { fixture, api } = await mount([], { eventSources: [source] });

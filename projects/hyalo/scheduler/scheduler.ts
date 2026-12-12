@@ -37,6 +37,7 @@ import {
   datedEventSnapshot,
   inputAgendaRows,
   inputEventFingerprints,
+  occurrenceEditDiscarded,
   overlappingOccurrencesChanged,
   resolvedEventFingerprints,
 } from './internal/scheduler-events';
@@ -202,6 +203,10 @@ export class HyScheduler {
   private revision = 0;
   private request = 0;
   private rangeRevision = 0;
+  private readonly interactionSnapshots = new WeakMap<
+    EventApi,
+    readonly NonNullable<ReturnType<typeof datedEventSnapshot>>[]
+  >();
   private readonly resolvedEvents = signal<readonly EventApi[] | null>(null);
   private readonly range = signal<DatesSetArg | null>(null);
   private pendingInput:
@@ -319,6 +324,14 @@ export class HyScheduler {
         this.options().select?.(arg);
       }
     },
+    eventDragStop: (arg) => {
+      this.captureInteraction(arg.event);
+      this.options().eventDragStop?.call(this.engine.calendar, arg);
+    },
+    eventResizeStop: (arg) => {
+      this.captureInteraction(arg.event);
+      this.options().eventResizeStop?.call(this.engine.calendar, arg);
+    },
     eventDrop: (arg) => {
       void this.changed('drop', arg);
       this.options().eventDrop?.(arg);
@@ -401,6 +414,17 @@ export class HyScheduler {
   retry(): void {
     if (this.ready() && this.status() === 'error') void this.initialize();
   }
+  private captureInteraction(event: EventApi): void {
+    if (!event.id || !event.groupId) return;
+    // FullCalendar emits the stop event before applying the mutation, and passes the
+    // same EventApi as oldEvent to the drop/resize callback. Capture the full group
+    // here: relatedEvents in the change callback contains only post-edit values.
+    const before = (this.engine.calendar?.getEvents() ?? [])
+      .filter((candidate) => candidate.id === event.id || candidate.groupId === event.groupId)
+      .map(datedEventSnapshot)
+      .filter((snapshot) => snapshot !== null);
+    this.interactionSnapshots.set(event, before);
+  }
   private async changed(
     kind: 'drop' | 'resize',
     arg: EventDropArg | EventResizeDoneArg,
@@ -433,11 +457,12 @@ export class HyScheduler {
       .filter((event) => event !== null);
     const editedOccurrence = recurringIds.has(arg.event.id) ? datedEventSnapshot(arg.event) : null;
     const originalOccurrence = editedOccurrence ? datedEventSnapshot(arg.oldEvent) : null;
-    const authoritativeOccurrences = beforeOccurrenceEdit(
-      occurrences,
-      editedOccurrence,
-      originalOccurrence,
-    );
+    const preInteraction = this.interactionSnapshots.get(arg.oldEvent);
+    this.interactionSnapshots.delete(arg.oldEvent);
+    const authoritativeOccurrences = preInteraction
+      ? preInteraction.filter((event) => recurringIds.has(event.id))
+      : beforeOccurrenceEdit(occurrences, editedOccurrence, originalOccurrence);
+    const edits = [arg.event, ...arg.relatedEvents].map(datedEventSnapshot);
     const range = this.range();
     const rangeRevision = this.rangeRevision;
     const revert = (): void => {
@@ -445,13 +470,9 @@ export class HyScheduler {
       // original revert would merge its old instance into the rebuilt store a second time.
       if (
         rangeRevision !== this.rangeRevision &&
-        arg.relatedEvents.length === 0 &&
-        editedOccurrence &&
-        originalOccurrence &&
-        editedOccurrence.fingerprint !== originalOccurrence.fingerprint &&
-        !resolvedEvents().some(
-          (event) => datedEventSnapshot(event)?.fingerprint === editedOccurrence.fingerprint,
-        )
+        (preInteraction || arg.relatedEvents.length === 0) &&
+        edits.every((event) => event !== null && recurringIds.has(event.id)) &&
+        occurrenceEditDiscarded(authoritativeOccurrences, occurrences, resolvedEvents())
       )
         return;
       arg.revert();
