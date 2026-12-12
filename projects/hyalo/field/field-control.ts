@@ -45,3 +45,20 @@ export interface HyFieldContext {
 
 /** Provided by `hy-field` to the control inside it. */
 export const HY_FIELD = new InjectionToken<HyFieldContext>('HY_FIELD');
+
+/** A host component's value contract for the optional classic forms adapter. */
+export const HY_FORMS_CONTROL = new InjectionToken<unknown>('HY_FORMS_CONTROL');
+
+/** Reactive metadata from the optional classic forms adapter on the same host. */
+export interface HyClassicFormState {
+  readonly invalid: boolean;
+  readonly touched: boolean;
+  readonly dirty: boolean;
+  readonly pending: boolean;
+  readonly required: boolean;
+  readonly errorMessage?: string;
+}
+
+export const HY_CLASSIC_FORM_STATE = new InjectionToken<Signal<HyClassicFormState | null>>(
+  'HY_CLASSIC_FORM_STATE',
+);

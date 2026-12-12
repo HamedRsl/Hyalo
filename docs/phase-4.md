@@ -42,7 +42,30 @@ checks for `null`. Use a `null` option to offer a reset in the dropdown. Legacy
 previously represented a named domain choice, give that option an explicit value
 such as `'unassigned'` to distinguish it from an empty field.
 
-Use `FormField` for Signal Forms. For existing typed Reactive Forms:
+Use `FormField` for Signal Forms. For Reactive Forms, import `HyForms` from
+`@hyalo/angular/field` and `ReactiveFormsModule` from `@angular/forms`:
+
+```html
+<!-- Signal Forms, with FormField imported -->
+<hy-number-input [formField]="fields.amount" />
+
+<!-- Reactive Forms, with HyForms and ReactiveFormsModule imported -->
+<hy-number-input hyForms [formControl]="amount" />
+```
+
+The bare `hyForms` attribute works with Number Input, Select, Password,
+Selectable Card, and Selectable Checkbox. It also works with `formControlName`
+or `ngModel` when their Angular forms module is imported. A custom control can
+still pass its value model using the explicit `[hyForms]="control"` binding.
+Use one forms binding per control.
+
+Nullable number and select controls clear on reset, even if a template supplied
+an initial selection or value. A non-nullable Angular control writes its own
+configured default on reset. A wrapped `hy-field` uses classic validation
+status and shows errors after touch. The focusable element points to the
+visible hint or error via `aria-describedby`.
+
+For controls using the Signal Forms adapter for typed Reactive Forms:
 
 ```ts
 readonly phone = new FormControl('', { nonNullable: true });
@@ -50,9 +73,7 @@ readonly fields = compatForm(signal({ phone: this.phone }));
 // <hy-phone-input [formField]="fields.phone" />
 ```
 
-Import `compatForm` from `@angular/forms/signals/compat`. Direct `[formControl]`
-is not promised by these custom controls. The bridge is exercised for value,
-reset, touched, and disabled behavior.
+Import `compatForm` from `@angular/forms/signals/compat`.
 
 Persian and Eastern Arabic digits normalize without converting identifiers to
 numbers. OTP keeps leading zeros and supports composition, full-code paste, and
