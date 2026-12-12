@@ -441,17 +441,23 @@ describe('Scheduler source and mutation integration', () => {
   );
 
   it.each([
-    ['drop', true, false, 'external'],
-    ['drop', false, false, 'external'],
-    ['drop', true, true, 'external'],
-    ['resize', true, false, 'external'],
-    ['drop', false, false, 'input'],
-    ['drop', false, false, 'mixed-recurring'],
-    ['drop', false, false, 'mixed-fixed'],
-    ['drop', false, false, 'external-fixed'],
+    ['drop', true, false, 'external', undefined],
+    ['drop', false, false, 'external', undefined],
+    ['drop', true, true, 'external', undefined],
+    ['resize', true, false, 'external', undefined],
+    ['drop', false, false, 'input', undefined],
+    ['drop', false, false, 'mixed-recurring', undefined],
+    ['drop', false, false, 'mixed-fixed', undefined],
+    ['drop', false, false, 'external-fixed', undefined],
+    ['drop', false, false, 'mixed-fixed', 'changed'],
+    ['drop', false, false, 'mixed-fixed', 'removed'],
+    ['drop', false, false, 'mixed-fixed', 'error'],
+    ['drop', false, false, 'mixed-fixed', 'same-range'],
+    ['drop', false, false, 'mixed-fixed', 'disabled'],
+    ['drop', true, false, 'mixed-fixed', 'changed'],
   ] as const)(
-    'settles a grouped external recurring %s after navigation (approved=%s, refetched=%s, source=%s)',
-    async (kind, approved, refetched, sourceKind) => {
+    'settles a grouped recurring %s (approved=%s, refetched=%s, source=%s, refresh=%s)',
+    async (kind, approved, refetched, sourceKind, refreshedPrimary) => {
       const first = { ...weeklyOccurrence, groupId: 'series', endTime: '11:00' };
       const secondRecurring = { ...first, id: 'secondary', startTime: '13:00', endTime: '14:00' };
       const second = sourceKind.endsWith('fixed') ? {
@@ -466,7 +472,7 @@ describe('Scheduler source and mutation integration', () => {
       ]);
       const onStop = vi.fn();
       const { fixture, api } = await mount(inputs, {
-        eventSources: sourceKind === 'input' ? [] : [source, unrelated],
+        eventSources: sourceKind === 'input' ? [] : [{ id: 'group', events: source }, { id: 'unrelated', events: unrelated }],
         eventDragStop: onStop,
         eventResizeStop: onStop,
       });
@@ -475,13 +481,17 @@ describe('Scheduler source and mutation integration', () => {
 
       const accepted = vi.fn();
       const rejected = vi.fn();
+      const failed = vi.fn();
+      const error = new Error('Review failed');
       fixture.componentInstance.eventChanged.subscribe(accepted);
       fixture.componentInstance.changeRejected.subscribe(rejected);
+      fixture.componentInstance.failed.subscribe(failed);
       let resolve!: (approved: boolean) => void;
-      fixture.componentRef.setInput(
-        'canChange',
-        () => new Promise<boolean>((done) => (resolve = done)),
-      );
+      let fail!: (cause: Error) => void;
+      fixture.componentRef.setInput('canChange', () => new Promise<boolean>((done, reject) => {
+        resolve = done;
+        fail = reject;
+      }));
       const event = api.getEvents().find((item) => item.startStr === '2026-12-09T10:00:00Z')!;
       const oldEvent = api.getEvents().find((item) => item.startStr === event.startStr)!;
       const context = oldEvent._context;
@@ -522,12 +532,23 @@ describe('Scheduler source and mutation integration', () => {
           endDelta: { ...zero, milliseconds: 30 * 60 * 1000 },
         });
       if (refetched) source.mockResolvedValue([first, { ...secondRecurring, startTime: '12:00' }]);
+      else if (refreshedPrimary === 'removed') source.mockResolvedValue([]);
+      else if (refreshedPrimary) source.mockResolvedValue([{ ...first, startTime: '08:00' }]);
       unrelated.mockResolvedValue([{ id: 'outside', title: 'Unrelated refreshed', start: '2026-12-11' }]);
-      fixture.componentInstance.next();
+      if (refreshedPrimary === 'same-range') {
+        api.getEventSourceById('group')!.refetch();
+        api.getEventSourceById('unrelated')!.refetch();
+      } else fixture.componentInstance.next();
+      if (refreshedPrimary === 'disabled') fixture.componentRef.setInput('disabled', true);
       const secondaryStart = refetched ? '12:00' : '13:00';
       const restored = `2026-12-09T${secondaryStart}:00Z`;
+      const expectedPrimary = !refreshedPrimary ? '2026-12-09T10:00:00Z' :
+        refreshedPrimary === 'removed' ? null : '2026-12-09T08:00:00Z';
+      const primaryStarts = () => api.getEvents().filter((item) => item.id === 'primary')
+        .map((item) => item.startStr);
       await vi.waitFor(() => {
-        expect(starts()).toContain('2026-12-09T10:00:00Z');
+        if (expectedPrimary) expect(primaryStarts()).toContain(expectedPrimary);
+        else expect(primaryStarts()).toHaveLength(0);
         if (sourceKind === 'mixed-fixed') {
           expect(starts()).toContain('2026-12-10T13:00:00Z');
           expect(starts()).not.toContain(restored);
@@ -535,14 +556,21 @@ describe('Scheduler source and mutation integration', () => {
         if (sourceKind !== 'input')
           expect(api.getEventById('outside')?.title).toBe('Unrelated refreshed');
       });
-      resolve(approved);
+      if (refreshedPrimary === 'error') fail(error);
+      else resolve(approved);
       await fixture.whenStable();
-      expect(accepted).toHaveBeenCalledTimes(approved && !refetched ? 1 : 0);
-      expect(rejected).toHaveBeenCalledTimes(approved || refetched ? 0 : 1);
+      const stale = refetched || !!refreshedPrimary;
+      expect(accepted).toHaveBeenCalledTimes(approved && !stale ? 1 : 0);
+      expect(rejected).toHaveBeenCalledTimes(approved || stale ? 0 : 1);
+      if (refreshedPrimary === 'error') expect(failed).toHaveBeenCalledExactlyOnceWith(error);
+      else expect(failed).not.toHaveBeenCalled();
       expect(revert).not.toHaveBeenCalled();
-      expect(starts().filter((start) => start === restored)).toHaveLength(1);
-      expect(starts().filter((start) => start === '2026-12-09T10:00:00Z')).toHaveLength(1);
-      if (sourceKind === 'mixed-fixed') expect(starts()).not.toContain('2026-12-10T13:00:00Z');
+      const retained = approved && refreshedPrimary === 'changed' && sourceKind === 'mixed-fixed';
+      expect(starts().filter((start) => start === restored)).toHaveLength(retained ? 0 : 1);
+      if (expectedPrimary) expect(primaryStarts().filter((start) => start === expectedPrimary)).toHaveLength(1);
+      else expect(primaryStarts()).toHaveLength(0);
+      if (sourceKind === 'mixed-fixed' && !retained)
+        expect(starts()).not.toContain('2026-12-10T13:00:00Z');
       if (sourceKind !== 'input')
         expect(api.getEventById('outside')?.title).toBe('Unrelated refreshed');
     },

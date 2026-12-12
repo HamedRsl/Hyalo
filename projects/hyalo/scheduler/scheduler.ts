@@ -463,14 +463,18 @@ export class HyScheduler {
       : beforeOccurrenceEdit(occurrences, editedOccurrence, originalOccurrence);
     const range = this.range();
     const rangeRevision = this.rangeRevision;
-    const revert = (): void => {
-      if (rangeRevision !== this.rangeRevision && preInteraction) {
+    const revertSurvivors = (): void => {
+      if (preInteraction)
         revertSurvivingGroupInstances(
           preInteraction,
           arg.event,
           arg.relatedEvents,
           resolvedEvents(),
         );
+    };
+    const revert = (): void => {
+      if (rangeRevision !== this.rangeRevision && preInteraction) {
+        revertSurvivors();
         return;
       }
       // Range changes can already have discarded the optimistic occurrence. The engine's
@@ -529,8 +533,12 @@ export class HyScheduler {
     try {
       const accepted = !this.disabled() && (await this.canChange()(proposal));
       if (!active()) return;
-      // Refetched or replacement data for an affected event takes precedence over a stale proposal.
-      if (stale()) return;
+      // A stale group may mix refreshed authoritative data with still-live local edits.
+      // Roll back only the latter on a veto; never emit success or rejection for stale data.
+      if (stale()) {
+        if (!accepted) revertSurvivors();
+        return;
+      }
       if (!accepted) {
         revert();
         this.changeRejected.emit(proposal);
@@ -539,7 +547,8 @@ export class HyScheduler {
       }
     } catch (error) {
       if (!active()) return;
-      if (!stale()) revert();
+      if (stale()) revertSurvivors();
+      else revert();
       this.failed.emit(error);
     } finally {
       if (active()) {
