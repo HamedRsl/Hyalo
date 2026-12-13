@@ -49,10 +49,13 @@
     previously rendered items mounted at the cost of more DOM nodes.
   </p>
   <p>
-    In RTL, set the app or enclosing CDK direction to RTL so <code>scrollToIndex()</code> and
-    <code>scrollToOffset()</code> measure from the right in a horizontal scroller. The viewport is a
-    tab stop and retains focus during programmatic scrolling. Put row controls and their keyboard
-    interactions in the item template. Use
+    Horizontal offsets start at the inline start edge: left in LTR and right in RTL.
+    <code>scrollToIndex()</code> and <code>scrollToOffset()</code> use Angular CDK
+    <code>Directionality</code>, not an HTML attribute alone. Set the document's <code>dir</code>
+    before bootstrapping Angular, or wrap the scroller in a CDK <code>Dir</code> directive (from
+    <code>BidiModule</code>) and bind <code>[dir]</code> for runtime changes.
+    The viewport is a tab stop and retains focus during programmatic scrolling. Put row controls
+    and their keyboard interactions in the item template. Use
     <a routerLink="/components/virtual-list">Virtual List</a> for row keyboard navigation, key-based
     focus recovery, a two-axis grid, or cancellable range loading.
   </p>
@@ -67,6 +70,11 @@
     The list name, loading and empty messages and the Retry button follow the Hyalo locale, in
     English or Persian. Set <code>locale</code> for one instance, pass the existing label inputs, or
     pass <code>labels</code> to replace the rest.
+  </p>
+  <p>
+    Type custom item templates with <code>HyVirtualScrollerItemContext&lt;T&gt;</code>. The old
+    scroller-specific <code>HyVirtualItemContext&lt;T&gt;</code> export remains as a deprecated alias;
+    it is distinct from the context exported by Virtual List.
   </p>
   <h2>Complete component API</h2>
   <p>
