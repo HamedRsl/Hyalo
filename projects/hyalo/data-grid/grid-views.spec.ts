@@ -74,6 +74,18 @@ describe('grid views', () => {
     expect(normalizeHyGridViewName('\u06DD1')).toBe('\u06DD1');
   });
 
+  it('keeps emoji and text presentation in saved view names', () => {
+    const names = ['فروش \u2764\uFE0F', 'Flights \u2708\uFE0F', 'Flights \u2708\uFE0E'];
+    const savedNames = names.map((name) => {
+      const saved = createHyGridView('\u200F ' + name + '\u200B ', state);
+      return decodeHyGridView(encodeHyGridView(saved), columns, sizes).name;
+    });
+    expect(savedNames).toEqual(names);
+    expect(normalizeHyGridViewName('Deals\uFE0F')).toBe('Deals');
+    expect(normalizeHyGridViewName('Deals \u2708\uFE0F\uFE0E')).toBe('Deals \u2708\uFE0F');
+    expect(normalizeHyGridViewName('\uFE0E \u{E0061}\uFE0F')).toBe('');
+  });
+
   it('round trips a view through app storage', () => {
     expect(decodeHyGridView(encodeHyGridView(view), columns, sizes)).toEqual(view);
   });

@@ -48,9 +48,9 @@ export function createHyGridView(name: string, state: HyGridState): HyGridView {
 }
 
 /**
- * Trims spaces and characters Unicode marks as invisible by default, such as a zero-width space,
- * a variation selector or a tag character, from both ends. A zero-width non-joiner inside a Persian word stays, and so does a flag emoji
- * at the end. An empty result is not a valid name.
+ * Trims spaces and default-ignorable Unicode characters from both ends. Keeps characters
+ * inside the name, emoji presentation selectors on an emoji base, and trailing flag tags.
+ * An empty result is not a valid name.
  */
 export function normalizeHyGridViewName(name: string): string {
   // By code point, so a format character outside the BMP is trimmed whole and no emoji is split.
@@ -60,9 +60,21 @@ export function normalizeHyGridViewName(name: string): string {
   let start = 0,
     end = chars.length;
   while (start < end && invisible.test(chars[start] ?? '')) start++;
-  while (end > start && invisible.test(chars[end - 1] ?? '') && !endsWithEmojiTags(chars, end))
+  while (end > start && invisible.test(chars[end - 1] ?? '')) {
+    if (endsWithEmojiPresentation(chars, start, end) || endsWithEmojiTags(chars, end)) break;
     end--;
+  }
   return chars.slice(start, end).join('');
+}
+
+/** A bare presentation selector is padding; keep it only directly after an emoji base. */
+function endsWithEmojiPresentation(chars: readonly string[], start: number, end: number): boolean {
+  const selector = chars[end - 1];
+  return (
+    end - start >= 2 &&
+    (selector === '\uFE0E' || selector === '\uFE0F') &&
+    /^\p{Emoji}$/u.test(chars[end - 2] ?? '')
+  );
 }
 
 /** Whether `chars` ends at `end` with the tags and cancel tag of a flag such as Scotland's. */
