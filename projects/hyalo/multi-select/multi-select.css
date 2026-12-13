@@ -11,10 +11,17 @@
   flex-wrap: wrap;
   min-inline-size: 0;
 }
+@layer hy.reset {
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
 input,
 textarea,
 select {
-  font: inherit;
   color: inherit;
   min-inline-size: 0;
   inline-size: 100%;

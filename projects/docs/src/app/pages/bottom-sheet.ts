@@ -2,6 +2,12 @@ import { EXAMPLE } from './examples/bottom-sheet';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
 import { HyButton } from '@hyalo/angular/button';
+import { HyCombobox } from '@hyalo/angular/combobox';
+import { HyInlineEdit } from '@hyalo/angular/inline-edit';
+import { HyMaskedInput } from '@hyalo/angular/masked-input';
+import { HyMultiSelect } from '@hyalo/angular/multi-select';
+import { HyOtp } from '@hyalo/angular/otp';
+import { HyPhoneInput } from '@hyalo/angular/phone-input';
 import { HyDatePicker } from '@hyalo/angular/dates';
 import { HyNumberInput } from '@hyalo/angular/number-input';
 import { HyPassword } from '@hyalo/angular/password';
@@ -23,6 +29,12 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
     HyNumberInput,
     HyPassword,
     HySearchField,
+    HyCombobox,
+    HyInlineEdit,
+    HyMaskedInput,
+    HyMultiSelect,
+    HyOtp,
+    HyPhoneInput,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bottom-sheet.html',
@@ -121,7 +133,8 @@ export default class Page {
       name: 'HyBottomSheetConfig.maxHeight',
       type: 'string',
       default: 'data',
-      description: 'Maximum panel height as a CSS length.',
+      description:
+        'Maximum height as a CSS length or none. The keyboard still caps the visible pane while open.',
     },
     {
       name: 'HyBottomSheetConfig.width',

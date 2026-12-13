@@ -28,12 +28,32 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
     const sheet = page.getByRole('dialog', { name: 'Delivery details' });
     await sheet.getByRole('button', { name: 'Expand fully' }).tap();
 
-    for (const tag of ['hy-number-input', 'hy-password', 'hy-date-picker', 'hy-search-field']) {
-      const field = sheet.locator(`${tag} input`);
-      await expect(field, tag).toBeVisible();
-      const fontSize = await field.evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
-      assert.ok(fontSize >= 16, `${tag} font-size is ${fontSize}px; expected at least 16px`);
+    const floor = [
+      ['hy-number-input input', 1],
+      ['hy-password input', 1],
+      ['hy-date-picker input', 1],
+      ['hy-search-field input', 1],
+      ['hy-phone-input input[type="tel"]', 1],
+      ['hy-masked-input input', 1],
+      ['hy-otp input:not([type="hidden"])', 6],
+      ['hy-combobox input', 1],
+      ['hy-multi-select input', 1],
+    ];
+    const assertFontFloor = async (selector, count) => {
+      const fields = sheet.locator(selector);
+      await expect(fields, selector).toHaveCount(count);
+      const sizes = await fields.evaluateAll((inputs) =>
+        inputs.map((input) => parseFloat(getComputedStyle(input).fontSize)),
+      );
+      assert.ok(sizes.every((size) => size >= 16), `${selector}: expected at least 16px, got ${sizes}`);
+    };
+    for (const [selector, count] of floor) {
+      await assertFontFloor(selector, count);
     }
+    await sheet.getByRole('button', { name: 'Edit Delivery contact' }).click();
+    await assertFontFloor('hy-inline-edit input', 1);
+    await sheet.getByRole('button', { name: 'Edit Delivery instructions' }).click();
+    await assertFontFloor('hy-inline-edit textarea', 1);
 
     const input = sheet.locator('hy-search-field input');
     await input.tap();
@@ -76,7 +96,13 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
           touch,
         );
         await page.addStyleTag({
-          content: '.app-amount { font-size: 28px; } .app-note { font-size: 24px; }',
+          content: `
+            .app-amount { font-size: 28px; }
+            .app-note { font-size: 24px; }
+            .app-editor-size { font-size: 26px; }
+            .app-editor-input { font-size: 32px; }
+            .app-custom-editor { font-size: 30px; }
+          `,
         });
         await page.getByRole('button', { name: 'Open sheet' }).click();
         const sheet = page.getByRole('dialog', { name: 'Delivery details' });
@@ -91,6 +117,17 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             '<input type="range" aria-label="Non-text editor">';
           panel.prepend(fixture);
         });
+        await sheet.getByRole('button', { name: 'Edit Delivery reference' }).click();
+        await expect(sheet.getByRole('textbox', { name: 'Custom delivery editor' })).toHaveCSS(
+          'font-size',
+          '30px',
+        );
+        const phoneHost = sheet.locator('hy-phone-input');
+        await phoneHost.evaluate((host) => host.classList.add('app-editor-size'));
+        const phoneInput = phoneHost.locator('input[type="tel"]');
+        await expect(phoneInput).toHaveCSS('font-size', '26px');
+        await phoneInput.evaluate((input) => input.classList.add('app-editor-input'));
+        await expect(phoneInput).toHaveCSS('font-size', '32px');
         await expect(sheet.getByRole('textbox', { name: 'Application amount' })).toHaveCSS(
           'font-size',
           '28px',

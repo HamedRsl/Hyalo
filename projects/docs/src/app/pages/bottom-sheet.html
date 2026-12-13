@@ -21,6 +21,17 @@
         <hy-password label="Delivery password" />
         <hy-date-picker label="Delivery date" />
         <hy-search-field label="Search delivery updates" />
+        <hy-phone-input label="Delivery phone" />
+        <hy-masked-input label="Parcel code" />
+        <hy-otp label="Verification code" inputMode="per-character" />
+        <hy-combobox label="Delivery service" />
+        <hy-multi-select label="Delivery options" />
+        <hy-inline-edit label="Delivery contact" />
+        <hy-inline-edit label="Delivery instructions" [multiline]="true" />
+        <ng-template #customEditor>
+          <input class="app-custom-editor" aria-label="Custom delivery editor" />
+        </ng-template>
+        <hy-inline-edit label="Delivery reference" [editorTemplate]="customEditor" />
         @for (row of rowsOfContent; track row) {
           <p>Delivery update {{ row }}</p>
         }
@@ -41,6 +52,8 @@
     Set <code>viewport-fit=cover</code> in the app's viewport meta tag to use the device's safe-area
     insets. The sheet fits above the software keyboard when the browser reports a smaller visual
     viewport. The current breakpoint and focus stay in the sheet, and the content can scroll.
+    Set <code>maxHeight: 'none'</code> to remove the maximum when the keyboard is closed; the
+    visible viewport still caps the sheet while the keyboard overlaps it.
     Editors inside open shadow roots are supported; closed roots hide their focused element.
     Keep touch editors at least 16 CSS pixels to avoid focus zoom in iOS Safari, including
     editors styled inside a shadow root. Leave pinch zoom available.

@@ -158,7 +158,10 @@
   animation-name: hy-sheet-out;
 }
 
-/* Keep the baseline in hy.base so app-owned editors retain their typography. */
+/*
+ * Composite controls inherit their font in hy.reset so this baseline applies
+ * to both native and composite editors without defeating application styles.
+ */
 @media (hover: none) and (pointer: coarse) {
   .hy-bottom-sheet-pane
     > .cdk-dialog-container

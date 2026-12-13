@@ -7,17 +7,3 @@
 
 @import '../parts/dialog.css' layer(hy.base);
 @import '../parts/drawer.css' layer(hy.base);
-
-/*
- * A separate unlayered rule is needed only for these Hyalo editors:
- * their component styles give the native input an unlayered font: inherit.
- * App-owned editors use the layered baseline in parts/drawer.css.
- */
-@media (hover: none) and (pointer: coarse) {
-  .hy-bottom-sheet-pane
-    > .cdk-dialog-container
-    :where(hy-number-input, hy-password, hy-date-picker, hy-search-field)
-    input {
-    font-size: max(1em, 16px);
-  }
-}
