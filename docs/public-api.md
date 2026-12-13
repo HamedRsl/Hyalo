@@ -57,7 +57,8 @@ line endings, as well as private class members and protected implementation
 members (including template helpers). Protected inputs, outputs, and models
 remain part of the fingerprint because consumer templates bind to their types,
 including when a binding uses an alias. Constructors are still checked for their
-visibility, and public and protected constructor signatures are checked. This
+visibility, protected abstract members, and public and protected constructor
+signatures are checked. This
 inventory targets the public consumer API, not a subclassing compatibility
 guarantee for protected implementation members. It retains generated Angular
 metadata so selector, input and output changes also require review. Diagnostics

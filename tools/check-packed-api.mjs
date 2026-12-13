@@ -80,10 +80,14 @@ function declarationHashes(source) {
                 ? [ts.factory.updateConstructorDeclaration(member, member.modifiers, [], undefined)]
                 : [member];
             }
-            // Bindable members carry types not repeated by ɵcmp or ɵdir.
-            return privateMember || (protectedMember && !bindings.has(member.name?.text))
-              ? []
-              : [member];
+            const abstractMember = member.modifiers?.some(
+              ({ kind }) => kind === ts.SyntaxKind.AbstractKeyword,
+            );
+            // Subclasses must implement abstract members. Template bindings also
+            // carry types not repeated by ɵcmp or ɵdir.
+            const implementationDetail =
+              protectedMember && !abstractMember && !bindings.has(member.name?.text);
+            return privateMember || implementationDetail ? [] : [member];
           });
           return ts.factory.updateClassDeclaration(
             node,

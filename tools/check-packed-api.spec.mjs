@@ -61,6 +61,8 @@ test('packed API tracks named exports, public declarations, and exact wildcard t
         {}, { "selected": "choose" }, never, never, true, never>;
     }
   `;
+  const abstract = 'export declare abstract class extension { protected abstract resize(width: number): void; }';
+  write('dist/hyalo/notification-center.d.ts', abstract);
   write('dist/hyalo/keypad.d.ts', bindings);
   const generated = run('--write');
   assert.equal(generated.status, 0, generated.stderr);
@@ -90,6 +92,12 @@ test('packed API tracks named exports, public declarations, and exact wildcard t
     'dist/hyalo/chat.d.ts',
     'export declare class chat { next(): void; } export { chat as LegacyChat };',
   );
+  write('dist/hyalo/notification-center.d.ts', abstract.replace('width: number', 'width: string'));
+  const abstractChange = run();
+  assert.equal(abstractChange.status, 1, abstractChange.stderr);
+  assert.match(abstractChange.stderr, /changed declaration: extension/u);
+  write('dist/hyalo/notification-center.d.ts', abstract);
+
   const publicChange = run();
   assert.equal(publicChange.status, 1, publicChange.stderr);
   assert.match(publicChange.stderr, /changed declaration: chat/u);
