@@ -54,13 +54,15 @@ Run `npm run build:lib` followed by `npm run check:packed-api`. CI checks that e
 targets are on the npm pack list and compares those targets, named exports, and
 declaration fingerprints against the baseline. Fingerprints ignore comments and
 line endings, as well as private class members and protected implementation
-members (including template helpers). Constructors are still checked for their
+members (including template helpers). Protected inputs, outputs, and models
+remain part of the fingerprint because consumer templates bind to their types,
+including when a binding uses an alias. Constructors are still checked for their
 visibility, and public and protected constructor signatures are checked. This
 inventory targets the public consumer API, not a subclassing compatibility
 guarantee for protected implementation members. It retains generated Angular
 metadata so selector, input and output changes also require review. Diagnostics
-name added or removed exports, including aliases. Preview declaration changes
-can refresh the baseline through the same review.
+identify added and removed exports, as well as aliases whose targets changed.
+Preview declaration changes can refresh the baseline through the same review.
 
 For intentional changes, run `npm run docs:packed-api` after rebuilding the
 library and commit the updated inventory with the migration notes.

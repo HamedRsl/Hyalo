@@ -44,11 +44,28 @@ function resolvePackedTarget(entry, target) {
   throw new Error(`${entry} points to ${target}, which is missing from the package.`);
 }
 
+// Angular emits the input and output maps in positions 4 and 5 of both
+// declaration types. Their keys are class member names, not template aliases.
+function angularBindingKeys(node) {
+  const keys = new Set();
+  for (const member of node.members) {
+    if (member.name?.text !== 'ɵcmp' && member.name?.text !== 'ɵdir') continue;
+    for (const map of member.type?.typeArguments?.slice(3, 5) ?? []) {
+      if (!ts.isTypeLiteralNode(map)) continue;
+      for (const field of map.members) {
+        if (field.name?.text) keys.add(field.name.text);
+      }
+    }
+  }
+  return keys;
+}
+
 function declarationHashes(source) {
   const result = ts.transform(source, [
     (context) => {
       const visit = (node) => {
         if (ts.isClassDeclaration(node)) {
+          const bindings = angularBindingKeys(node);
           const members = node.members.flatMap((member) => {
             const privateMember =
               (member.name && ts.isPrivateIdentifier(member.name)) ||
@@ -63,7 +80,10 @@ function declarationHashes(source) {
                 ? [ts.factory.updateConstructorDeclaration(member, member.modifiers, [], undefined)]
                 : [member];
             }
-            return privateMember || protectedMember ? [] : [member];
+            // Bindable members carry types not repeated by ɵcmp or ɵdir.
+            return privateMember || (protectedMember && !bindings.has(member.name?.text))
+              ? []
+              : [member];
           });
           return ts.factory.updateClassDeclaration(
             node,
@@ -81,12 +101,38 @@ function declarationHashes(source) {
   ]);
   try {
     const declarations = new Map();
+    const record = (name, statement) => {
+      const printed = printer.printNode(ts.EmitHint.Unspecified, statement, source);
+      declarations.set(name, [...(declarations.get(name) ?? []), printed]);
+    };
     for (const statement of result.transformed[0].statements) {
+      // Keep each public name together with its target, source module and
+      // type-only status so a retargeted alias can be identified precisely.
+      if (
+        ts.isExportDeclaration(statement) &&
+        statement.exportClause &&
+        ts.isNamedExports(statement.exportClause) &&
+        statement.exportClause.elements.length
+      ) {
+        for (const specifier of statement.exportClause.elements) {
+          record(
+            `export ${specifier.name.text}`,
+            ts.factory.updateExportDeclaration(
+              statement,
+              statement.modifiers,
+              statement.isTypeOnly,
+              ts.factory.createNamedExports([specifier]),
+              statement.moduleSpecifier,
+              statement.attributes,
+            ),
+          );
+        }
+        continue;
+      }
       const name = ts.isVariableStatement(statement)
         ? statement.declarationList.declarations.map(({ name }) => name.getText(source)).join(', ')
         : (statement.name?.getText(source) ?? ts.SyntaxKind[statement.kind]);
-      const printed = printer.printNode(ts.EmitHint.Unspecified, statement, source);
-      declarations.set(name, [...(declarations.get(name) ?? []), printed]);
+      record(name, statement);
     }
     return Object.fromEntries(
       [...declarations].map(([name, statements]) => [

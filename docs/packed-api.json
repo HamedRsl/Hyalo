@@ -84,7 +84,7 @@
       "HyAccordionItem": "c93d1b8aeb00de401c3329e181a355cd583c99186b2374e80b68dd2244452b31",
       "HyAccordion": "1a13f7d3a6183cf348b880d729c3db2214a4e3792c0bbbf2208dec676bc9d285",
       "HY_ACCORDION": "16511b38fa17db80dbb93d63473d92308223d893b1136117f666e72a9985ec8e",
-      "ExportDeclaration": "83af140d9bd90aa10cbd8c11f688728f7e0afad2eeb19fc5ff20b0d2f73d401e"
+      "export HY_ACCORDION_IMPORTS": "83af140d9bd90aa10cbd8c11f688728f7e0afad2eeb19fc5ff20b0d2f73d401e"
     }
   },
   "./action-sheet": {
@@ -148,7 +148,7 @@
       "HyAvatar": "e5bcbf7954265dde95912d4b62dc8067a53778482cecf4630564d534ec48c732",
       "HyAvatarGroup": "d55f75f0ae28b3ae6da998a129aa47c42381e15a6d04d1aec3fddc3e45d5ea3b",
       "HY_AVATAR": "299f1c123cb24a425eeee19412d5e47358e60c7db4f1839c78c16a88ce0c4f3f",
-      "ExportDeclaration": "adefec7e043a06e2daa1b24dd7a1964f93127bb1c41da24549d5b1a1656c1d5b"
+      "export HY_AVATAR_IMPORTS": "adefec7e043a06e2daa1b24dd7a1964f93127bb1c41da24549d5b1a1656c1d5b"
     }
   },
   "./badge": {
@@ -174,7 +174,7 @@
       "HY_BADGE": "574844743c8b5ee3148a58d770f145092b4ad1fe1e53c3d9dd1098fac2527fdc",
       "HyBadgeHost": "6026dc7c6cd0ff6001691361b360d1b326c666b9cdc23a2cb6f323d2634e02f2",
       "HyNotificationBadge": "beb292dd99787820347d752437760c59bfc067a28b24797db7197a98fe6770fc",
-      "ExportDeclaration": "2f3155b162089e259f3a997064ea1fa59f0a9d9a0a5c50238dbd28937991745c"
+      "export HY_BADGE_IMPORTS": "2f3155b162089e259f3a997064ea1fa59f0a9d9a0a5c50238dbd28937991745c"
     }
   },
   "./bento": {
@@ -194,7 +194,7 @@
       "HyBento": "d496b8138c083828dd06c7d28892337083bbdd428086cf5f27fe2aaf7e12ac49",
       "HyBentoTile": "2162022a21a3cac966abde87be9661e2657c4a2ad1e29c15a493899add6d4771",
       "HY_BENTO": "0765ec5ff370e67ac8d898802a5046b3eba9d9b4e76679ac425f3a4aca960ad2",
-      "ExportDeclaration": "1c6e64fa8c8276168e62630465ebfad58200f1d00a9115258a7a7fc2e9050e4b"
+      "export HY_BENTO_IMPORTS": "1c6e64fa8c8276168e62630465ebfad58200f1d00a9115258a7a7fc2e9050e4b"
     }
   },
   "./blocks": {
@@ -261,7 +261,7 @@
       "HyWalletAccount": "055fce2546e2fe3300c3e255a91389281894cd741254f86b6935a47a6f038257",
       "HyWalletBlock": "4928e98fc2f179e7ec6908fba652e5f692a84bcb7677e617c82ed5905e700f59",
       "HyTransferRequest": "efb55cadf6f574152dbe1f88b3aac690d79a0d7792c7d430d54d0c5a6314a008",
-      "HyTransferBlock": "b918309112f7c1e18077e7e6975b0ee09b2c7e9a525765e053e907d2528abeed",
+      "HyTransferBlock": "093d633fb5c1a370b3a6e87be55269f79bbd1505c87d9ca4c2999bbc0e3dcb27",
       "HyOrderTrackerBlock": "801c39fa7a3b836ec55660066afdcdb5c5ad9828d8564486ab49fcbd484b2129"
     }
   },
@@ -381,7 +381,7 @@
       "HyCardLink": "1043f1350008bbe36a1fdb929d44d7c145771065580d0df86f373b8c4d7b9dda",
       "HyCard": "edb58ff9bf2c2f4898de481d67c160d0ac8dba119e713f0213d4a2a4f0185151",
       "HY_CARD": "93aa49d52759412f879e7ff663af492e261872a61633ea1b3d218f6fec0807f5",
-      "ExportDeclaration": "9b8687f9b2a4f33842affa2be7d09b3fc76e2b43289981bc208a7d0a65907e39"
+      "export HY_CARD_IMPORTS": "9b8687f9b2a4f33842affa2be7d09b3fc76e2b43289981bc208a7d0a65907e39"
     }
   },
   "./card-stack": {
@@ -403,7 +403,7 @@
       "HyStackItem": "997cdf4014bab6ca86689348e2f2152d51f1cc59981a1c99bebaf47cf0c62b3b",
       "HyCardStack": "68bf5c605338879976443e97c16a5397303f9a2ddea4ccbe0ae8b5c36806237d",
       "HY_CARD_STACK": "83176798b9377918a3e8a89a350225fea59fd42e6e1610da06215b148721c7aa",
-      "ExportDeclaration": "d349be9a337dc88bebee721b26e4fa02950fd1a36666de2c8f3b5cd49cc05d42"
+      "export HY_CARD_STACK_IMPORTS": "d349be9a337dc88bebee721b26e4fa02950fd1a36666de2c8f3b5cd49cc05d42"
     }
   },
   "./carousel": {
@@ -441,7 +441,7 @@
       "HyCarouselPrevious": "17fc8d8f6840685ff95379d19bef8a8f4afdacd1fa0227b54a122514a60b5781",
       "HyCarouselNext": "9b746130f0cada11dd1657e7934090747346ca4756e7c945a162da43935b41b9",
       "HY_CAROUSEL": "b62e45f030dae08f79c479e9b9aacb4c267a7bfbb88bf0e6a4c262f08b03fb84",
-      "ExportDeclaration": "d3831b99b2b23f96c14f25c9f1e326d71fb5a4cf15440935643dcd0d7476084d"
+      "export HY_CAROUSEL_IMPORTS": "d3831b99b2b23f96c14f25c9f1e326d71fb5a4cf15440935643dcd0d7476084d"
     }
   },
   "./chapter-nav": {
@@ -513,7 +513,7 @@
       "HyChatBubble": "a6fa0343016f34b90b6fef83e9d96c50c57e59fb1116301569ef442edc90c749",
       "HyMessageList": "c6242d8b99313b0e5d1954c8eb2970dbb265591d391326a39734c1ef316f9b78",
       "HY_CHAT": "c44c37b18b7c4dc6d3c60ef5eb3fb654c4abd9f1697f7257f993baee8d908f88",
-      "ExportDeclaration": "14d8ba5d9a02a28816bad3bb2707e0362c03aa9eb60c6b31039add88baf158d3"
+      "export HY_CHAT_IMPORTS": "14d8ba5d9a02a28816bad3bb2707e0362c03aa9eb60c6b31039add88baf158d3"
     }
   },
   "./choice": {
@@ -725,7 +725,11 @@
       "normalizeMeasurement": "a669dc166339c65efc5b5811f43ee116dfd6823529579a6d4a97a2c1aae6975f",
       "HyAction": "7c8d795008f0757913bb1f4c587a9141d507010829d6beb99dd32c4de296d188",
       "HyNavigationItem": "e4cf1956e9dd763e228fa505838623b8f178f6d04dee59ee65379ca182052c08",
-      "ExportDeclaration": "5e6c8e9276d87ebc523edd2c441748886f874366f1205cdbb924192dddb11dc1"
+      "export ɵHyMeasurement": "0ff6ff4e2cb61813f67aa7b740035ce90175efeb36e11bb8225efd1de64abe41",
+      "export ɵinjectIsBrowser": "ab1dbf7acc83334e235f1be0940b5a074f61d3a0c7083ee047027426a2cb4eb7",
+      "export ɵmatchesMedia": "28c36ba01e6e256effc028784cdd535728941559ec199f9acfa2927cc8f00c79",
+      "export ɵnormalizeMeasurement": "79d98e466e6293646c4019462b2b399cdaa09549134f34655cb4e3bd13563f60",
+      "export ɵtrackIndicator": "cc049eba7b3ad20e47dd8d52253bb0b865df85b1fd5ae92df3d83cc8e9767e7d"
     }
   },
   "./dashboard-layout": {
@@ -975,7 +979,8 @@
       "HyDockedDrawerSide": "d60e216c92c64b26d048b23c88741977caf23e5f50e9fef78575bda455ffb078",
       "HyDockedDrawer": "c9e8ac69bf5f7f89dfa45163295635ba31144950665c5a8c93334dedeb9685c9",
       "HyDrawerLayout": "d6841579f3cf9925655e372b81ea291af8a04ca51ad0844bb7b4ef6824eb5871",
-      "ExportDeclaration": "bdc590d98afec866fd06982d828860bff8aa38f38d25d87e09a4d378f55fe82e"
+      "export HY_DIALOG_PARTS_IMPORTS": "4e8dfefe28babe2484b9f5f98032a9d81140d115054593531ecdc0ecd153dee0",
+      "export HySurfaceConfig": "e12d308f6e7ed046bd7fd1c82817f4672337717cbd54ed41d3e5a13c97fa2707"
     }
   },
   "./divider": {
@@ -1081,7 +1086,7 @@
       "HyValueControl": "b964021b2c6af3e0ce8ee051609598851f903137924ab0101993f7b67e745b2f",
       "HyFormsControl": "8f478ee9693774975a3928df5384c555133bfcad57842610da50300837091c48",
       "HyForms": "62f8b5a3b084a59554db484dd9a3c4b11e352b5a4d09590299d93e08147121dd",
-      "ExportDeclaration": "66b62ddaf620630b65c692fd5401b02ef50301b528f9bd62124f39a3f159b64b"
+      "export HY_FIELD_IMPORTS": "66b62ddaf620630b65c692fd5401b02ef50301b528f9bd62124f39a3f159b64b"
     }
   },
   "./file-upload": {
@@ -1238,7 +1243,7 @@
       "HyRemoteIconSource": "1ece29409d29ed60a5c826cd988d7a5d1ebcd8da383b5c78cbf04d9ffb2d0782",
       "HyRemoteIconSources": "246b28cb7cda48dfb8b25e47ce485e2049469a2cc1bdd6c06479f91b5da9719e",
       "provideHyaloRemoteIcons": "7246948c3d5abb0d79c02701c5acf56bc49890a9a91bea5e69c593338c2a7e1f",
-      "ExportDeclaration": "4e7d7e6b2089a9241545472517ff473e50c02957f79b658840faf5924b481713"
+      "export HyRemoteIconSource": "4e7d7e6b2089a9241545472517ff473e50c02957f79b658840faf5924b481713"
     }
   },
   "./image-compare": {
@@ -1420,7 +1425,7 @@
       "HyList": "5276bc1334cad668c0841d957423dda5ee5f81cf8ef76b58a8599361464329f4",
       "HyListItem": "9d047b5994c87726c89366eb71be6fe35db7bca555766356c044afc53a1ed976",
       "HY_LIST": "b8491e732910fac1f257c8ca1a17df03c20528f513d1ff58a3d1ecc61e843e0c",
-      "ExportDeclaration": "98b282e62bf8d8db148e587f05a254ead1e1febdd4c60ef250b6e0828a59991a"
+      "export HY_LIST_IMPORTS": "98b282e62bf8d8db148e587f05a254ead1e1febdd4c60ef250b6e0828a59991a"
     }
   },
   "./marquee": {
@@ -1440,7 +1445,7 @@
       "HyMarqueeItem": "6bcefc012aa06bde9a6850b10a36c4a02c2fdf0b1ce50c74c5d009a875efcb21",
       "HyMarquee": "fba8da9f0ec9f4d5f1c4d5eabc601d8f02904def8ae85dc8eeb0d96feb19e0c7",
       "HY_MARQUEE": "9485d76238df0cea53ac28d5a2c47099a9db79fafe7410d12bdb4e649944c25c",
-      "ExportDeclaration": "1af898b9ff13f4f24f3eb5f277f5322a0a87c7819a9fbb2a588b3fd98fef9391"
+      "export HY_MARQUEE_IMPORTS": "1af898b9ff13f4f24f3eb5f277f5322a0a87c7819a9fbb2a588b3fd98fef9391"
     }
   },
   "./masked-input": {
@@ -1492,7 +1497,7 @@
       "HyMenuRadio": "bcdcc79f4010786745a790b8bc80f1bba03d0f42a65cc0f90edfcacd6afc11ff",
       "HySplitButton": "ef6086ddc8c8f0ef04ad0fbb499171f85c8d66758cdc6cebb045384815c0fe2b",
       "HY_MENU": "15f4e4ed3c92528f874eb85045915503671f157f0d627626dfd43faf5d555be7",
-      "ExportDeclaration": "c54656711c311ab97062807d85aaab6248da48b0565df052ae417e812f88ce09"
+      "export HY_MENU_IMPORTS": "c54656711c311ab97062807d85aaab6248da48b0565df052ae417e812f88ce09"
     }
   },
   "./mesh": {
@@ -1534,7 +1539,7 @@
       "HyProgressStep": "fbbe2edb85cb6715773428da1042ab14c692d37e3add7a3fdd8ffe18f9a07344",
       "HySegmentedProgress": "2397a64ae341251b7037e65f3588aad23362440ee853db1f709e59cb1bbf7471",
       "HY_METERS": "50c653c409c75976795e2de35b4c1f1e56d43c626aa80194f439dcafb96e253b",
-      "ExportDeclaration": "7a0d321ea95441769dffe7755f58dc00e56c2b138c7dce6500316cec5ee081c0"
+      "export HY_METER_IMPORTS": "7a0d321ea95441769dffe7755f58dc00e56c2b138c7dce6500316cec5ee081c0"
     }
   },
   "./motion": {
@@ -1628,7 +1633,7 @@
       "HyNavbarAppearance": "5ea05352d728e2b660ff5ecbe0b9218d040410d99cfcc8bcd57be88ac9214f6d",
       "HyNavbar": "93448dbcc96d1aaa1c3e5d6f704eda1743feedbfb2ff28f8fe279423c3836a9b",
       "HY_NAVBAR": "5f66895f50e4266a63721f594b65ad61434b767589be3cc621da9043edb54c6f",
-      "ExportDeclaration": "b6022ccee8e0440e0225d071ad906198c0add407b293ded2f37068c441e5a2d4"
+      "export HY_NAVBAR_IMPORTS": "b6022ccee8e0440e0225d071ad906198c0add407b293ded2f37068c441e5a2d4"
     }
   },
   "./navigation-menu": {
@@ -1674,7 +1679,7 @@
       "HyNotificationCard": "3d5085478c0a5eb8a984c62e5eeaf9b10f5c18a73430942442730b02113b90fd",
       "HyNotificationCenter": "b234c2bf482d50e27d4494d0070dfcbccb03c114c13d8c232fc5d7ad2c54ad97",
       "HY_NOTIFICATIONS": "538b80b82bbf976cdb1e0659cd054dfda63af2b97b1cc60e173e89ace30e7409",
-      "ExportDeclaration": "419096fdb8b64048c480e755dd5d43eb46e843d3b68bc235baa0a835c326ffe1"
+      "export HY_NOTIFICATION_CENTER_IMPORTS": "419096fdb8b64048c480e755dd5d43eb46e843d3b68bc235baa0a835c326ffe1"
     }
   },
   "./number-input": {
@@ -1742,7 +1747,7 @@
       "hyDropdownPositions": "0f6f79ddca6fb4f2ca10f7fc357bc4b2f31e6235ae460796c7ff748aecc3568c",
       "HyPresence": "d3b1274ad407b8e9854b04a24c5f75a87cb05433c51cbf07d6a6e80616e1e7cb",
       "HyHoverIntent": "47112072374ac51e9b66ed720038b4245465515d4926afce9fd3eb380aed8653",
-      "ExportDeclaration": "5ea5d14ea261f177aa2d8f4effe1bb56ea4c677d83c40d5932ad15eec49ec506"
+      "export ɵHyPresence": "5ea5d14ea261f177aa2d8f4effe1bb56ea4c677d83c40d5932ad15eec49ec506"
     }
   },
   "./package.json": {
@@ -1842,7 +1847,7 @@
       "HySpinner": "72648c1957a32603e164b251551e5cce8d038f59f8a2fbeff523b866ce415cb7",
       "HyProgressLabelContext": "36b31564df6275a7af08a8fedfe31baa410784de28471ad0c7cb9401bee19ee1",
       "HY_PROGRESS": "260644a8e7dc963828480ba2adc8256d94bd0b3953e955f558373fdfff06c03b",
-      "ExportDeclaration": "635ef5fcd1cf228449f904a93bf5eb6269bbe3c61473eb09e55b65090d42e403"
+      "export HY_PROGRESS_IMPORTS": "635ef5fcd1cf228449f904a93bf5eb6269bbe3c61473eb09e55b65090d42e403"
     }
   },
   "./progressive-blur": {
@@ -2109,7 +2114,7 @@
       "SidebarState": "61cafc63cdfb2b3a2853ad2e8f9d4523d5024c561805101c0eeba7bb218a99f2",
       "HySidebar": "10582865f6dec5dc451d6a2d2a6f7821624a2384afd9855a849045d9b9394d76",
       "HY_SIDEBAR": "8551f2f2eea34d6139b52d4bf90621d47969815549f22edaffb61c0986348e6f",
-      "ExportDeclaration": "ea8722ef5809a193aafdc2323691dfef15660c89f9db962c8f60ddec1352d2e6"
+      "export HY_SIDEBAR_IMPORTS": "ea8722ef5809a193aafdc2323691dfef15660c89f9db962c8f60ddec1352d2e6"
     }
   },
   "./skeleton": {
@@ -2249,7 +2254,7 @@
       "HyLoadingState": "d427000016462902df88591d4ea8f35987c1288e25187e8caf23ea7baa734d45",
       "HyResultState": "5f0e99736435d619f6f1e986bf911fe77053ca6a765a90cc1885f0077db4f97c",
       "HY_STATE": "28edb7189de975e0b1122948e51bae423cb42baf772e83373761d8a2b22e3a31",
-      "ExportDeclaration": "76f25dd6fc4992b34387644569f4ffe69eb114da39f9b7c7d3379085bbbcded3"
+      "export HY_STATE_IMPORTS": "76f25dd6fc4992b34387644569f4ffe69eb114da39f9b7c7d3379085bbbcded3"
     }
   },
   "./status-island": {
@@ -2295,7 +2300,7 @@
       "HyStep": "aa27fe6d39a2fb5fa3dd38130f2b059c13d9b9ab860f5ec2163b065122844d85",
       "HyStepper": "4def2eaa5c7f729ebd858f2a557c1bab4a4386868dc279383b6125d4101e8a94",
       "HY_STEPPER": "d1437e6fd1db5a8ecad800caee28054fe4c1a38a9bd37696487e32b1e7804f14",
-      "ExportDeclaration": "2972cf9c4c3c27f17d1e339267ab287365c9d608f0bc7b8efdf42012d1505c4a"
+      "export HY_STEPPER_IMPORTS": "2972cf9c4c3c27f17d1e339267ab287365c9d608f0bc7b8efdf42012d1505c4a"
     }
   },
   "./styles/hyalo-core.css": {
@@ -2378,7 +2383,7 @@
       "HySwipeItem": "17fe515c74318012cc46776c551c38bf28436b112aece206e56fb75b47f60d3b",
       "HySwipeDeck": "3d356bafc84d5e7e615fa064cad9c22f7dd5ff32e97ea97aaf1701c5e2632dc6",
       "HY_SWIPE_DECK": "cdeb43b80dec32b7791c40a22c7a62ad7091418b4c55e1ad163697e396c4e4fd",
-      "ExportDeclaration": "d5ae0ca52f08c369c1db3482484a3ad86558a3d6a048cc7959f1bdef5f0b8725"
+      "export HY_SWIPE_DECK_IMPORTS": "d5ae0ca52f08c369c1db3482484a3ad86558a3d6a048cc7959f1bdef5f0b8725"
     }
   },
   "./tab-bar": {
@@ -2452,7 +2457,7 @@
       "HyTab": "3f3004adf862f9ae63f7135dc66b0f61fc08ab093bc512b8bcca6ae9e7b9daef",
       "HyTabs": "536b26542818e400ddcd69b450289075e87da8bc3d5d7d651ee3468d5ee871d3",
       "HY_TABS": "3dc4b5b4fde28459edd7e55b623761f9896556ee4195d39606f7202788028d9e",
-      "ExportDeclaration": "c5b6762e27d619e0950d6feef1b44f3dc5b3daa0f0358c437f26f8507b688e80"
+      "export HY_TABS_IMPORTS": "c5b6762e27d619e0950d6feef1b44f3dc5b3daa0f0358c437f26f8507b688e80"
     }
   },
   "./theme": {
@@ -2512,7 +2517,7 @@
       "HyTimelineItem": "c216754b3e94b935736b354cf130d459795377e2d575108b83cad6002423ca74",
       "HyTimelineItemContext": "7e4cc2b1531301eb0a64830e35c5e94e5b9e1d8aa4d5655c4c2212b3e6f8ccb7",
       "HY_TIMELINE": "fb4a12101fba3be0240183dfe84e98c6b2e958b851760f3347e13a7e49041be2",
-      "ExportDeclaration": "484656bc1493067f22783cbbebfeb945a1637e772ca65277b08e228be074a2fb"
+      "export HY_TIMELINE_IMPORTS": "484656bc1493067f22783cbbebfeb945a1637e772ca65277b08e228be074a2fb"
     }
   },
   "./toast": {
@@ -2634,7 +2639,7 @@
       "HyVirtualItem": "ecf3075a8a89155bf54955aa3c882594cb93b34a0a2690d85ba5414b80dc7118",
       "HyVirtualList": "e924de356b772e740e1545bf6ade2f81f24dd653adfbb9481812fea59ed025ab",
       "HY_VIRTUAL_LIST": "7b713cc44b31b97b125fe883f676a902e7b9dbc74fa8649b0e90d924070a02fa",
-      "ExportDeclaration": "e35ca3a4ec6ce75abee469b829cac4208e1dda370357c870b080645842c66b5f"
+      "export HY_VIRTUAL_LIST_IMPORTS": "e35ca3a4ec6ce75abee469b829cac4208e1dda370357c870b080645842c66b5f"
     }
   },
   "./virtual-scroller": {
