@@ -70,7 +70,8 @@ function endsWithEmojiTags(chars: readonly string[], end: number): boolean {
   if (chars[end - 1] !== '\u{E007F}') return false;
   let base = end - 1;
   while (base > 0 && /^[\u{E0020}-\u{E007E}]$/u.test(chars[base - 1] ?? '')) base--;
-  return base < end - 1 && base > 0 && /^\p{Emoji}$/u.test(chars[base - 1] ?? '');
+  // Unicode defines tag sequences only on the black flag, so a digit or other emoji keeps no tags.
+  return base < end - 1 && chars[base - 1] === '\u{1F3F4}';
 }
 
 export function encodeHyGridView(view: HyGridView): string {
