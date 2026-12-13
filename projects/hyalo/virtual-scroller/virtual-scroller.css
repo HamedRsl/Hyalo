@@ -14,11 +14,13 @@ button:active:not(:disabled),button[aria-pressed=true]{background:var(--hy-prima
 cdk-virtual-scroll-viewport{display:block;inline-size:100%;border:1px solid var(--hy-line-strong);border-radius:var(--hy-radius-m);background:var(--hy-surface-1)}cdk-virtual-scroll-viewport[hidden],ul[hidden]{display:none} [role=listitem]{box-sizing:border-box;overflow:hidden;}
 
 .cdk-virtual-scroll-orientation-horizontal {
+  container-type: size;
   white-space: nowrap;
 }
 
 .cdk-virtual-scroll-orientation-horizontal [role='listitem'] {
   display: inline-block;
+  block-size: 100cqb;
   vertical-align: top;
   white-space: normal;
 }

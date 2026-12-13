@@ -717,6 +717,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await scroller.evaluate((host) => window.ng.getComponent(host).scrollToIndex(5000));
       const target = viewport.locator('[aria-posinset="5001"]');
       await expect(target).toBeInViewport();
+      const itemHeight = await target.evaluate((item) => item.clientHeight);
+      const viewportHeight = await viewport.evaluate((host) => host.clientHeight);
+      assert.ok(Math.abs(itemHeight - viewportHeight) <= 1);
       await expect(viewport).toBeFocused();
       assert.ok(await viewport.evaluate((host) => host.scrollLeft < 0));
 
