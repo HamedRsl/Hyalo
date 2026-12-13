@@ -8,8 +8,11 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 
 - `HySelect` now uses `null` for an empty selection. Initialize empty bound values
   with `null` and update `valueChange` handlers and selected templates to accept it.
-  Existing options with an `undefined` value still reset the selection and now
-  emit `null`.
+  An option such as `{ value: null, label: 'Unassigned' }` now resets to the
+  placeholder instead of displaying its own label, and is disabled in a required
+  select. Give a selectable “Unassigned” option a distinct value such as
+  `'unassigned'`. Existing options with an `undefined` value still reset the
+  selection and now emit `null`.
 
 ## 0.6.0 (2026-11-26)
 
