@@ -45,39 +45,55 @@ function resolvePackedTarget(entry, target) {
 }
 
 function declarationHashes(source) {
-  const result = ts.transform(source, [(context) => {
-    const visit = (node) => {
-      if (ts.isClassDeclaration(node)) {
-        const members = node.members.flatMap((member) => {
-          const privateMember =
-            (member.name && ts.isPrivateIdentifier(member.name)) ||
-            member.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.PrivateKeyword);
-          if (!privateMember) return [member];
-          // A private constructor changes whether a public class can be instantiated.
-          return ts.isConstructorDeclaration(member)
-            ? [ts.factory.updateConstructorDeclaration(member, member.modifiers, [], undefined)]
-            : [];
-        });
-        return ts.factory.updateClassDeclaration(
-          node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, members,
-        );
-      }
-      return ts.visitEachChild(node, visit, context);
-    };
-    return (root) => ts.visitNode(root, visit);
-  }]);
+  const result = ts.transform(source, [
+    (context) => {
+      const visit = (node) => {
+        if (ts.isClassDeclaration(node)) {
+          const members = node.members.flatMap((member) => {
+            const privateMember =
+              (member.name && ts.isPrivateIdentifier(member.name)) ||
+              member.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.PrivateKeyword);
+            const protectedMember = member.modifiers?.some(
+              ({ kind }) => kind === ts.SyntaxKind.ProtectedKeyword,
+            );
+            if (ts.isConstructorDeclaration(member)) {
+              // Access to construction remains part of the contract. Keep protected
+              // constructor parameters because subclass constructors can call super().
+              return privateMember
+                ? [ts.factory.updateConstructorDeclaration(member, member.modifiers, [], undefined)]
+                : [member];
+            }
+            return privateMember || protectedMember ? [] : [member];
+          });
+          return ts.factory.updateClassDeclaration(
+            node,
+            node.modifiers,
+            node.name,
+            node.typeParameters,
+            node.heritageClauses,
+            members,
+          );
+        }
+        return ts.visitEachChild(node, visit, context);
+      };
+      return (root) => ts.visitNode(root, visit);
+    },
+  ]);
   try {
     const declarations = new Map();
     for (const statement of result.transformed[0].statements) {
       const name = ts.isVariableStatement(statement)
         ? statement.declarationList.declarations.map(({ name }) => name.getText(source)).join(', ')
-        : statement.name?.getText(source) ?? ts.SyntaxKind[statement.kind];
+        : (statement.name?.getText(source) ?? ts.SyntaxKind[statement.kind]);
       const printed = printer.printNode(ts.EmitHint.Unspecified, statement, source);
       declarations.set(name, [...(declarations.get(name) ?? []), printed]);
     }
-    return Object.fromEntries([...declarations].map(([name, statements]) => [
-      name, createHash('sha256').update(statements.join('\n')).digest('hex'),
-    ]));
+    return Object.fromEntries(
+      [...declarations].map(([name, statements]) => [
+        name,
+        createHash('sha256').update(statements.join('\n')).digest('hex'),
+      ]),
+    );
   } finally {
     result.dispose();
   }
@@ -126,6 +142,14 @@ if (process.argv.includes('--write')) {
     for (const entry of new Set([...Object.keys(baseline), ...Object.keys(api)])) {
       if (JSON.stringify(baseline[entry]) === JSON.stringify(api[entry])) continue;
       console.error(`Packed API changed: ${entry}`);
+      const beforeSymbols = new Set(baseline[entry]?.symbols ?? []);
+      const afterSymbols = new Set(api[entry]?.symbols ?? []);
+      for (const name of beforeSymbols) {
+        if (!afterSymbols.has(name)) console.error(`  removed export: ${name}`);
+      }
+      for (const name of afterSymbols) {
+        if (!beforeSymbols.has(name)) console.error(`  added export: ${name}`);
+      }
       const before = baseline[entry]?.declarations ?? {};
       const after = api[entry]?.declarations ?? {};
       for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
