@@ -54,6 +54,20 @@ describe('grid views', () => {
     expect(performance.now() - started).toBeLessThan(100);
   });
 
+  it('trims view names by code point, not by UTF-16 unit', () => {
+    const tag = '\u{E0061}';
+    expect(normalizeHyGridViewName(tag)).toBe('');
+    expect(() => createHyGridView(tag + ' ' + tag, state)).toThrow();
+    expect(normalizeHyGridViewName(tag + 'Deals' + tag)).toBe('Deals');
+    // A smiley, and a technologist joined by a zero-width joiner.
+    const emoji = '\u{1F600}Deals \u{1F469}\u200d\u{1F4BB}';
+    expect(normalizeHyGridViewName(' ' + emoji + '\u200b')).toBe(emoji);
+    const scotland = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}';
+    expect(normalizeHyGridViewName('Deals ' + scotland + ' ')).toBe('Deals ' + scotland);
+    expect(normalizeHyGridViewName('Deals\u{E0067}\u{E007F}')).toBe('Deals');
+    expect(normalizeHyGridViewName('بزرگ\u200cها')).toBe('بزرگ\u200cها');
+  });
+
   it('round trips a view through app storage', () => {
     expect(decodeHyGridView(encodeHyGridView(view), columns, sizes)).toEqual(view);
   });

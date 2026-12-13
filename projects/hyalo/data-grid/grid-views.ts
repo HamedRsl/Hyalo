@@ -48,17 +48,29 @@ export function createHyGridView(name: string, state: HyGridState): HyGridView {
 }
 
 /**
- * Trims spaces and invisible format characters, such as a zero-width space, from both ends.
- * A zero-width non-joiner inside a Persian word stays. An empty result is not a valid name.
+ * Trims spaces and invisible format characters, such as a zero-width space or a tag character,
+ * from both ends. A zero-width non-joiner inside a Persian word stays, and so does a flag emoji
+ * at the end. An empty result is not a valid name.
  */
 export function normalizeHyGridViewName(name: string): string {
+  // By code point, so a format character outside the BMP is trimmed whole and no emoji is split.
   // A loop rather than an end-anchored regex, which slows down on long runs of spaces.
-  const invisible = /[\s\p{Cf}]/u;
+  const chars = Array.from(name),
+    invisible = /^[\s\p{Cf}]$/u;
   let start = 0,
-    end = name.length;
-  while (start < end && invisible.test(name.charAt(start))) start++;
-  while (end > start && invisible.test(name.charAt(end - 1))) end--;
-  return name.slice(start, end);
+    end = chars.length;
+  while (start < end && invisible.test(chars[start] ?? '')) start++;
+  while (end > start && invisible.test(chars[end - 1] ?? '') && !endsWithEmojiTags(chars, end))
+    end--;
+  return chars.slice(start, end).join('');
+}
+
+/** Whether `chars` ends at `end` with the tags and cancel tag of a flag such as Scotland's. */
+function endsWithEmojiTags(chars: readonly string[], end: number): boolean {
+  if (chars[end - 1] !== '\u{E007F}') return false;
+  let base = end - 1;
+  while (base > 0 && /^[\u{E0020}-\u{E007E}]$/u.test(chars[base - 1] ?? '')) base--;
+  return base < end - 1 && base > 0 && /^\p{Emoji}$/u.test(chars[base - 1] ?? '');
 }
 
 export function encodeHyGridView(view: HyGridView): string {
