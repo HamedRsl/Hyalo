@@ -198,12 +198,8 @@ export class HyBottomSheet {
       injector: config.injector,
       viewContainerRef: config.viewContainerRef,
       direction: config.direction,
-      // Cap the positioned pane, not only its child; otherwise the pane
-      // reserves its previous height and anchors the capped child off-screen.
-      minHeight: config.minHeight
-        ? `min(${config.minHeight}, var(--_hy-keyboard-viewport, 100dvh))`
-        : undefined,
-      maxHeight: `min(${config.maxHeight && config.maxHeight !== 'none' ? config.maxHeight : '85dvh'}, var(--_hy-keyboard-viewport, 100dvh))`,
+      minHeight: config.minHeight,
+      maxHeight: config.maxHeight ?? '85dvh',
       scrollStrategy: config.scrollStrategy,
       closeOnNavigation: config.closeOnNavigation,
       role: config.role ?? 'dialog',
@@ -432,7 +428,19 @@ export class HyBottomSheetPanel {
       };
       const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
       observer?.observe(panel);
+      const minHeight = pane.style.minHeight;
+      const maxHeight = pane.style.maxHeight;
+      const css = pane.ownerDocument.defaultView?.CSS;
+      const keyboardHeight = 'var(--_hy-keyboard-viewport)';
+      const cap = (property: string, value: string, fallback: string): string =>
+        value && css?.supports(property, `min(${value}, 1px)`)
+          ? `min(${value}, ${keyboardHeight})`
+          : fallback;
       const stopViewport = trackMobileViewport(pane, (overlap) => {
+        // Intrinsic sizes and none are valid directly, but cannot be operands of min().
+        // Cap the positioned pane only while the keyboard obscures it.
+        pane.style.minHeight = overlap ? cap('min-height', minHeight, '0px') : minHeight;
+        pane.style.maxHeight = overlap ? cap('max-height', maxHeight, keyboardHeight) : maxHeight;
         measure();
         if (!overlap || exiting) return;
         afterNextRender(

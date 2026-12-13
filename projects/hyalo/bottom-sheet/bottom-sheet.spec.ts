@@ -61,6 +61,39 @@ describe('HyBottomSheet', () => {
       restore();
     }
   });
+  it('restores intrinsic and unbounded heights after dismissing the keyboard', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      minHeight: 'min-content',
+      maxHeight: 'none',
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      expect(pane.style.minHeight).toBe('min-content');
+      expect(pane.style.maxHeight).toBe('none');
+
+      const editor = pane.querySelector('input')!;
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.maxHeight).toContain('--_hy-keyboard-viewport');
+
+      viewport.height += 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.minHeight).toBe('min-content');
+      expect(pane.style.maxHeight).toBe('none');
+      ref.close();
+      await ref.closed;
+    } finally {
+      restore();
+    }
+  });
+
   it('scrolls a focused shadow-root input into the visible sheet body', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const ref = TestBed.inject(HyBottomSheet).open(ShadowEditorBody, {
