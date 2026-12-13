@@ -1,4 +1,4 @@
-import type { Calendar, CalendarOptions, EventInput, EventSourceApi } from '@fullcalendar/core';
+import type { Calendar, CalendarOptions, EventInput } from '@fullcalendar/core';
 
 type EngineModule = typeof import('../engine');
 const NO_EVENT_SOURCES: NonNullable<CalendarOptions['eventSources']> = [];
@@ -7,7 +7,7 @@ const NO_EVENT_SOURCES: NonNullable<CalendarOptions['eventSources']> = [];
 export class SchedulerEngine {
   calendar: Calendar | undefined;
   private previous: CalendarOptions = {};
-  private inputSource: EventSourceApi | null = null;
+  private inputSource: ReturnType<Calendar['addEventSource']> | null = null;
   private inputSourceDefinition: { readonly events: EventInput[] } | null = null;
   private nativeSources = NO_EVENT_SOURCES;
   private plugins: NonNullable<CalendarOptions['plugins']> = [];
@@ -61,14 +61,7 @@ export class SchedulerEngine {
       if (typeof calendar.addEventSource === 'function') {
         const configurationChanged = changed.some((key) => key !== 'events');
         if (configurationChanged) {
-          if (changed.includes('eventSources')) {
-            const configured = options.eventSources ?? NO_EVENT_SOURCES;
-            // Keep the owned source's raw reference when FullCalendar reconciles configured
-            // sources. The object wrapper avoids FullCalendar's single-array source reuse.
-            this.nativeSources = this.inputSourceDefinition
-              ? [...configured, this.inputSourceDefinition]
-              : configured;
-          }
+          if (changed.includes('eventSources')) this.reconcileSources(calendar, currentSources);
           calendar.resetOptions({
             ...this.nativeOptions(options),
             plugins: [...new Set([...this.plugins, ...(options.plugins ?? [])])],
@@ -90,6 +83,27 @@ export class SchedulerEngine {
     };
     if (calendar.batchRendering) calendar.batchRendering(apply);
     else apply();
+  }
+
+  private reconcileSources(
+    calendar: Calendar,
+    configured: NonNullable<CalendarOptions['eventSources']>,
+  ): void {
+    // getApi() can detach the input source. FullCalendar creates fresh wrappers and
+    // anonymous sources share an empty public id, so compare the mounted source ids.
+    const ownedId = this.inputSource?.internalEventSource.sourceId;
+    if (
+      this.inputSourceDefinition &&
+      !calendar.getEventSources().some((source) => source.internalEventSource.sourceId === ownedId)
+    ) {
+      this.inputSource = null;
+      this.inputSourceDefinition = null;
+    }
+    // Preserve the live source's raw reference. The object wrapper also avoids
+    // FullCalendar's single-array source reuse when configured sources change.
+    this.nativeSources = this.inputSourceDefinition
+      ? [...configured, this.inputSourceDefinition]
+      : configured;
   }
 
   private nativeOptions(options: CalendarOptions): CalendarOptions {

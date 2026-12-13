@@ -220,6 +220,55 @@ describe('Scheduler source and mutation integration', () => {
     expect(api.getEventById('fresh')).toBeNull();
   });
 
+  it.each(['removeAllEventSources', 'event.source.remove'])(
+    'does not restore a detached input after %s and a configured source change',
+    async (operation) => {
+      const { fixture, api, agenda } = await mount([
+        { id: 'plain', title: 'Old input', start: '2026-11-18' },
+      ]);
+      if (operation === 'removeAllEventSources') api.removeAllEventSources();
+      else {
+        // An unrelated anonymous source must not be mistaken for the removed input.
+        api.addEventSource([{ id: 'other', start: '2026-11-19' }]);
+        api.getEventById('plain')!.source!.remove();
+      }
+      expect(api.getEventById('plain')).toBeNull();
+
+      fixture.componentRef.setInput('options', {
+        eventSources: [[{ id: 'configured', title: 'Configured', start: '2026-11-20' }]],
+      });
+      await fixture.whenStable();
+      expect(api.getEventById('plain')).toBeNull();
+      expect(api.getEventById('configured')).not.toBeNull();
+
+      fixture.componentRef.setInput('events', [
+        { id: 'plain', title: 'New input', start: '2026-11-21' },
+      ]);
+      await fixture.whenStable();
+      const matching = api.getEvents().filter((event) => event.id === 'plain');
+      expect(matching.map((event) => event.startStr)).toEqual(['2026-11-21']);
+      expect(api.getEventSources()).toHaveLength(2);
+      expect(agenda()).not.toContain('Old input');
+      expect(agenda()).toContain('New input');
+    },
+  );
+
+  it('replaces an already reconciled, detached input in the same update as new sources', async () => {
+    const { fixture, api } = await mount([{ id: 'plain', start: '2026-11-18' }]);
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'old', start: '2026-11-19' }]],
+    });
+    await fixture.whenStable();
+    api.getEventById('plain')!.source!.remove();
+    fixture.componentRef.setInput('events', [{ id: 'plain', start: '2026-11-21' }]);
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'fresh', start: '2026-11-20' }]],
+    });
+    await fixture.whenStable();
+    expect(api.getEvents().map((event) => event.id).sort()).toEqual(['fresh', 'plain']);
+    expect(api.getEventById('plain')?.startStr).toBe('2026-11-21');
+  });
+
   it('keeps the first configured array alongside the owned input source', async () => {
     const { fixture, api, agenda } = await mount([
       { id: 'plain', title: 'Input event', start: '2026-11-18' },
