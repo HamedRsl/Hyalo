@@ -179,6 +179,30 @@ describe('Scheduler source and mutation integration', () => {
     expect(agenda()).not.toContain('Remote event');
   });
 
+  it('retains imperative sources on unrelated resets before and after input replacement', async () => {
+    const { fixture, api } = await mount([{ id: 'plain', title: 'Input', start: '2026-11-18' }]);
+    api.addEventSource([{ id: 'imperative', title: 'Other source', start: '2026-11-20' }]);
+    fixture.componentRef.setInput('editable', true);
+    await fixture.whenStable();
+    expect(api.getEventById('imperative')).not.toBeNull();
+
+    // Deliberately reconcile configured sources before adding the next imperative source.
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'configured', title: 'Configured source', start: '2026-11-20' }]],
+    });
+    await fixture.whenStable();
+    api.addEventSource([{ id: 'imperative-2', title: 'Other source', start: '2026-11-20' }]);
+    fixture.componentRef.setInput('events', [
+      { id: 'plain', title: 'New input', start: '2026-11-21' },
+    ]);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('editable', false);
+    await fixture.whenStable();
+    expect(api.getEventById('imperative-2')).not.toBeNull();
+    expect(api.getEventById('configured')).not.toBeNull();
+    expect(api.getEventById('plain')?.startStr).toBe('2026-11-21');
+  });
+
   it('retains the input source when configured external sources change', async () => {
     const { fixture, api } = await mount([{ id: 'plain', title: 'Input', start: '2026-11-18' }], {
       eventSources: [[{ id: 'previous', title: 'Previous source', start: '2026-11-19' }]],
@@ -213,14 +237,20 @@ describe('Scheduler source and mutation integration', () => {
 
   async function pendingDrop(
     initial: EventInput[],
-    { relatedId, moveLastOccurrence, options }: {
+    {
+      relatedId,
+      moveLastOccurrence,
+      options,
+      eventId = 'primary',
+    }: {
       relatedId?: string;
+      eventId?: string;
       moveLastOccurrence?: boolean;
       options?: CalendarOptions;
     } = {},
   ) {
     const { fixture, api } = await mount(initial, options);
-    await vi.waitFor(() => expect(api.getEventById('primary')).not.toBeNull());
+    await vi.waitFor(() => expect(api.getEventById(eventId)).not.toBeNull());
     const accepted = vi.fn();
     const rejected = vi.fn();
     const revert = vi.fn();
@@ -232,11 +262,14 @@ describe('Scheduler source and mutation integration', () => {
       () => new Promise<boolean>((done) => (resolve = done)),
     );
     const event = moveLastOccurrence
-      ? api.getEvents().filter((item) => item.id === 'primary').at(-1)!
-      : api.getEventById('primary')!;
-    const oldEvent = api.getEvents().find(
-      (item) => item.id === event.id && item.startStr === event.startStr,
-    )!;
+      ? api
+          .getEvents()
+          .filter((item) => item.id === eventId)
+          .at(-1)!
+      : api.getEventById(eventId)!;
+    const oldEvent = api
+      .getEvents()
+      .find((item) => item.id === event.id && item.startStr === event.startStr)!;
     if (moveLastOccurrence) event.moveDates({ days: 1 });
     const related = relatedId ? [api.getEventById(relatedId)!] : [];
     api.getOption('eventDrop')!({
@@ -268,24 +301,64 @@ describe('Scheduler source and mutation integration', () => {
     expect(revert).not.toHaveBeenCalled();
   });
 
-  it('keeps an owned move pending while an unrelated configured source is added', async () => {
-    const { fixture, api, accepted, revert, resolve } = await pendingDrop([primary], {
-      moveLastOccurrence: true,
-    });
-    const moved = api.getEventById('primary')?.startStr;
-    expect(moved).toBe('2026-11-19');
+  it.each([
+    { rawId: 'primary', eventId: 'primary' },
+    { rawId: 0, eventId: '0' },
+  ])(
+    'preserves an owned move after deferred source reset (id=$rawId)',
+    async ({ rawId, eventId }) => {
+      // A numeric ID can come from untyped JSON; FullCalendar normalizes it to a string.
+      const input = { ...primary, id: rawId } as EventInput;
+      const { fixture, api, accepted, revert, resolve } = await pendingDrop([input], {
+        eventId,
+        moveLastOccurrence: true,
+      });
+      const moved = api.getEventById(eventId)?.startStr;
+      expect(moved).toBe('2026-11-19');
+      fixture.componentRef.setInput('options', {
+        eventSources: [[{ id: 'outside', title: 'Unrelated', start: '2026-11-20' }]],
+      });
+      await fixture.whenStable();
+      expect(api.getEventById(eventId)?.startStr).toBe(moved);
+      expect(api.getEventById('outside')).toBeNull();
+
+      resolve(true);
+      await fixture.whenStable();
+      expect(accepted).toHaveBeenCalledOnce();
+      expect(revert).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(api.getEventById('outside')).not.toBeNull());
+      expect(api.getEventById(eventId)?.startStr).toBe(moved);
+      expect(api.getEvents().filter(({ id }) => id === eventId)).toHaveLength(1);
+
+      // Later authoritative input still replaces the accepted local move.
+      fixture.componentRef.setInput('events', [{ ...input, start: '2026-11-21' }]);
+      await fixture.whenStable();
+      expect(api.getEventById(eventId)?.startStr).toBe('2026-11-21');
+      expect(api.getEventById('outside')).not.toBeNull();
+    },
+  );
+
+  it('preserves an accepted recurring occurrence without flattening its series', async () => {
+    const { fixture, api, accepted, resolve } = await pendingDrop(
+      [{ id: 'primary', title: 'Weekly', daysOfWeek: [3] }],
+      { moveLastOccurrence: true },
+    );
+    const starts = () =>
+      api.getEvents().filter(({ id }) => id === 'primary').map(({ startStr }) => startStr).sort();
+    const moved = starts();
+    expect(moved.length).toBeGreaterThan(1);
+    expect(moved).toContain('2026-12-10');
+
     fixture.componentRef.setInput('options', {
       eventSources: [[{ id: 'outside', title: 'Unrelated', start: '2026-11-20' }]],
     });
     await fixture.whenStable();
-    expect(api.getEventById('primary')?.startStr).toBe(moved);
-    expect(api.getEventById('outside')).toBeNull();
-
     resolve(true);
     await fixture.whenStable();
+
     expect(accepted).toHaveBeenCalledOnce();
-    expect(revert).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(api.getEventById('outside')).not.toBeNull());
+    expect(starts()).toEqual(moved);
   });
 
   it('settles when a time zone update only reformats the same moved instant', async () => {

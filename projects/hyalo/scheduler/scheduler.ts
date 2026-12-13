@@ -498,14 +498,16 @@ export class HyScheduler {
     };
     const request = ++this.request;
     const inputEvents = this.inputEvents();
-    const inputIds = new Set(inputEvents.map(({ id }) => id));
-    // Resetting configured sources remounts the owned source, which would undo a pending input edit.
+    const inputIds = new Set(inputEvents.map(({ id }) => String(id ?? '')));
+    // Defer unrelated source refreshes while an owned edit is being validated.
     const allFromInput = [...ids].every((id) => id !== '' && inputIds.has(id));
     this.pendingInput = {
       events: inputEvents,
       ids,
       fingerprint: inputStamp,
-      configuredSources: allFromInput ? { eventSources: this.calendarOptions().eventSources } : undefined,
+      configuredSources: allFromInput
+        ? { eventSources: this.calendarOptions().eventSources }
+        : undefined,
     };
     this.pending.set(1);
     const active = (): boolean => !this.destroy.destroyed && this.request === request;

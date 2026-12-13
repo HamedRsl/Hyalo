@@ -8,6 +8,8 @@ export class SchedulerEngine {
   calendar: Calendar | undefined;
   private previous: CalendarOptions = {};
   private inputSource: EventSourceApi | null = null;
+  private inputSourceDefinition: { readonly events: EventInput[] } | null = null;
+  private nativeSources = NO_EVENT_SOURCES;
   private plugins: NonNullable<CalendarOptions['plugins']> = [];
 
   mount(
@@ -17,6 +19,7 @@ export class SchedulerEngine {
     view: string,
     date: string | null,
   ): Calendar {
+    this.nativeSources = options.eventSources ?? NO_EVENT_SOURCES;
     const calendar = module.createCalendar(element, {
       ...this.nativeOptions(options),
       initialView: view,
@@ -57,14 +60,15 @@ export class SchedulerEngine {
     const apply = (): void => {
       if (typeof calendar.addEventSource === 'function') {
         const configurationChanged = changed.some((key) => key !== 'events');
-        const sourcesChanged = changed.includes('eventSources');
-        if (sourcesChanged) {
-          // FullCalendar can reuse the only array source for the new configured source.
-          // Detach ours before the reset so we never remove its replacement.
-          this.inputSource?.remove();
-          this.inputSource = null;
-        }
         if (configurationChanged) {
+          if (changed.includes('eventSources')) {
+            const configured = options.eventSources ?? NO_EVENT_SOURCES;
+            // Keep the owned source's raw reference when FullCalendar reconciles configured
+            // sources. The object wrapper avoids FullCalendar's single-array source reuse.
+            this.nativeSources = this.inputSourceDefinition
+              ? [...configured, this.inputSourceDefinition]
+              : configured;
+          }
           calendar.resetOptions({
             ...this.nativeOptions(options),
             plugins: [...new Set([...this.plugins, ...(options.plugins ?? [])])],
@@ -72,8 +76,7 @@ export class SchedulerEngine {
         }
         // FullCalendar's own events option handler can remove every other source.
         // Own a single input source; app and plugin sources stay mounted on input-only changes.
-        if (changed.includes('events') || sourcesChanged)
-          this.replaceInputSource(options.events as EventInput[]);
+        if (changed.includes('events')) this.replaceInputSource(options.events as EventInput[]);
       } else if (changed.length) {
         calendar.resetOptions({
           ...options,
@@ -90,14 +93,19 @@ export class SchedulerEngine {
   }
 
   private nativeOptions(options: CalendarOptions): CalendarOptions {
-    const native = { ...options, eventSources: options.eventSources ?? NO_EVENT_SOURCES };
+    // Reuse the last array given to FullCalendar unless the configured sources changed.
+    // Reconciliation on an unrelated reset would remove sources added via CalendarApi.
+    const native = { ...options, eventSources: this.nativeSources };
     delete native.events;
     return native;
   }
 
   private replaceInputSource(events: EventInput[]): void {
     this.inputSource?.remove();
-    this.inputSource = events.length ? (this.calendar?.addEventSource(events) ?? null) : null;
+    this.inputSourceDefinition = events.length ? { events } : null;
+    this.inputSource = this.inputSourceDefinition
+      ? (this.calendar?.addEventSource(this.inputSourceDefinition) ?? null)
+      : null;
   }
 
   destroy(): void {
@@ -106,5 +114,7 @@ export class SchedulerEngine {
     this.previous = {};
     this.plugins = [];
     this.inputSource = null;
+    this.inputSourceDefinition = null;
+    this.nativeSources = NO_EVENT_SOURCES;
   }
 }
