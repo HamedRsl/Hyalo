@@ -167,6 +167,39 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
   }
 });
 
+test('chromium bottom-sheet caps a CSS variable that resolves to an unbounded height', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 664 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    });
+    await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: ':root { --delivery-sheet-max-height: none; }' });
+    await page.getByRole('button', { name: 'Open sheet' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+    await sheet.getByRole('button', { name: 'Expand fully' }).click();
+    const pane = page.locator('.hy-bottom-sheet-pane');
+    await expect(pane).toHaveCSS('max-height', 'none');
+
+    const input = sheet.locator('hy-search-field input');
+    await input.tap();
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: 364 });
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await expect(pane).toHaveCSS('max-height', '364px');
+    await expect(input).toBeFocused();
+    await input.blur();
+    await expect(pane).toHaveCSS('max-height', 'none');
+  } finally {
+    await browser.close();
+  }
+});
+
 test('chromium composite editors outside a bottom sheet retain their inherited typography', async () => {
   const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });

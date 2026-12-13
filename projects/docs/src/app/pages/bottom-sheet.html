@@ -8,7 +8,11 @@
         #sheet
         label="Delivery details"
         [(open)]="open"
-        [options]="{ breakpoints: [0.35, 0.65, 1], initialBreakpoint: 0.35 }"
+        [options]="{
+          breakpoints: [0.35, 0.65, 1],
+          initialBreakpoint: 0.35,
+          maxHeight: 'var(--delivery-sheet-max-height, 85dvh)',
+        }"
         (breakpointChange)="point.set($event)"
         ><h2>Delivery details</h2>
         <p>Current breakpoint: {{ point() }}</p>
