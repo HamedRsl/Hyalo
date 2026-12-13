@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, disabled, form, readonly, required } from '@angular/forms/signals';
 import { HyField, HyForms } from '@hyalo/angular/field';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +34,21 @@ class Host {
 })
 class ReactiveHost {
   readonly control = new FormControl(false, { nonNullable: true });
+}
+
+@Component({
+  imports: [HySelectableCheckbox, HyField, HyForms, ReactiveFormsModule],
+  template: `
+    <hy-field label="Terms" hint="Read the terms before accepting">
+      <hy-selectable-checkbox hyForms [formControl]="control">Accept terms</hy-selectable-checkbox>
+    </hy-field>
+  `,
+})
+class RequiredReactiveHost {
+  readonly control = new FormControl(false, {
+    nonNullable: true,
+    validators: Validators.requiredTrue,
+  });
 }
 
 describe('HySelectableCheckbox', () => {
@@ -140,6 +155,29 @@ describe('HySelectableCheckbox', () => {
     expect(input.checked).toBe(false);
     expect(input.disabled).toBe(false);
     expect(control.touched).toBe(false);
+  });
+
+  it('exposes classic requiredTrue on the native checkbox and describes its touched error', async () => {
+    const fixture = TestBed.createComponent(RequiredReactiveHost);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const input = root.querySelector('input')!;
+    const hint = root.querySelector('.hy-field__hint')!;
+    const error = root.querySelector('.hy-field__error')!;
+    expect(input.required).toBe(true);
+    expect(input.getAttribute('aria-describedby')).toBe(hint.id);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+
+    fixture.componentInstance.control.markAsTouched();
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
+
+    input.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.control.valid).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe(hint.id);
   });
 
   it('has no axe violations in its field composition', async () => {
