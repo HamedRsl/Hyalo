@@ -59,7 +59,9 @@
       "resolveLocale",
       "rubberband"
     ],
-    "declarationHash": "1567131eec5e1e8be9291105339a828dfa3e5ffb8ac27467300a6791d6060264"
+    "declarations": {
+      "ExportDeclaration": "adb233af69494120f22cbe91c73da5aeef483014c782999ce424b86a33eb2f4d"
+    }
   },
   "./accordion": {
     "status": "stable",
@@ -75,7 +77,15 @@
       "HyAccordionIcon",
       "HyAccordionItem"
     ],
-    "declarationHash": "c7bc07b577cc6ba5c3942e6b7256a1c70b213f2bc65921e4e8476320bbc833cf"
+    "declarations": {
+      "ImportDeclaration": "5fbefb7265f98e6fd9a9870a112da31fa30977e1ac7de6c94134df0571800384",
+      "HyAccordionContent": "a3b5c25dd968dedcf109f315fa3bfe60a0bfa603415df35f21a6306c5537ff55",
+      "HyAccordionIcon": "814f45ee28aa537acddfb60e8e173c5b670750ec3b3126bd70a678acb9e02936",
+      "HyAccordionItem": "28969080d6675867ec5fe5431e8e0f068d32b4e7b310ce501e1cccf794996fb9",
+      "HyAccordion": "1a13f7d3a6183cf348b880d729c3db2214a4e3792c0bbbf2208dec676bc9d285",
+      "HY_ACCORDION": "16511b38fa17db80dbb93d63473d92308223d893b1136117f666e72a9985ec8e",
+      "ExportDeclaration": "83af140d9bd90aa10cbd8c11f688728f7e0afad2eeb19fc5ff20b0d2f73d401e"
+    }
   },
   "./action-sheet": {
     "status": "stable",
@@ -87,7 +97,11 @@
       "HyActionSheet",
       "HySheetAction"
     ],
-    "declarationHash": "7de8db3226931b816ed835a3d6622f48e71e3a1d70c35be1a75aac6a9b159575"
+    "declarations": {
+      "ImportDeclaration": "bd06ee030d1da4c396035643515273781d38636f7d191f851800fde129ddd3ff",
+      "HySheetAction": "8cef3a4425b89ecef0a773c95e4af145a308b5bec66264467fae23d7559bb28d",
+      "HyActionSheet": "55cf8680f50afff957304c7ad0b7776c9366de09378dc47bba82c64240703de0"
+    }
   },
   "./alert": {
     "status": "stable",
@@ -98,7 +112,10 @@
     "symbols": [
       "HyAlert"
     ],
-    "declarationHash": "440859d9c3951b1eb49104449f91902a7e9110a6cf4124606e09033f51da5dbd"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyAlert": "eafe0174fc4cf272aa7afd52baa30d703323041787f1f32150803eae67f70f24"
+    }
   },
   "./aspect-ratio": {
     "status": "stable",
@@ -109,7 +126,10 @@
     "symbols": [
       "HyAspectRatio"
     ],
-    "declarationHash": "4a0733227f7c72427cb46de57a3d38e229bc973005565b4cb7b7f24d4b3e5bbd"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyAspectRatio": "4394f0e28e4f2fc2270a2fb13b3f60dde3ef6837525d3a45f10ef1514d27525e"
+    }
   },
   "./avatar": {
     "status": "stable",
@@ -123,7 +143,13 @@
       "HyAvatar",
       "HyAvatarGroup"
     ],
-    "declarationHash": "6c091c0ce2d52c6268dc070629f54de854fc94d4f13fac12f7bc7acd83ea7790"
+    "declarations": {
+      "ImportDeclaration": "85748095b80c49706e9aa026ce1fe7f07b8f44bc97cafaf3af1ca4c4b882fc17",
+      "HyAvatar": "f262dd8ad9e9401884090e87ff00bc648fb48463d246dc45bc74b40df56406d7",
+      "HyAvatarGroup": "1086460794c79541f7bd64d4e941d4494e339cb9a22753748dd1731fd75027d7",
+      "HY_AVATAR": "299f1c123cb24a425eeee19412d5e47358e60c7db4f1839c78c16a88ce0c4f3f",
+      "ExportDeclaration": "adefec7e043a06e2daa1b24dd7a1964f93127bb1c41da24549d5b1a1656c1d5b"
+    }
   },
   "./badge": {
     "status": "stable",
@@ -140,7 +166,16 @@
       "HyNotificationBadge",
       "HyStatus"
     ],
-    "declarationHash": "5bcb15af5bc1ddf6150fb471dfd4c3068cfd6ac9fe471b0324e0420c0b6e7cb4"
+    "declarations": {
+      "ImportDeclaration": "106b1f54d9a4692efc8d0bfc241a9002aff8f7a6d62cb6ba3b87daa47d8a8a6f",
+      "HyStatus": "c72bcf86e6b72368aa10245d7c97c40951dd065364d1b7e191660fb23c533cc8",
+      "HyBadge": "1fb4c67ed5f7c7f3f43801f7dc10fccdfabc600a0746d29d8815bd7912224245",
+      "HyChip": "701c1879971b1a1ab9f63a3f8dbee305bfcbdea822e451ed688afa728b8f2a80",
+      "HY_BADGE": "574844743c8b5ee3148a58d770f145092b4ad1fe1e53c3d9dd1098fac2527fdc",
+      "HyBadgeHost": "6026dc7c6cd0ff6001691361b360d1b326c666b9cdc23a2cb6f323d2634e02f2",
+      "HyNotificationBadge": "c1b61a5555dd9f8f58e1c6ee14b69d2ef105a6d8e5a5d317bacc1252a21951a0",
+      "ExportDeclaration": "2f3155b162089e259f3a997064ea1fa59f0a9d9a0a5c50238dbd28937991745c"
+    }
   },
   "./bento": {
     "status": "stable",
@@ -154,7 +189,13 @@
       "HyBento",
       "HyBentoTile"
     ],
-    "declarationHash": "c02374df9a697fced0e30d76ae8e9927f8f24cc4ffa07affda5089bd975d8588"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyBento": "d496b8138c083828dd06c7d28892337083bbdd428086cf5f27fe2aaf7e12ac49",
+      "HyBentoTile": "65bc21a601ce6cfce78e0e5ee702dcf048af0319f364374d7627f7a761e8ec36",
+      "HY_BENTO": "0765ec5ff370e67ac8d898802a5046b3eba9d9b4e76679ac425f3a4aca960ad2",
+      "ExportDeclaration": "1c6e64fa8c8276168e62630465ebfad58200f1d00a9115258a7a7fc2e9050e4b"
+    }
   },
   "./blocks": {
     "status": "stable",
@@ -192,7 +233,37 @@
       "HyWalletAccount",
       "HyWalletBlock"
     ],
-    "declarationHash": "527832c51f1931e4589a2663371184d9374dd6743cf6ea671f003c2cc49bb275"
+    "declarations": {
+      "ImportDeclaration": "db657d6694041b83266b2da2435c4027cd9541d8a8bd033202166b18ad35e056",
+      "HyHeroBlock": "64ecf1cb0bb783fa77366359c777479453c9db0460301f40c17fec1a181f2035",
+      "HyPricingPlan": "b714df63d51f8978f1b9afc52ff2003ea2f9c4159c5dae3878410fbc341bfac8",
+      "HyPricingBlock": "767c0166769a218530aeb07c093b7e21e59afc60c0510d0a13ad248442691c6f",
+      "HyFeature": "cb1fe1cf4f3e76869a67eeaed2a70836e4c68fc39af32f422f22f774610bff2f",
+      "HyFeatureBlock": "6cdc9f10283d7e0972e5cdab0f0dba9f6d9d7c95a2db67eb7879beb2d9c8277d",
+      "HyTestimonial": "15b72dd704dc0b4e154ff5e4d0be0c1e37dceec525bb26bdc71fb8d677da0fce",
+      "HyTestimonialsBlock": "7eb3d5ea5b100d9d50f15ddff45c07633b2bddad3eba696c3307bfa2cd71a6c8",
+      "HyProductBlock": "9bf6420d79d3e1549e2d44586f125c5d8e20468bdd12a69e5d337196e483030f",
+      "HyDashboardBlock": "e395a23fc17af77ba15e9c802a58a9a295d1d0da21325b51b1785f4332144127",
+      "HyKpi": "5f979400034a0ab84f51d6faa32ca07c73cf9fbf89172b2c8f78ed8c06c1e862",
+      "HyKpiStripBlock": "8ec60feeea3c7506e84fdd99f75129485a28dfd2b55b35162d8376ff24ab6ad1",
+      "HyActivity": "eb211094ff2b2e7844e56229db07ca2585045e3e540c8f020c624ad7e2f61e2f",
+      "HyActivityBlock": "38a47d745ef2ee49f40a3eeec364884d5e9630aedf793d22aab269fb015e7501",
+      "HyFilterToolbarBlock": "74cb7305e61b5968b4bff624a404ce96a5a3302dbd388a5ce9813128c60dea2d",
+      "HyAuthBlockLabels": "75f8b25fb9d4205dc8f9ac9edeeede6e3e9933334aa7bafad25a78a4299084d7",
+      "HyBookingBlockLabels": "f4ea36e04430aff11f278bda9908aa563a8765a4e5d8535fb607e04f8184892a",
+      "HySettingsBlockLabels": "91b2b3b83026e05c3680e3a8e3dff1f3d21165606cae593c4a48ecdc81ef9e29",
+      "HyAuthValue": "8e40b59c28f0de06625e8fc4cd9bcf450598d5c3b2f56ce5cb809a73b3330f7d",
+      "HyAuthBlock": "78844f5daf30c2a9d1a1896467458f93e359922cd5ad35849215e6f4101c3de2",
+      "HyBookingValue": "0925601eb8777b5b3311809e90c2830f35d518e8274525fd60ede1e6306902dd",
+      "HyBookingBlock": "fadee32322d72eb963567f81b2508924ff10a3fe8634f3fe817ee204c07e93e9",
+      "HySettingsValue": "9e58d01bed3b1ea81f923257e6f4cdb55ec5459f4cc4d3d929b8d668d904d958",
+      "HySettingsBlock": "d6f2b276c1617e01d3c3db327ca27b45d37a4d15c9474163210350f1b8c6428d",
+      "HyWalletAccount": "055fce2546e2fe3300c3e255a91389281894cd741254f86b6935a47a6f038257",
+      "HyWalletBlock": "6f634ac981d335ac32aab50acda590ce216dff5b9f5bd8caf36a47090c06b5a6",
+      "HyTransferRequest": "efb55cadf6f574152dbe1f88b3aac690d79a0d7792c7d430d54d0c5a6314a008",
+      "HyTransferBlock": "16d07456e2b19d67b4c1288144c2237a8f724449ceba20a8bf5c35e035ccc28f",
+      "HyOrderTrackerBlock": "c599b7a58e48521bbc27cb7e41f0710b4838d0bd4a5ee5af410f792b017dc801"
+    }
   },
   "./border-beam": {
     "status": "stable",
@@ -203,7 +274,10 @@
     "symbols": [
       "HyBorderBeam"
     ],
-    "declarationHash": "414761f04e30a0e8f295c2922e4b1dffe30e588e4ee47961acf33d8b85ac99a4"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyBorderBeam": "b706475d65fb8f94507452f478cdae902d7ed68985cacd64a3dcd6c50dcb3952"
+    }
   },
   "./bottom-sheet": {
     "status": "stable",
@@ -220,7 +294,19 @@
       "HySheetDismissReason",
       "HySheetDismissal"
     ],
-    "declarationHash": "008cc82fc96bc2914484f782a99a5d22c0a9f161a1d8b1ff9aedeb1b9b39f21d"
+    "declarations": {
+      "ImportDeclaration": "8d2b9bdeba80f884fb4e8c31c792f39df5e19cd0e92e8358d8cbc16f02c3a778",
+      "HyBottomSheetConfig": "fd95053cbd7d15f9616e2b3c463e90da606a6dbfd395e5446c69231bdf422849",
+      "HySheetDismissReason": "7b5fad440a2e0c97e290dcaa858b69253a934d700ec5425eaf6de70686fe84df",
+      "HySheetDismissal": "1e05c15fa9624caf9330c02ed3fb7bd15d9db541888918810c1fb2baefea011b",
+      "SheetSurfaceRef": "54af04ea9cf86f30f657471f7598332eb95445c4c06187db141c22f942fa5208",
+      "SheetContext": "4278b181cb6bd68123b5fcc75a7b3f31e160bbf5557ce288570f46e251289fec",
+      "HyBottomSheetRef": "e01f78a0b0e1827143455009c366e3bdf8f7bcd6c5a5cf01719a9cf2bb22ab0a",
+      "HyBottomSheet": "e48045cb3e189c90d4991f72f30213bc2044d46ab18b542cab871e797ef22c7d",
+      "HyBottomSheetPanel": "ce90df9abcafe5f6e9116e9b0f1a835c0988fab0149a9869e8c692fc2a382f44",
+      "HyBottomSheetHost": "355439ded8377444ed94fe36f1be9648bd502f6a5618b0401b028fc6bfa7ee94",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./breadcrumb": {
     "status": "stable",
@@ -233,7 +319,12 @@
       "HyBreadcrumbContext",
       "HyBreadcrumbItem"
     ],
-    "declarationHash": "abb453f68695b2fe04e38de324ae7e5f7efa2cdc5b779f2acd3ee2b2ec850d0a"
+    "declarations": {
+      "ImportDeclaration": "86e78f6dce578729f99fcc1189d16c89dcbaf6b03a1232c8506500c36efa8171",
+      "HyBreadcrumbItem": "4c865fd035cdf40d5df61522cf2f901019994a74b572073a1e92a3ca00338790",
+      "HyBreadcrumbContext": "8b365739c0a4b5e120aab61b4bd20953716f1c5355a90e25387cc88b5bb01e70",
+      "HyBreadcrumb": "4b89b85ba1df4e8aecf30a27867e1d63b1b8f244822f5ed6f74d9ca8fadf4b1d"
+    }
   },
   "./button": {
     "status": "stable",
@@ -245,7 +336,11 @@
       "HyButton",
       "HyButtonVariant"
     ],
-    "declarationHash": "aa384813f0ece0f056f6624f049ae9e28c11236856415b2ed1b2363803f52f74"
+    "declarations": {
+      "ImportDeclaration": "106b1f54d9a4692efc8d0bfc241a9002aff8f7a6d62cb6ba3b87daa47d8a8a6f",
+      "HyButtonVariant": "dc26498eab319a2393f4d8696fa1b68f26004606590a8f8a0124e6524687b3ea",
+      "HyButton": "64a9b2ce0b65675bd823488da133226ca8f62528996fb87fec1d40a8d58c57c3"
+    }
   },
   "./button-group": {
     "status": "stable",
@@ -256,7 +351,10 @@
     "symbols": [
       "HyButtonGroup"
     ],
-    "declarationHash": "f6d36ece4715a5933eaa2ca9df787acf52f454bcaeaf3efa433c397085c1ee42"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyButtonGroup": "afbd8f273a0ea2450b5740c3557966e259dd7298c80339d9c08715b380b9139b"
+    }
   },
   "./card": {
     "status": "stable",
@@ -274,7 +372,17 @@
       "HyCardMedia",
       "HyCardPadding"
     ],
-    "declarationHash": "eb973d3978c1957f0980095f83c83a295ef60daa0729179155792c58dbf9f037"
+    "declarations": {
+      "ImportDeclaration": "0a37272dc77cc0e7ef229fd479257b4c33c4fbd9e22a033bca7acf2aefd5b3ea",
+      "HyCardPadding": "b62ccd2ed67abd7ab06325de24c93e9ca3a22037b10bc5b40c0f4110c7743702",
+      "HyCardMedia": "d4fd80061f6c3f286233530e860bbc43f6e26df70fa2809e1996f3fbb534528a",
+      "HyCardHeader": "7150304d1cc7439a0cd1e72e39726f5f95ff176028d9ea6a14dcdf170d3b6ea5",
+      "HyCardFooter": "ecf38f2e19aabd7f3becf3140c7010244abc05c6d217acde3993120cfed06c9f",
+      "HyCardLink": "1043f1350008bbe36a1fdb929d44d7c145771065580d0df86f373b8c4d7b9dda",
+      "HyCard": "edb58ff9bf2c2f4898de481d67c160d0ac8dba119e713f0213d4a2a4f0185151",
+      "HY_CARD": "93aa49d52759412f879e7ff663af492e261872a61633ea1b3d218f6fec0807f5",
+      "ExportDeclaration": "9b8687f9b2a4f33842affa2be7d09b3fc76e2b43289981bc208a7d0a65907e39"
+    }
   },
   "./card-stack": {
     "status": "stable",
@@ -289,7 +397,14 @@
       "HyStackContext",
       "HyStackItem"
     ],
-    "declarationHash": "0f2051023d0ecb2bb54000dece4b6dc4cd018329a0611f81c0aa6471f05abc51"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyStackContext": "827dc68c850bef41957d05830ee10267e961f08c4fb6ef7ee84e3b9b0aa136a7",
+      "HyStackItem": "997cdf4014bab6ca86689348e2f2152d51f1cc59981a1c99bebaf47cf0c62b3b",
+      "HyCardStack": "a6ccd61d91ffdf09a33de533ddc0dc89da45b92ba196a8fec3a785b2699c0824",
+      "HY_CARD_STACK": "83176798b9377918a3e8a89a350225fea59fd42e6e1610da06215b148721c7aa",
+      "ExportDeclaration": "d349be9a337dc88bebee721b26e4fa02950fd1a36666de2c8f3b5cd49cc05d42"
+    }
   },
   "./carousel": {
     "status": "stable",
@@ -312,7 +427,22 @@
       "HyCarouselPrevious",
       "HySlide"
     ],
-    "declarationHash": "40edbac054571ac19c9b2386891fd99ab0b59029b9c3bf1104dee7b60bf0f66e"
+    "declarations": {
+      "ImportDeclaration": "12a383fcce272320b25c08209bf61a42cbb4278418522d3a03f7d8b48af9a9b4",
+      "HyCarouselBreakpoint": "151a1727c64953440d93c4235de7b23c9ef5b5c188d3135c162cf051fe8658f1",
+      "HyCarouselMode": "e09575bbe34a212b906d017908b552769a4bf53421d80b3f19186abc661c2a74",
+      "HyCarouselPagination": "70377bbf95ffdf8cc44901aeb24a52bfb9c21430e6e2326b9e1b8aad05a24ee6",
+      "HyCarouselNavigationMode": "84636cb65b56d03ccc7cfff2eb74b2bdf51b154daa7027cd21462d7da0232d43",
+      "HyCarouselNavigationPosition": "e870a3385a48f755390d46a4b52fdb48b503eaf5c96efd173050a99c6b1dcd1e",
+      "HyCarouselNavigationContext": "77b0bed190337808bbe7a08b55945c76e06601ee939da4cdef3b632e34ae9ddc",
+      "HyCarouselNavigation": "4fceb63775a9475068c759ad54a5002483c3c5d77a9273ac8e5adfd544bd62cd",
+      "HySlide": "7b3c07fadbba5f7acbce47ed21e74c3eb59aa4900f2d0fad27e9f469f9c63e25",
+      "HyCarousel": "d69db169cd4d32075553853233da4470d765e068bbdbcb6ad364b739390efffc",
+      "HyCarouselPrevious": "f9c553e1710b9057180ab325f7bb89ecdf58c2b85ab1a1fda9b17b8d8e100cc1",
+      "HyCarouselNext": "6627574a3d7101e56ca2c54a4bd81ccac0b839b9b5468d6d80e148e13b4f1a0d",
+      "HY_CAROUSEL": "b62e45f030dae08f79c479e9b9aacb4c267a7bfbb88bf0e6a4c262f08b03fb84",
+      "ExportDeclaration": "d3831b99b2b23f96c14f25c9f1e326d71fb5a4cf15440935643dcd0d7476084d"
+    }
   },
   "./chapter-nav": {
     "status": "stable",
@@ -324,7 +454,11 @@
       "HyChapter",
       "HyChapterNav"
     ],
-    "declarationHash": "ad3c45705a68ae8780122c2ed8a1e1f987c9ef8085fdbee083b5361736c27bc5"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyChapter": "341e1f54cd203deb05f74ee7013902d35d2b9e539154bf22634745febc12f076",
+      "HyChapterNav": "919e374855497fedf9206e1484924c9249d755f45338e54e1702978b865675b5"
+    }
   },
   "./chart": {
     "status": "stable",
@@ -339,7 +473,16 @@
       "HyChartSeries",
       "HyChartType"
     ],
-    "declarationHash": "d8cf1a46a146ee05f3675dbbcc20e77d4c3637dbb74ef40b0689598e7d1803a2"
+    "declarations": {
+      "ImportDeclaration": "d91f7d6ff59bc4d67511c7cb91109fe7f0fb12a4c2f8c633f7796a6e6857fa84",
+      "engine_d_exports": "85e3b05597806143fc1efb84cf33d1135485dd1b312a7e9793693df60d7ea21e",
+      "HyChartSeries": "4fd1f1334ef1703cd129268c4fdaa04cdffa61e809dca5cb9924c04a531d4631",
+      "HyChartData": "1747a9f56379e1a8af4f2b35f1ad3199134a77e871001beae6bb12b432ae6c14",
+      "HyChartType": "02a113109dd4f05eb5a9075773a1db1f7481bc8f7a5fd25cb3f4223765f2ce99",
+      "HY_CHART_LOADER": "6d3da71838f0e20a68a44f868f45445ec9fdeaf3c668a6d6341f987a9c2ad40a",
+      "HyChart": "49d18d1d94187fee23fb902444bb6d728e7e2c7744887bbbd00d1cd0f05e22a4",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./chat": {
     "status": "preview",
@@ -359,7 +502,19 @@
       "HyMessageList",
       "HyMessageStatus"
     ],
-    "declarationHash": "eefe4a57373203616e037d4e6b44fc10ac9b1599ebe4d1efa22a835323ffac59"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyChatSubmission": "ca78fd44f55e0bc8062ef986b839be72728149d93344d9d3584000000b53909f",
+      "HyChatFileRejection": "e2617f47e458d0092ee6b67cc2585a30bd407879fb064d0d481d8d77cf685979",
+      "HyChatComposer": "29fa98a6c7209a9455e993ad5a9d8dfa169aefe1938fedb94cce2cae4ed8db53",
+      "HyMessageStatus": "99c3493e19b373c0efc8c6dc9db9527abe0fffb473d38b46a2eed1228660ee4e",
+      "HyChatAttachment": "d366da2da4079327db43bd47499dc161310be15236372de29532375f9758e920",
+      "HyChatMessage": "4aa8d8af2bd8a9652d20b2cf88fe7979026cb1eb20fbdb99c64b4d37a8afc925",
+      "HyChatBubble": "1e5a0ee63fd6b8ba67c65f3799dbd83c7468d373c81c090da11c007ba019476e",
+      "HyMessageList": "bb58193ebd0e3df81c6255d75add71440f9d2ee677fc5ad2b94b5d345899267e",
+      "HY_CHAT": "c44c37b18b7c4dc6d3c60ef5eb3fb654c4abd9f1697f7257f993baee8d908f88",
+      "ExportDeclaration": "14d8ba5d9a02a28816bad3bb2707e0362c03aa9eb60c6b31039add88baf158d3"
+    }
   },
   "./choice": {
     "status": "stable",
@@ -376,7 +531,16 @@
       "HySwitch",
       "HyValueCheckbox"
     ],
-    "declarationHash": "4e9e64ff38a0a081f7f9ba3d0b1ff8a92f8b031c61a4b2ae347041c679c22d15"
+    "declarations": {
+      "ImportDeclaration": "87bee2182732fa227bbbcd5bb263aa78b98d13d666b026407075d022c2121d22",
+      "HyCheckbox": "ba9bd544894daac4732e38bc432df163870ba9d28065ef35563f9edab5923196",
+      "HyRadioGroup": "b88441e378f10e7e9f69a5bebc02f46060e28ad9076fb08950feabc12519eba8",
+      "HyRadio": "3cc1ccf88a90ba0cf5b705313410f024f34e0e866816167c9c0ba8399988b3c2",
+      "HySwitch": "f094fed67b8f27c9cbcb1c169b513a08e6cb0fbea769f6fc0991cf4b56e969aa",
+      "HyCheckboxOption": "1ad23853ece02adb367f3ee282da4a3bf3df9ad32b31d28873fcdb7a2fcf78c6",
+      "HyCheckboxGroup": "15eccf6c3222db0b178f7552d912c85146c0a4eedc50d68082f58a48e4313d3b",
+      "HyValueCheckbox": "fb54c060615a2122987c9eb8f3587f3898fcdc6e9db8d57875cb34a4bbf79803"
+    }
   },
   "./code-block": {
     "status": "stable",
@@ -389,7 +553,12 @@
       "HyCodeBlockLabels",
       "HyCodeSample"
     ],
-    "declarationHash": "9e4e1a53f5a779425d65d42d078d1d8b86a5e0e99bbad349ab12efc162480b03"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyCodeSample": "e6cee3aaa3a9c64b43b955651f70a0ec32c9cba0f910b22e85810f400ea17fb6",
+      "HyCodeBlockLabels": "f56842d9126762a754152fa30a373759b747ea12190769624a97496cf48fca7e",
+      "HyCodeBlock": "251952e63411de0a0702710695142c82ffd0d820fa8a8c067278df730e12bf14"
+    }
   },
   "./combobox": {
     "status": "stable",
@@ -408,7 +577,18 @@
       "HyOptionRange",
       "HyOptionRenderContext"
     ],
-    "declarationHash": "c4017ee0060c15fac46dde6618038a5010979d9deef7751c132de8cce1eb7421"
+    "declarations": {
+      "ImportDeclaration": "1305ce979eaf0d0d529bd3232c382f190e0dc707c16fffd776fd0c133262c74e",
+      "HyOptionLoader": "96b75dfeaa0d7ca06fcdcd2ab7426dea8dac0887de0d9afcded557f6ed78b9c5",
+      "HyOptionPage": "7f7584a831a53a7b1b44261247a19fe5a47c05c4f7b74b6488ec2ceecf44094a",
+      "HyOptionPageRequest": "9cd8e570aed381ee82bba0684ad39f8492992c2d03fa2dee3724a6c0b548a7c7",
+      "HyOptionPageLoader": "871cf9b0740fdbf29a276bf02c9e97d7f5683b21a56215e3757fdd13b70129bc",
+      "HyOptionRenderContext": "7af24376844956326d39f6ba4b1f91d7dd6e6bc11a55c7164b1309728ff04faf",
+      "HyOptionRange": "4d97c167178553d3f5f1d881b46d90ff361e2ac341788cf8672153aff40ea9ff",
+      "HyOptionQueryLabels": "8e5617728c975f6f685d5fd0b3d88fcd7ab03fc6a4bad868da1cdfea1d7076d0",
+      "HyOptionQuery": "6bcbd8ae4a47e397ddbc4ede7aa14a8a69bd4546ebba2dde54626881aa7e0642",
+      "HyCombobox": "2ebc9b4ce6a41df84f6dd15c8bc8bfbfc2c1475fb3df2c14cb3b175f84f73ed1"
+    }
   },
   "./command": {
     "status": "stable",
@@ -423,7 +603,16 @@
       "HyCommandLabels",
       "HyCommandPanel"
     ],
-    "declarationHash": "01008fdc9d9042f44f732e332faa4763bc3f87675aa7a13f1da8f78c5646a574"
+    "declarations": {
+      "ImportDeclaration": "4155d2928e972597be8c316329690929e76a589b837e6f45d4dff635becc69c6",
+      "HyCommandItem": "411bbecef44a312c98214064a6cc11f66f49b5f0a6f0b2d2c29e0bb91a6da251",
+      "HyCommandLabels": "ed28feba0f9da3a52e6f0d1d2a9619377dd66f1af8c7a3ed964b1969d60898da",
+      "CommandMessages": "6ae5a490af7feb70cba9fce3b7bb4eacd81e38879afb6e74676c952580b83ca7",
+      "HyCommandConfig": "8597bd133e9df2ca2d19f858d3091f8d73e204b0c6a818cab6a1f8a21727849b",
+      "HyCommandPanel": "173c99fa1425bcde3f5487af0425e2fa6576a1c97c570b9e26bbce081d2673ac",
+      "HyCommand": "1cf2549804c06875fa2c7693ed992a8e4d452a7aaa1b29ca2d5a9adaa1337855",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./context-menu": {
     "status": "stable",
@@ -437,7 +626,13 @@
       "HyContextMenu",
       "HyContextMenuTrigger"
     ],
-    "declarationHash": "ce624a7ba13928d6956eb86eaf9f08896f2c64ff190691df72d867c64fda2d64"
+    "declarations": {
+      "ImportDeclaration": "05a0561282ed93ecebe70a9e02708ab3ff2cfa5f312d7decf53e8b81d524856b",
+      "HyContextAction": "8725b4a608c9a55492beb527f455f61d9e4c6a9351b6ddf7297204452868d3ef",
+      "HyContextActionEvent": "823d7caa08336cbcc5abcb0ef6d5d77b8a9961357038b6413f5a01c71f96fca7",
+      "HyContextMenuTrigger": "5416fc813348427e26e828fdd0958b22cc0fb3777871c4bbbfa0e305afd1d081",
+      "HyContextMenu": "067835e47b2b4ff0f4e2013ec11c35a58e9196972d8d6b62e9d9a0e1ab2a561a"
+    }
   },
   "./copy": {
     "status": "stable",
@@ -448,7 +643,10 @@
     "symbols": [
       "HyCopy"
     ],
-    "declarationHash": "8ef4f7f82cd2e8dda5854acbf51d211665581e9c5b7140aeb03457756ec55112"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyCopy": "dc665dfbb4b9e89804e38999647e2252bb20bb62e629ab394db9895e456212f0"
+    }
   },
   "./core": {
     "status": "stable",
@@ -488,7 +686,47 @@
       "provideHyalo",
       "resolveLocale"
     ],
-    "declarationHash": "28e088dc431e5694c4da5a7d058d81693ee2130e4f20424f2c605b76d04f11ae"
+    "declarations": {
+      "ImportDeclaration": "745274459e61dadc01f965a177d0662b818705e33bb9d97232c324f26d8c7fac",
+      "HyMaterial": "8ff74c700a2b76704794e0a1123836fc6e39735935e3254035feff47cf78be86",
+      "HyThickness": "a3d44ccdee7c4da878875b45a263b2565f62e271eadab4bad2a9b6099a51afd9",
+      "HySize": "fa3903d488d040cc85b733ce4f9ccfce3dd5f0bf769c35b6a9d01af6991b3e2a",
+      "HyTone": "2a4a58de04884dac8a3b292aeb7cce9ced46fd7f7928cc0cc0ecb162fda29d24",
+      "HyFidelityTier": "2f5e40fc41cf20a83beff830674abeb03b48943d3467289497d751cd67aad1b5",
+      "HyGsap": "b98824c0d1a2e5c3fc0fbb2e5883269a8eb0f64b3a7cebf582a6b19e5a12040b",
+      "HyGsapLoader": "2486174876e67380db1ebd9328b10ae92e1ef9962f571a7b31e588508bd6b09e",
+      "HyComponentPolicies": "25df13b5829143db40a3b1873547045f8bc48199ebeac5332624f092ab8136ef",
+      "HyConfig": "a03d88448b20d0518d0339f4aa859815a6c01555f2513ac34570e4fb6fab2ae7",
+      "HY_CONFIG": "03e5b4ad2d1c9fe315b58f385d248226ee4c22cf2d2a97c13623bc03c1fc689c",
+      "provideHyalo": "10aa5754fd50640cbfed87a9ad603b770bc3b31c78ed689e03677f63dc2b7f03",
+      "injectId": "11b3cc809c7eab46a79d290bc5dc2e06c8c7e090a6861ade5f0c178a61f3cb6d",
+      "NavigatorHints": "40f0214a665dc2dba3cb241e857d453fb0c7273dbc6cd162ba53bdf13655d4ae",
+      "detectFidelity": "7931219aff1ffcb96b73070d5fe0fcf9151f29b5daf91adaf25d91dce0eca54c",
+      "HyFidelity": "a214ca7cd4bd8829920ecacedae860f845a0d634b774936cb23dceddc930b971",
+      "HyMaterialDirective": "3928b11866de88b4d15ddce9c79cb92273b2323777b88ed1c70f9fa693f661af",
+      "HyInteractive": "a608d78b32cd4354c6ee2425dcf60abd2bb7bfd37bb1563697d407e27e670725",
+      "injectIsBrowser": "1df105ca1d4ac582743541cdfe1854618232f1e87f2baa92ed2439b8fdaaa815",
+      "matchesMedia": "f9a7b900bf329b63304966b491577663d5ae1ee653e743174280ce29e9bd5ee9",
+      "trackIndicator": "6f67a7cb53bb34f0806fbe6b0775cdfbecb74df4bfbd1de57d56e2008b45864d",
+      "HyAppearance": "5c6f57918d29302eb175ce7a50489c88c6fd8487cfba79fc875ef83f14ae16e9",
+      "HyLocale": "094028a44e65507b5636c3f2798d20452a20268ee120531b5dc176bef6fe9bbe",
+      "ɵinjectLocaleMessages": "7200fdf2e708ca4d8eec623a8e0f3b118398218c2d4219897a4302b17f51b2fd",
+      "normalizeDigits": "1672151287bcfa42b183f415ea86d8b33c2126d61d541bcd317a00f2fe2e8730",
+      "HyDigits": "5a22b4e13d443c6aef519d3b3b6130ba034818404221e97187e5517129c933a1",
+      "isRtl": "1d4d1cf7f5ab20dc1990290a1af4edd6ad20be162fbe8e61e89b240c46b8ad8b",
+      "inlineArrowStep": "d6907839917654a68c259942d2e2c82fa5660b1a1dd6f440b29ec9d84fcb2312",
+      "normalizeSearch": "5755d4aec06eacbacd50c546e15dd9f2c823dc9b1c8ea129a10074ed2a009b77",
+      "parseLocaleNumber": "6180757a0647077ae59b42cda5d89b59c495dc3147ae778a23d9a97a8e0d785a",
+      "normalizeIdentifier": "57a1072cee8d94383c6d9c907170e8ce0d13194f522ff0bd46f263600d8be653",
+      "resolveLocale": "2ecf05799801943bdf34b0992d9000cd0a7a44cef972cfae249bbf06fb8d5f6b",
+      "pickLocaleMessages": "a890655383884c60ac79fa111d7f63b20c6563eabeeb4cbb1bb432b344f38dbc",
+      "definedLabels": "af02062ce06d46d76a4da43515b9d5b131e066bab417c39773285a976abbaca6",
+      "HyMeasurement": "6c6415aa955d66cb797e76160a4f0d9ff74a0221b019d0ff8abd67ecac08965f",
+      "normalizeMeasurement": "a669dc166339c65efc5b5811f43ee116dfd6823529579a6d4a97a2c1aae6975f",
+      "HyAction": "7c8d795008f0757913bb1f4c587a9141d507010829d6beb99dd32c4de296d188",
+      "HyNavigationItem": "e4cf1956e9dd763e228fa505838623b8f178f6d04dee59ee65379ca182052c08",
+      "ExportDeclaration": "5e6c8e9276d87ebc523edd2c441748886f874366f1205cdbb924192dddb11dc1"
+    }
   },
   "./dashboard-layout": {
     "status": "stable",
@@ -508,7 +746,19 @@
       "hyTilesOverlap",
       "validateHyDashboardLayout"
     ],
-    "declarationHash": "49fe4e754e0a07e0352ceaf9a5f6bf1c338b6e22787173368987323623894ea5"
+    "declarations": {
+      "ImportDeclaration": "2a0dba48f16dab0fe089b56edecf79cbe238768f6ea16a6c388c0c80a5aa969c",
+      "HyTileRect": "6266798549024a294824b5c40413627c5892fa82e17b72c15018c6d750bd6f7f",
+      "HyTileBounds": "26fb224594ea4cfdf520483c286f0accc0d2fcb8aaeee001334d5c42e72fe95b",
+      "hyTilesOverlap": "937cf7d20b1d1a73d3b3b74bc90a90f788473770d90ca33883d04f1faa5ced65",
+      "validateHyDashboardLayout": "d5a8e3a57106325704d9c1070c10e19279dced6f3a6c8f7f60ba443e1152035d",
+      "decodeHyDashboardLayout": "91822850ad6a37d5bdbfddac97c9b227b368710ce0cc29921f9e01666e38ab74",
+      "compactHyDashboardLayout": "a420b9c121543ffba4ef2b56a3d11645373cf9a7365f4adba8265998b546ca18",
+      "HyDashboardTile": "017ab422307a831f32df435089eb8e19eebb06e1560454b5429f3697c2335f22",
+      "HyDashboardTileContext": "140188b6bda804d179941e5c2751881c36a8290b43a4e9bda02740c50a82df4a",
+      "HyDashboardChange": "714594e06cdfaaf613ed13f1f0add99127e1699b8902a642a20548f33f4f48ec",
+      "HyDashboardLayout": "b44a23eb7ba507d2fb4d8579bea9f074ef841f32b7a7e756c7015af42e5414e8"
+    }
   },
   "./data-grid": {
     "status": "stable",
@@ -542,7 +792,37 @@
       "exportHyGridCsv",
       "filterHyGridValue"
     ],
-    "declarationHash": "7f10d46032568f179a6147eae57daeb586e3364e35886e8e27c287244855a28b"
+    "declarations": {
+      "ImportDeclaration": "ff40895905ffce302ae4931b6a6a9af83f67cf98d8c3bf4a9445ed2ff38d208b",
+      "HyGridKey": "95c0c82f3216c5d8802d86f782f1083d0fc88e0bed2e53bf9a61240945c24178",
+      "HyGridValue": "2099339dada05aef1cf06d26a5f09c35f0d4eced2d1900e2b53053a34c546a2a",
+      "HyGridPrimitive": "9304afd0e883f2673f413e4c461ca4cd78ab4532d3e9bdd96c116e1c9825f85f",
+      "HyGridSort": "8942c6fea482746613d61ce672aad54fe2754d847de6d81a69ecd9cd3267c890",
+      "HyGridFilter": "5354bfd64a5c74c06b008e222bfa0fa2e489c3c39d9fe3cbd2c01a729955ebc1",
+      "HyGridCellContext": "fe9eaf4456cab589236ecc690eb06effe45ad62b50039f475654f0000bbe6bd7",
+      "HyGridEditorContext": "00bdad6225fc8acdc97cac7892d007d8e21159b0bb6afb177e633b2878ef3f2a",
+      "HyGridColumn": "5e5de0c3f642be1c05f6f153a1ba74df147867c25abeda8a0514546f3469da07",
+      "HyGridQuery": "2495e397f9f0ed41b0af437ef948bddaf10db01901582fc6a1378851b2c54d32",
+      "HyGridLabels": "7a644873b84179e1e681904e51f5bf10a09e3db3997414a77cf095c548cf8f85",
+      "HyGridConfig": "3e6c93069065bdfb2ee5f9f703863ea03615a8521d9e4c3e198f7037a3a77375",
+      "HyGridRowMetadata": "023fe9fd26abcee3b75ae985d872a0eaef79f0900403cfc8942073c6310ce329",
+      "HyGridEdit": "6b17824d2043adf8a683ce37d9b7fe35d6a8a92a84a2683a79f04365302e299a",
+      "HyGridState": "ddb34d0dad210752a18451e07a3bde58f1d890813fc498c9a91b52657038d08a",
+      "HyGridCsvOptions": "985089636b3b032abc17005253e99d33895b78c7ce97eed5068e80026664135f",
+      "compareHyGridValues": "4df97b527a9f50c3489f98125aa4e7c49bd615c54f607ad5289860fbaf50df77",
+      "filterHyGridValue": "9ac92b57febddea7a1e75abb6ecd8e6cb32d9c0b672ea50dafc1f8afbfaa848c",
+      "aggregateHyGrid": "80d083a0c99225b65e282ce9975531ab7d66057f39250e258b5034ed5594dae2",
+      "encodeHyGridState": "a791e944bc821eb06ed18188ced0b4762364530ad63cc4dffcd9bb1552c0de25",
+      "decodeHyGridState": "221f67e48687c76e70778710f1fe2a73d15609532e336f658d4a7f8b140098fb",
+      "exportHyGridCsv": "5f3e095bee72f5f4fe8bc71c6488bef52510d30f4041a26938cf2b376cd0a5d9",
+      "HY_DATA_GRID_DEFAULT_CONFIG": "d881052ed32af75008ef8f788b2a1613864ecf8fa2ad4e57077de910c5aeae26",
+      "HY_DATA_GRID_DEFAULTS": "717aaf0b989f3712441048b624b287d4176a6d69d45af74a2ee9f605cf07d661",
+      "Cell": "eed0dc60e2a009570308d650d2401a409734c2d8444c65a924f25278e22c4a30",
+      "Row": "5a0dbdeb87c6e6e22e85a9732a26fbe173452abbde25bc428d2c580b53d74c98",
+      "EditSession": "b2d7157ff14c1cca91252cd6f05a3bf21570edae3f24b92b81ec89417c35c532",
+      "HyDataGrid": "5a3c79b8d6a32f2c765d431f07a78e4a94a58eed3a405fab73c6957eb22f1ca1",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./date-time-picker": {
     "status": "stable",
@@ -554,7 +834,13 @@
       "HyDateTimeDisambiguation",
       "HyDateTimePicker"
     ],
-    "declarationHash": "bce2c9c145839ecb27cc11eaa032587ca085db29472c29895feca69b68ca8b0e"
+    "declarations": {
+      "ImportDeclaration": "32fc2b1dbdd657868f3c527e7cb557661ed2666e46cccd07c134895ed2592638",
+      "HyDateTimeDisambiguation": "934782ca2c41d1132c05a8434285c6921b844e91941617c1443d3d83a2d25cff",
+      "Draft": "2d7301629d2363f735865f569bc91780a6bb2277c409653284966c679a824e1b",
+      "HyDateTimePicker": "da2b98d6ae90857f0c7322d4e08009855880b279dd4307bb40739dfe282df402",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./dates": {
     "status": "stable",
@@ -581,7 +867,30 @@
       "HyRangeStrategy",
       "dateEpoch"
     ],
-    "declarationHash": "d1f6cd12434db730ccc706a4f547ab5698674d5adb45b0385b4bbb4747f96ecd"
+    "declarations": {
+      "ImportDeclaration": "6965d3be0500b61f2bd15ed2aecc4a665074224e6bb147feac0164d1c9992a57",
+      "HyDate": "1a7f97fe4e6a7df6e6475f06f18d6d51041dfb468bdcb0422c7bb56e8d05f7c6",
+      "HyDateParts": "3644c6199ba8d53f4e497081d823a62515f2809a0f932126e32e05ad54815ae5",
+      "HyDateRange": "1efd225ca5647dff1d22e52361c364c2df4d66a0cd6750ebd45b3b119704cb49",
+      "dateEpoch": "845d8b66ddaa7f96c57e068634149ba151c5ca06ee19071be32a29f7d7ccf271",
+      "HyDateAdapter": "8252d414547c202d355383259d12875573c669f4067fbaf2b7ccd5383ff3db7a",
+      "IsoDateAdapter": "d04f19a36c135bed722f8242043fff699f903b752b54b874620e333b49d16b71",
+      "HyGregorianDateAdapter": "46c893c6bc1843e61e524b50eec37239f34a8538ecb840aef80aa510aa8a9c86",
+      "HyJalaliDateAdapter": "ceec7dd8075132219e265fb3dff82438739669a86ddb53e03f2162fb1e1195c4",
+      "HY_DATE_ADAPTER": "9a9449587a4e04d64e1f4fb70289bb12a62eb8d2528c00db6e9448219aab22e6",
+      "HyCalendarView": "1c7ec918e9e8848baa638c474f4a3a92f61f1dad50d692b7b8e2eeac13231d94",
+      "HyCalendarLabels": "2283b7efd96828a56c51c33546aba282b377955fa6872de31f8a51ad17a0a91e",
+      "HyCalendarCellContext": "9611b20c24c685222cccbc2cbe994c88159f7fee52329b244eeddfaeb4bc54a0",
+      "HyRangeStrategy": "0c1fb43c1f141e1855bb1c01f30583912df15cd1ca8fed009164b5111569b486",
+      "HyCalendarOptions": "cd09fe48747f2199efad5daed0c26f27d3f1a9164761026351746ec194aa3486",
+      "CalendarDay": "574a01ce67f797489cdf272a7bf7a000e102cbf8a5a3509aa4fef0d0528931c2",
+      "CalendarWeek": "73c2fc9b82cb059b0ede30455ad72bee508efa3e8584cce66c7dafe587c95477",
+      "HyCalendar": "91a3817b0084beafaa032a06b3cc868d077091b4b73d60119234b1722dafda30",
+      "HyDatePicker": "6dfb81db44d440639479decc03ef70458ece6b2bdf2f7b8a9cdb387a820aa09d",
+      "HyDateRangePreset": "b6bea9af87fdd9e9972108cd0d49c691fcf27057d1d5cf748a6b05314af83f02",
+      "HyDateRangePicker": "c9174359b15682bd7964d1d687fc8b518d925a2d268368cf255f6a9e6ada9c0d",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./description-list": {
     "status": "stable",
@@ -596,7 +905,14 @@
       "HyDescriptionLayout",
       "HyDescriptionList"
     ],
-    "declarationHash": "817dc7bff0372f55522f692f9e56aa2864f320179eeaad16ee41b37c65e36727"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyDescriptionColumns": "ed902f990351d3ef05ff21440a5775fc0d1259c3d543b003f11d26e0faabcae5",
+      "HyDescriptionLayout": "03f19a2d17aad89172e357bd880599084e4e46f127105334d2971cf1d66684c0",
+      "HyDescription": "a075ce94daedf1e6a76a7868e192405a37dee1848a2a629281d47a283a017ceb",
+      "HyDescriptionContext": "28fa9a25d8c36006c35334730ba102bfcf3afaa9a58acfe68b41c861e456780d",
+      "HyDescriptionList": "5ba277f1000cde83a9b64c8030f801b61a68dab6cdb6e5984e59d334914930f9"
+    }
   },
   "./dialog": {
     "status": "stable",
@@ -632,7 +948,35 @@
       "HyDrawerSide",
       "HySurfaceConfig"
     ],
-    "declarationHash": "1d95ff1f765012730a5cd783104d4d90346ed8686a5bb03e73aa599c0503415b"
+    "declarations": {
+      "ImportDeclaration": "f0a4e417ee9ed05e65bc0486855aabe2141d3d830608ce4bfe0a431fd29e5f44",
+      "HY_DIALOG_DATA": "df489e31d8feb4ed7f835ce03caa91e2b7cc083ada7416717388bd559c84d9e5",
+      "HyDialogCloseReason": "86624adeeee1a0338f66de8a14fae9953f9a547c6cd244e8a584b91130151764",
+      "HyDialogCloseAttempt": "5753d5ea49c575f9b32d3e34a75ab77b3a1d472313816ce6c1b8790787574fd1",
+      "HyDialogCloseGuard": "8428931aa41ca70920ff3039e9cee4e64405157b5fcb87d243b7c86750a676d4",
+      "HyDialogGeometry": "9e2e550984f23fd793ce8f680172f33cc2ed83f1bd5969d162ac4b63d5512d32",
+      "HyDialogRef": "bbd7efe3fee17163e1b1696503c771b0e1db86ea54ae652eeea3dd719628039e",
+      "HyDialogTitle": "fca3e89e2ee1f242a0a31b254890fa1985ba7ac26f1ba4151b2b770a39a62fd3",
+      "HyDialogContent": "db617c67ccd9e74c27c1ad037341e451cf4938cfab704271a050a65687cabb3f",
+      "HyDialogActions": "741a95c5af721b469040dac07106fe4f4599b8e038b6373b6442f6814e30e0bf",
+      "HyDialogClose": "c210eb9bef7f8de62620d2d5c885bbe1eef13f5239e364503fec8a0c2faf9e7e",
+      "HyDialogDragHandle": "8ee9ff0ab29fcfd7c2c958654e4d173330fe6e6ba8de95e436189df4d3327064",
+      "HY_DIALOG_PARTS": "646b51a287a2aba19a7bb7ac73670d7b02de53f4cca902932f282824ff442c64",
+      "HyDrawerSide": "9e426567945b638557c7dc8ba18264003150eba3654f8a1d2a4a5383e13bc19a",
+      "HyDrawerConfig": "289dbe76ecc0dc0596a94ed9dbe6ab59b435323de1dd460f800f9eb9a76e5d74",
+      "HyDrawer": "9805b274e3516fdd8f39fffe47d887f7de0651dd3b7732b48abc31529a9acf7e",
+      "HySurfaceConfig": "992e896e5ee3174987633b71e8887aaed01f1957ce966d796e3a4bd0abe9e892",
+      "HyDialogSize": "a8b8f1957f9ad6e20d40dedf165df302d55fe72453a4874f95718a9c058b9fee",
+      "HyDialogConfig": "e5d361d9b26bbf3317517d68bcd2495ac92eebb656aa332d0c7670e769166d22",
+      "HyConfirmOptions": "da1cae77fc8400bea1a5c4fe8e39e37bfba27695915e7388fa3daeb0187908fb",
+      "HyDialog": "c933061780caab83372d86f9b65e267785787d1f30973bd3a9f88792106eb076",
+      "HyDialogRegistry": "8dd0828476f3369e3cead1b8550dd925bb98306c13802214cd9ef331adad56e8",
+      "HyDrawerMode": "c5a1815e9eb2aa9e722c9ca9a3932600703bdd18f48d991f8e20d9e0eb2a2089",
+      "HyDockedDrawerSide": "d60e216c92c64b26d048b23c88741977caf23e5f50e9fef78575bda455ffb078",
+      "HyDockedDrawer": "c9e8ac69bf5f7f89dfa45163295635ba31144950665c5a8c93334dedeb9685c9",
+      "HyDrawerLayout": "9d3d35a829b86bcba8f989229a838311c008292bb41ab8b9ae2e326161374f6f",
+      "ExportDeclaration": "bdc590d98afec866fd06982d828860bff8aa38f38d25d87e09a4d378f55fe82e"
+    }
   },
   "./divider": {
     "status": "stable",
@@ -643,7 +987,10 @@
     "symbols": [
       "HyDivider"
     ],
-    "declarationHash": "0abefd132a9088a8f6beb6a63f9284ee40a862c66519ca07d7b0d55c0a32dcf6"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyDivider": "204a81b94be765401eb3f9f61c50653011a6ee6f800d8031ad36da120f3d311f"
+    }
   },
   "./dock": {
     "status": "stable",
@@ -654,7 +1001,10 @@
     "symbols": [
       "HyDock"
     ],
-    "declarationHash": "dbfd24f0d42c439501a189491fd1584740b36a1f84f93213f9764b7b0c5461d9"
+    "declarations": {
+      "ImportDeclaration": "7c71c0ece895423763e6d293fac2f22e30e951618cb462704848c3c08c9c3c10",
+      "HyDock": "cfdf152da6f73716807f7c2be4544a9193f301fd7270247093efbd0eac86cdbe"
+    }
   },
   "./empty-state": {
     "status": "stable",
@@ -665,7 +1015,10 @@
     "symbols": [
       "HyEmptyState"
     ],
-    "declarationHash": "970854a930ac155efdf1180432180289b151193a838e74cfe79700be704b3315"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyEmptyState": "3efd7a6dabae4c47f2c0128d62341ca511675de05135d218b21318c49f352ad6"
+    }
   },
   "./fab": {
     "status": "stable",
@@ -677,7 +1030,11 @@
       "HyFab",
       "HyFabItemContext"
     ],
-    "declarationHash": "fcc7a9811a38724dd2e8737d91ea9852f3afa42e9a5d5f2fd8df4d3445ec91d6"
+    "declarations": {
+      "ImportDeclaration": "e2cc6e96d33d1525993d46d0982d8e234c9398c2c4f08c48b18eeb37ee1b4bac",
+      "HyFabItemContext": "49d2965126df4252002d826ddfdf787d963cd9708f9c1c93fa00bcfc3b51ae5d",
+      "HyFab": "5b0cf8e873600761a0c42e8d8856059418779ea0d1a433421248726d5165eba7"
+    }
   },
   "./field": {
     "status": "stable",
@@ -705,7 +1062,27 @@
       "HySuffix",
       "HyValueControl"
     ],
-    "declarationHash": "8fcd4f250325441ac26ff9b49d377807a3c42b9fe56f14d49848057c89e0125b"
+    "declarations": {
+      "ImportDeclaration": "aaebcce4f468f32c14f71625d3a6a8190735acae6effc9ac932b2b1c9497da89",
+      "HyFieldControl": "f54a522a002ea0dc05019140615c29ad28503d3a21f4e2e028e81b2bbe0f02a8",
+      "HyFieldContext": "37c8c71b39e7ba808580d8cc89d75fdb3b00e892a38ffaa5ac77524a3348aaab",
+      "HY_FIELD": "afbf4f31b60263df9d1e7f2652f7ae329d7d38164c60fa4d2db03b3566ad45d5",
+      "HyInput": "9380cdacebce70d6ae8af44be9b5c18b189976a6b3d72e1896cf9aac2fbb78f5",
+      "HyPasswordMode": "41693043f64d454953ce35e5df0a557cbae769dd3187130f07cdc93dcf0d0704",
+      "HyPasswordToggle": "0ff11661950dc09de19def3115b2dfc57bb3768db7e97b9c7b1e192f7bf92639",
+      "HyErrorState": "139d67b01da301a44b3bfe6b1bf5b03b33e087f1b9bc8c739f8b90049e28786f",
+      "HyErrorStateMatcher": "3b66c267a0c50583e91e7def2f230a4b6f450d718b6eeeacc88da350c0f4e8c5",
+      "HyFieldStatus": "daf5abfd1aa338a0a7a33e814d91310a9b1159fad112f86911f9285ca462c384",
+      "HyFieldFeedbackContext": "0f8749635054f4cd696783ccef04defe301b573c9bcee032db0506a443667365",
+      "HyPrefix": "3ab28c1621f63bb6423fb48ba7fb59ddd8f01c4fd2490b7c61b8c0a3a417be89",
+      "HySuffix": "de746f436f7c3a89fec345c306b21eae42047e765dd792896ea4d822ad9b6c2a",
+      "HyField": "c4273254e8d5383d9c111e11eb8bcb5c7912fad598152920c994522e10f0d328",
+      "HY_TEXT_FIELD": "5ac1c113652f11972cbc36f195d8bcd4c6f7d3307470e495a429dd24e353b830",
+      "HyValueControl": "121b5c5e25e4693a0aa2c721c336047f74e2562e4e3c42c1f278463bfe739156",
+      "HyFormsControl": "8f478ee9693774975a3928df5384c555133bfcad57842610da50300837091c48",
+      "HyForms": "dc08e1c9baa9bdc5360351f256e5a248d6fca8b6e4ade8b2085b2769922ca89c",
+      "ExportDeclaration": "66b62ddaf620630b65c692fd5401b02ef50301b528f9bd62124f39a3f159b64b"
+    }
   },
   "./file-upload": {
     "status": "stable",
@@ -722,7 +1099,16 @@
       "HyUploadToolbarContext",
       "HyUploader"
     ],
-    "declarationHash": "5ff7e8526fdd95d4a5287d88bb1b49fd69ebf32e70dd3deb05ea5a1a7a397404"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyUploadContext": "871fbd4a7acaed133107ab173cdfd6e6da5bc442cef46dd1ce7fc666f547b802",
+      "HyUploader": "5fe8e7d0b0764321bbc478c3307d9632643c830656a9fcfe1493c8064daa03ca",
+      "HyUploadState": "015123e5a3d92965c0afd7ee1e37bdbffd56f2379bde20c91b9fa1d49c50a8a5",
+      "HyUploadLabels": "1ee14596a1c55819171e6a0f9fca2d378e7816c896d09c0b0941e96fed4df4cc",
+      "HyUploadFileContext": "afd751216d1d18d332d04be1c915736a842eaf6da0f9e168b610b0b38532b25a",
+      "HyUploadToolbarContext": "c1ed7c0f103182412f45c8059377be5f85920a43b774d0a20ec4e625ef7b52ef",
+      "HyFileUpload": "0e39b7d3e4c2c9d1c8652f6711fe131c5e1620967ff2a4b0ce0bc5a0f94c30a8"
+    }
   },
   "./filter": {
     "status": "stable",
@@ -750,7 +1136,27 @@
       "isFilterToken",
       "resolveDateRange"
     ],
-    "declarationHash": "b6407e5f4797b0151f4476bfa863bd6138c8350e5ef65100e26b6108e912bc94"
+    "declarations": {
+      "ImportDeclaration": "2959cfb8a77c8e53b06297376029161206c7de38cb4d58b353e3c3a5b527247c",
+      "HyFilterScalar": "f5f212c2547e1fbcde432eb0522e45cac09226a2db93201925b15f700de1eacf",
+      "HyDatePreset": "95230a97a4ac57431178a3893cdf9a77d99692cdb23c847e5a43a07c59e4c321",
+      "HyDateRangeValue": "bca2ad0fe6cdfd85992a378333f5245b907e846fbc7d59be72c128273cce641f",
+      "HyFilterRule": "97441c74090ffa7395a622c3092d771e5e2af84df0759d5d8bb4782e33451c66",
+      "HyFilterClause": "f2f496df205583cb874b4b2dbff4584f9fe9951ad6fd75e1f0cd7e5d0dd27cf2",
+      "HyFilterToken": "4c40f30411c4d8957bd753fb56ace51d584c98a832eb014ba53473547db62afb",
+      "HyFilterCodec": "be0b5d8eebeb155e03a5c898502878dfd93eeef57f8f2d4b89cafc2fe7a625d1",
+      "encodeFilters": "aa8b9f2f6397d7af83c98d326cfd17ce85c2d1b6eba8f326de5f639b8a759d44",
+      "decodeFilters": "42771abe566a8037ae6dbceefc68cd1afed094457bb2d60628abf2cf895868ce",
+      "isFilterToken": "48d966112ecbfced8a8fe9a4ea28b9a0ea6d30ce8a6b6bd3b2eee83582d1143a",
+      "resolveDateRange": "3ee220a20fc023cd978f5e524b23bb61e20684d0fccd18b879b9f2e55d5fccda",
+      "HyFilterEditorContext": "97228e9a1acce7048ac7dbdccd1c13c8b8a65b86ed99d59bdddaad9eb07c8087",
+      "HyFilterField": "ff400109e22c7dd33763e6e8b18ee4bc6b5ecc9cb4184a12a7e13ff90516c7e2",
+      "HyFilterBar": "a0fbd3508b7617e809597c937e65052d7e1c75048957829fac878e7f9964026f",
+      "HyFilterOperatorRegistry": "6e8779cb17b3f3a7fb1b1b394d02bb74035d2aac5dc965d592b19876378e9924",
+      "HyFilterConstraint": "fb078854be14a4db3c4709279bf0358ec008c6758c6d95710fa936c6bb814f4e",
+      "HyFilterGroup": "ce5a79a9e3d073ced45f18b0a39f65797ce87fea948045e6494f2c8d3d1d8936",
+      "evaluateFilters": "621f1b87ac0ca26b643f7b93ffe75a8588f1d607c43ae4d4f3c0e74658162b91"
+    }
   },
   "./gauge": {
     "status": "stable",
@@ -762,7 +1168,11 @@
       "HyGauge",
       "HyGaugeBand"
     ],
-    "declarationHash": "f9bdc587cafc17cd84ee3fbe0b33452466a4e2d56694ba3456d3e9b2da74ef8c"
+    "declarations": {
+      "ImportDeclaration": "e21fb3d3929553c073754aa1dd10381a00d5503ffa63c395d975472b46a951e0",
+      "HyGaugeBand": "5a954a61367c7be5386614a89edb4a86e750354b354417fabb9f0e6eb4a269ca",
+      "HyGauge": "7e1ff52682895a826099accbc6dffd27a631217aa4b85788623b64669604a270"
+    }
   },
   "./hotspot": {
     "status": "stable",
@@ -775,7 +1185,12 @@
       "HyHotspotMode",
       "HyHotspotPosition"
     ],
-    "declarationHash": "2aafedc9b3ddf7e2e41120f1457ceeeb0808e8de844e3e5fd520f6b5b0c64f27"
+    "declarations": {
+      "ImportDeclaration": "ee7f4ff419cab6f80f63c054d76f200d329048db6c47a0b3f5f13b2c0d1f32f9",
+      "HyHotspotMode": "041e01a551b33e9ae6176ac7f70273ac41a23009756ded26de59731caf77e8fb",
+      "HyHotspotPosition": "d2b55f8e5cb65486af3dc30198e404be63fa6f2a47a690fd680abc7a85873274",
+      "HyHotspot": "9ae58d27a9f63c8fd5ee6ad712c0527cc08c8ef3ee07f46e68762e40a10eb402"
+    }
   },
   "./hover-card": {
     "status": "stable",
@@ -786,7 +1201,10 @@
     "symbols": [
       "HyHoverCard"
     ],
-    "declarationHash": "1d94e179d7d340a4caf4b8130b67389c81d779d4d9666503d29d84327c25a9af"
+    "declarations": {
+      "ImportDeclaration": "be5408d8e317c333801dd2a4591759545124a7adea6bb0be8972763c74aabfc4",
+      "HyHoverCard": "e2f35f4adf87a28ef4d51caa5f8431d2ba5a4e19e399d4c4a65ee3aa8352a1e0"
+    }
   },
   "./icon": {
     "status": "stable",
@@ -806,7 +1224,22 @@
       "provideHyaloIcons",
       "provideHyaloRemoteIcons"
     ],
-    "declarationHash": "75063cb49106c62b73575e54bb3c31f761cba7787afc9112d87aaa297149a6cd"
+    "declarations": {
+      "ImportDeclaration": "dce5ff32692ca2264e1cb3f064f2f89db89a8d4b05072df47e9303560bd63497",
+      "HyIconNode": "f09de61b6fb03a80be058ea21c9c2cc6641940087f994af461180929f2f3a1e8",
+      "HyIconDef": "0775789a0620bd4b8a8c1a08cf08ec11451f519c63cab9dd9917881e07db5f85",
+      "HY_BUILTIN_ICONS": "1dcf892a69b70e5c321f07b57d58ec6c6cce6051d1e854638bddf51b9d238611",
+      "HyIconSet": "f354083e0f101301fab1c0bfeda0f7c96e9ae66580b4f27847419284677080f4",
+      "HY_ICONS": "c6c0c32fa312bf3267fa4d52476dd65307136e14a0f3a15ac033784c17002797",
+      "provideHyaloIcons": "50feb76e653d00be9db9151e8cf6c4dbc15d48b1ab692aad87718382e9ecfe76",
+      "HyIconRegistry": "de43629a08895e34e85a49967d686231147dc79590368a1597cf454c34b096d6",
+      "HyIconAttrs": "5838d671d159c8a680021e59740484f0db16a2fad8cc161dd20b1de5bbeb49fd",
+      "HyIcon": "cc97780f2505915e1a672626ea799ed2c168363d628d19f2e81e85bc3fd3b2c5",
+      "HyRemoteIconSource": "1ece29409d29ed60a5c826cd988d7a5d1ebcd8da383b5c78cbf04d9ffb2d0782",
+      "HyRemoteIconSources": "246b28cb7cda48dfb8b25e47ce485e2049469a2cc1bdd6c06479f91b5da9719e",
+      "provideHyaloRemoteIcons": "7246948c3d5abb0d79c02701c5acf56bc49890a9a91bea5e69c593338c2a7e1f",
+      "ExportDeclaration": "4e7d7e6b2089a9241545472517ff473e50c02957f79b658840faf5924b481713"
+    }
   },
   "./image-compare": {
     "status": "stable",
@@ -817,7 +1250,10 @@
     "symbols": [
       "HyImageCompare"
     ],
-    "declarationHash": "4f88493324773aa7663072d7556659425be0eb508ccc30f62a3f1f9b8c4c7b55"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyImageCompare": "259dc873af8b701f2231d0c08020e8fec0ee7039c8961d25fcdab67bb3373401"
+    }
   },
   "./inline-edit": {
     "status": "stable",
@@ -831,7 +1267,13 @@
       "HyInlineEditLabels",
       "HyInlineEditorContext"
     ],
-    "declarationHash": "d354e283317340a20f33844583840a157b10358aecfb9cab8e45ebdd0a4eba19"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyInlineDisplayContext": "f956be8cac942a8fd8f5be02781b426e0d94a82a27c3e620f8dbcb678e5b74b2",
+      "HyInlineEditorContext": "4ce2baff90539271185a5c38fca7f626a27c6423ce6f171c0d5f7196904c3a45",
+      "HyInlineEditLabels": "6c6dd2f705ec1a5d9ff9bbd517962541beafe7d7eb98e925cde55dbc99e932e1",
+      "HyInlineEdit": "32a421ea073062dc83f1d9f6a88e92c8fc064f3303d1a060816936c4947041db"
+    }
   },
   "./interaction": {
     "status": "stable",
@@ -846,7 +1288,14 @@
       "HyRipple",
       "HyTilt"
     ],
-    "declarationHash": "a13037405c0e3f83a059dde642b0f23ec0b6f7307f4bf64c48631bb4fc68ad34"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyRevealFrom": "ed3ad4fa55ee8c098c897146b8ce87587734e7c27ad523b5b47b520e67cb1e89",
+      "HyReveal": "d14b01386db32c53a6b861fa299040c0d03b0793aeb587e57902144d0270da72",
+      "HyTilt": "71d9ff024f34bddce067935378e2708cf88c837da656d2da2b00eae4f567b196",
+      "HyMagnetic": "845dd3c365d03161c07cb16176628697fbe5cea44315c2da791c22f9d7d40ca2",
+      "HyRipple": "42d80db8d39d0c223051aa2aea8cf9e963f75ae62ffffda4f9a36daf89e29937"
+    }
   },
   "./kanban": {
     "status": "stable",
@@ -864,7 +1313,17 @@
       "HyKanbanMove",
       "moveHyKanbanCard"
     ],
-    "declarationHash": "a1d9e978eba373bc99d6f0df994386f91c09b45dc3b1c9296c56ff965205b1a6"
+    "declarations": {
+      "ImportDeclaration": "2a307cdc860fd464f8f2885dbfd9597b539dac74d0ee9058aaf68f5dddba64dd",
+      "HyKanbanCard": "6a4c17b98391e8c23c5be37b8634f6a3987ccf6a4ec3d362bc3c5550ce955bb7",
+      "HyKanbanColumn": "2f471f5d3d66b13a9e3ee71f4209b89b6c633ce57076469fde37711aafed84da",
+      "HyKanbanLane": "501fc9f9fc5ca995d9c497365b5bcb6dab2a94f1cbda592446188fe783f23b9d",
+      "HyKanbanMove": "4f9e4efbeaf507b4a87164ffed4e2c8dc54157b4534760c36d46e92995d15749",
+      "HyKanbanCardContext": "57f2bd51091099e6c689cbfa855ce5076691c21f53f2b56ac007adee8b371794",
+      "moveHyKanbanCard": "a37d986bfb26557375bbf2570a5f9f7691e7e24d5affb24143d0ebea310a46cb",
+      "HyKanbanLabels": "5cc49390cfe7ee35607634fbaaf1827827eab096a5960a3d87eb0d0b092d4ff1",
+      "HyKanban": "62dabf32ced7a90ea8d3412dddb2d589897ca0ee3672cae87870cc2712c37e2f"
+    }
   },
   "./kbd": {
     "status": "stable",
@@ -875,7 +1334,10 @@
     "symbols": [
       "HyKbd"
     ],
-    "declarationHash": "ba46425d8856564ca6d34dbbda05823b92021f63182a3186febb1d83635f6fee"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyKbd": "f855c2f7ad91e2d01c5be8bc5e5dfab6ad9ed4e3f07b2105cce5bdfa73c4af89"
+    }
   },
   "./keypad": {
     "status": "preview",
@@ -886,7 +1348,10 @@
     "symbols": [
       "HyNumericKeypad"
     ],
-    "declarationHash": "33d9d50eedf9f3e1bba7e2b596e97b9eb9d6e1931da245ab86bc163fd7a20b6d"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HyNumericKeypad": "feeccc5f2a85a71513710c9ddc4aa2948353cd76968038bd0cf1014f69b457fd"
+    }
   },
   "./lightbox": {
     "status": "stable",
@@ -907,7 +1372,22 @@
       "HyLightboxTransform",
       "HyLightboxView"
     ],
-    "declarationHash": "9bb234639eb33ccd6355e7ebe7ab589ccbb3bc6c0386a2b3ff07b8330f02f53c"
+    "declarations": {
+      "ImportDeclaration": "614d1ce899017dab5fd414606772edb3c0a8a2f158da5d986611b4719c1d0d6f",
+      "HyGalleryImage": "47b9a9183fe850dfa539c5f4e2bed58c392f7ec74ef9b5014369a8499f7dd836",
+      "HyLightboxTransform": "9b9cfa7202350c6c25dc75b769d98fefa4ebb0ea064b64596e46993bcd8ea8b7",
+      "HyLightboxContentContext": "c7179e1a61b394d57f9a3f2bd42fcf89d281deba5efd6cefc25a6af7a092fec8",
+      "HyGalleryThumbnailContext": "2292098413fa612a410841ff33a3b0ac17f2c88592770049d6a26fed982979f7",
+      "HyLightboxContent": "f6138fc020ef78c2827b5c0b13e6a4f9db59fb9cb9fb3a324820218daed67999",
+      "HyGalleryThumbnail": "34c4db86d57f5d3bdd7fd99293e1d3686e480b113054a2dc34bfd2edeb4bc92f",
+      "HyLightboxOptions": "c9a15363fd280195782997485ba34b7748e69d5e9d3c6ed90757d1f1bc85bafc",
+      "HyLightboxRef": "329122fade5239c6523f10f1f72c5597eb08417c87afb108c7c093fad1624fdb",
+      "GalleryData": "c047082c01ac352c118d09488583ae01cd1c49523b4b7fc949a6fad99ba7ad8e",
+      "HyLightboxView": "09f660db5ebf4491432cc7dc73867763204c3d4521722a8e0aadf01e4984ccd7",
+      "HyLightbox": "22ac5be95dbcbd43cddf6c462393f5b2234e9b8a08a9a8993102776f8e765c02",
+      "HyGallery": "814949dfee1a35909fe59535a7d2c5d1fa8e168dd622fc3ae4ebfda00fba1f94",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./link": {
     "status": "stable",
@@ -918,7 +1398,10 @@
     "symbols": [
       "HyLink"
     ],
-    "declarationHash": "c65b8cabd00e4b3bc50f493f7577f29613ad1d4a38fb1010c9929a8167aac584"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyLink": "d0e57f003a907d720a4e5aa7830863d0803c6a513290f5aeb87e7c0c64d7c70f"
+    }
   },
   "./list": {
     "status": "stable",
@@ -932,7 +1415,13 @@
       "HyList",
       "HyListItem"
     ],
-    "declarationHash": "5a7aa407715ae316098621a5e8b71e1bdbda869166ef35c6af13d6fab05f343f"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyList": "5276bc1334cad668c0841d957423dda5ee5f81cf8ef76b58a8599361464329f4",
+      "HyListItem": "9d047b5994c87726c89366eb71be6fe35db7bca555766356c044afc53a1ed976",
+      "HY_LIST": "b8491e732910fac1f257c8ca1a17df03c20528f513d1ff58a3d1ecc61e843e0c",
+      "ExportDeclaration": "98b282e62bf8d8db148e587f05a254ead1e1febdd4c60ef250b6e0828a59991a"
+    }
   },
   "./marquee": {
     "status": "stable",
@@ -946,7 +1435,13 @@
       "HyMarquee",
       "HyMarqueeItem"
     ],
-    "declarationHash": "942e198da75fc6c353861185763f383f917c89375f80c9fc1cd5a456a5a79c70"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyMarqueeItem": "6bcefc012aa06bde9a6850b10a36c4a02c2fdf0b1ce50c74c5d009a875efcb21",
+      "HyMarquee": "5efd48634fe852a36e4be558da79c0a107d326e659bcd87b45190e77cfe9fc74",
+      "HY_MARQUEE": "9485d76238df0cea53ac28d5a2c47099a9db79fafe7410d12bdb4e649944c25c",
+      "ExportDeclaration": "1af898b9ff13f4f24f3eb5f277f5322a0a87c7819a9fbb2a588b3fd98fef9391"
+    }
   },
   "./masked-input": {
     "status": "stable",
@@ -962,7 +1457,15 @@
       "normalizeIranianPhone",
       "parseMask"
     ],
-    "declarationHash": "8c607cd06faafc0ec431429acf1d5276ff07eee25c8e91e2f717b1f35c77f261"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HyMaskedInput": "5d797d90c495b5ec64ab453093b29117243c9b1633bd890b87cd168dc4f7f5a3",
+      "formatMask": "e01cd0392e0ad2d69a9aed8120b52e0737bd53ffb6b7495e823380695cdf4a97",
+      "parseMask": "6f923c08d939803653590a2bb202a1486230dabbc8d81887b9411954aa586629",
+      "normalizeIranianPhone": "398a3b40f5812f51e659463a1e426e8b358bda3aa80caf878aec7cbb1bd67334",
+      "deleteMaskSeparator": "bccce0e09fb621a3f5ea3a6b2f570163fc911b2728856865c28c70d44cf64614",
+      "maskCaret": "2d6f804783f64483255f509f934d66f37bf6db7bf83a3ad9a4f15bc4fb6cf673"
+    }
   },
   "./menu": {
     "status": "stable",
@@ -980,7 +1483,17 @@
       "HyMenuTrigger",
       "HySplitButton"
     ],
-    "declarationHash": "d60490d7aa6207854441543b91b228ff1c7353139bfaa160bb91c39213811e46"
+    "declarations": {
+      "ImportDeclaration": "05a0561282ed93ecebe70a9e02708ab3ff2cfa5f312d7decf53e8b81d524856b",
+      "HyMenu": "c18cd1546ae310e20582b08f878297259f1941c72135fdcab21581a11714848e",
+      "HyMenuTrigger": "75e498be8e18761f7ae07b4c289126b41f4b298c26be09d9387f4bbc7907eebb",
+      "HyMenuItem": "5cd327bb434f69f44202f2b841258c8d906beca474ff2240392b76b87b8dd76d",
+      "HyMenuCheckbox": "ff85fbd2ed15dbd912b5fd176d1a49178f426a371c799c36919cd37b6e303c75",
+      "HyMenuRadio": "bcdcc79f4010786745a790b8bc80f1bba03d0f42a65cc0f90edfcacd6afc11ff",
+      "HySplitButton": "cd9b3221ef706cada3758afc12ae37fc87b4631f65cfaf8b53b6f5898465d6c2",
+      "HY_MENU": "15f4e4ed3c92528f874eb85045915503671f157f0d627626dfd43faf5d555be7",
+      "ExportDeclaration": "c54656711c311ab97062807d85aaab6248da48b0565df052ae417e812f88ce09"
+    }
   },
   "./mesh": {
     "status": "stable",
@@ -991,7 +1504,10 @@
     "symbols": [
       "HyMesh"
     ],
-    "declarationHash": "d9bea71860b67e736dad40c4a3027f7139c840f39e400813b045a5bb26093760"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyMesh": "f99bf30fe6bd36397edec9cdc20843903a192be3cf70453b9effc4ba3c1a2933"
+    }
   },
   "./meter": {
     "status": "stable",
@@ -1009,7 +1525,17 @@
       "HyProgressStep",
       "HySegmentedProgress"
     ],
-    "declarationHash": "a15b28b0f0eb87d7a58307f2332e18033657defe76b82b1fa0edd069f96cc787"
+    "declarations": {
+      "ImportDeclaration": "ae40293ec8473835b46439248f7bb48122d2a695021c4130cb276b520e2bb08a",
+      "HyMeter": "e94a3c2fbf9422ceb80a55c2c4a9337e519d8be4b8d29b0e374ff601fc958ad8",
+      "HyMeterSegment": "3522aa2ef9ba4860ba66e58a36757ee686cfb07184c54b4f959c9cb764f3416d",
+      "HyMeterSegmentContext": "683beb46f925465aa78bf4bee584c80e95b0d8ce920c2fe211fdb5619e3b0146",
+      "HyMeterGroup": "9b05b8c06af1bbf32ae4ec7f8bd2149238c8c96c79d54b53abab23e2efb8e0e4",
+      "HyProgressStep": "fbbe2edb85cb6715773428da1042ab14c692d37e3add7a3fdd8ffe18f9a07344",
+      "HySegmentedProgress": "0be24d91537493bc54d5df762c1109077c062e7211a4f6ba37030ccf631f3fe8",
+      "HY_METERS": "50c653c409c75976795e2de35b4c1f1e56d43c626aa80194f439dcafb96e253b",
+      "ExportDeclaration": "7a0d321ea95441769dffe7755f58dc00e56c2b138c7dce6500316cec5ee081c0"
+    }
   },
   "./motion": {
     "status": "stable",
@@ -1041,7 +1567,31 @@
       "provideHyGestures",
       "rubberband"
     ],
-    "declarationHash": "f1511dc3028deef9dbc817dd3717e68803fa5dbafbd3da4b51e3a0ffe647032e"
+    "declarations": {
+      "ImportDeclaration": "5fbaf4ad8c4c683b2fab604a990fcf1d4be8c8185ec0c2323360700bbb57d3d9",
+      "HyMotionPreset": "c366e277f36ee6ff786c731832585a1cb396d8a656999e55ad468f7d8c33f7ae",
+      "MOTION": "3088343d34c72e7411e3b49cc9b2f0799db6fa93ae1a5331c7bf3003b7c79b58",
+      "HyMotion": "3a3d42ac6166970952e204829b6c89aa2151f6657d9989f6ee4b51363b582324",
+      "HySpringConfig": "a0298ee718e5b40d8cf69c444ff6a727ee847af0f29fd9aec02da6444a01b5dc",
+      "SPRINGS": "b089699e961fc83a8f5c4819f7c1f5a6eeccf2cccb4f2547bbc17e1ece7be457",
+      "HySpringTarget": "9d114e45a69a91f1319a4e94b9f25e209922011671e6f4296af7a2907c778a33",
+      "HySpring": "ae016d06a270cdb40ae012b30bcc265374d36373e628eb886c7ac1da975d0a39",
+      "project": "6fed21055862af726e4ad3d9226be4b2346d518f0ed308f9a1ed860af8875b32",
+      "rubberband": "07124d625d19c5d4421401919a08dd6e0f513f795535393cbd69bf41fe76266a",
+      "HyVelocityTracker": "6fa65f40ac0aa2a19f7edc4b03965a9bf9e2b57032263d13961958242a776421",
+      "injectHyVisibility": "8407ea2abd43ac869b6e8ba080105e86de51c668341112a878353233e80633fa",
+      "HyPointerHandlers": "add3f4a7ba54289aacf286a3804de3ceb17f9ac0e144c179ecc6682e09538b6c",
+      "HySceneLight": "d4a9a97a60fc3a2c3b7096ba15b1f5a49edb9a3bb081f267c7596cfa35ccb9b3",
+      "HySceneLightDirective": "37e34774a17c21879cb0e57a2b7dd36723d0dc3a8472713a5ec130d18b0fd09b",
+      "HyFlip": "130e65245303503b40e43b958c6a92f092da27f3795c80e0bae2ea6d2de371a6",
+      "HyStagger": "ce7d74ebfc4b49aacfadc1d7858103d85756ac33890138cee4b33b3ac5b1d18e",
+      "HyGestureConfig": "04335b65d84b26b9ebf23e3ffd8526e746b48755c181554c30d523b9ed79da2f",
+      "HY_GESTURE_CONFIG": "51aa13f1b25f37520084962e8ffa92d775ef5634bf460947497e775a01a2795c",
+      "provideHyGestures": "319b81f3d1353d77515f15134bd9976f76822a699379b60ce7075ef3d3f10c09",
+      "HyDragEnd": "d754e9ceb8f0dbb6efad0252f3859dadf44960eb8a0f5a2d4e94c321c274e50b",
+      "HyDragOptions": "a2dc536425c8559cbd531ad949dae3ea7ad881dc709aff5ff0261a94ee72fe26",
+      "HyDragController": "8ba0051a2be596018bc14fc45860c1a38fc06e3fbe1091308560bc6b6735567c"
+    }
   },
   "./multi-select": {
     "status": "stable",
@@ -1052,7 +1602,10 @@
     "symbols": [
       "HyMultiSelect"
     ],
-    "declarationHash": "20fa7b8b18a51b425b0506dd33af94700be84ed08dbd738dd46faca7e137bad3"
+    "declarations": {
+      "ImportDeclaration": "3e7749d576e72f3d994d2aee090266b2184f831571a1f5bda577776ead718b8e",
+      "HyMultiSelect": "c59e9b19c62e263d7ca447852e466f93384330d1062a2c7d194ae8f725d1ea6c"
+    }
   },
   "./navbar": {
     "status": "stable",
@@ -1068,7 +1621,15 @@
       "HyNavbarAppearance",
       "HyNavbarBrand"
     ],
-    "declarationHash": "88d97b488dcf42912e897f504323a8fdff27aa800f879c5ca96b58f77f44ca9a"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyNavbarBrand": "bff71324ba6741ed341c2bd27d7cc44552d2985eeabc1c7cc832cd25ba4dee60",
+      "HyNavbarActions": "a441c818c5ee9c2eb7db7e6f996284126048845063b7507af312d0294b9ec1ce",
+      "HyNavbarAppearance": "5ea05352d728e2b660ff5ecbe0b9218d040410d99cfcc8bcd57be88ac9214f6d",
+      "HyNavbar": "7d17cd005e816a197c7d086aa5e5f77d6e93859e77c6ae0606cc9e489ad346ee",
+      "HY_NAVBAR": "5f66895f50e4266a63721f594b65ad61434b767589be3cc621da9043edb54c6f",
+      "ExportDeclaration": "b6022ccee8e0440e0225d071ad906198c0add407b293ded2f37068c441e5a2d4"
+    }
   },
   "./navigation-menu": {
     "status": "stable",
@@ -1084,7 +1645,15 @@
       "HyNavigationMetadata",
       "HyNavigationSection"
     ],
-    "declarationHash": "4e0fe46246f50382199bf07697adb1b5e637613c523f45e913f29d1c1680ec4e"
+    "declarations": {
+      "ImportDeclaration": "ad43da24d42f92eb06979302025d69890decf39f9c319ce4b3d8e3c8c85cd48d",
+      "HyNavigationMetadata": "42083b249aa0a8006c3cf1dcdd425134792f6fb37ae74ad7ba1be7ae72d58cb0",
+      "HyNavigationCommandEvent": "b6b721eb7232ac755ee9621d1ba8fe4da134aa0d8267ef751f5abceb7741d957",
+      "HyNavigationLink": "b1ce3dfc8f5e06a9b07da9e70e97b4edcb4799799542d3f3bdaab0f2d5673c3e",
+      "HyNavigationSection": "dd71ba502a72601b7c538cbf459fec8aa5be4362303437295eeca5099a7cf83e",
+      "HyNavigationItem": "3fb4c57b53bee1f460b8eba67f0a6e4b28fa3f8a99bff80321828e9e7723130d",
+      "HyNavigationMenu": "34820b66646eb588ed71c0988050a006e07e9c05cec62ce1c0417cea9ebfe7dd"
+    }
   },
   "./notification-center": {
     "status": "preview",
@@ -1099,7 +1668,14 @@
       "HyNotificationCard",
       "HyNotificationCenter"
     ],
-    "declarationHash": "fad6144b4d5490d15977ecd3c5a910d3347bf5859dc84d9115ab7231b9e431e5"
+    "declarations": {
+      "ImportDeclaration": "48a172375154e7546d24a3c9098db8995209861331933171174c4e8d39b184cf",
+      "HyNotification": "0e8e93c2b9ffc772804e4131a457b2fbb7391ea5deaf6a7ffabdf0d65e46724d",
+      "HyNotificationCard": "e30e37506cbf5123538278634114aa4a307611c023554ead1331f7b023df6cb1",
+      "HyNotificationCenter": "89786a6231cf37bad7505814ce2df8ec726388fd7991e1c6df49a8f7be2bd8a5",
+      "HY_NOTIFICATIONS": "538b80b82bbf976cdb1e0659cd054dfda63af2b97b1cc60e173e89ace30e7409",
+      "ExportDeclaration": "419096fdb8b64048c480e755dd5d43eb46e843d3b68bc235baa0a835c326ffe1"
+    }
   },
   "./number-input": {
     "status": "stable",
@@ -1111,7 +1687,11 @@
       "HyNumberInput",
       "HyNumberInputLabels"
     ],
-    "declarationHash": "059266977e3b1e426eb5b74a5f297ee4f4a30f9f062dd42118675dbc0563d287"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HyNumberInputLabels": "9e7ec711895026caf8e2f2e515bb24886d005d9558b9ff3b33c2d0cdb9776811",
+      "HyNumberInput": "09b560d8e06a8e24410abce96ce54abbb582a33d815435392b17c3fcd9814586"
+    }
   },
   "./number-ticker": {
     "status": "stable",
@@ -1123,7 +1703,11 @@
       "HyNumberTicker",
       "HyTickerValueContext"
     ],
-    "declarationHash": "b67284db9c60f12cf69c37fda54bf3db76d2cb765ae648c6d0f1c1852af862d6"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyTickerValueContext": "026bd340574e1dd1f73b76a605801bea46d13859467e70bc59dbf04516d74c65",
+      "HyNumberTicker": "e57525d9f175a3b02357a1669a7caad30a5fc567cbc1c353806db9f716b57aa3"
+    }
   },
   "./otp": {
     "status": "stable",
@@ -1134,7 +1718,10 @@
     "symbols": [
       "HyOtp"
     ],
-    "declarationHash": "72d9211032597287273ebd1fc60f497df40823f8c2b13803b477478f1bc7aceb"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyOtp": "3717d2da6b9f870eecb77b349cc303eebaa40e8a45e3711d54ffe4a15097f989"
+    }
   },
   "./overlay": {
     "status": "stable",
@@ -1148,7 +1735,15 @@
       "hyConnectedPositions",
       "hyDropdownPositions"
     ],
-    "declarationHash": "edba2aa40c1bdef9549a2ba746fe8f3f0183e112f73bdb979a8982083693f29b"
+    "declarations": {
+      "ImportDeclaration": "c91b233ef69c7415f67622f6f63cb97b12ebf5716dcc3800d7fe02e9a1c05050",
+      "HyPlacement": "4cfe02aefb3f09700ec275d13d2564cf4aa329a54ee698e0ec1fe867eb898600",
+      "hyConnectedPositions": "e69590f903f908aca9691367b9ce72d7c21f93a009e50272ab19a896232d83f6",
+      "hyDropdownPositions": "0f6f79ddca6fb4f2ca10f7fc357bc4b2f31e6235ae460796c7ff748aecc3568c",
+      "HyPresence": "d3b1274ad407b8e9854b04a24c5f75a87cb05433c51cbf07d6a6e80616e1e7cb",
+      "HyHoverIntent": "47112072374ac51e9b66ed720038b4245465515d4926afce9fd3eb380aed8653",
+      "ExportDeclaration": "5ea5d14ea261f177aa2d8f4effe1bb56ea4c677d83c40d5932ad15eec49ec506"
+    }
   },
   "./package.json": {
     "status": "compatibility",
@@ -1166,7 +1761,11 @@
       "HyPagination",
       "HyPaginationReport"
     ],
-    "declarationHash": "bc2ef8666202d4af9fa10bc2402fcf97e26eb7883163973c1d3c4a17d64c4d18"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyPagination": "3f8905de0bf0fa55e8e2c228439b4cd36f4c33de4740ca1fd1c0f1dc1a685268",
+      "HyPaginationReport": "70d0d8e4488f30912010bfdd7e220566fe82565f530934a01e937782198c7eb0"
+    }
   },
   "./password": {
     "status": "stable",
@@ -1180,7 +1779,13 @@
       "HyPasswordStrengthContext",
       "HyPasswordVisibilityContext"
     ],
-    "declarationHash": "03d1521b2bfac45dcf901e8b5849ff68c19d97ebe4d899cfd5eccda323ce6539"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyPasswordStrength": "fcda29fc2a8d3fb96e973b1c20711bbc6eca1d789f1ee5f4377683cae778f04f",
+      "HyPasswordStrengthContext": "ed4401040976afb8a5d4c4a7e43c708d19d574ec7a260cae6192cd51d14d5a7c",
+      "HyPasswordVisibilityContext": "b8079aeddb3805cd1713f7f2ae8a24f243dda24d70a71267d91d6fe96ac30c2c",
+      "HyPassword": "4e6694e8cb9e065da546f7d508c5fec0dfe1c559b3dac93dadc88cd0ab364273"
+    }
   },
   "./phone-input": {
     "status": "stable",
@@ -1192,7 +1797,11 @@
       "HyPhoneCountry",
       "HyPhoneInput"
     ],
-    "declarationHash": "8027d4f2b3956f41d7a4cd50aaf1ab84aec8e70d939aec6fb9376fa7f051bd20"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HyPhoneCountry": "596f1139518548dcc33d24bebca1f5bc4d1769349bc422e01c9c06a5e2be88c6",
+      "HyPhoneInput": "7e0345da4627b1da6362027cef31a29d3331e9458401b16f1588f06733bbf910"
+    }
   },
   "./popover": {
     "status": "stable",
@@ -1206,7 +1815,13 @@
       "HyTooltip",
       "HyTooltipPanel"
     ],
-    "declarationHash": "5ee6883492e2335371a5d2519f2952d068ef7809fd8e863c40efd1cf89f6d714"
+    "declarations": {
+      "ImportDeclaration": "f82b4652c88b88aa6e39f1691d862c38d759e646a6f57d04fa0fe15fb04484f1",
+      "HyTooltipPanel": "6bf5ab45d4668b5d972c2f65df3d5fc165ac897ec1342cc2c0b1b7ddaade63d7",
+      "HyTooltip": "50de439180966e7049664661cc2615d5cd4097ca901cacdeb7a7186ad7b9d799",
+      "HyPopoverDismissal": "cee5bab0686a0c6e331ba8ef8ed0f816969a55ac11e29b5b22053d4d4bc8a5f5",
+      "HyPopover": "88b875f7e379714867e92b71d62641a667a0f460e630d22df644aaed69ba656d"
+    }
   },
   "./progress": {
     "status": "stable",
@@ -1221,7 +1836,14 @@
       "HyProgressLabelContext",
       "HySpinner"
     ],
-    "declarationHash": "fde018b72877ca17d96c313e3da06efefcb167e8d5e4899990e02c5daa67cf33"
+    "declarations": {
+      "ImportDeclaration": "12a383fcce272320b25c08209bf61a42cbb4278418522d3a03f7d8b48af9a9b4",
+      "HyProgress": "db78c2a72ea7d26acdbe51c1a6c373a6c22c2bcb6979bd4d6f8ab22a74e8c382",
+      "HySpinner": "8ce2ae35f10f5a0a0b390ab8391628a7edbd269e0b40cb64e3bd99a217655f08",
+      "HyProgressLabelContext": "36b31564df6275a7af08a8fedfe31baa410784de28471ad0c7cb9401bee19ee1",
+      "HY_PROGRESS": "260644a8e7dc963828480ba2adc8256d94bd0b3953e955f558373fdfff06c03b",
+      "ExportDeclaration": "635ef5fcd1cf228449f904a93bf5eb6269bbe3c61473eb09e55b65090d42e403"
+    }
   },
   "./progressive-blur": {
     "status": "stable",
@@ -1232,7 +1854,10 @@
     "symbols": [
       "HyProgressiveBlur"
     ],
-    "declarationHash": "fdba9f3847220f3247dd59292787bbd245feb67af2e4791dcb12f63f357d2f85"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyProgressiveBlur": "e2b511697638c605cc1e13b5288fd89917a3f46e488e88cbb23e1b8dde527ab6"
+    }
   },
   "./pull-refresh": {
     "status": "stable",
@@ -1243,7 +1868,10 @@
     "symbols": [
       "HyPullRefresh"
     ],
-    "declarationHash": "e2ecbb6061057acf0b953ff7a0ce06d08af910fe6e6272354e1468c610729bb8"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyPullRefresh": "85047f092a507626081898006e3f58150777d4cde72507881bb9506411c3a30b"
+    }
   },
   "./range-slider": {
     "status": "stable",
@@ -1254,7 +1882,10 @@
     "symbols": [
       "HyRangeSlider"
     ],
-    "declarationHash": "f18c5152710c72f0bd9fc8388f1230434dbc49078f507d7cad909decd5004513"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HyRangeSlider": "67c57573a10e86a541867d48177410c3759cf3a030d8e5c869db8417e9544af0"
+    }
   },
   "./rating": {
     "status": "stable",
@@ -1265,7 +1896,10 @@
     "symbols": [
       "HyRating"
     ],
-    "declarationHash": "f4725ec466f72f16e2142f34c600492cde990244ba2d5391b00a9f0baccef2c1"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyRating": "fc540140f423c205f136cb9190b5288418838e80567a864b4ec603f8f6f78b62"
+    }
   },
   "./refraction": {
     "status": "stable",
@@ -1277,7 +1911,13 @@
       "HyRefraction",
       "HyRefractionRenderer"
     ],
-    "declarationHash": "b1ae4300996b2b5c7617d62b620c9293f7bf4a7ac389a9916756682c500f7e8c"
+    "declarations": {
+      "ImportDeclaration": "0a37272dc77cc0e7ef229fd479257b4c33c4fbd9e22a033bca7acf2aefd5b3ea",
+      "RefractionTarget": "53ccbb4e204ba31417034a01985744f27346629e152ba682ba1283b268f910c8",
+      "HyRefractionRenderer": "76825cabda332d1965ff7a40124af6289404dc32631cb3e534bfa1ff3bcc4092",
+      "HyRefraction": "a99703d7b74f08d27fedd91d35497473a3827312fffe68a1e73524a759bb7044",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./rich-text": {
     "status": "stable",
@@ -1295,7 +1935,21 @@
       "getHyRichTextText",
       "isHyRichTextUrl"
     ],
-    "declarationHash": "7afe94f049ac5b67bd6098e3dabce3cca8179d4b24b25514f4ca1c63394511d1"
+    "declarations": {
+      "ImportDeclaration": "c4d1130f2b5fba33e276e42ce8c35f7b8dcabc9248318143f32ef21bc1e742be",
+      "engine_d_exports": "4dfc941636d9c61022cb18268c6882b6e1de60e674c85460b761bab0bf3aadce",
+      "HyRichTextEngineOptions": "f9f5294876e157fb834d9df4bb3389de2084f71f445c2fcc27983e85a1f2a0b8",
+      "createEditor": "b11ea397fa7665bb5d165e7e2a8812ae8f138c754d74551ad42fffcf359e26e0",
+      "HyRichTextCommand": "93a473fd77f47330874f7019a19d05b3158154ae46d449eb56b71428ca6426bd",
+      "HyRichTextAction": "c09788ee5420aca80b5b3bbce0b07780a8a9f0fbf05d95f452b28b84edc55376",
+      "HY_RICH_TEXT_ACTIONS": "6295d45254ade67710d7c067d1159fd208529b4fd0918146f19cc4f079b9671a",
+      "HyRichTextLabels": "551bbc54ad6335e0a6c07c682060825119a92e0980597ab6609bb8e056457f96",
+      "getHyRichTextText": "b5ce864532c6b05da121974900cc6c351a3d7eb617a1330c7bc77c2726880275",
+      "isHyRichTextUrl": "0d3486d74f8a028500dc91c1ad8451f4ee642d2fa91d90bab4bbfd1057415b4b",
+      "HY_RICH_TEXT_LOADER": "e5e85275880b29876033432ab95dd0675c0ff2c1614649f8ac8e2ae4882e7598",
+      "HyRichText": "55f64df8d987f7f53e05b340207d34ff28e3e71ba59cf1fb4a1db08bc3cbbdb7",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./scheduler": {
     "status": "stable",
@@ -1311,7 +1965,19 @@
       "HySchedulerView",
       "HySchedulerViewOption"
     ],
-    "declarationHash": "15959551107bdf473823790fc4733dee5b4e50c1660664598e68b4a615f49ab1"
+    "declarations": {
+      "ImportDeclaration": "94c40b6b836a45a2f6873951f632bee6e963102297f8201c65293d8c630830e9",
+      "engine_d_exports": "ddc220aa7fe0f366d050584b4a9825e12772da62a97d24436f69b5f10ec474fb",
+      "plugins": "9ce328bec0f8b01cc89fea0ee9a374e9392f48f46463c930a3fb38a743a9b7c1",
+      "createCalendar": "9cfd8070fbb30e57554ce39d997a3255ee471e50eb6320164af9e0c705a7170b",
+      "HySchedulerView": "4eb013c0f15767672c6d56ecc76fb2b2bf0ad5ea4ea18c2c974c3ead980a0357",
+      "HySchedulerViewOption": "5f62d569307f36f69e8a923e89b053ce0a7388c316464066c18eef6846f77338",
+      "HySchedulerChange": "3f5784ca7565724582f428db9e3c4fa9065c2648bcac74ec51792b80a1f472ad",
+      "HySchedulerLabels": "9049530d33e66d5d759c86b249c0fb08b8ed17cc222222c138d076b9497a70cb",
+      "HY_SCHEDULER_LOADER": "848ca7533d1aec3a374bd5bf37c6d2dd588b8c1b2142198142eb370df7b8599c",
+      "HyScheduler": "86ddb9335820bb6f4fc837beab98890db5cc07991cc3f9e3a2bc8b1aba00515f",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./scroll-area": {
     "status": "stable",
@@ -1322,7 +1988,10 @@
     "symbols": [
       "HyScrollArea"
     ],
-    "declarationHash": "8f28312548f8408c1118b0250da43e14869bf179901be7ca6523d6ba06706e8d"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyScrollArea": "af4d42e48f3730350a5051f04e5b94356ae17a5cdef2871c5d2e523f4cd7e89f"
+    }
   },
   "./scroll-to-top": {
     "status": "stable",
@@ -1333,7 +2002,10 @@
     "symbols": [
       "HyScrollToTop"
     ],
-    "declarationHash": "954c0f57151e4ffe3eecc8ab06c05921be1399c65581f36cb01f9bbb309dbdf6"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyScrollToTop": "3e860febde330b4f81192ad5205ebe5967340ef38d7141fe7505aa7b7141dedf"
+    }
   },
   "./search-field": {
     "status": "stable",
@@ -1345,7 +2017,11 @@
       "HySearchField",
       "HySearchFieldLabels"
     ],
-    "declarationHash": "ae198a695072392893de005d6f1110d38987af8971c3b82f490b200336206df4"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HySearchFieldLabels": "7421947577f428e48fb5ef56e4c88a7ad2f61ce51494e40dade38ad4c377a0e5",
+      "HySearchField": "770db1e9e4894d1888ddfe2a512f65119389e2353898ae5edc32b0adaa3b7923"
+    }
   },
   "./segmented": {
     "status": "stable",
@@ -1357,7 +2033,11 @@
       "HySegmented",
       "HySegmentedOption"
     ],
-    "declarationHash": "5241ef587a1147515570a45cd7e747cbeaf3bb93eefa64cd241e87277320c33a"
+    "declarations": {
+      "ImportDeclaration": "0bc22818c4ee07b0e2a21a0d3e7422c9ed62bab9ad0342793c91003af8f9b616",
+      "HySegmentedOption": "3114d466768195c512f05378d635d37a1cd686b0dd9d014e02f3b475a74adabe",
+      "HySegmented": "c1239744074ae421548939c792e9a973ff5df471ca5b5f9912d30c09c80d7f74"
+    }
   },
   "./select": {
     "status": "stable",
@@ -1373,7 +2053,15 @@
       "HySelectPage",
       "HySelectPageRequest"
     ],
-    "declarationHash": "165bc50e70219dc28140c2f2c8a1172d2c9b9ddf0cf0efa27fa825b4776551f9"
+    "declarations": {
+      "ImportDeclaration": "a2c14b4df6ff7a65a9bde057c5b89bb9b0a91a86208ef6791c91463b51110bae",
+      "HySelectOption": "aee8d7b3dbb9aa20c97ec13709a65fc18b63006e7a5a3eb81f57d9e7ff0da0cb",
+      "HySelectOptionContext": "fe0969ee0c9777567bdab6b5c22a4487d6aacd4519628b9ff2a948988e1a163b",
+      "HySelectPageRequest": "7e0f5a0adeb4d974045522e8c8f1c0ba2d3281bb31c91a78a2ea11c4ff302b59",
+      "HySelectPage": "826c6ff695168fd01c7467018628f328669c8e96e1432f8397f2df774c17b282",
+      "HySelectLabels": "10b636793eabebc01f6127a5c45ad06eddb13af77cb3b28b8629f9e36da3c7e6",
+      "HySelect": "af2d9d35671fdfbe05f595de3b9b95f91ef47f85ff4779b609689fddc227bd0b"
+    }
   },
   "./selectable-card": {
     "status": "stable",
@@ -1385,7 +2073,11 @@
       "HySelectableCard",
       "HySelectableCheckbox"
     ],
-    "declarationHash": "0d34aecd647955b412a5ca8594616cdc37e4508332fc89e7eb2c0b6c73509295"
+    "declarations": {
+      "ImportDeclaration": "de01c7578376a802fe90a52dbd9baefffaf56dd747de57542dee8b72e1df275b",
+      "HySelectableCard": "ee7f1a657710283c83039da9b80339d3f5f184cc2702d227c9196eca77c4dd91",
+      "HySelectableCheckbox": "4fcc56ea4af03ff8f976f3aa57f69bf0aeb0d66f617194355bb2c5dd86365b5b"
+    }
   },
   "./sidebar": {
     "status": "stable",
@@ -1405,7 +2097,20 @@
       "HySidebarNavItem",
       "HySidebarResponsive"
     ],
-    "declarationHash": "fe07497bf0480cd497736fbbc48d7eaa79f216783aaeebfeb7757ee5dae1278e"
+    "declarations": {
+      "ImportDeclaration": "15c12f659b098497e7343a7a6cd261f3a3b6c6ce6aeeb3a8e7a338672711c0fc",
+      "HySidebarItem": "38051d23e5d78727e282e46cb2f64178a4533cde7b67cf0ff59581b7211c9fc3",
+      "HySidebarNavItem": "5e3ae48821691b7993aa94fbc89ab18abdbc2fcde2634ca3a21c230e668360d5",
+      "HySidebarNavGroup": "f3ab313c0180d991a336275bf06c4faf62ac2dc5684cdc6c3f051c06f342ed1f",
+      "HySidebarGroup": "7971c59eee61ebd2004aa24db2187eb5fb8972626e1e96795e3d8a4dadfa1b48",
+      "HySidebarGroups": "7b5ae5b4764c85602d509904da7ab19df1e7b3188ed6c92b3d671009c6bcdfb7",
+      "HySidebarResponsive": "d72986eaf7e33575037645b7cf57cbd526f7fba4b5affcfcfbfa97b11f7f087f",
+      "HySidebarController": "b8b4824902f672b636156f072d0b15932b27c797ebe4b996e7dc95d946c17c32",
+      "SidebarState": "61cafc63cdfb2b3a2853ad2e8f9d4523d5024c561805101c0eeba7bb218a99f2",
+      "HySidebar": "36d331c36388bd47f8d30bb12cd9518c0e59a3890b2eba0793c8419f605dafcf",
+      "HY_SIDEBAR": "8551f2f2eea34d6139b52d4bf90621d47969815549f22edaffb61c0986348e6f",
+      "ExportDeclaration": "ea8722ef5809a193aafdc2323691dfef15660c89f9db962c8f60ddec1352d2e6"
+    }
   },
   "./skeleton": {
     "status": "stable",
@@ -1418,7 +2123,12 @@
       "HySkeletonAnimation",
       "HySkeletonRegion"
     ],
-    "declarationHash": "00106f7f7027b0b05fa4d9887ecc573b205764e0f0d136b4f89eba608d6e974f"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HySkeletonAnimation": "6abb1b7c5116c76a77ed63f1c294683b7f3508904bced94606a38cbc4e0ca639",
+      "HySkeleton": "c2c2da54b2c7976b7c82fd73075bd0b3b37d21e612b592c4a437d0723ee88b12",
+      "HySkeletonRegion": "6a97de4da22fa4d7375bff67f8e9ae498557ff7d57bb2aeaf3915e172367e6ea"
+    }
   },
   "./slide-confirm": {
     "status": "stable",
@@ -1429,7 +2139,10 @@
     "symbols": [
       "HySlideConfirm"
     ],
-    "declarationHash": "d30e0f2bb7b1ce0c9d0c9e369f9099614f026133461b038d2226a5676be4c6ee"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HySlideConfirm": "64fbc26b9a241c9ea4dccd3be4ef19c04612ea5892ac6a07d47b8decd7aa9937"
+    }
   },
   "./slider": {
     "status": "stable",
@@ -1440,7 +2153,10 @@
     "symbols": [
       "HySlider"
     ],
-    "declarationHash": "42416fdda9cd0647cac51b8cb50a63852c572b9b47500b4769f9dc01823bb109"
+    "declarations": {
+      "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
+      "HySlider": "ed2612e57c98e1e474aa126e9d8ac06b479b2924732773f7b75c9d09f2a5a1f7"
+    }
   },
   "./sparkline": {
     "status": "stable",
@@ -1451,7 +2167,10 @@
     "symbols": [
       "HySparkline"
     ],
-    "declarationHash": "5c46132a05b95a4200e00facf780d8a632ea99a0a219c65602fec859329941c3"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HySparkline": "f2e75da1ffd03d6c51fa97661fe9bd41b07946af0acb096a584c4c4962034c13"
+    }
   },
   "./split-text": {
     "status": "stable",
@@ -1462,7 +2181,10 @@
     "symbols": [
       "HySplitText"
     ],
-    "declarationHash": "8f8c5f691886d0aa5fcc48b062f55dca74eaf9d0dae18ed6388f537acb51de65"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HySplitText": "e8236a1a2711cb0c6c2e3a84665d35a2f938224ec145cf36ad04f244ec7dfc93"
+    }
   },
   "./splitter": {
     "status": "stable",
@@ -1480,7 +2202,17 @@
       "normalizeHyPaneSizes",
       "resizeHyPanes"
     ],
-    "declarationHash": "4a161da49e53c28d83645b7692a44d22199f6f97133c0e2668622b6b28fb27aa"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HySplitterPane": "6d62925869e66fa35ca729d88b5f342e565dfe9d4722420b6af0fbc1bc4a9455",
+      "HySplitterContext": "122aff10c7ed19d74830ca64a16017cc3b3030987e16affaa1a3af27225b6392",
+      "HySplitterResizeEvent": "809ff994ca255e7d7815cb1f1c8b4d7009fe58b02e99a6e24806e658b2557c6b",
+      "HySplitter": "bbed43be16613d6b01618d7bb23bf7b788af55a20569eed2677908cb0d9c5d72",
+      "HyPaneConstraint": "c8b2b4e0ecbf1ae342102c2c5fbf54f9450707a0fda64aeb28265fa05beb5f3b",
+      "constrainHyPaneSizes": "2206b34d3514772fd1dbaac64c7e8dd10455b00d1351e439dfa3995796af44f2",
+      "normalizeHyPaneSizes": "fbe9cc908ccf24ee1fcbf24b091ca2182aeb316f84ca3351c79bb8d7710ed735",
+      "resizeHyPanes": "90068691fcc838ae34800d2c33763e74d032ff4384f0a2c85955ec455a6f4efa"
+    }
   },
   "./stat": {
     "status": "stable",
@@ -1491,7 +2223,10 @@
     "symbols": [
       "HyStat"
     ],
-    "declarationHash": "ec615c1db0ffd8369dffd52e96605d06c2b52f3c06e2ac5b7328024ec0273908"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyStat": "9b0bfb7ddabd69f845ff87fcf78c7ae75710389967501a860298193aecb7e361"
+    }
   },
   "./state": {
     "status": "stable",
@@ -1507,7 +2242,15 @@
       "HyResultState",
       "HyStateLiveness"
     ],
-    "declarationHash": "745e8218acb73ab471fc964908f68c5f034ac2da43625297f9401c9e0e31395d"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyStateLiveness": "10e2581b7469ae7df6e92b2ba62f209df827344d5ae3b48b5f6534270a476126",
+      "HyErrorState": "6781d5363ca8c99749eac6d0756286723fd9f312a69351d8fbc504aad01fca02",
+      "HyLoadingState": "d427000016462902df88591d4ea8f35987c1288e25187e8caf23ea7baa734d45",
+      "HyResultState": "5f0e99736435d619f6f1e986bf911fe77053ca6a765a90cc1885f0077db4f97c",
+      "HY_STATE": "28edb7189de975e0b1122948e51bae423cb42baf772e83373761d8a2b22e3a31",
+      "ExportDeclaration": "76f25dd6fc4992b34387644569f4ffe69eb114da39f9b7c7d3379085bbbcded3"
+    }
   },
   "./status-island": {
     "status": "stable",
@@ -1520,7 +2263,12 @@
       "HyStatusIsland",
       "HyStatusQueue"
     ],
-    "declarationHash": "60e50b39351e0d1f0c5f9caf73126d773ba1746857293a13368b13920a8031b3"
+    "declarations": {
+      "ImportDeclaration": "aec8578a7645f6c82d5579a59da6563e13cb2b50d86b345f15d869604802bcdd",
+      "HyIslandStatus": "b464aeae2753cc146e14efde2ffe06d67ba4ab085ad1ed119fbe23ceb86e2a38",
+      "HyStatusQueue": "a1e1981da063bdc0aff68736f7f369f21d2736695d25052c5f2fcc0d8b02d158",
+      "HyStatusIsland": "7a498b52e21dfa56e957594920a3ed956063b30819709a2e9049aad87285722f"
+    }
   },
   "./stepper": {
     "status": "stable",
@@ -1538,7 +2286,17 @@
       "HyStepLabel",
       "HyStepper"
     ],
-    "declarationHash": "71ea3c7fdd5c41ba8b8577f6a370479612bf147cc1b9d42da4350125b1d53955"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyStepControl": "b6fdb1a47c868441268bc0b7be3a2f5de25073c86d6a837ebf6f99d437d12999",
+      "HyStepContent": "e017af6b8f7ec315b88ccc42878e960bf2b29fe86030d0edae152a75691e426a",
+      "HyStepLabel": "ecb68797a380a3d13ced1d8eb7be9c05f49a0fc233ecb68874e4e536a7c485cb",
+      "HyStepIndicator": "a77e0ecd3416003057023ba5f06b32e6c5497714fa744696b1bf4b465d09fec6",
+      "HyStep": "c465e1ea2275fc7ca6c216405e37ba07999d5ba6fa4321d40eec44c610f0c546",
+      "HyStepper": "ae904a2d9b91889027548510c2a586d624011ea62ddbf216b16f919d945e11cf",
+      "HY_STEPPER": "d1437e6fd1db5a8ecad800caee28054fe4c1a38a9bd37696487e32b1e7804f14",
+      "ExportDeclaration": "2972cf9c4c3c27f17d1e339267ab287365c9d608f0bc7b8efdf42012d1505c4a"
+    }
   },
   "./styles/hyalo-core.css": {
     "status": "stable",
@@ -1593,7 +2351,11 @@
       "HySwipeActionEvent",
       "HySwipeActions"
     ],
-    "declarationHash": "31d459003b6404454cd4d51126512c49e37f71764bab2e4d5aee5c6a14c7494b"
+    "declarations": {
+      "ImportDeclaration": "a8074cceb9c5bb5e995d95e17b3c84836b6403eecb2c878371a2a019ac9f60ce",
+      "HySwipeActionEvent": "8f99b50332b9b919b37a8e635fcd21c6e08cab26be2a2c46f0b5f78b73fb00b5",
+      "HySwipeActions": "132ec3f0f3301e5a773d5818e55d00c50e0e515458e7e633f5c736ea85ab3d18"
+    }
   },
   "./swipe-deck": {
     "status": "stable",
@@ -1609,7 +2371,15 @@
       "HySwipeDeck",
       "HySwipeItem"
     ],
-    "declarationHash": "89e1f144bd305d2b6a84cc0b831270007212cb61016cd175a95589b2aaaecc81"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HySwipeContext": "f1e93725b8c7fde750af5b9b7f180590f5c876448a87fd4652b2116dfe16e9b3",
+      "HySwipeDecision": "fdde7ef7498be0e6daf34d8fb3ec543aea17ab54ea3ef6aac017eecc414cc91b",
+      "HySwipeItem": "17fe515c74318012cc46776c551c38bf28436b112aece206e56fb75b47f60d3b",
+      "HySwipeDeck": "0cc428353c1d45ad2f0e20cdf1cdd49252792256af75af09c715aaca223a6e53",
+      "HY_SWIPE_DECK": "cdeb43b80dec32b7791c40a22c7a62ad7091418b4c55e1ad163697e396c4e4fd",
+      "ExportDeclaration": "d5ae0ca52f08c369c1db3482484a3ad86558a3d6a048cc7959f1bdef5f0b8725"
+    }
   },
   "./tab-bar": {
     "status": "stable",
@@ -1621,7 +2391,11 @@
       "HyNavigationContext",
       "HyTabBar"
     ],
-    "declarationHash": "cc9a3f54f3f858fa0a215be546b65c29936c07c00aeb7356da3b0c60b6fd4743"
+    "declarations": {
+      "ImportDeclaration": "d52f81a060fae2825e6b3070f742c3d5d650632f3c4f51ff518104bcbcbc8c27",
+      "HyNavigationContext": "249e98c1b637d50d3e45ae60139c461154b0c4baa56f4fea0a00c17eba866bd6",
+      "HyTabBar": "b76a7c3c8628466b321c9e25082b3ebc391a7251c0b2c1273f974e0e99dfd7b5"
+    }
   },
   "./table": {
     "status": "stable",
@@ -1641,7 +2415,19 @@
       "HyTableSort",
       "HyTableState"
     ],
-    "declarationHash": "9df3414bbde27c3f8acd52579c712b7a9d63ed5fae34950847de4a37d673629a"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyRowKey": "30a45298a83e28d7da35daf94c99f9a97ed7e7e94ec0abd11ced674c2b0cffa1",
+      "HyTableCellContext": "75d0751af9c907f9c62d08819c9e79da4965b7aa2ad91c5859ed00e3fe76537d",
+      "HyTableColumn": "0fc3b9d1f296813c4e12328face3ecd5262f09c4c1d04810bc76f02dde9bcacb",
+      "HyTableSort": "31de93df2c3503ccaafdfec9b0c2175fed08a2f3bd04c2683aeed93c817239c2",
+      "HyTableQuery": "97493283f8eb4609e73c7895819c15fc15bec8fc10be2741efb53e69cdb56d79",
+      "HyTableState": "9d82c369d2b3b76c7304bfb0db27b362c90a23fed3514c22b75a47b78d50a90e",
+      "HyTableAction": "80b9b83322950c4aed4104f2ab33886ff4ce85e0193c733747635e3d9cb64c74",
+      "HyTableRowContext": "c8777d0e2df9c6ece831109504574fec6d3eeb8501eb39278e535a187118cd51",
+      "HyTableHeader": "18e5fd097a42f624a3225d92276d737bf5bc1bc12ab4c1e63e6ef3780bc22418",
+      "HyTable": "b7674c0d8bca4eb8288e2c966948fdc38253a24a7ba42fe0702aefba5ba41bd1"
+    }
   },
   "./tabs": {
     "status": "stable",
@@ -1658,7 +2444,16 @@
       "HyTabTransition",
       "HyTabs"
     ],
-    "declarationHash": "78f162373518c6b09666e96334056d35ad8862f8750836563cde98b25ce6a5e7"
+    "declarations": {
+      "ImportDeclaration": "e1834ed12418aef987341c129c2061055012b12d2d62c595c90b3557f6ff9026",
+      "HyTabContent": "8f3a3617ae56fcc2211190408cb0d6c6105d3de6f8948e0e7b55016158ae6f44",
+      "HyTabHeader": "2dfd649944b6acf9a2f632aa9eb6d80e71e9523780ffd5a960d7f718758a3ff2",
+      "HyTabTransition": "0e511742b1f1c0585726dcc83b3d2eb71f2b76874f3bd932b113340ee943f937",
+      "HyTab": "b686c4750f236e51898449b174d7c766131b5e4da5670b68d43d0cbf5096510a",
+      "HyTabs": "178232abc9c379337ba807ee4bf370c55af65b7a350335b0cd7bd6ae03cf17e2",
+      "HY_TABS": "3dc4b5b4fde28459edd7e55b623761f9896556ee4195d39606f7202788028d9e",
+      "ExportDeclaration": "c5b6762e27d619e0950d6feef1b44f3dc5b3daa0f0358c437f26f8507b688e80"
+    }
   },
   "./theme": {
     "status": "stable",
@@ -1671,7 +2466,12 @@
       "HyPaletteName",
       "defaultPaletteHref"
     ],
-    "declarationHash": "f7cb6158742a1b65fbcd66601990920001cc3af89619a833810b2bdfd84f9ecf"
+    "declarations": {
+      "ImportDeclaration": "9b136cef429081a8f746da8aa6145ed55f82ef17ac0b9192e6436c12ab0f05a6",
+      "HyPaletteName": "88b8329451fb5b13b157107a4c8362da3835df926cc9c2770f5449b0f787752e",
+      "defaultPaletteHref": "54ed3e73918e1725a4edb08e427beee1f5273e747ba778a1a5d70236621ac0af",
+      "HyPalette": "554149c308d06868bc2f9e5c7e78208995fb9aeaa721a5aa213ff5696264b9b5"
+    }
   },
   "./time-picker": {
     "status": "stable",
@@ -1683,7 +2483,11 @@
       "HyTimePicker",
       "HyTimeSlot"
     ],
-    "declarationHash": "e8b88068f883a6fac3883fbbd8e5be499ee30a0e54570c650367fd52b72ce1a9"
+    "declarations": {
+      "ImportDeclaration": "5c94212de7ddce59a89278abf3f30ecaec4ae14fdc35a220f5bd07c8a7d6e4c9",
+      "HyTimeSlot": "7e4156fa8e3928e255d6f3da26c9fdd920f3c26340a90ed4d271e43063a74c72",
+      "HyTimePicker": "836734cf946a1543d1076c8e7766e07a2b44369a6dd2d9b5bc31229306b99d47"
+    }
   },
   "./timeline": {
     "status": "stable",
@@ -1700,7 +2504,16 @@
       "HyTimelineItemContext",
       "HyTimelineOrientation"
     ],
-    "declarationHash": "d37031728dfe149766254b5f71c91b8807ba89dc732de4d28d89a62999be3bc9"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyTimelineOrientation": "798b77518d607a483cc68a1e01094e9ea8e26874547fa2a7063e955c0c81e306",
+      "HyTimelineAlignment": "3278db11dfd2a84ad4fed70f3013f6ad4adc6f3fd11268eb5e733d98b3e1185b",
+      "HyTimeline": "98c946ca871ef56ce14a057bfc539658d60d1b6e1342597104d90dba26db8cb1",
+      "HyTimelineItem": "2ca5004bef9f53fd7414056d87b1425d203b0f40043ea609390ab61843f02462",
+      "HyTimelineItemContext": "7e4cc2b1531301eb0a64830e35c5e94e5b9e1d8aa4d5655c4c2212b3e6f8ccb7",
+      "HY_TIMELINE": "fb4a12101fba3be0240183dfe84e98c6b2e958b851760f3347e13a7e49041be2",
+      "ExportDeclaration": "484656bc1493067f22783cbbebfeb945a1637e772ca65277b08e228be074a2fb"
+    }
   },
   "./toast": {
     "status": "stable",
@@ -1723,7 +2536,22 @@
       "HyToastTone",
       "HyToaster"
     ],
-    "declarationHash": "d78419b85708fcff872e1b51703fe0003935c5bc6266cd99fb0465d7fbde3e9b"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyToastTone": "67af0b6d30d4ae42490d5c74637279b47dc111e37d8cabc4de9bf37a0333261a",
+      "HyToastOptions": "1409dfe7ac9b2c686643e2dd014f0f31c53e5085843260dfd1cef02be642536f",
+      "HyToastItem": "4d0c992bdf788702b848fc42e6eb6d0e71bb81b8281fde6b68b9409c38a45ed8",
+      "HyToastRef": "4ef7f55d18e8901ef80a5a9e0e84c0a920a53b53b9a78a7286741a55d5b10e0d",
+      "HyToastCloseReason": "ccfb97d2866cd14c528ec58fa9305b5033b8cb8da19a477357f12b42ec15f413",
+      "HyToastContext": "0a354232b6f5bd2394c72bac33cc5fd2057badd8ceb4871dd8b30e32cd318e39",
+      "HyToastPosition": "843bd7d73a9db18ea810b198ce005e8880708fd08cdf0a151319ea5bcae893c2",
+      "HyToastPlacement": "a14f964756a49f50bf1a280a5d4acb1acdb4a9b958fb6e68dbd713c33742d5f8",
+      "HyToastBreakpoint": "5961eddf1f053555992b11f1241208f1bf3870f892f2d03c09f9b5423af2a3cc",
+      "HyToastLabels": "10cf1586028ec73bb52bd637243bfb21f33039ea92daf1bdc4d31286add74e12",
+      "HyToastChannelConfig": "ecda3440076d66d81170b8ee0eaa5685ed15c3f97454eb889343f47f44c2c55d",
+      "HyToastHold": "e8552ac50833ee3cefb6df5f4362ed7c013262c5563d3e0ea73d78a498880b51",
+      "HyToaster": "96ca02c9771aec26dfdfc42ed938a4de9242949b2808ea40ff82acacf162c053"
+    }
   },
   "./tree": {
     "status": "stable",
@@ -1745,7 +2573,23 @@
       "flattenHyTree",
       "setHyTreeChecked"
     ],
-    "declarationHash": "d922b4fc5bdf784c13cecfdea0b69eea56c492ed1688260fd7697dd8d33cd7c8"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyTreeKey": "b7fb964c105ca4bf66de5f5c8424e59b1db4222fcfcbc9d1ab007c1590e6ff83",
+      "HyTreeNode": "a5c96488ddbb1094f7eab925b34f9a65248e1522a769182dc376259cb2782d33",
+      "HyFlatTreeNode": "65fd91443244baff6abd94d5728c3159eaf21746418900d5035e679c1e21b647",
+      "flattenHyTree": "58ce2960164a9732f846fc34129ac85fc430433e2d4038efba2a0ca362d469c9",
+      "setHyTreeChecked": "f5353eaec01049a1a94aea8a630b01e6680d1b20fb7c1204659f543187aa760a",
+      "HyTreeMove": "6ebf171bdc38cd6469f8fce0ed14ba4e52c0595a40351a3c7a419d9ca8e81042",
+      "canMoveHyTreeNode": "c89b3c5a449ca69ae1b25a5f1dd36a8c745416b092ab5a12e716f089edc23f61",
+      "HyTreeNodeContext": "5156479c1117d8ddf2f65ba9a985d1539bfdd3eb1a3d8095ac7bbaebf419e642",
+      "HyTreeNodeEvent": "9e9c2d7f0764608f7971b880585b04b96f1d08cd9d707e9d686f27d6ba6e2c92",
+      "HyTreeLoader": "664bd1181cd9de83ca98a77b88a634b8e29b74f76d2d33d2f429ab4cb665e1b2",
+      "HyTreeLabels": "3a8351926cf98921a2daff8e0f138dbee48969256125e7c56d1908266c7cb36a",
+      "TreeView": "0925447c281b0cd3c7aadc437605ff4ee27e656a06de5f0343ec50bc01eb63b6",
+      "HyTree": "a6662c9dc63884eefd0481faceb0ec766617aad6e0b1824041a4f6ef9f950cc5",
+      "ExportDeclaration": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05"
+    }
   },
   "./tree-table": {
     "status": "stable",
@@ -1758,7 +2602,12 @@
       "HyTreeTableExpand",
       "HyTreeTableLabels"
     ],
-    "declarationHash": "50c23508bb66a49b7fb255a6c7a783bc913054dfc9688e4f2421bba972efbc5c"
+    "declarations": {
+      "ImportDeclaration": "d09089f55366f5bb0e254bf93b9bbe3d70f388724c93c59bba6c158370aca315",
+      "HyTreeTableLabels": "555e2ed03a92e1d7763e8b3db618ddf2b3ee635da19a703295211fd452aedafb",
+      "HyTreeTableExpand": "119d5042bde8015dd6b2c5f886c3581588abfe6ddd6018c772633642320ceae8",
+      "HyTreeTable": "e0d459982eaf3ef8dc81c64c2a81798eefc3b2550c38357f67435d986a5192df"
+    }
   },
   "./virtual-list": {
     "status": "stable",
@@ -1776,7 +2625,17 @@
       "HyVirtualList",
       "HyVirtualRange"
     ],
-    "declarationHash": "ad412a8ce9378f097c66e90ea6d4f94c08df0bad94e98aa973ca3a05e8525a44"
+    "declarations": {
+      "ImportDeclaration": "57c2fddc3672e2e9aa9ebed722876bc41f14b1d83e9e8223c09a4b23f1052a89",
+      "HyVirtualKey": "e4024ec03ab2ef343cc172923a133a73520f18e599af871cb43b925bae95385a",
+      "HyVirtualRange": "0ef1b5f3191334fe18afa58d76a27f1d0fd58a2394dffe17e43cede7a64d4490",
+      "HyVirtualAlignment": "56fed3a11ffb14f585cda77a1d420f570bcde670164dff3b2ef9865212febc7c",
+      "HyVirtualItemContext": "1b89720e5e9fbed1589f83dd70afc7cdc082a2db817df066a70f3149ece9c9e4",
+      "HyVirtualItem": "ecf3075a8a89155bf54955aa3c882594cb93b34a0a2690d85ba5414b80dc7118",
+      "HyVirtualList": "4331bb984f0f06febe08e700abe8fc18014dba0a81d1bf697cf8e6ae0473fb65",
+      "HY_VIRTUAL_LIST": "7b713cc44b31b97b125fe883f676a902e7b9dbc74fa8649b0e90d924070a02fa",
+      "ExportDeclaration": "e35ca3a4ec6ce75abee469b829cac4208e1dda370357c870b080645842c66b5f"
+    }
   },
   "./virtual-scroller": {
     "status": "stable",
@@ -1789,6 +2648,11 @@
       "HyVirtualScroller",
       "HyVirtualScrollerLabels"
     ],
-    "declarationHash": "f1fc73bf4e7ffec9bd59460dca9d153d3aa273d23d728acbc4bc8c513988f1b9"
+    "declarations": {
+      "ImportDeclaration": "ed83ba495a63bd5eb62e56b74b5bd40822a4ad23dfe412b9c30cde8520f6a0f7",
+      "HyVirtualItemContext": "e8c92d78eb2d065935bc8dda9ce4a309d3a444a4923c92b4db7c4df622c70aad",
+      "HyVirtualScrollerLabels": "058112b6845f915cfd14edac3d016522ead02b1290b78d4c10cc1517cc10f50b",
+      "HyVirtualScroller": "687f663a7481b696c240001cef33c43ade54f7c5a4a6086d6896061a97fcf34a"
+    }
   }
 }

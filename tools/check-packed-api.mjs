@@ -44,6 +44,45 @@ function resolvePackedTarget(entry, target) {
   throw new Error(`${entry} points to ${target}, which is missing from the package.`);
 }
 
+function declarationHashes(source) {
+  const result = ts.transform(source, [(context) => {
+    const visit = (node) => {
+      if (ts.isClassDeclaration(node)) {
+        const members = node.members.flatMap((member) => {
+          const privateMember =
+            (member.name && ts.isPrivateIdentifier(member.name)) ||
+            member.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.PrivateKeyword);
+          if (!privateMember) return [member];
+          // A private constructor changes whether a public class can be instantiated.
+          return ts.isConstructorDeclaration(member)
+            ? [ts.factory.updateConstructorDeclaration(member, member.modifiers, [], undefined)]
+            : [];
+        });
+        return ts.factory.updateClassDeclaration(
+          node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, members,
+        );
+      }
+      return ts.visitEachChild(node, visit, context);
+    };
+    return (root) => ts.visitNode(root, visit);
+  }]);
+  try {
+    const declarations = new Map();
+    for (const statement of result.transformed[0].statements) {
+      const name = ts.isVariableStatement(statement)
+        ? statement.declarationList.declarations.map(({ name }) => name.getText(source)).join(', ')
+        : statement.name?.getText(source) ?? ts.SyntaxKind[statement.kind];
+      const printed = printer.printNode(ts.EmitHint.Unspecified, statement, source);
+      declarations.set(name, [...(declarations.get(name) ?? []), printed]);
+    }
+    return Object.fromEntries([...declarations].map(([name, statements]) => [
+      name, createHash('sha256').update(statements.join('\n')).digest('hex'),
+    ]));
+  } finally {
+    result.dispose();
+  }
+}
+
 const api = {};
 for (const [entry, targets] of exports) {
   const wildcardPaths = Object.fromEntries(
@@ -71,10 +110,8 @@ for (const [entry, targets] of exports) {
     .map(({ name }) => name)
     .filter((name) => !name.startsWith('ɵ'))
     .sort();
-  // Keep the emitted declaration graph, including Angular's selector and input metadata.
-  const declarationHash = createHash('sha256').update(printer.printFile(source)).digest('hex');
   const status = entry === '.' ? 'compatibility' : preview.has(entry) ? 'preview' : 'stable';
-  api[entry] = { status, ...targetSnapshot, symbols, declarationHash };
+  api[entry] = { status, ...targetSnapshot, symbols, declarations: declarationHashes(source) };
 }
 for (const entry of preview)
   if (!api[entry]?.symbols) throw new Error(`Preview entry ${entry} is missing from the package.`);
@@ -84,12 +121,17 @@ if (process.argv.includes('--write')) {
   writeFileSync(snapshot, serialized);
   console.log(`Recorded packed public API for ${exports.length} package exports.`);
 } else {
-  const previous = readFileSync(snapshot, 'utf8').replace(/\r\n/gu, '\n');
-  if (previous !== serialized) {
-    const baseline = JSON.parse(previous);
+  const baseline = JSON.parse(readFileSync(snapshot, 'utf8'));
+  if (JSON.stringify(baseline) !== JSON.stringify(api)) {
     for (const entry of new Set([...Object.keys(baseline), ...Object.keys(api)])) {
-      if (JSON.stringify(baseline[entry]) !== JSON.stringify(api[entry])) {
-        console.error(`Packed API changed: ${entry}`);
+      if (JSON.stringify(baseline[entry]) === JSON.stringify(api[entry])) continue;
+      console.error(`Packed API changed: ${entry}`);
+      const before = baseline[entry]?.declarations ?? {};
+      const after = api[entry]?.declarations ?? {};
+      for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (before[name] === after[name]) continue;
+        const change = !before[name] ? 'added' : !after[name] ? 'removed' : 'changed';
+        console.error(`  ${change} declaration: ${name}`);
       }
     }
     throw new Error(

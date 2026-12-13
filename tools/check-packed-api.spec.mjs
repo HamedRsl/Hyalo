@@ -47,8 +47,16 @@ test('packed API tracks each exact stylesheet under a wildcard export', (t) => {
     default: ['repeat/name/1-name.css'],
   });
 
+  write('docs/packed-api.json', JSON.stringify(api));
+  write('dist/hyalo/chat.d.ts', 'export declare class chat { private cache; #private; }');
   const unchanged = run();
   assert.equal(unchanged.status, 0, unchanged.stderr);
+
+  write('dist/hyalo/chat.d.ts', 'export declare class chat { next(): void; }');
+  const publicChange = run();
+  assert.equal(publicChange.status, 1, publicChange.stderr);
+  assert.match(publicChange.stderr, /changed declaration: chat/u);
+  write('dist/hyalo/chat.d.ts', 'export declare class chat {}');
 
   rmSync(join(root, 'dist/hyalo/styles/palettes/sun.css'));
   const removed = run();
