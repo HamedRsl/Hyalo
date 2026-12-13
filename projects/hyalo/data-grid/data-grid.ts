@@ -185,7 +185,7 @@ export class HyDataGrid<T>{
     }
     break;
    }
-   case 'filtered':
+   case 'filtered': {
     rows = this.filteredData();
     const total = this.totalRecords();
     const complete = total === null ? options.completeResult === true : total === rows.length;
@@ -193,6 +193,7 @@ export class HyDataGrid<T>{
      throw new RangeError("The complete filtered result is not loaded. Use 'loaded-page' or requestServerExport.");
     }
     break;
+   }
   }
   const csv=exportHyGridCsv(rows,this.visibleColumns(),options),filename=options.filename??'export.csv';this.exported.emit({csv,filename,count:rows.length});
   if(options.download&&typeof window!=='undefined'){const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),anchor=this.element.ownerDocument.createElement('a');anchor.href=url;anchor.download=filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),0);}return csv;
