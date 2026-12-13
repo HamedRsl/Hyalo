@@ -187,7 +187,9 @@ export class HyDataGrid<T>{
    }
    case 'filtered':
     rows = this.filteredData();
-    if (this.lazy() && (this.totalRecords() !== rows.length || this.loading() || this.error())) {
+    const total = this.totalRecords();
+    const complete = total === null ? options.completeResult === true : total === rows.length;
+    if (this.lazy() && (!complete || this.loading() || this.error())) {
      throw new RangeError("The complete filtered result is not loaded. Use 'loaded-page' or requestServerExport.");
     }
     break;

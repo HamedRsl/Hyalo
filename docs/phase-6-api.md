@@ -203,6 +203,8 @@ export interface HyGridState{readonly version:1;readonly query:HyGridQuery;reado
 ~~~ts
 export interface HyGridCsvOptions {
  readonly scope?: 'page' | 'filtered' | 'selected' | 'loaded-page' | 'loaded-selection';
+ /** Confirms that host-filtered data is complete when a lazy grid has no totalRecords. */
+ readonly completeResult?: boolean;
  readonly delimiter?: ',' | ';' | '\t';
  readonly filename?: string;
  readonly bom?: boolean;

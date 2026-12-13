@@ -136,6 +136,19 @@ describe('HyDataGrid',()=>{
    columns: ['name'],
   });
  });
+ it('accepts a complete host-filtered result without overriding a reported total', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  await f.whenStable();
+  const grid = f.componentInstance;
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  expect(grid.exportCsv({ scope: 'filtered', completeResult: true })).toBe('"Name"\r\n"B"\r\n"A"');
+
+  f.componentRef.setInput('totalRecords', 200);
+  await f.whenStable();
+  expect(() => grid.exportCsv({ scope: 'filtered', completeResult: true })).toThrow(RangeError);
+ });
+
  it('preserves local filtered exports and protects spreadsheet formulas', async () => {
   const f = fixture();
   f.componentRef.setInput('data', [{ id: 1, name: '=Formula' }, { id: 2, name: 'Keep out' }]);
