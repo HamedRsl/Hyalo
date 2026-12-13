@@ -1,14 +1,27 @@
-import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal, type WritableSignal } from '@angular/core';
 import { HY_CONFIG } from '@hyalo/angular/core';
 import { ɵinjectIsBrowser as injectIsBrowser } from '@hyalo/angular/core';
 import { HyFidelity } from '@hyalo/angular/core';
 import type { HyGsap } from '@hyalo/angular/core';
 
-// A new injector must not interpret this document's effective marker as an app preference.
-const documentPreferences = new WeakMap<Document, {
+interface DocumentMotion {
   preference: boolean | null;
   marker: string | null;
-}>();
+  readonly reduced: WritableSignal<boolean>;
+}
+
+// Independent injectors share the effective state written to the same document.
+const documentMotion = new WeakMap<Document, DocumentMotion>();
+
+function motionForDocument(document: Document): DocumentMotion {
+  const marker = document.documentElement.getAttribute('data-hy-motion');
+  const stored = documentMotion.get(document);
+  const state = stored ?? { preference: null, marker: null, reduced: signal(false) };
+  if (!stored || state.marker !== marker)
+    state.preference = marker === 'reduced' ? true : marker === 'full' ? false : null;
+  documentMotion.set(document, state);
+  return state;
+}
 
 /** One named motion: duration in seconds plus matching GSAP and CSS easings. */
 export interface HyMotionPreset {
@@ -44,22 +57,17 @@ export class HyMotion {
   private readonly fidelity = inject(HyFidelity);
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = injectIsBrowser();
-  private readonly _reduced = signal(false);
+  private readonly documentState = motionForDocument(this.document);
   private query?: MediaQueryList;
-  private preference: boolean | null = null;
   private gsapPromise: Promise<HyGsap | null> | undefined;
 
   /** True when the OS asks for reduced motion, or the app forced it. */
-  readonly reduced = this._reduced.asReadonly();
+  readonly reduced = this.documentState.reduced.asReadonly();
 
   /** True when decorative motion (tilt, magnetic, reveal) may run. */
-  readonly enabled = computed(() => !this._reduced() && this.fidelity.tier() !== 'low');
+  readonly enabled = computed(() => !this.reduced() && this.fidelity.tier() !== 'low');
 
   constructor() {
-    const initial = this.document.documentElement.getAttribute('data-hy-motion');
-    const stored = documentPreferences.get(this.document);
-    if (stored?.marker === initial) this.preference = stored.preference;
-    else if (initial === 'reduced' || initial === 'full') this.preference = initial === 'reduced';
     if (this.isBrowser && typeof matchMedia === 'function') {
       const query = matchMedia('(prefers-reduced-motion: reduce)');
       this.query = query;
@@ -76,18 +84,19 @@ export class HyMotion {
    * follow only the OS setting.
    */
   setReduced(reduced: boolean | null): void {
-    this.preference = reduced;
+    this.documentState.preference = reduced;
     this.syncReduced();
   }
 
   private syncReduced(): void {
     const root = this.document.documentElement;
-    const reduced = this.preference === true || this.query?.matches === true;
-    const marker = reduced ? 'reduced' : this.preference === false ? 'full' : null;
-    documentPreferences.set(this.document, { preference: this.preference, marker });
+    const { preference } = this.documentState;
+    const reduced = preference === true || this.query?.matches === true;
+    const marker = reduced ? 'reduced' : preference === false ? 'full' : null;
+    this.documentState.marker = marker;
     if (marker === null) root.removeAttribute('data-hy-motion');
     else root.setAttribute('data-hy-motion', marker);
-    this._reduced.set(reduced);
+    this.documentState.reduced.set(reduced);
   }
 
   /**

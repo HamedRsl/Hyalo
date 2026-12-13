@@ -39,6 +39,34 @@ describe('pointer CSS setters with GSAP', () => {
     expect(warning).not.toHaveBeenCalled();
   });
 
+  it('upgrades an existing setter after a failed optional load', async () => {
+    TestBed.resetTestingModule();
+    const loader = vi.fn<() => Promise<typeof gsap>>()
+      .mockRejectedValueOnce(new Error('Unavailable'))
+      .mockResolvedValue(gsap);
+    TestBed.configureTestingModule({ providers: [provideHyalo({ gsap: loader })] });
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    elements.push(element);
+    const motion = TestBed.inject(HyMotion);
+    const set = cssVarSetter(element, '--hy-ry', 'deg', motion, { duration: 0.1 });
+
+    expect(await motion.gsap()).toBeNull();
+    set(-4);
+    expect(element.classList.contains('hy-gsap')).toBe(false);
+    expect(element.style.getPropertyValue('--hy-ry')).toBe('-4deg');
+
+    set.refresh();
+    set.refresh();
+    expect(await motion.gsap()).toBe(gsap);
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(element.classList.contains('hy-gsap')).toBe(true);
+    set(8);
+    gsap.getTweensOf(element).forEach((tween) => tween.progress(1));
+    expect(element.style.getPropertyValue('--hy-ry')).toBe('8deg');
+    set.destroy();
+  });
+
   it('keeps the last fallback position when the optional loader resolves', async () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
