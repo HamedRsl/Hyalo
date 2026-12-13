@@ -47,7 +47,7 @@
     @let uploadState = state(file);
     @let shown = resultLayer[uploadState.status];
     <li #row>
-      <div class="hy-upload-name">
+      <div class="hy-upload-name" tabindex="-1">
         @if (fileTemplate(); as template) {
           <ng-container
             [ngTemplateOutlet]="template"

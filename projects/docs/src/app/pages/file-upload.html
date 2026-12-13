@@ -30,6 +30,8 @@
     crossfades into a checkmark or a retry button in the same space, so Remove stays put. With
     reduced motion the swap is instant. When the focused control is replaced, focus moves to the
     progress bar, the retry button, or the status text after a success, never to Cancel or Remove.
+    After a file is removed, focus moves to the next file's name, or the previous one, or to the
+    file picker when the list is empty, so pressing Enter again does not remove another file.
   </p>
   <p>Directory mode accepts a native folder selection or a folder dropped from a browser that supplies file-system entries. Relative paths are retained.</p>
   <h2>API</h2>

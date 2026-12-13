@@ -130,6 +130,7 @@ label:has(input:checked) {
 .hy-upload-name {
   flex: 1 1 8rem;
   min-inline-size: 0;
+  border-radius: var(--hy-radius-s);
 }
 /*
  * Always exactly one line, so the row does not grow when the status appears.
@@ -146,6 +147,7 @@ label:has(input:checked) {
   color: var(--hy-ink-3);
   border-radius: var(--hy-radius-s);
 }
+.hy-upload-name:focus-visible,
 .hy-upload-status:focus-visible,
 .hy-upload-result progress:focus-visible {
   outline: 2px solid var(--hy-primary);

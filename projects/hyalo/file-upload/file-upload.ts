@@ -231,8 +231,11 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
     // the list at the moment it was removed, not the index from the click.
     const at = await this.confirmRemove(file);
     if (at === null || at < 0) return;
-    // The row is still in the DOM here. Only if it still holds focus does focus move on,
-    // to the Remove button that takes its place.
+    // The row is still in the DOM here. Only if it still holds focus does focus move on: to
+    // the name of the file that takes its place, else the previous file, else the file
+    // picker. The name is the row's own wrapper, also around a fileTemplate, and it is
+    // labelled with the file name. It is not a button, so a repeated Enter cannot remove
+    // another file.
     if (!row?.contains(this.activeElement())) return;
     afterNextRender(
       () => {
@@ -240,7 +243,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
         const rows = this.rows();
         const next = (rows[at] ?? rows[at - 1])?.nativeElement;
         (
-          next?.querySelector<HTMLElement>(':scope > .hy-upload-actions > .hy-upload-remove') ??
+          next?.querySelector<HTMLElement>(':scope > .hy-upload-name') ??
           this.element.querySelector<HTMLElement>(':scope > .dropzone > input')
         )?.focus();
       },

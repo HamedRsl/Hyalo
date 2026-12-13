@@ -305,6 +305,15 @@ it('traverses nested directory drops across batches and preserves relative paths
   ]));
 });
 
+// Stands in for the Enter key: synthetic key events do not activate controls, so a keydown
+// that nothing cancels clicks a focused, enabled button, as a browser does.
+function pressEnter(): void {
+  const target = document.activeElement;
+  const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+  if (target?.dispatchEvent(event) && target instanceof HTMLButtonElement && !target.disabled)
+    target.click();
+}
+
 describe('upload result', () => {
   async function setup(names: readonly string[]) {
     const fixture = TestBed.createComponent(HyFileUpload);
@@ -421,15 +430,47 @@ describe('upload result', () => {
     expect(fixture.componentInstance.value()).toEqual(files.slice(1));
     expect(row(0)).toBe(second);
     expect(row(0).querySelector('.shown')?.textContent?.trim()).toBe('Upload');
-    expect(document.activeElement).toBe(button(0, 'Remove'));
+    expect(document.activeElement).toBe(row(0).querySelector('.hy-upload-name'));
     button(1, 'Remove').focus();
     button(1, 'Remove').click();
     await settle();
-    expect(document.activeElement).toBe(button(0, 'Remove'));
+    expect(document.activeElement).toBe(row(0).querySelector('.hy-upload-name'));
     button(0, 'Remove').focus();
     button(0, 'Remove').click();
     await settle();
     expect(document.activeElement).toBe(host.querySelector('input'));
+  });
+
+  it('moves focus to the next file name after a removal, so a second Enter removes nothing', async () => {
+    const { fixture, files, row, button, settle } = await setup(['a.pdf', 'b.pdf', 'c.pdf']);
+    button(0, 'Remove').focus();
+    pressEnter();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual(files.slice(1));
+    const name = row(0).querySelector('.hy-upload-name');
+    expect(document.activeElement).toBe(name);
+    expect(name?.textContent).toContain('b.pdf');
+    pressEnter();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual(files.slice(1));
+    expect(document.activeElement).toBe(name);
+  });
+
+  it('moves focus to the previous file name after the last row, then to the file picker', async () => {
+    const { fixture, files, host, row, button, settle } = await setup(['a.pdf', 'b.pdf']);
+    button(1, 'Remove').focus();
+    pressEnter();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual([files[0]]);
+    expect(document.activeElement).toBe(row(0).querySelector('.hy-upload-name'));
+    pressEnter();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual([files[0]]);
+    button(0, 'Remove').focus();
+    pressEnter();
+    await settle();
+    expect(fixture.componentInstance.value()).toEqual([]);
+    expect(document.activeElement).toBe(host.querySelector('.dropzone > input[type="file"]'));
   });
 
   it('does not take focus back after a slow removal if the user moved on', async () => {
@@ -493,8 +534,37 @@ it('finds its own rows when templates render lists and look-alike classes', asyn
   removes[0]!.click();
   await new Promise((done) => setTimeout(done));
   await fixture.whenStable();
-  expect(document.activeElement).toBe(host.querySelector('.hy-upload-remove'));
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove b.pdf');
+  expect(document.activeElement).toBe(host.querySelector('.hy-upload-name'));
+  expect(document.activeElement?.textContent?.trim()).toMatch(/^b\.pdf/);
+});
+
+@Component({
+  imports: [HyFileUpload],
+  template: `
+    <hy-file-upload [value]="files" [fileTemplate]="item" />
+    <ng-template #item let-file
+      ><a href="#" class="receipt">Receipt for {{ file.name }}</a></ng-template
+    >
+  `,
+})
+class UploadCustomRowHost {
+  readonly files = [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')];
+}
+
+it('moves focus to a custom row without naming it by the file, so its own text is read', async () => {
+  const fixture = TestBed.createComponent(UploadCustomRowHost);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const remove = host.querySelector<HTMLButtonElement>('.hy-upload-remove')!;
+  remove.focus();
+  remove.click();
+  await new Promise((done) => setTimeout(done));
+  await fixture.whenStable();
+  const name = host.querySelector('.hy-upload-name')!;
+  expect(document.activeElement).toBe(name);
+  expect(name.textContent?.trim()).toBe('Receipt for b.pdf');
+  expect(name.hasAttribute('aria-label')).toBe(false);
+  expect(name.hasAttribute('role')).toBe(false);
 });
 
 @Component({
@@ -580,7 +650,8 @@ it('moves focus to the neighbour of the removed row after the list changed durin
   await new Promise((done) => setTimeout(done));
   await fixture.whenStable();
   expect(fixture.componentInstance.value()).toEqual([c, d]);
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove c.pdf');
+  expect(document.activeElement).toBe(host.querySelector('.hy-upload-name'));
+  expect(document.activeElement?.textContent).toContain('c.pdf');
 });
 
 it('runs uploads and teardown on a server DOM without getRootNode', async () => {
@@ -621,5 +692,6 @@ it('moves focus to the right neighbour when removals confirmed together finish i
   await new Promise((done) => setTimeout(done));
   await fixture.whenStable();
   expect(fixture.componentInstance.value()).toEqual([c, d]);
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove c.pdf');
+  expect(document.activeElement).toBe(host.querySelector('.hy-upload-name'));
+  expect(document.activeElement?.textContent).toContain('c.pdf');
 });
