@@ -48,15 +48,15 @@ export function createHyGridView(name: string, state: HyGridState): HyGridView {
 }
 
 /**
- * Trims spaces and invisible format characters, such as a zero-width space or a tag character,
- * from both ends. A zero-width non-joiner inside a Persian word stays, and so does a flag emoji
+ * Trims spaces and characters Unicode marks as invisible by default, such as a zero-width space,
+ * a variation selector or a tag character, from both ends. A zero-width non-joiner inside a Persian word stays, and so does a flag emoji
  * at the end. An empty result is not a valid name.
  */
 export function normalizeHyGridViewName(name: string): string {
   // By code point, so a format character outside the BMP is trimmed whole and no emoji is split.
   // A loop rather than an end-anchored regex, which slows down on long runs of spaces.
   const chars = Array.from(name),
-    invisible = /^[\s\p{Cf}]$/u;
+    invisible = /^[\s\p{Default_Ignorable_Code_Point}]$/u;
   let start = 0,
     end = chars.length;
   while (start < end && invisible.test(chars[start] ?? '')) start++;

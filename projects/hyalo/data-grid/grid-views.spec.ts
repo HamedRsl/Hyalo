@@ -67,6 +67,11 @@ describe('grid views', () => {
     expect(normalizeHyGridViewName('Deals\u{E0067}\u{E007F}')).toBe('Deals');
     expect(normalizeHyGridViewName('Deals1\u{E0067}\u{E007F}')).toBe('Deals1');
     expect(normalizeHyGridViewName('بزرگ\u200cها')).toBe('بزرگ\u200cها');
+    // Other characters that render as nothing make a blank name; a visible format mark stays.
+    expect(normalizeHyGridViewName('\uFE0F')).toBe('');
+    expect(normalizeHyGridViewName('\u{E0100}')).toBe('');
+    expect(normalizeHyGridViewName('\u3164')).toBe('');
+    expect(normalizeHyGridViewName('\u06DD1')).toBe('\u06DD1');
   });
 
   it('round trips a view through app storage', () => {
