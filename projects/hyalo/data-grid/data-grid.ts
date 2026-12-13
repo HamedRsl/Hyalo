@@ -180,8 +180,8 @@ export class HyDataGrid<T>{
    case 'selected': {
     const selected = new Set(this.selected());
     rows = this.filteredData().filter(row => selected.has(this.rowKey()(row)));
-    if (this.lazy() && rows.length !== selected.size) {
-     throw new RangeError("Some selected rows are not loaded. Use 'loaded-selection' or export all selected keys in your app.");
+    if (this.lazy() && selected.size && (rows.length !== selected.size || this.loading() || this.error())) {
+     throw new RangeError("Some selected rows are not loaded or could not be refreshed. Use 'loaded-selection' or export all selected keys in your app.");
     }
     break;
    }

@@ -107,9 +107,13 @@ describe('HyDataGrid',()=>{
 
   f.componentRef.setInput('loading', true);
   expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  expect(() => grid.exportCsv({ scope: 'selected' })).toThrow(RangeError);
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"A"');
   f.componentRef.setInput('loading', false);
   f.componentRef.setInput('error', 'Offline');
   expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  expect(() => grid.exportCsv({ scope: 'selected' })).toThrow(RangeError);
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"A"');
 
   f.componentRef.setInput('error', '');
   f.componentRef.setInput('totalRecords', 0);
