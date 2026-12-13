@@ -6,8 +6,8 @@
  * It is hyalo-core.css plus every file in overlays/. To ship only the
  * overlays the app uses, list those next to hyalo-core.css instead.
  *
- * Baseline styles use cascade layers, including the touch-only Bottom Sheet
- * editor font-size floor, so normal application typography can override them.
+ * Baseline styles use cascade layers. The touch-only Bottom Sheet font floor
+ * beats bare form resets while allowing app classes to set editor sizes.
  */
 @layer hy.reset, hy.tokens, hy.base, hy.utilities;
 

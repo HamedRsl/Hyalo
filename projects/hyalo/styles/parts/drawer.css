@@ -157,30 +157,3 @@
 :is(.hy-drawer--top, .hy-drawer--bottom)[data-state='closing'] > .cdk-dialog-container {
   animation-name: hy-sheet-out;
 }
-
-/*
- * Composite editors keep their unlayered font inheritance outside sheets.
- * Inside, hy.reset supplies inheritance and this layered rule sets the touch
- * minimum. Explicit application styles still win, including smaller sizes.
- */
-@media (hover: none) and (pointer: coarse) {
-  .hy-bottom-sheet-pane
-    > .cdk-dialog-container
-    :where(
-      input:not([type]),
-      input:is(
-        [type='text'],
-        [type='email'],
-        [type='number'],
-        [type='password'],
-        [type='search'],
-        [type='tel'],
-        [type='time'],
-        [type='url']
-      ),
-      textarea,
-      [contenteditable]:not([contenteditable='false'])
-    ) {
-    font-size: max(1em, 16px);
-  }
-}

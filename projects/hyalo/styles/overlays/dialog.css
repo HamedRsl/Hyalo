@@ -7,3 +7,29 @@
 
 @import '../parts/dialog.css' layer(hy.base);
 @import '../parts/drawer.css' layer(hy.base);
+
+/*
+ * Use type specificity to beat bare form resets while leaving class selectors
+ * and inline typography in control. Limit the floor to touch sheet editors.
+ */
+@media (hover: none) and (pointer: coarse) {
+  html body
+    :where(.hy-bottom-sheet-pane > .cdk-dialog-container)
+    :where(
+      input:not([type]),
+      input:is(
+        [type='text'],
+        [type='email'],
+        [type='number'],
+        [type='password'],
+        [type='search'],
+        [type='tel'],
+        [type='time'],
+        [type='url']
+      ),
+      textarea,
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    font-size: max(1em, 16px);
+  }
+}

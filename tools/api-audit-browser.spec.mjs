@@ -58,6 +58,19 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
     await sheet.getByRole('button', { name: 'Edit Delivery instructions' }).click();
     await assertFontFloor('hy-inline-edit textarea', 1);
 
+    // These are the form font-size rules used by Bootstrap Reboot and
+    // Tailwind v3 preflight. Load each after the built Hyalo stylesheet.
+    for (const reset of [
+      'button, input, optgroup, select, textarea { font-size: inherit; }',
+      'button, input, optgroup, select, textarea { font-size: 100%; }',
+    ]) {
+      const style = await page.addStyleTag({ content: reset });
+      for (const [selector, count] of floor) await assertFontFloor(selector, count);
+      await assertFontFloor('hy-inline-edit input', 1);
+      await assertFontFloor('hy-inline-edit textarea', 1);
+      await style.evaluate((element) => element.remove());
+    }
+
     const input = sheet.locator('hy-search-field input');
     await input.tap();
     await expect(input).toBeFocused();
@@ -100,6 +113,7 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
         );
         await page.addStyleTag({
           content: `
+            button, input, optgroup, select, textarea { font-size: inherit; }
             .app-amount { font-size: 28px; }
             .app-note { font-size: 24px; }
             .app-editor-size { font-size: 26px; }
