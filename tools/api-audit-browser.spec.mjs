@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { mkdtemp, mkdir, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 
@@ -146,6 +146,73 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             .getByRole('textbox', { name: 'Ordinary editor' })
             .evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
           assert.ok(fontSize < 16, `fine-pointer editor unexpectedly has a ${fontSize}px floor`);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium sheet floor covers search, URL, and composer styles without overriding the app', async () => {
+  const fixtures = [
+    ['data-grid', '<div class="toolbar"><input type="search"></div>'],
+    ['tree-table', '<div class="toolbar"><input type="search"></div>'],
+    ['rich-text', '<div class="toolbar"><input type="url"></div>'],
+    ['chat', '<div class="composer"><textarea></textarea></div>'],
+    ['command', '<div class="search"><input type="search"></div>'],
+  ];
+  const scopedEditors = await Promise.all(
+    fixtures.map(async ([name, markup]) => {
+      const css = await readFile(
+        new URL(`../projects/hyalo/${name}/${name}.css`, import.meta.url),
+        'utf8',
+      );
+      return { name, markup, css };
+    }),
+  );
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    for (const touch of [true, false]) {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 664 },
+        isMobile: touch,
+        hasTouch: touch,
+        reducedMotion: 'reduce',
+      });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Expand fully' }).click();
+        await page.addStyleTag({ content: '.app-sheet-editor { font-size: 31px; }' });
+
+        // Mount the real styles at a component-sized scope to isolate cascade
+        // behavior from grid, rich-text, and command service state.
+        const sizes = await sheet.evaluate((panel, editors) => {
+          return editors.map(({ name, markup, css }) => {
+            const scope = document.createElement('div');
+            scope.id = 'sheet-editor-' + name;
+            scope.style.fontSize = '12px';
+            scope.innerHTML = markup;
+            const style = document.createElement('style');
+            style.textContent = `@scope (#${scope.id}) { ${css} }`;
+            scope.append(style);
+            panel.append(scope);
+            const editor = scope.querySelector('input, textarea');
+            const baseline = getComputedStyle(editor).fontSize;
+            editor.classList.add('app-sheet-editor');
+            const override = getComputedStyle(editor).fontSize;
+            scope.remove();
+            return { name, baseline, override };
+          });
+        }, scopedEditors);
+        for (const { name, baseline, override } of sizes) {
+          assert.equal(baseline, touch ? '16px' : '12px', `${name} built-in editor size`);
+          assert.equal(override, '31px', `${name} application editor size`);
         }
       } finally {
         await page.close();

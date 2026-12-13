@@ -73,6 +73,11 @@ a {
   gap: var(--hy-space-2);
   padding-block: var(--hy-space-3);
 }
+@layer hy.reset {
+  .composer textarea {
+    font: inherit;
+  }
+}
 .composer textarea {
   grid-column: 1;
   grid-row: 1;
@@ -83,7 +88,6 @@ a {
   block-size: 1.5rem;
   min-block-size: 1.5rem;
   padding: max(var(--hy-space-2), calc((44px - 1.5rem - 2px) / 2)) var(--hy-space-3);
-  font: inherit;
   line-height: 1.5rem;
   color: var(--hy-ink);
   background: var(--hy-surface-1);
