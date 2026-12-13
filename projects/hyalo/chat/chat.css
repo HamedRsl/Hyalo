@@ -73,10 +73,8 @@ a {
   gap: var(--hy-space-2);
   padding-block: var(--hy-space-3);
 }
-@layer hy.reset {
-  .composer textarea {
-    font: inherit;
-  }
+.composer textarea:not(:where(.hy-bottom-sheet-pane *)) {
+  font: inherit;
 }
 .composer textarea {
   grid-column: 1;

@@ -11,12 +11,10 @@
   flex-wrap: wrap;
   min-inline-size: 0;
 }
-@layer hy.reset {
-  input,
-  textarea,
-  select {
-    font: inherit;
-  }
+input:not(:where(.hy-bottom-sheet-pane *)),
+textarea:not(:where(.hy-bottom-sheet-pane *)),
+select {
+  font: inherit;
 }
 
 input,

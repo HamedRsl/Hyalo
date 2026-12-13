@@ -20,6 +20,7 @@
         <hy-number-input label="Number of packages" />
         <hy-password label="Delivery password" />
         <hy-date-picker label="Delivery date" />
+        <hy-time-picker label="Delivery time" />
         <hy-search-field label="Search delivery updates" />
         <hy-phone-input label="Delivery phone" />
         <hy-masked-input label="Parcel code" />
@@ -32,6 +33,19 @@
           <input class="app-custom-editor" aria-label="Custom delivery editor" />
         </ng-template>
         <hy-inline-edit label="Delivery reference" [editorTemplate]="customEditor" />
+        <details>
+          <summary>Delivery fee example</summary>
+          <hy-transfer-block
+            heading="Delivery fee preview"
+            confirmLabel="Preview transfer"
+            successLabel="Preview complete. No payment was made."
+            [state]="previewed() ? 'success' : 'idle'"
+            (submitted)="previewed.set(true)"
+          />
+          @if (previewed()) {
+            <button hyButton type="button" (click)="previewed.set(false)">Reset preview</button>
+          }
+        </details>
         @for (row of rowsOfContent; track row) {
           <p>Delivery update {{ row }}</p>
         }
@@ -56,7 +70,8 @@
     visible viewport still caps the sheet while the keyboard overlaps it.
     Editors inside open shadow roots are supported; closed roots hide their focused element.
     Keep touch editors at least 16 CSS pixels to avoid focus zoom in iOS Safari, including
-    editors styled inside a shadow root. Leave pinch zoom available.
+    editors styled inside a shadow root. The default minimum applies to touch input in a sheet;
+    explicit app styles can override it, including with a smaller size. Leave pinch zoom available.
   </p>
   <h2>Design tokens</h2>
   <p>

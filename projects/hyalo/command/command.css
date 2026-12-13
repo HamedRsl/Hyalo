@@ -21,10 +21,8 @@
   outline: 2px solid var(--hy-primary);
   outline-offset: -3px;
 }
-@layer hy.reset {
-  input {
-    font: inherit;
-  }
+input:not(:where(.hy-bottom-sheet-pane *)) {
+  font: inherit;
 }
 input {
   flex: 1;

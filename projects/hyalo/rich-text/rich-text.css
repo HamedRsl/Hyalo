@@ -1,6 +1,5 @@
 :host{display:block;min-inline-size:0;color:var(--hy-ink)}
-@layer hy.reset { input,textarea { font: inherit; } }
-button,select{font:inherit}
+button,select,input:not(:where(.hy-bottom-sheet-pane *)),textarea:not(:where(.hy-bottom-sheet-pane *)){font:inherit}
 button,input,select,textarea{color:inherit}
 button,select,input{min-block-size:2.75rem;border:1px solid var(--hy-line-strong);border-radius:var(--hy-radius-s);background:var(--hy-surface-1);padding:.5rem .75rem;min-inline-size:0}
 button{cursor:pointer;touch-action:manipulation}

@@ -32,6 +32,8 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
       ['hy-number-input input', 1],
       ['hy-password input', 1],
       ['hy-date-picker input', 1],
+      ['hy-time-picker input[type="time"]', 1],
+      ['hy-transfer-block .recipient input', 1],
       ['hy-search-field input', 1],
       ['hy-phone-input input[type="tel"]', 1],
       ['hy-masked-input input', 1],
@@ -47,6 +49,7 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
       );
       assert.ok(sizes.every((size) => size >= 16), `${selector}: expected at least 16px, got ${sizes}`);
     };
+    await sheet.getByText('Delivery fee example').click();
     for (const [selector, count] of floor) {
       await assertFontFloor(selector, count);
     }
@@ -101,6 +104,7 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             .app-note { font-size: 24px; }
             .app-editor-size { font-size: 26px; }
             .app-editor-input { font-size: 32px; }
+            .app-small-editor { font-size: 12px; }
             .app-custom-editor { font-size: 30px; }
           `,
         });
@@ -122,6 +126,13 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
           'font-size',
           '30px',
         );
+        for (const selector of ['hy-time-picker input', 'hy-transfer-block .recipient input']) {
+          const field = sheet.locator(selector);
+          await field.evaluate((input) => input.classList.add('app-editor-input'));
+          await expect(field).toHaveCSS('font-size', '32px');
+          await field.evaluate((input) => input.classList.replace('app-editor-input', 'app-small-editor'));
+          await expect(field).toHaveCSS('font-size', '12px');
+        }
         const phoneHost = sheet.locator('hy-phone-input');
         await phoneHost.evaluate((host) => host.classList.add('app-editor-size'));
         const phoneInput = phoneHost.locator('input[type="tel"]');
@@ -146,6 +157,54 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             .getByRole('textbox', { name: 'Ordinary editor' })
             .evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
           assert.ok(fontSize < 16, `fine-pointer editor unexpectedly has a ${fontSize}px floor`);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium composite editors outside a bottom sheet retain their inherited typography', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    for (const touch of [false, true]) {
+      const page = await browser.newPage({ isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Edit Delivery instructions' }).click();
+        await page.addStyleTag({
+          content: 'input, textarea { font-size: 13px; font-family: monospace; }',
+        });
+        // Use the rendered controls, with their real Angular encapsulation
+        // attributes, in a normal container outside the sheet overlay.
+        const fonts = await sheet.evaluate((panel) => {
+          const outside = document.createElement('div');
+          outside.style.cssText = 'font: 18px serif';
+          document.body.append(outside);
+          const controls = [
+            'hy-number-input', 'hy-password', 'hy-date-picker', 'hy-time-picker',
+            'hy-search-field', 'hy-phone-input', 'hy-masked-input', 'hy-otp',
+            'hy-combobox', 'hy-multi-select', 'hy-inline-edit:has(textarea)', 'hy-transfer-block',
+          ];
+          const result = controls.map((name) => {
+            const clone = panel.querySelector(name).cloneNode(true);
+            outside.append(clone);
+            const field = clone.querySelector('input:not([type="hidden"]), textarea');
+            const css = getComputedStyle(field);
+            return [name, css.fontSize, css.fontFamily];
+          });
+          outside.remove();
+          return result;
+        });
+        for (const [name, size, family] of fonts) {
+          assert.equal(size, '18px', name + ' size');
+          assert.equal(family, 'serif', name + ' family');
         }
       } finally {
         await page.close();

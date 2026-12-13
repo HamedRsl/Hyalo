@@ -1,6 +1,8 @@
 import { EXAMPLE } from './examples/bottom-sheet';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
+import { HyTransferBlock } from '@hyalo/angular/blocks';
+import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyButton } from '@hyalo/angular/button';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyInlineEdit } from '@hyalo/angular/inline-edit';
@@ -25,6 +27,8 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
     DocsApiTable,
     HyBottomSheetHost,
     HyButton,
+    HyTimePicker,
+    HyTransferBlock,
     HyDatePicker,
     HyNumberInput,
     HyPassword,
@@ -325,5 +329,6 @@ export default class Page {
   ];
   protected readonly open = signal(false);
   protected readonly point = signal(0.35);
+  protected readonly previewed = signal(false);
   protected readonly rowsOfContent = Array.from({ length: 12 }, (_, i) => i + 1);
 }
