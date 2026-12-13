@@ -2,6 +2,15 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Breaking changes
+
+- `HySelect` now uses `null` for an empty selection. Initialize empty bound values
+  with `null` and update `valueChange` handlers and selected templates to accept it.
+  Existing options with an `undefined` value still reset the selection and now
+  emit `null`.
+
 ## 0.6.0 (2026-11-26)
 
 ### Data and workspace components

@@ -69,6 +69,7 @@ class NullableHost {
     { value: 0, label: 'Zero' },
     { value: false, label: 'False' },
     { value: '', label: 'Empty string' },
+    { key: 'reset', value: null, label: 'Reset selection' },
   ];
 }
 
@@ -103,6 +104,23 @@ describe('HySelect native baseline contract', () => {
     expect(select.value).toBe('');
     expect(host.fields.choice).toBe(field);
     expect(field().value()).toBeNull();
+  });
+
+  it('restores the native placeholder if the reset choice is clicked while already empty', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      select.value = 'string:reset';
+      expect(select.value).toBe('string:reset');
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.model().choice).toBeNull();
+      expect(select.value).toBe('');
+    }
   });
 
   async function setup() {
