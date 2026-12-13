@@ -268,6 +268,26 @@ describe('Scheduler source and mutation integration', () => {
     expect(revert).not.toHaveBeenCalled();
   });
 
+  it('keeps an owned move pending while an unrelated configured source is added', async () => {
+    const { fixture, api, accepted, revert, resolve } = await pendingDrop([primary], {
+      moveLastOccurrence: true,
+    });
+    const moved = api.getEventById('primary')?.startStr;
+    expect(moved).toBe('2026-11-19');
+    fixture.componentRef.setInput('options', {
+      eventSources: [[{ id: 'outside', title: 'Unrelated', start: '2026-11-20' }]],
+    });
+    await fixture.whenStable();
+    expect(api.getEventById('primary')?.startStr).toBe(moved);
+    expect(api.getEventById('outside')).toBeNull();
+
+    resolve(true);
+    await fixture.whenStable();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(revert).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(api.getEventById('outside')).not.toBeNull());
+  });
+
   it('settles when a time zone update only reformats the same moved instant', async () => {
     const event = {
       ...primary,
