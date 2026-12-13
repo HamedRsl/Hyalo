@@ -6,6 +6,7 @@ import { HyMotion } from './motion';
 
 describe('HyMotion', () => {
   afterEach(() => {
+    TestBed.inject(HyMotion).setReduced(null);
     document.documentElement.removeAttribute('data-hy-motion');
     vi.unstubAllGlobals();
   });
@@ -50,6 +51,24 @@ describe('HyMotion', () => {
     check(true, 'reduced');
     motion.setReduced(null);
     check(false, null);
+  });
+
+  it('returns to full motion when the OS setting changes after injector recreation', () => {
+    const media = new EventTarget() as MediaQueryList & { matches: boolean };
+    media.matches = true;
+    vi.stubGlobal('matchMedia', (query: string) =>
+      query.includes('prefers-reduced-motion') ? media : { matches: false },
+    );
+
+    expect(TestBed.inject(HyMotion).reduced()).toBe(true);
+    TestBed.resetTestingModule();
+    const recreated = TestBed.inject(HyMotion);
+    expect(recreated.reduced()).toBe(true);
+
+    media.matches = false;
+    media.dispatchEvent(new Event('change'));
+    expect(recreated.reduced()).toBe(false);
+    expect(document.documentElement.hasAttribute('data-hy-motion')).toBe(false);
   });
 
   it('disables effects on the low tier', () => {

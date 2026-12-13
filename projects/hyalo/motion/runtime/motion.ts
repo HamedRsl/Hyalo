@@ -4,6 +4,9 @@ import { ɵinjectIsBrowser as injectIsBrowser } from '@hyalo/angular/core';
 import { HyFidelity } from '@hyalo/angular/core';
 import type { HyGsap } from '@hyalo/angular/core';
 
+// A new injector must not interpret this document's effective marker as an app preference.
+const documentPreferences = new WeakMap<Document, boolean | null>();
+
 /** One named motion: duration in seconds plus matching GSAP and CSS easings. */
 export interface HyMotionPreset {
   readonly duration: number;
@@ -51,7 +54,10 @@ export class HyMotion {
 
   constructor() {
     const initial = this.document.documentElement.getAttribute('data-hy-motion');
-    if (initial === 'reduced' || initial === 'full') this.preference = initial === 'reduced';
+    const stored = documentPreferences.get(this.document);
+    this.preference = stored === undefined
+      ? initial === 'reduced' ? true : initial === 'full' ? false : null
+      : stored;
     if (this.isBrowser && typeof matchMedia === 'function') {
       const query = matchMedia('(prefers-reduced-motion: reduce)');
       this.query = query;
@@ -74,6 +80,7 @@ export class HyMotion {
 
   private syncReduced(): void {
     const root = this.document.documentElement;
+    documentPreferences.set(this.document, this.preference);
     const reduced = this.preference === true || this.query?.matches === true;
     if (reduced) root.setAttribute('data-hy-motion', 'reduced');
     else if (this.preference === false) root.setAttribute('data-hy-motion', 'full');
