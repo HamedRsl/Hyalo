@@ -1,7 +1,7 @@
 // Generate the docs site's llms.txt from the docs navigation and the package entry points.
 // Run with --check to fail when the committed file is stale.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
 const output = 'projects/docs/public/llms.txt';
@@ -85,7 +85,9 @@ const isRuntimeExport = (symbol) => {
 // The checker does not expose which names come only through `export type *`, so such names
 // would be listed as runtime imports. Refuse the form instead of publishing a wrong list.
 for (const file of program.getSourceFiles()) {
-  if (!file.fileName.startsWith(`${resolve(library)}/`)) continue;
+  // TypeScript keeps forward slashes on every OS, so compare by relative path, not by prefix.
+  const inLibrary = relative(resolve(library), resolve(file.fileName));
+  if (!inLibrary || inLibrary.startsWith('..') || isAbsolute(inLibrary)) continue;
   const star = file.statements.find(
     (node) => ts.isExportDeclaration(node) && node.isTypeOnly && !node.exportClause,
   );
