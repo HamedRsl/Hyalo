@@ -1,4 +1,5 @@
 import { InjectionToken, type Signal } from '@angular/core';
+import type { HyFormsControl } from './forms-bridge';
 
 /**
  * What a control tells the field around it. Implemented by `hyInput` and
@@ -45,3 +46,20 @@ export interface HyFieldContext {
 
 /** Provided by `hy-field` to the control inside it. */
 export const HY_FIELD = new InjectionToken<HyFieldContext>('HY_FIELD');
+
+/** A host component's value contract for the optional classic forms adapter. */
+export const ɵHY_FORMS_CONTROL = new InjectionToken<HyFormsControl<unknown>>('ɵHY_FORMS_CONTROL');
+
+/** Reactive metadata from the optional classic forms adapter on the same host. */
+export interface ɵHyClassicFormState {
+  readonly invalid: boolean;
+  readonly touched: boolean;
+  readonly dirty: boolean;
+  readonly pending: boolean;
+  readonly required: boolean;
+  readonly errorMessage?: string;
+}
+
+export const ɵHY_CLASSIC_FORM_STATE = new InjectionToken<Signal<ɵHyClassicFormState | null>>(
+  'ɵHY_CLASSIC_FORM_STATE',
+);
