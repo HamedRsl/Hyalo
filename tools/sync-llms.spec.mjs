@@ -20,6 +20,8 @@ const withFixture = (body) => {
     spawnSync(process.execPath, [resolve('tools/sync-llms.mjs'), ...args], {
       cwd: root,
       encoding: 'utf8',
+      // A generator that never ends fails the test instead of hanging the run.
+      timeout: 60_000,
     });
   const lines = () => readFileSync(join(root, 'projects/docs/public/llms.txt'), 'utf8').split('\n');
   try {
@@ -128,6 +130,31 @@ export { HyThing } from '../thing/thing';`,
       ],
       'type-only names are left out, runtime re-exports of the same class stay',
     );
+  }));
+
+test('a circular re-export stops the generator with a clear error', () =>
+  withFixture(({ write, entry, run }) => {
+    entry('chat', 'export declare class HyChat {}');
+    write('projects/hyalo/loop/b.ts', `export { HyLoop } from './public-api';`);
+    entry('loop', `export { HyLoop } from './b';`);
+    const circular = run();
+    assert.notEqual(circular.status, 0);
+    assert.equal(circular.signal, null, 'the generator ends instead of looping');
+    assert.match(circular.stderr, /Circular re-export of HyLoop/);
+  }));
+
+test('an export type star is refused, because its names cannot be told apart from values', () =>
+  withFixture(({ write, entry, run }) => {
+    entry('chat', 'export declare class HyChat {}');
+    write('projects/hyalo/star/types.ts', 'export declare class HyStar {}');
+    entry(
+      'star',
+      `export type * from './types';
+export declare class HyShown {}`,
+    );
+    const star = run();
+    assert.notEqual(star.status, 0);
+    assert.match(star.stderr, /export type \*` is not supported/);
   }));
 
 test('nested entry points are listed by full subpath, like ng-packagr discovers them', () =>

@@ -1,7 +1,7 @@
 // Generate the docs site's llms.txt from the docs navigation and the package entry points.
 // Run with --check to fail when the committed file is stale.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import ts from 'typescript';
 
 const output = 'projects/docs/public/llms.txt';
@@ -70,14 +70,30 @@ const checker = program.getTypeChecker();
 // A class exported with `export type` has no runtime value, so follow the alias chain one link
 // at a time: any type-only import or export on the way makes the name type-only.
 const isRuntimeExport = (symbol) => {
+  const seen = new Set();
   let current = symbol;
   while (current.flags & ts.SymbolFlags.Alias) {
+    // A circular re-export (TS2303) would otherwise loop forever.
+    if (seen.has(current)) throw new Error(`Circular re-export of ${symbol.name}`);
+    seen.add(current);
     if (current.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)) return false;
     current = checker.getImmediateAliasedSymbol(current);
     if (!current) return false;
   }
   return (current.flags & ts.SymbolFlags.Value) !== 0;
 };
+// The checker does not expose which names come only through `export type *`, so such names
+// would be listed as runtime imports. Refuse the form instead of publishing a wrong list.
+for (const file of program.getSourceFiles()) {
+  if (!file.fileName.startsWith(`${resolve(library)}/`)) continue;
+  const star = file.statements.find(
+    (node) => ts.isExportDeclaration(node) && node.isTypeOnly && !node.exportClause,
+  );
+  if (star)
+    throw new Error(
+      `${relative(process.cwd(), file.fileName)}: \`export type *\` is not supported; name the types instead`,
+    );
+}
 const valueExports = (entry) => {
   const source = program.getSourceFile(entryFiles.get(entry));
   if (!source)
