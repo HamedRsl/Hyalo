@@ -82,7 +82,8 @@ export abstract class HyDateAdapter<D> {
     );
   }
 }
-export abstract class IsoDateAdapter extends HyDateAdapter<HyDate> {
+/** @internal Shared with the optional Jalali entry point. */
+export abstract class ɵIsoDateAdapter extends HyDateAdapter<HyDate> {
   abstract override readonly calendar: 'gregory' | 'persian';
   abstract override readonly min: HyDate;
   abstract override readonly max: HyDate;
@@ -119,7 +120,7 @@ export abstract class IsoDateAdapter extends HyDateAdapter<HyDate> {
     }).format(new Date(dateEpoch(value)));
   }
 }
-export class HyGregorianDateAdapter extends IsoDateAdapter {
+export class HyGregorianDateAdapter extends ɵIsoDateAdapter {
   readonly calendar = 'gregory' as const;
   readonly min = '1000-01-01';
   readonly max = '2999-12-31';
@@ -147,3 +148,6 @@ export const HY_DATE_ADAPTER = new InjectionToken<HyDateAdapter<HyDate>>('HY_DAT
   providedIn: 'root',
   factory: () => new HyGregorianDateAdapter(),
 });
+
+/** @internal Shared with the optional Jalali entry point. */
+export { utc as ɵdateUtc, iso as ɵdateIso };

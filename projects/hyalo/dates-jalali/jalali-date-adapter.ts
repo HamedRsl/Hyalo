@@ -1,10 +1,5 @@
 import { toGregorian, toJalaali, isValidJalaaliDate } from 'jalaali-js';
-import {
-  dateEpoch,
-  ɵIsoDateAdapter as IsoDateAdapter,
-  type HyDate,
-  type HyDateParts,
-} from '@hyalo/angular/dates';
+import { ɵIsoDateAdapter as IsoDateAdapter, ɵdateUtc as utc, ɵdateIso as iso, dateEpoch, type HyDate, type HyDateParts } from '@hyalo/angular/dates-gregorian';
 
 /** Calendar conversion stays independent of browser ICU leap-year choices. */
 export class HyJalaliDateAdapter extends IsoDateAdapter {
@@ -30,7 +25,7 @@ export class HyJalaliDateAdapter extends IsoDateAdapter {
     )
       return undefined;
     const { gy, gm, gd } = toGregorian(year, month, day);
-    return new Date(Date.UTC(gy, gm - 1, gd)).toISOString().slice(0, 10);
+    return iso(utc(gy, gm, gd));
   }
   override format(
     value: HyDate,
@@ -72,7 +67,7 @@ export class HyJalaliDateAdapter extends IsoDateAdapter {
             const date = toGregorian(1400, index + 1, 15);
             return (
               formatter
-                .formatToParts(new Date(Date.UTC(date.gy, date.gm - 1, date.gd)))
+                .formatToParts(new Date(utc(date.gy, date.gm, date.gd)))
                 .find((part) => part.type === 'month')?.value ?? ''
             );
           });

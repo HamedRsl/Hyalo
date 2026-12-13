@@ -17,7 +17,7 @@ import {
   HyDatePicker,
   type HyDate,
   type HyDateAdapter,
-} from '@hyalo/angular/dates';
+} from '@hyalo/angular/dates-gregorian';
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { possibleInstants, zonedDateTime } from './time-zone';

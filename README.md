@@ -84,7 +84,7 @@ Install the optional peers for the features you use. Hyalo loads the chart, sche
 | Jalali adapter (`dates-jalali`) | `jalaali-js` |
 | GSAP pointer effects | `gsap` |
 
-Gregorian date controls use `@hyalo/angular/dates` without optional peers. For Jalali conversions, install `jalaali-js` and import `HyJalaliDateAdapter` from `@hyalo/angular/dates-jalali`.
+Use `@hyalo/angular/dates-gregorian` for Gregorian controls without optional peers. For Jalali conversions, install `jalaali-js` and import `HyJalaliDateAdapter` from `@hyalo/angular/dates-jalali`. The compatibility entry point `@hyalo/angular/dates` still includes the Jalali adapter and requires that peer.
 
 For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
 
