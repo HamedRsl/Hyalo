@@ -82,6 +82,54 @@ export declare function provideHyButtons(): void;`,
     assert.match(run('--check').stderr, /Stale projects\/docs\/public\/llms\.txt/);
   }));
 
+test('type-only exports are not listed as runtime imports, even through a barrel', () =>
+  withFixture(({ write, entry, run, lines }) => {
+    entry('chat', 'export declare class HyChat {}');
+    write('projects/hyalo/thing/thing.ts', 'export declare class HyThing {}');
+    write('projects/hyalo/thing/value.ts', 'export declare class HyValue {}');
+    entry(
+      'thing',
+      `export type { HyThing } from './thing';
+export { HyValue } from './value';`,
+    );
+    entry(
+      'other',
+      `declare class HyOther {}
+declare class HyLocal {}
+declare class HyKept {}
+export { type HyOther, HyKept };
+export type { HyLocal };`,
+    );
+    // The chain entry reaches the class through a barrel whose links are type-only, and also
+    // re-exports it at runtime, which must still be listed.
+    write(
+      'projects/hyalo/chain/barrel.ts',
+      `import type { HyThing as HyImported } from '../thing/thing';
+export type { HyThing as HyChained } from '../thing/thing';
+export { HyImported };
+export { HyValue } from '../thing/value';`,
+    );
+    entry(
+      'chain',
+      `export * from './barrel';
+export { HyChained as HyRelinked, HyImported as HyReimported } from './barrel';
+export { HyThing } from '../thing/thing';`,
+    );
+
+    const generate = run();
+    assert.equal(generate.status, 0, generate.stderr);
+    assert.deepEqual(
+      lines().filter((line) => line.startsWith('- `@hyalo/angular/')),
+      [
+        '- `@hyalo/angular/chain`: HyThing, HyValue',
+        '- `@hyalo/angular/chat` (preview): HyChat',
+        '- `@hyalo/angular/other`: HyKept',
+        '- `@hyalo/angular/thing`: HyValue',
+      ],
+      'type-only names are left out, runtime re-exports of the same class stay',
+    );
+  }));
+
 test('nested entry points are listed by full subpath, like ng-packagr discovers them', () =>
   withFixture(({ write, entry, run, lines }) => {
     entry('chat', 'export declare class HyChat {}');

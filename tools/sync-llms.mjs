@@ -67,17 +67,24 @@ const program = ts.createProgram([...entryFiles.values()], {
   ),
 });
 const checker = program.getTypeChecker();
+// A class exported with `export type` has no runtime value, so follow the alias chain one link
+// at a time: any type-only import or export on the way makes the name type-only.
+const isRuntimeExport = (symbol) => {
+  let current = symbol;
+  while (current.flags & ts.SymbolFlags.Alias) {
+    if (current.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)) return false;
+    current = checker.getImmediateAliasedSymbol(current);
+    if (!current) return false;
+  }
+  return (current.flags & ts.SymbolFlags.Value) !== 0;
+};
 const valueExports = (entry) => {
   const source = program.getSourceFile(entryFiles.get(entry));
   if (!source)
     throw new Error(`Missing entry file for ${pkg.name}/${entry}: ${entryFiles.get(entry)}`);
   const names = checker
     .getExportsOfModule(checker.getSymbolAtLocation(source))
-    .filter((symbol) => {
-      const target =
-        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-      return target.flags & ts.SymbolFlags.Value && !symbol.name.startsWith('ɵ');
-    })
+    .filter((symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'))
     .map((symbol) => symbol.name)
     .sort();
   if (!names.length) throw new Error(`No value exports found for ${pkg.name}/${entry}`);
