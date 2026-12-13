@@ -6,7 +6,6 @@ import { HyMotion } from './motion';
 
 describe('HyMotion', () => {
   afterEach(() => {
-    TestBed.inject(HyMotion).setReduced(null);
     document.documentElement.removeAttribute('data-hy-motion');
     vi.unstubAllGlobals();
   });
@@ -69,6 +68,15 @@ describe('HyMotion', () => {
     media.dispatchEvent(new Event('change'));
     expect(recreated.reduced()).toBe(false);
     expect(document.documentElement.hasAttribute('data-hy-motion')).toBe(false);
+  });
+
+  it('accepts a new app marker when the document was changed between injectors', () => {
+    const motion = TestBed.inject(HyMotion);
+    motion.setReduced(true);
+
+    TestBed.resetTestingModule();
+    document.documentElement.removeAttribute('data-hy-motion');
+    expect(TestBed.inject(HyMotion).reduced()).toBe(false);
   });
 
   it('disables effects on the low tier', () => {
