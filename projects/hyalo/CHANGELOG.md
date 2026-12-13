@@ -2,6 +2,12 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Data Grid CSV
+
+- In a server-backed Data Grid, the toolbar and default CSV scope export the loaded page. Use `loaded-page` and `loaded-selection` to opt in to exporting loaded rows only. Explicit `filtered` and `selected` exports now throw if the requested rows are not fully available. For all matching server records, use the app-owned `requestServerExport` integration.
+
 ## 0.6.0 (2026-11-26)
 
 ### Data and workspace components
