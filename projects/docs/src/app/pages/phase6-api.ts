@@ -969,12 +969,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HySplitter.gutterSize', type: '12', default: '12', description: 'Input.' },
     { name: 'HySplitter.keyboardStep', type: '2', default: '2', description: 'Input.' },
     { name: 'HySplitter.minPaneSize', type: '0', default: '0', description: 'Input.' },
-    {
-      name: 'HySplitter.label',
-      type: "'Resizable panes'",
-      default: "'Resizable panes'",
-      description: 'Input.',
-    },
+    { name: 'HySplitter.label', type: 'string', description: 'Input.' },
     {
       name: 'HySplitter.paneTemplate',
       type: 'TemplateRef<HySplitterContext<T>>',
@@ -1035,12 +1030,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyDashboardLayout.rowHeight', type: '80', default: '80', description: 'Input.' },
     { name: 'HyDashboardLayout.gap', type: '16', default: '16', description: 'Input.' },
     { name: 'HyDashboardLayout.maxRows', type: '100', default: '100', description: 'Input.' },
-    {
-      name: 'HyDashboardLayout.label',
-      type: "'Dashboard layout'",
-      default: "'Dashboard layout'",
-      description: 'Input.',
-    },
+    { name: 'HyDashboardLayout.label', type: 'string', description: 'Input.' },
     {
       name: 'HyDashboardLayout.disabled',
       type: 'false',
@@ -1239,12 +1229,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
       default: 'null',
       description: 'Input.',
     },
-    {
-      name: 'HyContextMenu.label',
-      type: "'Context actions'",
-      default: "'Context actions'",
-      description: 'Input.',
-    },
+    { name: 'HyContextMenu.label', type: 'string', description: 'Input.' },
     {
       name: 'HyContextMenu.itemTemplate',
       type: 'TemplateRef<{ $implicit: HyContextAction<T>; context: T | null }>',
