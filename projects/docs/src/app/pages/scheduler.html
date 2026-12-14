@@ -1,1 +1,62 @@
-<docs-page heading="Calendar and scheduler" lead="Month, week, day, and agenda views through a lazy FullCalendar adapter."><docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column><div class="heavy-demo"><hy-scheduler label="Team calendar" [(date)]="date" [events]="events()" timeZone="Asia/Tehran" [editable]="true" [selectable]="true" (eventClicked)="feedback.set($event.event.title)" (dateClicked)="feedback.set($event.dateStr)" /><p role="status">{{feedback()}}</p></div></docs-example><h2>Import</h2><docs-import code="import &#123; HyScheduler &#125; from '@hyalo/angular/scheduler';" /><h2>Behavior and accessibility</h2><p>Install the optional FullCalendar 6 packages and Luxon listed below. options accepts the complete CalendarOptions contract, including business hours, recurring events, sources, constraints, custom views, locales, content hooks, and extra plugins. The wrapper owns its mount, events, current date/view, header, and bridged callbacks. IANA zones use the Luxon plugin. Editable events need stable IDs; canChange may approve or revert a move/resize asynchronously. Pending mutations lock edits. getApi exposes the full CalendarApi. Resource scheduling requires separately supplied premium plugins and licensing.</p><h2>Optional engine packages</h2><docs-import code="npm install @fullcalendar/core@^6.1.22 @fullcalendar/daygrid@^6.1.22 @fullcalendar/timegrid@^6.1.22 @fullcalendar/list@^6.1.22 @fullcalendar/interaction@^6.1.22 @fullcalendar/luxon3@^6.1.22 luxon@^3" /><h2>Localization</h2><p>The toolbar buttons, view menu, status messages and event summary follow the Hyalo locale, in English or Persian. Under Persian, the text inside the calendar, such as all-day, no events and more links, is translated too. A FullCalendar locale pack for that language passed in <code>options.locales</code> keeps its own text, and anything you set in <code>options</code> still wins. Set <code>locale</code> for one calendar, or pass <code>labels</code> to replace any of the text.</p><h2>Complete component API</h2><p>The table is generated from public declarations, including models, events, methods, and forwarded inputs. Full configuration and data interfaces are exported from the entry point and recorded in docs/phase-6-api.md.</p><docs-api-table [rows]="rows" /></docs-page>
+<docs-page
+  heading="Calendar and scheduler"
+  lead="Month, week, day, and agenda views through a lazy FullCalendar adapter."
+>
+  <docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column>
+    <div class="heavy-demo">
+      <hy-scheduler
+        label="Team calendar"
+        [(date)]="date"
+        [events]="events()"
+        [options]="options"
+        timeZone="Asia/Tehran"
+        [editable]="true"
+        [selectable]="true"
+        (eventClicked)="feedback.set($event.event.title)"
+        (dateClicked)="feedback.set($event.dateStr)"
+      />
+      <p role="status">{{ feedback() }}</p>
+    </div>
+  </docs-example>
+
+  <h2>Import and install</h2>
+  <docs-import code="import &#123; HyScheduler &#125; from '@hyalo/angular/scheduler';" />
+  <docs-import
+    code="npm install @fullcalendar/core@^6.1.22 @fullcalendar/daygrid@^6.1.22 @fullcalendar/timegrid@^6.1.22 @fullcalendar/list@^6.1.22 @fullcalendar/interaction@^6.1.22 @fullcalendar/luxon3@^6.1.22 luxon@^3"
+  />
+
+  <h2>Load and edit events</h2>
+  <p>
+    Start with stable event IDs and an input array. For range-based data, use
+    <code>rangeChanged</code> with the exclusive range end, or supply
+    <code>options.eventSources</code>. The summary follows the visible range and includes resolved
+    source events and recurring occurrences. Do not send the same events through both inputs. Use
+    <code>options.eventsSet</code> or <code>getApi()?.getEvents()</code>
+    to read resolved events.
+  </p>
+  <p>
+    Set <code>editable</code> only when the app can accept and persist changes. Use
+    <code>canChange</code> to approve an async move or resize. The app owns permissions, persistence
+    and conflict recovery. Keep <code>eventChanged</code> for accepted changes and avoid saving the
+    same edit through more than one callback. Offer an event form for users who cannot drag.
+  </p>
+
+  <h2>Locale, time zone and rendering</h2>
+  <p>
+    The toolbar, status messages and summary use the Hyalo locale. Pass
+    <code>locale</code>, <code>labels</code> or a FullCalendar locale pack to customize text. Locale
+    and time zone are independent; localization does not change the Gregorian grid into a Jalali
+    calendar. The browser loads FullCalendar lazily, so keep initial input events and locale
+    consistent across server and client. Use <code>initialized</code>
+    before calling the native API.
+  </p>
+  <p>
+    Read the
+    <a href="https://github.com/HamedRsl/Hyalo/blob/develop/docs/scheduler.md"
+      >full Scheduler integration guide</a
+    >
+    for runnable examples, migration notes, and recommended ownership.
+  </p>
+  <h2>Component API</h2>
+  <docs-api-table [rows]="rows" />
+</docs-page>

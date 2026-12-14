@@ -41,15 +41,23 @@
   @if (showAgenda()) {
     <details class="agenda">
       <summary>{{ text().agendaLabel }}</summary>
-      <ul>
-        @for (event of agenda(); track event.id) {
-          <li>
-            <time>{{ event.start }}</time> {{ event.title }}
-          </li>
-        } @empty {
-          <li>{{ text().emptyLabel }}</li>
+      @for (group of agenda(); track group.key) {
+        @if (group.day) {
+          <h4 class="agenda-day"><time [attr.datetime]="group.day">{{ group.label }}</time></h4>
         }
-      </ul>
+        <ul [attr.aria-label]="group.label || null">
+          @for (event of group.rows; track event.id) {
+            <li class="agenda-event">
+              @if (event.start) {
+                <time [attr.datetime]="event.dateTime || null">{{ event.start }}</time>&ngsp;
+              }
+              <bdi>{{ event.title }}</bdi>
+            </li>
+          }
+        </ul>
+      } @empty {
+        <ul><li>{{ text().emptyLabel }}</li></ul>
+      }
     </details>
   }
 </section>
