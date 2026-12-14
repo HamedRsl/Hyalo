@@ -30,6 +30,18 @@
     </li>
   </ul>
 
+  <h2>Motion preferences</h2>
+  <p>
+    <code>HyMotion.setReduced(true)</code> always reduces motion.
+    <code>setReduced(false)</code> enables full motion only when the operating system allows it.
+    Pass <code>null</code> to follow the system setting again. Both the component logic and styles
+    use the effective preference.
+  </p>
+  <p>
+    An optional GSAP loader is shared across callers. If it fails, components can fall back to CSS
+    and a later call to <code>gsap()</code> can retry the load.
+  </p>
+
   <h2>Tilt and glow</h2>
   <p>
     Move the pointer over the cards. Listeners are attached outside change detection and only with a

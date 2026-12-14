@@ -95,6 +95,10 @@ a {
 .has-indicator a[aria-current] {
   background: transparent;
 }
+:host-context([data-hy-motion='reduced']) .active-indicator,
+:host-context([data-hy-motion='reduced']) a {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .active-indicator,
   a {

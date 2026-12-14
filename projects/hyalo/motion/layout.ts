@@ -23,26 +23,31 @@ export class HyFlip {
   private generation = 0;
   constructor() {
     effect(() => {
-      if (!this.motion.enabled()) this.animation?.cancel();
+      if (!this.motion.enabled()) this.stopAnimation();
     });
     this.destroy.onDestroy(() => {
       this.generation++;
-      this.animation?.cancel();
+      this.stopAnimation();
     });
   }
+
   run(change: () => void): void {
     const generation = ++this.generation;
-    this.animation?.cancel();
-    const before = this.host.getBoundingClientRect();
+    // On interruption, start from the currently displayed bounds rather than the old target.
+    const before =
+      this.motion.enabled() && typeof this.host.animate === 'function'
+        ? this.host.getBoundingClientRect()
+        : null;
+    this.stopAnimation();
     change();
-    if (!this.motion.enabled() || typeof this.host.animate !== 'function') return;
+    if (!before?.width || !before.height || !this.motion.enabled()) return;
     afterNextRender(
       () => {
         if (this.destroy.destroyed || generation !== this.generation || !this.motion.enabled())
           return;
         const after = this.host.getBoundingClientRect();
         if (!after.width || !after.height) return;
-        this.animation = this.host.animate(
+        const animation = this.host.animate(
           [
             {
               transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})`,
@@ -50,11 +55,22 @@ export class HyFlip {
             },
             { transform: 'none', transformOrigin: 'top left' },
           ],
-          { duration: MOTION.quick.duration * 1000, easing: MOTION.settle.css, composite: 'add' },
+          { duration: MOTION.quick.duration * 1000, easing: MOTION.quick.css, composite: 'add' },
         );
+        this.animation = animation;
+        const clear = (): void => {
+          if (this.animation === animation) this.animation = undefined;
+        };
+        void animation.finished.then(clear, clear);
       },
       { injector: this.injector },
     );
+  }
+
+  private stopAnimation(): void {
+    const animation = this.animation;
+    this.animation = undefined;
+    animation?.cancel();
   }
 }
 
@@ -69,29 +85,37 @@ export class HyStagger {
   constructor() {
     const destroy = inject(DestroyRef);
     const animate = (): void => {
-      let index = 0;
+      const enabled = this.motion.enabled();
+      const view = this.host.ownerDocument.defaultView;
+      const entries: { child: Element; opacity: string }[] = [];
       for (const child of Array.from(this.host.children)) {
         if (this.seen.has(child)) continue;
         this.seen.add(child);
-        if (!this.motion.enabled() || typeof child.animate !== 'function') continue;
-        const animation = child.animate(
-          [
-            { opacity: 0, transform: 'translateY(8px)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          {
-            duration: MOTION.quick.duration * 1000,
-            delay: Math.min(300, index++ * Math.max(0, Math.min(80, this.hyStagger()))),
-            easing: MOTION.settle.css,
-            fill: 'backwards',
-            composite: 'add',
-          },
-        );
-        this.animations.add(animation);
-        void animation.finished.then(
-          () => this.animations.delete(animation),
-          () => this.animations.delete(animation),
-        );
+        if (!enabled || typeof child.animate !== 'function') continue;
+        entries.push({ child, opacity: view?.getComputedStyle(child).opacity || '1' });
+      }
+
+      const step = Math.max(0, Math.min(80, this.hyStagger()));
+      for (const [index, { child, opacity }] of entries.entries()) {
+        const timing = {
+          duration: MOTION.quick.duration * 1000,
+          delay: Math.min(300, index * step),
+          easing: MOTION.quick.css,
+          fill: 'backwards',
+        } as const;
+        // Opacity must replace the underlying value; only movement should be additive.
+        const fade = child.animate([{ opacity: 0 }, { opacity }], timing);
+        const move = child.animate([{ transform: 'translateY(8px)' }, { transform: 'none' }], {
+          ...timing,
+          composite: 'add',
+        });
+        for (const animation of [fade, move]) {
+          this.animations.add(animation);
+          const clear = (): void => {
+            this.animations.delete(animation);
+          };
+          void animation.finished.then(clear, clear);
+        }
       }
     };
     effect(() => {

@@ -85,9 +85,13 @@ circle {
     transform: translateX(calc(340% * var(--hy-progress-direction)));
   }
 }
+:host-context([data-hy-motion='reduced']).moving svg,
+:host-context([data-hy-motion='reduced']).moving .track > .fill {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  :host-context(:root:not([data-hy-motion='full'])).moving svg,
-  :host-context(:root:not([data-hy-motion='full'])).moving .track > .fill {
+  :host-context(:root).moving svg,
+  :host-context(:root).moving .track > .fill {
     animation: none;
   }
 }
