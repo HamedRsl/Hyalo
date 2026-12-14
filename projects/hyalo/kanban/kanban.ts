@@ -134,8 +134,8 @@ export class HyKanban<T>{
   disabled: column.disabled || (column.limit !== undefined && column.cards.length >= column.limit),
  })));
  protected readonly laneOptions = computed(() => this.lanes().map((lane) => ({ value: lane.id, label: lane.label })));
- protected destination(value: string | undefined, card: HyKanbanCard<T>, column: HyKanbanColumn<T>, picker: HySelect<string>, lane = false): void {
-  if (value === undefined) return;
+ protected destination(value: string | null, card: HyKanbanCard<T>, column: HyKanbanColumn<T>, picker: HySelect<string>, lane = false): void {
+  if (value === null) return;
   picker.clear();
   if (lane ? value === card.lane : value === column.id) return;
   void this.moveCard(card.id, lane ? column.id : value, undefined, lane ? value : card.lane, 'keyboard');

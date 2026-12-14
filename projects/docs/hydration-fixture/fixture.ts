@@ -9,11 +9,11 @@ import { HyFidelity } from '@hyalo/angular/core';
 @Component({
   selector: 'docs-hydration-choice',
   imports: [HySelect],
-  template: `<hy-select [options]="options" [(value)]="value" name="choice" />
+  template: `<hy-select [options]="options" [(value)]="value" name="choice" nativeOnLowFidelity />
     <output class="model">{{ value() }}</output>`,
 })
 export class HydrationChoice {
-  readonly value = signal<string | undefined>('first');
+  readonly value = signal<string | null>('first');
   readonly options = [
     { value: 'first', label: 'First' },
     { value: 'second', label: 'Second' },

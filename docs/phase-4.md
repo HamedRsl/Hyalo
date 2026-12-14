@@ -35,6 +35,13 @@ of value type. New scalar number/date/range/combobox controls use `null` for emp
 values, strings use `''`, and collections use empty arrays. Angular 22.2 removes
 undefined fields from its field tree, so clearing must not emit undefined.
 
+`HySelect` uses `null` for an empty selection as of 0.8.0. Initialize nullable
+fields and two-way bindings with `null`, and change checks for `undefined` to
+checks for `null`. Use a `null` option to offer a reset in the dropdown. Legacy
+`undefined` options still clear the selection and now emit `null`. If `null`
+previously represented a named domain choice, give that option an explicit value
+such as `'unassigned'` to distinguish it from an empty field.
+
 Use `FormField` for Signal Forms. For existing typed Reactive Forms:
 
 ```ts

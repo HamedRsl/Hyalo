@@ -27,10 +27,10 @@ import { DocsTokens } from '../shared/tokens-table';
 export default class SelectPage {
   protected readonly examples = EXAMPLES;
 
-  protected readonly model = signal({ strap: '' });
+  protected readonly model = signal<{ strap: string | null }>({ strap: null });
   protected readonly f = form(this.model, (p) => required(p.strap, { message: 'Pick a strap' }));
-  protected readonly size = signal<string | undefined>('40');
-  protected readonly country = signal<string | undefined>('de');
+  protected readonly size = signal<string | null>('40');
+  protected readonly country = signal<string | null>('de');
   protected readonly draftFeedback = signal('');
   protected readonly createTag = (text: string): string | undefined =>
     text.length >= 3 ? text : undefined;
@@ -51,8 +51,7 @@ export default class SelectPage {
   ];
   protected readonly resetChoices = [
     { value: 'steel', label: 'Steel' },
-    { value: null, label: 'Unassigned' },
-    { value: undefined, label: 'Reset selection' },
+    { value: null, label: 'Reset selection' },
   ];
   protected readonly countries = [
     { value: 'de', label: 'Germany' },
@@ -83,8 +82,8 @@ export default class SelectPage {
     },
     {
       name: 'value',
-      type: 'model<T | undefined>',
-      description: 'Selected value. Works with [formField].',
+      type: 'model<T | null>',
+      description: 'Selected value, or null when empty. Works with [formField].',
     },
     {
       name: 'placeholder',

@@ -148,8 +148,8 @@ export class HyDataGrid<T>{
   const format = new Intl.NumberFormat(this.effectiveLocale());
   return this.options().pageSizes.map((value) => ({value, label: format.format(value)}));
  });
- protected pageSizeInput(value: number | undefined): void {
-  if (value !== undefined) this.setPageSize(value);
+ protected pageSizeInput(value: number | null): void {
+  if (value !== null) this.setPageSize(value);
  }
  protected widthStart(event:PointerEvent,id:string,width:number):void{
   if(this.disabled()||event.button!==0||this.columnGesture)return;event.preventDefault();event.stopPropagation();const target=event.currentTarget as HTMLElement;target.focus();target.setPointerCapture(event.pointerId);this.columnGesture={pointer:event.pointerId,id,x:event.clientX,width,direction:isRtl(this.element)?-1:1,target,widths:this.columnWidths()};

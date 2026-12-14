@@ -54,7 +54,7 @@ describe('select policy audit regressions', () => {
   });
 });
 
-it('allows null without a key and uses undefined to restore the placeholder in both surfaces', async () => {
+it('treats null and legacy undefined reset choices as the same empty value', async () => {
   const fixture = TestBed.createComponent(HySelect<string | null | undefined>);
   fixture.componentRef.setInput('options', [
     { value: 'steel', label: 'Steel' }, { value: null, label: 'Unassigned' }, { value: undefined, label: 'Reset' },
@@ -68,7 +68,7 @@ it('allows null without a key and uses undefined to restore the placeholder in b
     .find((option) => option.textContent?.trim() === 'Reset');
   reset?.click();
   await fixture.whenStable();
-  expect(control.value()).toBeUndefined();
+  expect(control.value()).toBeNull();
   fixture.componentRef.setInput('native', true);
   await fixture.whenStable();
   const el: HTMLSelectElement = fixture.nativeElement.querySelector('select');
@@ -77,5 +77,5 @@ it('allows null without a key and uses undefined to restore the placeholder in b
   expect(control.value()).toBeNull();
   el.value = 'undefined:undefined';
   el.dispatchEvent(new Event('change', { bubbles: true }));
-  expect(control.value()).toBeUndefined();
+  expect(control.value()).toBeNull();
 });

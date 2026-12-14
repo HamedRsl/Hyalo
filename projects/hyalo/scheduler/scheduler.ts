@@ -599,7 +599,7 @@ export class HyScheduler {
   updateSize(): void {
     this.engine.calendar?.updateSize();
   }
-  protected chooseView(view: string | undefined): void {
-    if (view !== undefined) this.changeView(view);
+  protected chooseView(view: string | null): void {
+    if (view !== null) this.changeView(view);
   }
 }

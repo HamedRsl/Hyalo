@@ -136,7 +136,7 @@ const SELECT_MESSAGES = {
   templateUrl: './select.html',
   styleUrl: './select.css',
 })
-export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldControl {
+export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private readonly policy = inject(HY_CONFIG).components?.select;
   private readonly fidelity = inject(HyFidelity);
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -154,8 +154,8 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
 
   /** The choices. */
   readonly options = input.required<readonly HySelectOption<T>[]>();
-  /** Selected value. Two-way bindable and works with `[formField]`. */
-  readonly value = model<T | undefined>(undefined);
+  /** Selected value, or null when empty. Works with `[formField]`. */
+  readonly value = model<T | null>(null);
   /** Text shown while nothing is selected. Defaults to the localized "Select". */
   readonly placeholder = input<string>();
   /** Accessible name when the select is used without a field label. */
@@ -167,7 +167,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => a === b);
   readonly displayWith = input<(value: T) => string>();
   readonly selectedTemplate =
-    input<TemplateRef<{ $implicit: T | undefined; option: HySelectOption<T> | undefined }>>();
+    input<TemplateRef<{ $implicit: T | null; option: HySelectOption<T> | undefined }>>();
   readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();
   readonly headerTemplate = input<TemplateRef<unknown>>();
   readonly footerTemplate = input<TemplateRef<unknown>>();
@@ -321,7 +321,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
         disabled: !!(
           option.disabled ||
           option.group?.disabled ||
-          (value == null && !this.canSelectNullable())
+          (value == null && (this.required() || !this.canSelectNullable()))
         ),
         context: { $implicit: option },
       };
@@ -370,20 +370,22 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     }
     return [...groups.values()];
   });
-  protected readonly selectedOption = computed(() =>
-    [...this.options(), ...this.remoteOptions()].find(
-      (o) => this.value() !== undefined && this.compareWith()(o.value, this.value() as T),
-    ),
-  );
+  protected readonly selectedOption = computed(() => {
+    const value = this.value();
+    if (value == null) return undefined;
+    return [...this.options(), ...this.remoteOptions()].find(
+      (option) => option.value != null && this.compareWith()(option.value, value),
+    );
+  });
   protected readonly listValue = computed(() => {
     const v = this.value();
-    return v === undefined ? [] : [this.selectedOption()?.value ?? v];
+    return v == null ? [] : [this.selectedOption()?.value ?? v];
   });
   protected readonly selectedLabel = computed(() => {
     const option = this.selectedOption();
     if (option) return this.optionLabel(option);
     const value = this.value();
-    if (value === undefined) return undefined;
+    if (value == null) return undefined;
     const display = this.displayWith();
     if (display) return display(value);
     const created = this.createdSelection();
@@ -511,16 +513,11 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected pick(values: readonly T[]): void {
     if (!values.length) return;
     const next = values[values.length - 1];
-    if (next === undefined) {
+    if (next == null) {
       if (this.canSelectNullable()) this.clear();
       return;
     }
-    if (
-      this.effectiveDisabled() ||
-      (next === null && !this.canSelectNullable()) ||
-      (this.value() !== undefined && this.compareWith()(next, this.value() as T))
-    )
-      return;
+    if (this.effectiveDisabled() || this.isSelected(next)) return;
     this.value.set(next);
     this.close();
   }
@@ -534,7 +531,12 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   /** Clears the current value and restores the placeholder when selection is optional. */
   clear(): void {
     if (this.required() || this.effectiveDisabled()) return;
-    this.value.set(undefined);
+    this.value.set(null);
+    const select = this.nativeSelect()?.nativeElement;
+    if (this.useNative() && select) {
+      // The DOM selection can change even when the empty model value does not.
+      select.value = '';
+    }
     this.createdSelection.set(undefined);
     this.close();
   }
@@ -581,7 +583,8 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     return this.displayWith()?.(option.value) ?? option.label;
   }
   protected isSelected(value: T): boolean {
-    return this.value() !== undefined && this.compareWith()(value, this.value() as T);
+    const selected = this.value();
+    return value != null && selected != null && this.compareWith()(value, selected);
   }
   protected commitCustom(event: Event): void {
     if (event instanceof KeyboardEvent) {
@@ -606,14 +609,17 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       this.customValueRejected.emit({ text, error });
       return;
     }
-    if (value === undefined || (value === null && !this.canSelectNullable())) {
+    if (value === undefined || (value === null && (this.required() || !this.canSelectNullable()))) {
       this.customValueRejected.emit({ text });
       return;
     }
-    this.createdSelection.set({ value, label: text });
-    this.value.set(value);
     this.customText.set('');
-    this.close();
+    if (value === null) this.clear();
+    else {
+      this.createdSelection.set({ value, label: text });
+      this.value.set(value);
+      this.close();
+    }
   }
   protected relayOptionKey(event: KeyboardEvent, listbox: HTMLElement): void {
     if (event.key === 'Escape') {
@@ -739,7 +745,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     }
     const choice = this.keyedOptions().find((item) => item.key === key);
     if (choice && !choice.disabled) {
-      if (choice.option.value === undefined) this.clear();
+      if (choice.option.value == null) this.clear();
       else this.value.set(choice.option.value);
     }
   }

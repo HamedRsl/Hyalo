@@ -33,7 +33,7 @@
           label="Preview notification state"
           [options]="store.previewOptions"
           [value]="store.previewState()"
-          (valueChange)="store.preview($event)"
+          (valueChange)="store.preview($event ?? undefined)"
         />
       </div>
       <p class="notification-demo-note">
