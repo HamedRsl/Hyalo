@@ -23,6 +23,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 
 ## Application blocks
 
+- [Upload activity preview](blocks/upload-status)
 - [Review workspace preview](blocks/workspace)
 - [Notification inbox](blocks/notifications)
 - [Marketplace conversation](blocks/marketplace-chat)

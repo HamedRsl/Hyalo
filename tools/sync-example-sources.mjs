@@ -19,6 +19,7 @@ const singleExamplePages = new Set([
   'mobile-patterns',
   'bottom-sheet',
   'workspace',
+  'upload-status',
   'action-sheet',
   'tab-bar',
   'fab',
