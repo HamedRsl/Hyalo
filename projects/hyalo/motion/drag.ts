@@ -156,7 +156,8 @@ export class HyDragController {
     });
   };
   private readonly lost = (event: PointerEvent): void => {
-    if (this.press?.id === event.pointerId) this.cancel();
+    // Taking capture from a touch target bubbles its loss through this controller.
+    if (event.target === this.element && this.press?.id === event.pointerId) this.cancel();
   };
   private readonly hidden = (): void => {
     if (!this.element.ownerDocument.hidden) return;
