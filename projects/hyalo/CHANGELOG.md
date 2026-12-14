@@ -2,7 +2,7 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
-## 0.8.0
+## 0.8.0 (2026-12-14)
 
 ### Migration
 
@@ -15,8 +15,12 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Separate Scheduler synchronization from its calendar engine, expose a mobile-friendly agenda and discard a pending edit when the affected server-sourced occurrence changes.
 - Discover linked Angular Reactive Forms controls without forwarding template references, and synchronize required state and validation feedback, including Number Input, Password, and Date Picker.
 - Inventory the packed public API in CI and publish consistent `HY_*_IMPORTS` aliases without removing the originals.
+- Add opt-in Data Grid saved views for query and column layouts, including versioned share links. Share links omit search and filter values by default; persistence stays app-owned.
+- Crossfade File Upload progress into success or retry, preserve focus changes made by the app, and keep keyboard focus predictable after removing a file.
+- Add a PWA recipe covering install, offline states, update prompts and unsaved draft recovery. Publish a machine-readable `llms.txt` index generated from docs navigation and package entry points.
+- Make the Tree Table CSV export use rendered rows intersected with the selected keys when exporting visible selections.
 
-## 0.7.1
+## 0.7.1 (2026-12-06)
 
 ### Fixed
 
@@ -25,7 +29,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Clear nullable Select fields to `null` with Signal Forms; standalone bindings continue to clear to `undefined`. Initialize a nullable form value with `null`.
 - Gregorian date controls are available from `@hyalo/angular/dates-gregorian` without `jalaali-js`. Import the Jalali adapter from `@hyalo/angular/dates-jalali` when needed. Legacy `@hyalo/angular/dates` imports remain supported and retain their Jalali peer requirement. The date-time-picker entry point no longer pulls in the peer by default.
 
-## 0.7.0
+## 0.7.0 (2026-12-05)
 
 ### Installation
 
