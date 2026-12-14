@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { HyCalendar } from './calendar';
 import { HyDatePicker } from './date-picker';
 import { HyDateRangePicker } from './date-range';
-import { HyJalaliDateAdapter } from './date-adapter';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 
 @Component({
   imports: [HyCalendar],

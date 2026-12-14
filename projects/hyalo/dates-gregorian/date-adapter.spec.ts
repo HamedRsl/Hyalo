@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toGregorian, isLeapJalaaliYear } from 'jalaali-js';
-import { HyGregorianDateAdapter, HyJalaliDateAdapter, dateEpoch } from './date-adapter';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
+import { HyGregorianDateAdapter, dateEpoch } from './date-adapter';
 describe('date-only calendar arithmetic', () => {
   const gregorian = new HyGregorianDateAdapter(),
     jalali = new HyJalaliDateAdapter();

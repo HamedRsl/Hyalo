@@ -55,9 +55,14 @@
   </p>
   <h2>API</h2>
   <p>
-    Install the optional jalaali-js peer when importing the dates entry point. Parsing and
-    availability errors expose validationError() and validationChange; connect the latter to an
-    Angular validate() rule in your host form. Native forms also receive custom validity.
+    Import Gregorian controls from <code>@hyalo/angular/dates-gregorian</code>. Install
+    <code>jalaali-js</code> when using <code>@hyalo/angular/dates-jalali</code> or the compatibility
+    entry point <code>@hyalo/angular/dates</code>.
+  </p>
+  <p>
+    Parsing and availability errors expose <code>validationError()</code> and
+    <code>validationChange</code>. Connect the output to an Angular <code>validate()</code> rule in
+    your host form. Native forms also receive custom validity.
   </p>
   <p>
     <code

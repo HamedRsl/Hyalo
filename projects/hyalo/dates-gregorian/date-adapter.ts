@@ -1,5 +1,4 @@
 import { InjectionToken } from '@angular/core';
-import { toGregorian, toJalaali, isValidJalaaliDate } from 'jalaali-js';
 import { normalizeDigits } from '@hyalo/angular/core';
 
 /** A Gregorian ISO date without a timezone or time of day. */
@@ -83,7 +82,8 @@ export abstract class HyDateAdapter<D> {
     );
   }
 }
-abstract class IsoDateAdapter extends HyDateAdapter<HyDate> {
+/** @internal Shared with the optional Jalali entry point. */
+export abstract class ɵIsoDateAdapter extends HyDateAdapter<HyDate> {
   abstract override readonly calendar: 'gregory' | 'persian';
   abstract override readonly min: HyDate;
   abstract override readonly max: HyDate;
@@ -120,7 +120,7 @@ abstract class IsoDateAdapter extends HyDateAdapter<HyDate> {
     }).format(new Date(dateEpoch(value)));
   }
 }
-export class HyGregorianDateAdapter extends IsoDateAdapter {
+export class HyGregorianDateAdapter extends ɵIsoDateAdapter {
   readonly calendar = 'gregory' as const;
   readonly min = '1000-01-01';
   readonly max = '2999-12-31';
@@ -144,84 +144,10 @@ export class HyGregorianDateAdapter extends IsoDateAdapter {
     return parts.year === year && parts.month === month && parts.day === day ? result : undefined;
   }
 }
-/** Calendar conversion stays independent of browser ICU leap-year choices. */
-export class HyJalaliDateAdapter extends IsoDateAdapter {
-  readonly calendar = 'persian' as const;
-  readonly min = '1821-03-21';
-  readonly max = '2222-03-20';
-  private readonly monthNames = new Map<string, readonly string[]>();
-  parts(value: HyDate): HyDateParts {
-    const date = new Date(dateEpoch(value));
-    const { jy, jm, jd } = toJalaali(
-      date.getUTCFullYear(),
-      date.getUTCMonth() + 1,
-      date.getUTCDate(),
-    );
-    return { year: jy, month: jm, day: jd };
-  }
-  create(year: number, month: number, day: number): HyDate | undefined {
-    if (
-      ![year, month, day].every(Number.isInteger) ||
-      year < 1200 ||
-      year > 1600 ||
-      !isValidJalaaliDate(year, month, day)
-    )
-      return undefined;
-    const { gy, gm, gd } = toGregorian(year, month, day);
-    return iso(utc(gy, gm, gd));
-  }
-  override format(
-    value: HyDate,
-    locale: string,
-    options: Intl.DateTimeFormatOptions = { dateStyle: 'long' },
-  ): string {
-    const canonical = this.parts(value);
-    const parts = new Intl.DateTimeFormat(locale, {
-      ...options,
-      calendar: 'persian',
-      timeZone: 'UTC',
-    }).formatToParts(new Date(dateEpoch(value)));
-    const number = (value: number, digits = 1): string =>
-      new Intl.NumberFormat(locale, { useGrouping: false, minimumIntegerDigits: digits }).format(
-        value,
-      );
-    return parts
-      .map((part) => {
-        if (part.type === 'year')
-          return number(
-            options.year === '2-digit' ? canonical.year % 100 : canonical.year,
-            options.year === '2-digit' ? 2 : 1,
-          );
-        if (part.type === 'day') return number(canonical.day, options.day === '2-digit' ? 2 : 1);
-        if (part.type !== 'month') return part.value;
-        if (!/\p{Letter}/u.test(part.value))
-          return number(canonical.month, options.month === '2-digit' ? 2 : 1);
-        const width =
-          options.month === 'short' || options.month === 'narrow' ? options.month : 'long';
-        const key = locale + ':' + width;
-        let names = this.monthNames.get(key);
-        if (!names) {
-          const formatter = new Intl.DateTimeFormat(locale, {
-            calendar: 'persian',
-            timeZone: 'UTC',
-            month: width,
-          });
-          names = Array.from({ length: 12 }, (_, index) => {
-            const date = toGregorian(1400, index + 1, 15);
-            return (
-              formatter
-                .formatToParts(new Date(utc(date.gy, date.gm, date.gd)))
-                .find((part) => part.type === 'month')?.value ?? ''
-            );
-          });
-          this.monthNames.set(key, names);
-        }
-        return names[canonical.month - 1] ?? '';
-      })
-      .join('');
-  }
-}
 export const HY_DATE_ADAPTER = new InjectionToken<HyDateAdapter<HyDate>>('HY_DATE_ADAPTER', {
   providedIn: 'root',
   factory: () => new HyGregorianDateAdapter(),
 });
+
+/** @internal Shared with the optional Jalali entry point. */
+export { utc as ɵdateUtc, iso as ɵdateIso };

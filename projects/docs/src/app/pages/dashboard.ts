@@ -22,16 +22,8 @@ import { HY_MENU } from '@hyalo/angular/menu';
 import { HyProgress } from '@hyalo/angular/progress';
 import { HyEmptyState } from '@hyalo/angular/empty-state';
 import { DocsPage } from '../shared/page';
-import {
-  HyDateRangePicker,
-  dateEpoch,
-  type HyDateRange,
-  HyGregorianDateAdapter,
-
-  type HyDateAdapter,
-  type HyDate,
-  HyJalaliDateAdapter,
-} from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
+import { HyDateRangePicker, dateEpoch, type HyDateRange, HyGregorianDateAdapter, type HyDateAdapter, type HyDate } from '@hyalo/angular/dates-gregorian';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyField } from '@hyalo/angular/field';

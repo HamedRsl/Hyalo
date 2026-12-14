@@ -15,12 +15,8 @@ import { HyErrorState } from '@hyalo/angular/state';
 import { HyDateTimePicker } from '@hyalo/angular/date-time-picker';
 import { HY_VIRTUAL_LIST } from '@hyalo/angular/virtual-list';
 import { HyBorderBeam } from '@hyalo/angular/border-beam';
-import { HyDatePicker, HyDateRangePicker,
-  type HyDateAdapter,
-  type HyDate,
-  HyGregorianDateAdapter,
-  HyJalaliDateAdapter,
-} from '@hyalo/angular/dates';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
+import { HyDatePicker, HyDateRangePicker, type HyDateAdapter, type HyDate, HyGregorianDateAdapter } from '@hyalo/angular/dates-gregorian';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
