@@ -2,6 +2,50 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## 0.8.0 (2026-12-14)
+
+### Migration
+
+- Select uses `null` consistently for an empty selection, including standalone values. Initialize nullable signals with `null` and update bindings and templates that checked for `undefined`. Existing nullish reset options still clear the control.
+- `@hyalo/angular/dates` no longer requires `jalaali-js`. Move `HyJalaliDateAdapter` imports to `@hyalo/angular/dates-jalali`; the Gregorian `dates-gregorian` entry point remains available.
+- For lazy Data Grid CSV, use `loaded-page` or `loaded-selection` to export only the rows loaded in the browser. The toolbar and default export use the loaded page. An explicit `filtered` or `selected` export throws if any requested rows are unavailable. Use `requestServerExport` to hand the active query to your app for a complete server export.
+
+### Added and fixed
+
+- Separate Scheduler synchronization from its calendar engine, expose a mobile-friendly agenda and discard a pending edit when the affected server-sourced occurrence changes.
+- Discover linked Angular Reactive Forms controls without forwarding template references, and synchronize required state and validation feedback, including Number Input, Password, and Date Picker.
+- Inventory the packed public API in CI and publish consistent `HY_*_IMPORTS` aliases without removing the originals.
+- Add opt-in Data Grid saved views for query and column layouts, including versioned share links. Share links omit search and filter values by default; persistence stays app-owned.
+- Crossfade File Upload progress into success or retry, preserve focus changes made by the app, and keep keyboard focus predictable after removing a file.
+- Add a PWA recipe covering install, offline states, update prompts and unsaved draft recovery. Publish a machine-readable `llms.txt` index generated from docs navigation and package entry points.
+- Make the Tree Table CSV export use rendered rows intersected with the selected keys when exporting visible selections.
+
+## 0.7.1 (2026-12-06)
+
+### Fixed
+
+- Keep reduced motion synchronized between CSS and JavaScript, and preserve the OS-only preference when the motion service is recreated.
+- Restore Stagger fades, handle interrupted or hidden-element FLIP transitions, and allow GSAP loading to retry after a transient failure.
+- Clear nullable Select fields to `null` with Signal Forms; standalone bindings continue to clear to `undefined`. Initialize a nullable form value with `null`.
+- Gregorian date controls are available from `@hyalo/angular/dates-gregorian` without `jalaali-js`. Import the Jalali adapter from `@hyalo/angular/dates-jalali` when needed. Legacy `@hyalo/angular/dates` imports remain supported and retain their Jalali peer requirement. The date-time-picker entry point no longer pulls in the peer by default.
+
+## 0.7.0 (2026-12-05)
+
+### Installation
+
+- Added `ng add @hyalo/angular` to register the bundled stylesheet. Use
+  `--project` to target an app in a multi-app workspace.
+- Documented manual installation, bundled palettes and optional feature engines.
+
+### Localization and interaction
+
+- Localized labels and number formatting across form, data, date and time,
+  navigation, overlay and media controls.
+- Aligned arrow-key handling with the reading direction across horizontal
+  navigation and data surfaces; fixed active indicators after direction changes.
+- Added Persian sample data and made calendar demos switch between Gregorian
+  and Jalali while keeping selected values.
+
 ## 0.6.0 (2026-11-26)
 
 ### Data and workspace components

@@ -18,6 +18,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 - [Shared motion and inputs](motion-layout)
 - [Dashboard demo](dashboard)
 - [Advanced forms demo](advanced-forms)
+- [Progressive web app recipe](pwa)
 - [Mobile app blocks](mobile-patterns)
 
 ## Application blocks
@@ -154,7 +155,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 - `@hyalo/angular/copy`: HyCopy
 - `@hyalo/angular/core`: HY_CONFIG, HyAppearance, HyDigits, HyFidelity, HyInteractive, HyLocale, HyMaterialDirective, definedLabels, detectFidelity, injectId, inlineArrowStep, isRtl, normalizeDigits, normalizeIdentifier, normalizeSearch, parseLocaleNumber, pickLocaleMessages, provideHyalo, resolveLocale
 - `@hyalo/angular/dashboard-layout`: HyDashboardLayout, compactHyDashboardLayout, decodeHyDashboardLayout, hyTilesOverlap, validateHyDashboardLayout
-- `@hyalo/angular/data-grid`: HY_DATA_GRID_DEFAULTS, HY_DATA_GRID_DEFAULT_CONFIG, HyDataGrid, aggregateHyGrid, compareHyGridValues, decodeHyGridState, encodeHyGridState, exportHyGridCsv, filterHyGridValue
+- `@hyalo/angular/data-grid`: HY_DATA_GRID_DEFAULTS, HY_DATA_GRID_DEFAULT_CONFIG, HyDataGrid, aggregateHyGrid, compareHyGridValues, createHyGridView, decodeHyGridState, decodeHyGridView, encodeHyGridState, encodeHyGridView, exportHyGridCsv, filterHyGridValue, normalizeHyGridViewName, shareHyGridView
 - `@hyalo/angular/date-time-picker`: HyDateTimePicker
 - `@hyalo/angular/dates`: HY_DATE_ADAPTER, HyCalendar, HyDateAdapter, HyDatePicker, HyDateRangePicker, HyGregorianDateAdapter, HyJalaliDateAdapter, dateEpoch
 - `@hyalo/angular/description-list`: HyDescriptionList
