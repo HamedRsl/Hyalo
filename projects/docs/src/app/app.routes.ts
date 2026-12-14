@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  { path: 'blocks/workspace', loadComponent: () => import('./pages/workspace') },
   { path: 'blocks/notifications', loadComponent: () => import('./pages/notification-center') },
   { path: 'blocks/marketplace-chat', loadComponent: () => import('./pages/chat') },
   { path: 'blocks/transfer', loadComponent: () => import('./pages/mobile-patterns') },

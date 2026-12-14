@@ -23,6 +23,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 
 ## Application blocks
 
+- [Review workspace preview](blocks/workspace)
 - [Notification inbox](blocks/notifications)
 - [Marketplace conversation](blocks/marketplace-chat)
 - [Fintech transfer and keypad](blocks/transfer)

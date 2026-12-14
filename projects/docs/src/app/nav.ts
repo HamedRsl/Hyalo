@@ -29,6 +29,7 @@ const BASE_NAV: readonly NavGroup[] = [
   {
     title: 'Application blocks',
     items: [
+      { path: '/blocks/workspace', label: 'Review workspace preview' },
       { path: '/blocks/notifications', label: 'Notification inbox' },
       { path: '/blocks/marketplace-chat', label: 'Marketplace conversation' },
       { path: '/blocks/transfer', label: 'Fintech transfer and keypad' },

@@ -18,6 +18,7 @@ const singleExamplePages = new Set([
   'rich-text',
   'mobile-patterns',
   'bottom-sheet',
+  'workspace',
   'action-sheet',
   'tab-bar',
   'fab',
