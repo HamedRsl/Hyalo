@@ -212,6 +212,7 @@ export class HyScheduler {
         readonly events: EventInput[];
         readonly ids: ReadonlySet<string>;
         readonly fingerprint: string;
+        readonly configuredSources?: Pick<CalendarOptions, 'eventSources'>;
       }
     | undefined;
   private readonly suppliedEvents = computed(() => [...this.events()]);
@@ -354,6 +355,7 @@ export class HyScheduler {
     return {
       ...this.calendarText(options),
       ...options,
+      ...(this.pending() ? this.pendingInput?.configuredSources : undefined),
       ...this.callbacks,
       events: this.inputEvents(),
       locale: this.effectiveLocale(),
@@ -495,7 +497,18 @@ export class HyScheduler {
       revert,
     };
     const request = ++this.request;
-    this.pendingInput = { events: this.inputEvents(), ids, fingerprint: inputStamp };
+    const inputEvents = this.inputEvents();
+    const inputIds = new Set(inputEvents.map(({ id }) => String(id ?? '')));
+    // Defer unrelated source refreshes while an owned edit is being validated.
+    const allFromInput = [...ids].every((id) => id !== '' && inputIds.has(id));
+    this.pendingInput = {
+      events: inputEvents,
+      ids,
+      fingerprint: inputStamp,
+      configuredSources: allFromInput
+        ? { eventSources: this.calendarOptions().eventSources }
+        : undefined,
+    };
     this.pending.set(1);
     const active = (): boolean => !this.destroy.destroyed && this.request === request;
     const stale = (): boolean =>

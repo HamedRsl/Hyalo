@@ -104,6 +104,8 @@ data take precedence over a stale proposal, which Hyalo drops without
 rolling back newer data. In this case, `eventChanged` will not fire.
 Unrelated `[events]` updates do not veto a proposal; they appear when the
 pending decision settles so the in-progress event can retain its preview.
+When an edit concerns only `[events]`, changes to the configured source list
+also wait for the decision. Existing sources can still refresh during the edit.
 Navigation leaves the decision pending. While the calendar stays on the same
 range, Hyalo can compare resolved results from event sources. After navigation,
 Hyalo compares non-recurring events by ID and externally sourced recurring

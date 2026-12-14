@@ -79,3 +79,10 @@ the facade in an optimized Angular build.
 
 Refresh the inventory from the combined release branch as outstanding 0.8.0
 changes land. The committed inventory records the package built from this branch.
+
+
+## 0.8.0: saved grid views and file upload
+
+The Grid entry point adds saved-view helpers for capturing, validating and sharing a named grid layout. Existing grid state calls remain supported. Applications can adopt saved views without changing existing grids; construct a default view before restoring a saved layout and validate imported views against the current columns and offered page sizes.
+
+File Upload retains its existing public inputs, outputs and entry point. Its progress-to-result transition and keyboard focus after file removal have changed. Applications should not depend on the component's internal row DOM or CSS classes.

@@ -533,17 +533,24 @@
       "HyGridQuery",
       "HyGridRowMetadata",
       "HyGridServerExportRequest",
+      "HyGridShareOptions",
       "HyGridSort",
       "HyGridState",
       "HyGridValue",
+      "HyGridView",
       "aggregateHyGrid",
       "compareHyGridValues",
+      "createHyGridView",
       "decodeHyGridState",
+      "decodeHyGridView",
       "encodeHyGridState",
+      "encodeHyGridView",
       "exportHyGridCsv",
-      "filterHyGridValue"
+      "filterHyGridValue",
+      "normalizeHyGridViewName",
+      "shareHyGridView"
     ],
-    "declarationHash": "414fefdc56f3861123c3c03bc2c81c9d7570d25f75ab4b3f7e27fc79d437c6cd"
+    "declarationHash": "45b9c98683fbf0906501d5d0732db674642e98cbf4dd0337a6d9a3439d8baef3"
   },
   "./date-time-picker": {
     "status": "stable",
@@ -759,7 +766,7 @@
       "HyUploadToolbarContext",
       "HyUploader"
     ],
-    "declarationHash": "5ff7e8526fdd95d4a5287d88bb1b49fd69ebf32e70dd3deb05ea5a1a7a397404"
+    "declarationHash": "3dee682fdcfce61d84846f48129b0f517ef8fab06985bc25cf8779b020698a1c"
   },
   "./filter": {
     "status": "stable",
