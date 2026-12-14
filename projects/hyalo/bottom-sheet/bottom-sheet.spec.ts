@@ -4,6 +4,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
+import { pointer } from '../src/testing/pointer';
 import { expectNoAxeViolations } from '../src/testing/axe';
 @Component({ template: '<p>{{ data }}</p><button type="button">Content action</button>' })
 class Body {
@@ -61,6 +62,67 @@ describe('HyBottomSheet', () => {
     ref.close();
     await ref.closed;
   });
+  it.each([undefined, true])(
+    'hands touch from partial resize to native scrolling only when opted in (%s)',
+    async (scrollHandoff) => {
+      const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+      try {
+        const ref = TestBed.inject(HyBottomSheet).open(Body, { label: 'Details', scrollHandoff });
+        TestBed.tick();
+        await ref.opened;
+        const panel = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+        const body = panel.querySelector<HTMLElement>('.body')!;
+        expect(body.classList.contains('body-drag')).toBe(scrollHandoff === true);
+        pointer(body, 'pointerdown', 30, 200);
+        pointer(body, 'pointermove', 30, 30);
+        expect(panel.hasAttribute('data-dragging')).toBe(scrollHandoff === true);
+        pointer(body, 'pointercancel', 30, 30);
+        expect(panel.hasAttribute('data-dragging')).toBe(false);
+        expect(ref.breakpoint()).toBe(0.5);
+        pointer(body, 'pointerdown', 30, 200);
+        pointer(body, 'pointermove', 30, 30);
+        pointer(body, 'pointerup', 30, 30);
+        expect(ref.breakpoint()).toBe(scrollHandoff ? 1 : 0.5);
+        TestBed.tick();
+        expect(body.classList.contains('body-drag')).toBe(false);
+        pointer(body, 'pointerdown', 30, 30);
+        pointer(body, 'pointermove', 30, 200);
+        expect(panel.hasAttribute('data-dragging')).toBe(false);
+        pointer(body, 'pointercancel', 30, 200);
+        ref.close();
+        await ref.closed;
+      } finally {
+        height.mockRestore();
+      }
+    },
+  );
+
+  it('keeps a partial peek modal and returns focus on Escape', async () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+    try {
+      const ref = TestBed.inject(HyBottomSheet).open(Body, {
+        label: 'Details',
+        initialBreakpoint: 0.5,
+      });
+      TestBed.tick();
+      await ref.opened;
+      await new Promise((resolve) => setTimeout(resolve));
+      const panel = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+      expect(panel.getAttribute('aria-modal')).toBe('true');
+      expect(panel.getAttribute('aria-label')).toBe('Details');
+      expect(panel.contains(document.activeElement)).toBe(true);
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      expect((await ref.dismissed).reason).toBe('escape');
+      expect(document.activeElement).toBe(trigger);
+    } finally {
+      trigger.remove();
+    }
+  });
+
   it('reopens projected content and continues reporting breakpoints', async () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();

@@ -34,6 +34,8 @@ export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
   readonly handleLabel?: string;
   readonly closeLabel?: string;
   readonly handle?: boolean;
+  /** Lets a vertical touch drag on the body resize a partial sheet. The full stop uses native scrolling. */
+  readonly scrollHandoff?: boolean;
   readonly handleBehavior?: 'cycle' | 'none';
   readonly canDismiss?:
     boolean | ((result: unknown, reason: HySheetDismissReason) => boolean | Promise<boolean>);
@@ -278,6 +280,10 @@ export class HyBottomSheetPanel {
   });
   protected readonly templateContext = { $implicit: this.context.config.data };
   protected readonly bodyHeight = signal<number | null>(null);
+  protected readonly bodyDrag = (): boolean =>
+    this.context.config.scrollHandoff === true &&
+    this.context.config.draggable !== false &&
+    this.context.snap() < 1;
   private drag?: HyDragController;
 
   constructor() {
@@ -326,7 +332,17 @@ export class HyBottomSheetPanel {
         limits: () => [0, this.context.height()],
         enabled: () => this.context.config.draggable !== false,
         canStart: (event) => {
-          if (exiting || !(event.target as Element).closest('[data-hy-sheet-handle]')) return false;
+          const target = event.target as Element;
+          const fromHandle = !!target.closest('[data-hy-sheet-handle]');
+          const interactive = target.closest(
+            'button, a[href], input, textarea, select, [contenteditable], [tabindex]:not(.body)',
+          );
+          const fromBody =
+            event.pointerType === 'touch' &&
+            body.contains(target) &&
+            this.bodyDrag() &&
+            !body.contains(interactive);
+          if (exiting || (!fromHandle && !fromBody)) return false;
           interruptEntrance();
           return true;
         },

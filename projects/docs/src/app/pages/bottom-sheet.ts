@@ -17,6 +17,13 @@ export default class Page {
   protected readonly example = EXAMPLE;
   protected readonly apiRows: ApiRow[] = [
     {
+      name: 'HyBottomSheetConfig.scrollHandoff',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Lets touch drag resize a partial sheet from its body, with native touch scrolling at the full stop.',
+    },
+    {
       name: 'HyBottomSheetConfig.handle',
       type: 'boolean',
       default: 'data',

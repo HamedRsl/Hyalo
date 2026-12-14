@@ -8,7 +8,7 @@
         #sheet
         label="Delivery details"
         [(open)]="open"
-        [options]="{ breakpoints: [0.35, 0.65, 1], initialBreakpoint: 0.35 }"
+        [options]="{ breakpoints: [0.35, 0.65, 1], initialBreakpoint: 0.35, scrollHandoff: true }"
         (breakpointChange)="point.set($event)"
         ><h2>Delivery details</h2>
         <p>Current breakpoint: {{ point() }}</p>
@@ -32,6 +32,18 @@
     autoFocus, label, material, side-independent size, role and data through options.
     HyBottomSheet.open returns a typed ref with closed, breakpoint, snapTo and close.
   </p>
+  <h2>Drag to expand</h2>
+  <p>
+    With <code>scrollHandoff: true</code>, a vertical touch drag on the body moves a partial sheet.
+    Once the sheet settles at full height, the next touch gesture scrolls the body natively. Use the
+    handle to resize from full height. Keyboard and wheel scrolling still work at each stop. Without
+    this option, the body scrolls and only the handle responds to drag.
+  </p>
+  <p>
+    A small initial breakpoint creates a modal peek. The backdrop, focus trap, accessible dialog
+    name, Escape behavior and trigger focus return work the same at every stop. Use a separate
+    non-modal disclosure when people need to interact with the page behind it.
+  </p>
   <h2>Design tokens</h2>
   <p>
     Uses shared surface, ink, spacing, radius, focus, semantic tone and motion tokens. Override
@@ -39,5 +51,9 @@
     functional controls.
   </p>
   <h2>API</h2>
-  <docs-api-table [rows]="apiRows"
-/><p>A bottom sheet hosts custom content, such as a form, details, or filters. Use an action sheet for a short list of commands.</p></docs-page>
+  <docs-api-table [rows]="apiRows" />
+  <p>
+    A bottom sheet hosts custom content, such as a form, details, or filters. Use an action sheet
+    for a short list of commands.
+  </p></docs-page
+>
