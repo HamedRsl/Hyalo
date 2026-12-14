@@ -74,7 +74,7 @@
   );
 }
 
-.hy-glass[data-material='solid'] {
+.hy-glass:is([data-material='solid'], [data-hy-surface='solid'], [data-hy-surface='solid'] *) {
   --_fill: linear-gradient(var(--hy-surface-1), var(--hy-surface-1));
   --hy-ink-2: inherit;
   --hy-ink-3: inherit;

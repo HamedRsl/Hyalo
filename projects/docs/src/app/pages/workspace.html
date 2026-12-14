@@ -10,9 +10,11 @@
       class="workspace"
       aria-label="Review workspace"
       tabindex="-1"
+      [attr.data-hy-surface]="solid() ? 'solid' : null"
+      [attr.data-hy-density]="compact() ? 'compact' : null"
       (keydown)="onShortcut($event)"
     >
-      <div class="workspace-toolbar">
+      <div class="workspace-toolbar hy-glass" data-material="frosted">
         <button hyButton type="button" data-workspace-commands (click)="openPalette()">
           Commands
         </button>
@@ -59,7 +61,11 @@
       </ng-template>
 
       <ng-template #detail>
-        <article class="workspace-detail">
+        <article
+          class="workspace-detail"
+          [attr.data-hy-surface]="solid() ? 'solid' : null"
+          [attr.data-hy-density]="compact() ? 'compact' : null"
+        >
           <h2>{{ record().title }}</h2>
           <p>{{ flags().has(selected()) ? 'Flagged for follow-up' : 'Ready for review' }}</p>
           <hy-tabs label="Review sections" [(selected)]="tab">
@@ -103,6 +109,16 @@
         />
       }
 
+      <div class="workspace-presets">
+        <label
+          ><input type="checkbox" [checked]="solid()" (change)="solid.set(!solid())" /> Solid
+          surfaces</label
+        >
+        <label
+          ><input type="checkbox" [checked]="compact()" (change)="compact.set(!compact())" />
+          Compact spacing</label
+        >
+      </div>
       <div class="workspace-shortcuts">
         <label>
           Flag shortcut

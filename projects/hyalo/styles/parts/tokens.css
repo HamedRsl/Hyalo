@@ -158,3 +158,15 @@
   --hy-dur-exit: 0.15s;
   --hy-move: 0;
 }
+
+/* App scopes can opt into either axis independently. Control sizes stay separate. */
+[data-hy-surface='solid'] {
+  --hy-field-bg: var(--hy-surface-1);
+}
+
+[data-hy-density='compact'] {
+  --hy-density-space-2: var(--hy-space-1);
+  --hy-density-space-3: var(--hy-space-2);
+  --hy-density-space-4: var(--hy-space-3);
+  --hy-density-space-6: var(--hy-space-4);
+}

@@ -1,17 +1,30 @@
 .workspace {
   display: grid;
-  gap: var(--hy-space-4);
+  gap: var(--hy-density-space-4, var(--hy-space-4));
   inline-size: 100%;
   min-inline-size: 0;
   color: var(--hy-ink);
 }
 
 .workspace-toolbar,
-.workspace-shortcuts {
+.workspace-shortcuts,
+.workspace-presets {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--hy-space-3);
+  gap: var(--hy-density-space-3, var(--hy-space-3));
+}
+
+.workspace-toolbar {
+  border-radius: var(--hy-radius-m);
+  padding: var(--hy-density-space-3, var(--hy-space-3));
+}
+
+.workspace-presets label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hy-space-2);
+  min-block-size: 44px;
 }
 
 .workspace-toolbar [role='status'],
@@ -47,7 +60,7 @@ hy-sidebar {
 
 .workspace-detail {
   min-inline-size: 0;
-  padding: var(--hy-space-3);
+  padding: var(--hy-density-space-3, var(--hy-space-3));
   overflow-wrap: anywhere;
 }
 

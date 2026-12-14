@@ -2,7 +2,7 @@
   --_h: var(--hy-control-md);
   display: flex;
   flex-direction: column;
-  gap: var(--hy-space-2);
+  gap: var(--hy-density-space-2, var(--hy-space-2));
   min-inline-size: 0;
   position: relative;
 }
@@ -21,7 +21,7 @@
 :host([data-float-label='always']) .hy-field__label {
   position: absolute;
   z-index: 1;
-  inset-inline-start: var(--hy-space-3);
+  inset-inline-start: var(--hy-density-space-3, var(--hy-space-3));
   inset-block-start: calc(var(--_h) / 2);
   transition: transform var(--hy-dur-quick) var(--hy-ease-out);
   pointer-events: none;
@@ -62,7 +62,7 @@
   align-items: center;
   gap: var(--hy-space-2);
   min-block-size: var(--_h);
-  padding-inline: var(--hy-space-3);
+  padding-inline: var(--hy-density-space-3, var(--hy-space-3));
   border: 1px solid var(--hy-field-border, var(--hy-line-strong));
   border-radius: var(--hy-field-radius, var(--hy-radius-m));
   background: var(--hy-field-bg, color-mix(in srgb, var(--hy-surface-1) 72%, transparent));

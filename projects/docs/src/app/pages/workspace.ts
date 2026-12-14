@@ -86,6 +86,8 @@ export default class Page {
   protected readonly tab = signal<string | undefined>('summary');
   protected readonly sizes = signal<readonly number[]>([34, 66]);
   protected readonly collapsed = signal(false);
+  protected readonly solid = signal(false);
+  protected readonly compact = signal(false);
   protected readonly narrow = signal(false);
   protected readonly sheetOpen = signal(false);
   private readonly sheetDirection = signal<'ltr' | 'rtl'>('ltr');
@@ -143,6 +145,7 @@ export default class Page {
     breakpoints: [0.65, 1],
     scrollHandoff: true,
     direction: this.sheetDirection(),
+    material: this.solid() ? ('solid' as const) : undefined,
   }));
 
   constructor() {

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const tools = process.env.HYALO_BROWSER_TOOLS;
+assert.ok(tools, 'Set HYALO_BROWSER_TOOLS to a directory containing Playwright');
+const require = createRequire(join(tools, 'package.json'));
+const { chromium } = require('playwright');
+const { expect } = require('playwright/test');
+const origin = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
+
+test('solid surface and compact spacing are independent in the workspace and preserve control sizes', async () => {
+  const browser = await chromium.launch({ channel: 'chromium' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+    await page.goto(origin + '/blocks/workspace/', { waitUntil: 'networkidle' });
+    const workspace = page.getByRole('region', { name: 'Review workspace' });
+    const solid = workspace.getByRole('checkbox', { name: 'Solid surfaces' });
+    const compact = workspace.getByRole('checkbox', { name: 'Compact spacing' });
+    const toolbar = workspace.locator('.workspace-toolbar');
+    const field = workspace.locator('hy-field');
+    const input = workspace.getByRole('textbox', { name: 'Review note' });
+    const row = workspace.getByRole('button', { name: 'Access review' });
+    const rowHeight = await row.evaluate((element) => element.getBoundingClientRect().height);
+    const inputHeight = await input.evaluate((element) => element.getBoundingClientRect().height);
+    const fieldGap = await field.evaluate((element) => getComputedStyle(element).gap);
+    await expect(toolbar).not.toHaveCSS('backdrop-filter', 'none');
+    const frosted = await toolbar.evaluate((element) => getComputedStyle(element).backdropFilter);
+    assert.notEqual(frosted, 'none');
+    await expect(solid).not.toBeChecked();
+    await expect(compact).not.toBeChecked();
+
+    await solid.check();
+    await expect(toolbar).toHaveCSS('backdrop-filter', 'none');
+    await expect(field).toHaveCSS('gap', fieldGap);
+    await compact.check();
+    await expect(field).not.toHaveCSS('gap', fieldGap);
+    await expect(toolbar).toHaveCSS('backdrop-filter', 'none');
+    await solid.uncheck();
+    await expect(toolbar).toHaveCSS('backdrop-filter', frosted);
+    await expect(field).not.toHaveCSS('gap', fieldGap);
+    assert.equal(
+      await row.evaluate((element) => element.getBoundingClientRect().height),
+      rowHeight,
+    );
+    assert.equal(
+      await input.evaluate((element) => element.getBoundingClientRect().height),
+      inputHeight,
+    );
+
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+    await page.emulateMedia({ forcedColors: 'active' });
+    await input.focus();
+    await expect(field.locator('.hy-field__box')).toHaveCSS('outline-style', 'solid');
+
+    await page.goto(origin + '/components/data-grid/', { waitUntil: 'networkidle' });
+    const grid = page.locator('hy-data-grid').first();
+    const cell = grid.getByRole('gridcell').first();
+    const padding = await cell.evaluate((element) => getComputedStyle(element).paddingInlineStart);
+    const height = await cell.evaluate((element) => element.getBoundingClientRect().height);
+    await grid.evaluate((element) => {
+      element.setAttribute('data-hy-surface', 'solid');
+      element.setAttribute('data-hy-density', 'compact');
+    });
+    await expect(cell).not.toHaveCSS('padding-inline-start', padding);
+    await expect(cell).toHaveCSS('backdrop-filter', 'none');
+    assert.equal(await cell.evaluate((element) => element.getBoundingClientRect().height), height);
+  } finally {
+    await browser.close();
+  }
+});

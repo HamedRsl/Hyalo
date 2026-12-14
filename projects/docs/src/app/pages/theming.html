@@ -32,6 +32,20 @@
   <p>These controls change tokens on the preview only. Copy the CSS when you like the result.</p>
   <docs-token-editor />
 
+  <h2>Solid surfaces and compact density</h2>
+  <p>
+    Add <code>data-hy-surface="solid"</code> to an app or view to use opaque material for glass
+    surfaces and fields. Data Grid already uses semantic surface and border colors for its cells,
+    including its sticky header and pinned columns.
+  </p>
+  <p>
+    Add <code>data-hy-density="compact"</code> independently to tighten spacing in Grid cells,
+    fields, Sidebar and toolbar actions. Control heights and focus rings keep their defaults. Set
+    the Grid <code>rowHeight</code> configuration separately if your rows need a different height,
+    including when virtual scrolling is on. Use the document root if body-attached overlays should
+    share the same presets.
+  </p>
+  <p><a routerLink="/blocks/workspace">Try both controls in the review workspace</a>.</p>
   <h2>Overriding tokens</h2>
   <p>
     Set a token on <code>:root</code> for the whole app, or on any element for everything inside it.
