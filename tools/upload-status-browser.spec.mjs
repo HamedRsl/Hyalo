@@ -23,6 +23,7 @@ for (const [width, reducedMotion] of [
         await page.goto(origin + '/blocks/upload-status/', { waitUntil: 'networkidle' });
         const preview = page.locator('.upload-preview');
         const island = preview.locator('.upload-island');
+        await expect(preview.locator('hy-file-upload')).not.toHaveAttribute('ngh');
         const before = await island.evaluate((node) => node.clientWidth);
         await expect(preview.getByRole('button', { name: 'Ready for upload' })).toBeVisible();
         await preview.getByRole('checkbox', { name: 'Fail the next upload' }).check();

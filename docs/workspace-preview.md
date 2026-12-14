@@ -10,6 +10,8 @@ The same Angular route, `/blocks/workspace/`, runs in all three desktop hosts. T
 | Chromium mobile emulation           | At 390 CSS pixels, opened the detail sheet from the selected review, used the tab keyboard controls, closed with Escape, confirmed trigger focus return, and reopened the same draft. At 390 × 610, the separate Bottom Sheet demo recovered from a cancelled touch drag, expanded to full height, and then scrolled natively.                                                                                                        |
 | Physical phones and mobile WebViews | Pending. No physical device was attached. iOS Safari, Android Chrome, mobile PWA installation and Capacitor remain unverified.                                                                                                                                                               |
 
+The docs browser matrix passed 84 cases across Chromium, Firefox, and WebKit, including the workspace and upload previews in dark, light, RTL with reduced motion, and forced colors modes.
+
 ## Reproduce the desktop checks
 
 Build and serve the same Angular output on loopback.

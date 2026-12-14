@@ -26,7 +26,7 @@ for (const [engine, browserType] of Object.entries({ chromium, firefox, webkit }
   try {
     for (const mode of modes) {
       const context = await browser.newContext({ viewport: { width: mode.width, height: mode.height }, colorScheme: mode.colorScheme, reducedMotion: mode.reducedMotion, forcedColors: mode.forcedColors });
-      for (const route of ['/blocks/notifications', '/blocks/marketplace-chat', '/blocks/transfer', '/components/select', '/components/table']) {
+      for (const route of ['/blocks/notifications', '/blocks/marketplace-chat', '/blocks/transfer', '/components/select', '/components/table', '/blocks/workspace', '/blocks/upload-status']) {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(String(error)));
@@ -44,9 +44,9 @@ for (const [engine, browserType] of Object.entries({ chromium, firefox, webkit }
             await page.keyboard.press('Escape');
             await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open notifications');
           } else if (route.includes('marketplace')) {
-            await page.locator('textarea').fill('Can I collect tomorrow?');
-            await page.getByRole('button', { name: 'Add local draft', exact: true }).click();
-            await expect(page.locator('.marketplace-message')).toHaveCount(4);
+            await page.getByRole('textbox', { name: 'Message Maya Chen' }).fill('Can I collect tomorrow?');
+            await page.getByRole('button', { name: 'Send message', exact: true }).click();
+            await expect(page.locator('.marketplace-bubble').getByText('Can I collect tomorrow?', { exact: true })).toBeVisible();
           } else if (route.endsWith('transfer')) {
             await page.locator('#transfer-amount').fill('۰۰۱۲٫۵۰');
             assert.equal(await page.locator('#transfer-amount').inputValue(), '0012.50');
