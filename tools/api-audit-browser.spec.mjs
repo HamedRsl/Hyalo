@@ -745,6 +745,55 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   });
 
+  test(`${engine} upload rows stay compact and keep Remove in place`, async () => {
+    const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
+    try {
+      for (const width of [1000, 390]) {
+        const page = await browser.newPage({ viewport: { width, height: 800 } });
+        await page.goto(base + '/components/file-upload');
+        await page.waitForFunction(() =>
+          Boolean(window.ng?.getComponent(document.querySelector('hy-file-upload'))),
+        );
+        await page
+          .locator('hy-file-upload input[type="file"]:not([webkitdirectory])')
+          .setInputFiles([
+            { name: 'quarterly-report.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a') },
+            { name: 'b.pdf', mimeType: 'application/pdf', buffer: Buffer.from('b') },
+          ]);
+        const rows = page.locator('hy-file-upload .hy-upload-files > li');
+        const place = (index) =>
+          rows.nth(index).evaluate((row) => {
+            const box = row.getBoundingClientRect();
+            const remove = row.querySelector('.hy-upload-remove').getBoundingClientRect();
+            // One line on a wide screen; on a phone the controls take one more line.
+            const lines = Math.round(box.height / remove.height);
+            return { lines, remove: [remove.left, remove.top].map(Math.round) };
+          });
+        const idle = [await place(0), await place(1)];
+        for (const row of idle) assert.equal(row.lines, width > 600 ? 1 : 2, JSON.stringify(idle));
+        await rows.nth(0).getByRole('button', { name: 'Upload', exact: true }).click();
+        await expect(rows.nth(0).getByRole('progressbar')).toBeVisible();
+        assert.deepEqual(await place(0), idle[0]);
+        await expect(rows.nth(0).getByRole('status')).toHaveText(/Completed/);
+        assert.deepEqual(await place(0), idle[0]);
+        await rows.nth(1).getByRole('button', { name: 'Upload', exact: true }).click();
+        await expect(rows.nth(1).getByRole('status')).toHaveText(/Upload failed/);
+        assert.deepEqual(await place(1), idle[1]);
+        // A long translated status stays on its line.
+        await rows
+          .nth(1)
+          .getByRole('status')
+          .evaluate((status) => {
+            status.firstChild.textContent = 'Hochladen fehlgeschlagen, bitte erneut versuchen ';
+          });
+        assert.deepEqual(await place(1), idle[1]);
+        await page.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(`${engine} table replacement templates, sort cycle and structured skeleton`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
