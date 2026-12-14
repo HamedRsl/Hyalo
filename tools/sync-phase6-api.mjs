@@ -21,7 +21,7 @@ for(const entry of entries){
       const type=call.typeArguments?.map(text).join(', ')??(argument?text(argument):'void');
       rows.push({name,type,default:kind.includes('required')?'required':isSignal&&argument?text(argument):undefined,description:description||(kind.startsWith('model')?'Two-way model; also exposes '+text(member.name)+'Change.':kind==='output'?'Typed event.':kind.startsWith('input')?'Input.':'Read-only derived state.')});
      }else if(ts.isMethodDeclaration(member)){
-      const signature=text(member).slice(0,member.body?member.body.pos-member.pos:undefined).trim().replace(/^(public|override|async)\s+/g,'');
+      const signature=text(member).slice(0,member.body?member.body.getStart(source)-member.getStart(source):undefined).trim().replace(/^(public|override|async)\s+/g,'');
       rows.push({name,type:signature,description:description||'Public method.'});
      }
     }
@@ -31,7 +31,7 @@ for(const entry of entries){
      const visit=child=>{if(ts.isPropertyAssignment(child)&&['inputs','outputs'].includes(text(child.name))&&ts.isArrayLiteralExpression(child.initializer))for(const binding of child.initializer.elements){if(!ts.isStringLiteral(binding))continue;const [original,alias]=binding.text.split(':');rows.push({name:node.name.text+'.'+(alias??original),type:original,description:'Forwarded '+text(child.name)+' from the CDK/material host directive.'});}ts.forEachChild(child,visit);};visit(hosts);
     }
    }else if(ts.isInterfaceDeclaration(node)||ts.isTypeAliasDeclaration(node))types.push({entry,name:node.name.text,source:text(node)});
-   else if(ts.isFunctionDeclaration(node))types.push({entry,name:node.name.text,source:text(node).slice(0,node.body.pos-node.pos).trim()+';'});
+   else if(ts.isFunctionDeclaration(node))types.push({entry,name:node.name.text,source:text(node).slice(0,node.body.pos-node.getStart(source)).trim()+';'});
    else if(ts.isVariableStatement(node))for(const declaration of node.declarationList.declarations)if(text(declaration.name).startsWith('HY_'))types.push({entry,name:text(declaration.name),source:text(declaration)});
   }
  }

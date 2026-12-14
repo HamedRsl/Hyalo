@@ -3,7 +3,14 @@
 @if(options().showToolbar){<div class="toolbar">
 <label>{{options().searchLabel}} <input type="search" [value]="search()" [disabled]="disabled()" (input)="searchInput($event)" (compositionend)="searchInput($event)" /></label>
 <button type="button" [disabled]="disabled()" (click)="reset()" class="icon-action" [attr.aria-label]="labels().reset" [title]="labels().reset"><hy-icon name="reset" size="1.15rem" /></button>
-<button type="button" [disabled]="disabled()||loading()" (click)="exportCsv({download:true})" class="icon-action" [attr.aria-label]="labels().exportCsv" [title]="labels().exportCsv"><hy-icon name="download" size="1.15rem" /></button>
+@if (lazy()) {
+  <button type="button" [disabled]="disabled() || loading() || !!error()" (click)="exportCsv({ scope: 'loaded-page', download: true })" class="icon-action" [attr.aria-label]="labels().exportLoadedPage" [title]="labels().exportLoadedPage"><hy-icon name="download" size="1.15rem" /></button>
+  @if (selectionEnabled()) {
+    <button type="button" [disabled]="disabled() || loading() || !!error() || !loadedSelection().length" (click)="exportCsv({ scope: 'loaded-selection', download: true })">{{ labels().exportLoadedSelection }}</button>
+  }
+} @else {
+  <button type="button" [disabled]="disabled()||loading()" (click)="exportCsv({download:true})" class="icon-action" [attr.aria-label]="labels().exportCsv" [title]="labels().exportCsv"><hy-icon name="download" size="1.15rem" /></button>
+}
 @if(options().columnPicker){<details><summary class="icon-action" [attr.aria-label]="labels().columns" [title]="labels().columns"><hy-icon name="columns" size="1.15rem" /></summary><div class="column-picker">@for(column of columns();track column.id){<div class="column-choice"><label><input type="checkbox" [checked]="!hiddenColumns().includes(column.id)" [disabled]="disabled()" (change)="setColumnVisible(column.id,$any($event.target).checked)" />{{column.header}}</label><div><button type="button" [disabled]="disabled()||hiddenColumns().includes(column.id)||column.reorderable===false||!options().reorderColumns" [attr.aria-label]="labels().moveEarlier(column.header)" (click)="shiftColumn(column.id,-1)" class="icon-action" [title]="labels().earlier"><hy-icon name="chevron-up" size="1.15rem" /></button><button type="button" [disabled]="disabled()||hiddenColumns().includes(column.id)||column.reorderable===false||!options().reorderColumns" [attr.aria-label]="labels().moveLater(column.header)" (click)="shiftColumn(column.id,1)" class="icon-action" [title]="labels().later"><hy-icon name="chevron-down" size="1.15rem" /></button></div></div>}</div></details>}
 <span class="message" role="status">{{labels().rowCount(numberFormat().format(total()))}}</span>
 </div>}

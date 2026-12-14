@@ -76,7 +76,7 @@ import { provideHyalo } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HySelect } from '@hyalo/angular/select';
 import { HySparkline } from '@hyalo/angular/sparkline';
-import { HyDatePicker, HyGregorianDateAdapter } from '@hyalo/angular/dates-gregorian';
+import { HyDatePicker, HyGregorianDateAdapter } from '@hyalo/angular/dates';
 @Component({selector:'consumer-root',imports:[FormField,HyButton,HySelect,HySparkline,HyDatePicker],template:'<button hyButton>Continue</button><hy-select [options]="options" [formField]="field.choice" /><hy-date-picker [adapter]="calendar" /><hy-sparkline label="Trend" [data]="[1,2,3]" />'})
 export class Consumer { readonly calendar = new HyGregorianDateAdapter(); readonly options=[{value:0,label:'Zero'},{value:1,label:'One'}]; readonly field=form(signal({choice:null as number|null})); }
 export const providers=provideHyalo();
@@ -108,7 +108,7 @@ export const providers=provideHyalo();
   writeFileSync(
     join(dir, 'smoke.mjs'),
     `import '@angular/compiler';
-for(const entry of ['core','button','select','sparkline','dates-gregorian','date-time-picker']) {
+for(const entry of ['core','button','select','sparkline','dates','dates-gregorian','date-time-picker','blocks']) {
   const module=await import('@hyalo/angular/'+entry);
   if(!Object.keys(module).length) throw new Error('Empty export '+entry);
   console.log('Loaded packed entry: '+entry);

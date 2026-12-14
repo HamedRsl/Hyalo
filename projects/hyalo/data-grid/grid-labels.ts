@@ -17,6 +17,8 @@ export const GRID_MESSAGES = {
     labels: {
       reset: 'Reset',
       exportCsv: 'Export CSV',
+      exportLoadedPage: 'Export loaded page as CSV',
+      exportLoadedSelection: 'Export loaded selection as CSV',
       columns: 'Columns',
       earlier: 'Earlier',
       later: 'Later',
@@ -60,6 +62,8 @@ export const GRID_MESSAGES = {
     labels: {
       reset: 'بازنشانی',
       exportCsv: 'خروجی CSV',
+      exportLoadedPage: 'خروجی CSV از صفحهٔ بارگذاری‌شده',
+      exportLoadedSelection: 'خروجی CSV از انتخاب‌های بارگذاری‌شده',
       columns: 'ستون‌ها',
       earlier: 'جلوتر',
       later: 'عقب‌تر',

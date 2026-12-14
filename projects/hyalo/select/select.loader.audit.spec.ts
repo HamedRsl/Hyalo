@@ -56,7 +56,7 @@ describe('select page loader contract', () => {
     enter('throw');
     expect(rejected).toHaveBeenLastCalledWith({ text: 'throw', error });
     enter('draft', true);
-    expect(select.value()).toBeUndefined();
+    expect(select.value()).toBeNull();
     expect(select.opened()).toBe(true);
     enter('  corrected value  ');
     expect(select.value()).toBe('CORRECTED VALUE');

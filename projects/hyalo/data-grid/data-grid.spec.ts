@@ -2,6 +2,8 @@
 import {TestBed} from '@angular/core/testing';
 import {HyDataGrid} from './data-grid';
 import { HyLocale } from '@hyalo/angular/core';
+import { encodeHyGridState } from './grid-model';
+import { createHyGridView, decodeHyGridView, encodeHyGridView } from './grid-views';
 interface Row{readonly id:number;readonly name:string;}
 function fixture(){
  const f=TestBed.createComponent(HyDataGrid<Row>);f.componentRef.setInput('caption','Projects');f.componentRef.setInput('rowKey',(row:Row)=>row.id);
@@ -48,7 +50,128 @@ describe('HyDataGrid',()=>{
   expect(element.querySelector('[aria-label="Grid pages"]')?.textContent).toContain('Page 1 of 1');
   expect(element.querySelector('[aria-label="پاک کردن فیلترها"]')).not.toBeNull();
  });
+ it('saves, restores and resets a named view through getState and restoreState', async () => {
+  const f = fixture();
+  f.componentRef.setInput('config', { selectionMode: 'multiple' });
+  await f.whenStable();
+  const grid = f.componentInstance;
+  const defaults = createHyGridView('Default', grid.getState());
+
+  grid.toggleSort('name');
+  grid.setSearch('A');
+  grid.columnWidths.set({ name: 300 });
+  grid.selected.set([1]);
+  const stored = encodeHyGridView(createHyGridView('Sorted', grid.getState()));
+
+  grid.restoreState(encodeHyGridState(defaults.state));
+  expect(grid.sorts()).toEqual([]);
+  expect(grid.search()).toBe('');
+  expect(grid.columnWidths()).toEqual({});
+  expect(grid.selected()).toEqual([]);
+
+  grid.restoreState(encodeHyGridState(decodeHyGridView(stored, ['name'], [25]).state));
+  expect(grid.sorts()).toEqual([{ column: 'name', direction: 'asc' }]);
+  expect(grid.search()).toBe('A');
+  expect(grid.columnWidths()).toEqual({ name: 300 });
+  expect(grid.selected()).toEqual([]);
+ });
  it('emits a lazy query instead of filtering remote data twice',async()=>{
   const f=fixture();f.componentRef.setInput('lazy',true);f.componentRef.setInput('totalRecords',200);await f.whenStable();f.componentInstance.setSearch('missing');expect(f.componentInstance.filteredData()).toHaveLength(2);expect(f.componentInstance.query().search).toBe('missing');expect(f.componentInstance.pageCount()).toBe(8);
+ });
+ it('labels lazy exports and limits selected records to the loaded page', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  f.componentRef.setInput('totalRecords', 200);
+  f.componentRef.setInput('config', { selectionMode: 'multiple' });
+  const grid = f.componentInstance;
+  grid.selected.set([1, 3]);
+  await f.whenStable();
+
+  const element = f.nativeElement as HTMLElement;
+  expect(element.querySelector('[aria-label="Export loaded page as CSV"]')).not.toBeNull();
+  expect(element.textContent).toContain('Export loaded selection as CSV');
+  expect(grid.exportCsv()).toBe('"Name"\r\n"B"\r\n"A"');
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"B"');
+  expect(grid.exportCsv({ scope: 'loaded-page' })).toBe(grid.exportCsv());
+
+  grid.page.set(2);
+  grid.data.set([{ id: 3, name: 'C' }]);
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"C"');
+  expect(grid.selected()).toEqual([1, 3]);
+
+  grid.data.set([]);
+  expect(grid.exportCsv({ scope: 'loaded-page' })).toBe('"Name"');
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"');
+ });
+ it('refuses partial filtered and selected scopes before emitting or downloading', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  f.componentRef.setInput('totalRecords', 200);
+  const grid = f.componentInstance;
+  grid.selected.set([1, 99, 150]);
+  await f.whenStable();
+  const events: number[] = [];
+  grid.exported.subscribe(event => events.push(event.count));
+
+  expect(() => grid.exportCsv({ scope: 'filtered', download: true })).toThrow(/complete filtered result/);
+  expect(() => grid.exportCsv({ scope: 'selected', download: true })).toThrow(/selected rows are not loaded/);
+  expect(events).toEqual([]);
+  expect(grid.exportCsv({ scope: 'loaded-selection' })).toBe('"Name"\r\n"B"');
+  expect(grid.exportCsv({ scope: 'loaded-page' })).toBe('"Name"\r\n"B"\r\n"A"');
+  expect(events).toEqual([1, 2]);
+ });
+ it('allows full scopes when their records are available and distinguishes empty from unknown', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  const grid = f.componentInstance;
+  grid.selected.set([2, 2]);
+  await f.whenStable();
+
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  expect(grid.exportCsv({ scope: 'selected' })).toBe('"Name"\r\n"A"');
+  f.componentRef.setInput('totalRecords', 2);
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe('"Name"\r\n"B"\r\n"A"');
+
+  f.componentRef.setInput('loading', true);
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+  f.componentRef.setInput('loading', false);
+  f.componentRef.setInput('error', 'Offline');
+  expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
+
+  f.componentRef.setInput('error', '');
+  f.componentRef.setInput('totalRecords', 0);
+  grid.data.set([]);
+  grid.selected.set([]);
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe('"Name"');
+  expect(grid.exportCsv({ scope: 'selected' })).toBe('"Name"');
+ });
+ it('gives the app the current server query even when the page is empty', async () => {
+  const f = fixture();
+  f.componentRef.setInput('lazy', true);
+  f.componentRef.setInput('totalRecords', 0);
+  f.componentRef.setInput('data', []);
+  await f.whenStable();
+
+  const grid = f.componentInstance;
+  grid.setSearch('new projects');
+  grid.sorts.set([{ column: 'name', direction: 'desc' }]);
+  const failure = new Error('Offline');
+  await expect(grid.requestServerExport(() => Promise.reject(failure))).rejects.toBe(failure);
+  await expect(grid.requestServerExport(request => request)).resolves.toEqual({
+   scope: 'all-matching',
+   query: { ...grid.query(), search: 'new projects', sorts: [{ column: 'name', direction: 'desc' }] },
+   columns: ['name'],
+  });
+ });
+ it('preserves local filtered exports and protects spreadsheet formulas', async () => {
+  const f = fixture();
+  f.componentRef.setInput('data', [{ id: 1, name: '=Formula' }, { id: 2, name: 'Keep out' }]);
+  await f.whenStable();
+  const grid = f.componentInstance;
+  grid.setSearch('formula');
+  expect(grid.exportCsv({ scope: 'filtered' })).toBe(`"Name"\r\n"'=Formula"`);
+  expect(grid.exportCsv()).toBe(`"Name"\r\n"'=Formula"`);
+  grid.selected.set([1, 2]);
+  expect(grid.exportCsv({ scope: 'selected' })).toBe(`"Name"\r\n"'=Formula"`);
  });
 });

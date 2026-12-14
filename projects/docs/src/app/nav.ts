@@ -22,6 +22,7 @@ const BASE_NAV: readonly NavGroup[] = [
       { path: '/motion-layout', label: 'Shared motion and inputs' },
       { path: '/dashboard', label: 'Dashboard demo' },
       { path: '/advanced-forms', label: 'Advanced forms demo' },
+      { path: '/pwa', label: 'Progressive web app recipe' },
       { path: '/mobile-patterns', label: 'Mobile app blocks' },
     ],
   },
@@ -140,19 +141,18 @@ const BASE_NAV: readonly NavGroup[] = [
   },
 ];
 
-/** App-specific compositions are editable source, not reusable component contracts. */
+/**
+ * App-specific compositions are editable source, not reusable component contracts.
+ * They stay out of the component list, and llms.txt marks their entry points as preview.
+ */
+export const PREVIEW_PATHS: readonly string[] = [
+  '/components/chat',
+  '/components/notification-center',
+  '/components/keypad',
+];
+
 export const NAV: readonly NavGroup[] = BASE_NAV.map((group) =>
   group.title === 'Components'
-    ? {
-        ...group,
-        items: group.items.filter(
-          (item) =>
-            ![
-              '/components/chat',
-              '/components/notification-center',
-              '/components/keypad',
-            ].includes(item.path),
-        ),
-      }
+    ? { ...group, items: group.items.filter((item) => !PREVIEW_PATHS.includes(item.path)) }
     : group,
 );

@@ -25,6 +25,8 @@ export interface HyGridQuery{readonly page:number;readonly pageSize:number;reado
 export interface HyGridLabels {
   readonly reset: string;
   readonly exportCsv: string;
+  readonly exportLoadedPage?: string;
+  readonly exportLoadedSelection?: string;
   readonly columns: string;
   readonly earlier: string;
   readonly later: string;
@@ -66,7 +68,21 @@ export interface HyGridConfig{
 export interface HyGridRowMetadata{readonly level?:number;readonly expanded?:boolean;readonly position?:number;readonly siblingCount?:number;}
 export interface HyGridEdit<T>{readonly key:HyGridKey;readonly row:T;readonly next:T;readonly changes:Readonly<Record<string,HyGridValue>>;}
 export interface HyGridState{readonly version:1;readonly query:HyGridQuery;readonly widths:Readonly<Record<string,number>>;readonly order:readonly string[];readonly hidden:readonly string[];readonly selected:readonly HyGridKey[];readonly expandedGroups?:readonly string[]|null;readonly expandedRows?:readonly HyGridKey[];}
-export interface HyGridCsvOptions{readonly scope?:'page'|'filtered'|'selected';readonly delimiter?:','|';'|'\t';readonly filename?:string;readonly bom?:boolean;readonly download?:boolean;readonly escapeFormulae?:boolean;}
+export interface HyGridCsvOptions {
+ readonly scope?: 'page' | 'filtered' | 'selected' | 'loaded-page' | 'loaded-selection';
+ readonly delimiter?: ',' | ';' | '\t';
+ readonly filename?: string;
+ readonly bom?: boolean;
+ readonly download?: boolean;
+ readonly escapeFormulae?: boolean;
+}
+
+/** The current filter, sort and search state, plus the visible exportable columns. */
+export interface HyGridServerExportRequest {
+ readonly scope: 'all-matching';
+ readonly query: HyGridQuery;
+ readonly columns: readonly string[];
+}
 export function compareHyGridValues(a:HyGridValue,b:HyGridValue,collator:Intl.Collator):number{
  if(a===null)return b===null?0:1;if(b===null)return -1;
  const first=a instanceof Date?a.getTime():a,second=b instanceof Date?b.getTime():b;

@@ -1,3 +1,2 @@
-/** Compatibility entry point; use dates-gregorian where no Jalali peer is installed. */
+/** Gregorian-safe entry point. Import Jalali conversion from dates-jalali. */
 export * from '@hyalo/angular/dates-gregorian';
-export { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';

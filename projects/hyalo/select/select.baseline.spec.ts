@@ -58,7 +58,71 @@ class ReactiveHost {
   ];
 }
 
+@Component({
+  imports: [HySelect, FormField],
+  template: `<hy-select native [options]="options" [formField]="fields.choice" />`,
+})
+class NullableHost {
+  readonly model = signal<{ choice: number | boolean | string | null }>({ choice: null });
+  readonly fields = form(this.model);
+  readonly options = [
+    { value: 0, label: 'Zero' },
+    { value: false, label: 'False' },
+    { value: '', label: 'Empty string' },
+    { key: 'reset', value: null, label: 'Reset selection' },
+  ];
+}
+
 describe('HySelect native baseline contract', () => {
+  it('keeps a nullable Signal Forms field registered when clearing and resetting', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const field = host.fields.choice;
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(field().value()).toBeNull();
+    expect(select.value).toBe('');
+
+    for (const [key, value] of [['number:0', 0], ['boolean:false', false], ['string:', '']] as const) {
+      select.value = key;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(field().value()).toBe(value);
+
+      select.value = '';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(host.model().choice).toBeNull();
+      expect(host.fields.choice).toBe(field);
+    }
+
+    host.fields().reset({ choice: 0 });
+    await fixture.whenStable();
+    expect(select.value).toBe('number:0');
+    host.fields().reset({ choice: null });
+    await fixture.whenStable();
+    expect(select.value).toBe('');
+    expect(host.fields.choice).toBe(field);
+    expect(field().value()).toBeNull();
+  });
+
+  it('restores the native placeholder if the reset choice is clicked while already empty', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      select.value = 'string:reset';
+      expect(select.value).toBe('string:reset');
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.model().choice).toBeNull();
+      expect(select.value).toBe('');
+    }
+  });
+
   async function setup() {
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);

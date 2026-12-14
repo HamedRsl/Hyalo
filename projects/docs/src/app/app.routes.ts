@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'theming', loadComponent: () => import('./pages/theming') },
   { path: 'dashboard', loadComponent: () => import('./pages/dashboard') },
   { path: 'advanced-forms', loadComponent: () => import('./pages/advanced-forms') },
+  { path: 'pwa', loadComponent: () => import('./pages/pwa') },
   { path: 'blocks', loadComponent: () => import('./pages/blocks') },
   { path: 'motion-layout', loadComponent: () => import('./pages/extensions') },
   { path: 'motion', loadComponent: () => import('./pages/motion') },
