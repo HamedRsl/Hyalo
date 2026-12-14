@@ -93,3 +93,5 @@ snapshot identifier, scenario, expected result, actual result and trace/video.
 Physical hardware and assistive technologies are not supplied by this repository.
 These items stay open when that environment is unavailable, even when automated
 checks pass.
+
+See [Review workspace host verification](workspace-preview.md) for the installed PWA and Tauri checks.

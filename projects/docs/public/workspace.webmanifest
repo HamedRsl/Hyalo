@@ -1,0 +1,22 @@
+{
+  "id": "./blocks/workspace/",
+  "name": "Hyalo Review Workspace",
+  "short_name": "Review Workspace",
+  "start_url": "./blocks/workspace/",
+  "scope": "./blocks/workspace",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#f6f8fa",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

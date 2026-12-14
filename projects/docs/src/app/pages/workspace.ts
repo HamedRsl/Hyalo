@@ -26,6 +26,7 @@ import { HySplitter, type HySplitterPane } from '@hyalo/angular/splitter';
 import { HyTabs, HyTab } from '@hyalo/angular/tabs';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
+import { DocsWorkspaceManifest } from './workspace-manifest';
 import { EXAMPLE } from './examples/workspace';
 
 const RECORDS = [
@@ -69,6 +70,7 @@ const ACTIVITY_SHORTCUT: Shortcut = '8';
     HyTab,
     DocsPage,
     DocsExample,
+    DocsWorkspaceManifest,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace.html',
