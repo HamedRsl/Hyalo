@@ -24,8 +24,9 @@
     controls use the primary colour, so a theme with one colour needs nothing extra.
   </p>
   <p>
-    Hyalo puts all of its CSS in cascade layers, so a plain rule in your own stylesheet always wins.
-    No <code>!important</code>, no specificity tricks.
+    Hyalo's baseline styles are layered, so unlayered app rules can override them. The Bottom
+    Sheet's touch editor font size is unlayered so it can also override global form resets.
+    Set <code>--hy-sheet-editor-font-size</code> to customize it from an app layer.
   </p>
 
   <h2>Try it</h2>

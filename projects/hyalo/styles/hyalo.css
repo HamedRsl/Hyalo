@@ -7,7 +7,7 @@
  * overlays the app uses, list those next to hyalo-core.css instead.
  *
  * Baseline styles use cascade layers. The touch-only Bottom Sheet font floor
- * beats bare form resets while allowing app classes to set editor sizes.
+ * beats bare form resets. Layered styles can set --hy-sheet-editor-font-size.
  */
 @layer hy.reset, hy.tokens, hy.base, hy.utilities;
 

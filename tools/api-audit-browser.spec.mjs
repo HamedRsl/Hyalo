@@ -120,6 +120,9 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             .app-editor-input { font-size: 32px; }
             .app-small-editor { font-size: 12px; }
             .app-custom-editor { font-size: 30px; }
+            @layer app {
+              .app-layered-editor { --hy-sheet-editor-font-size: 28px; }
+            }
           `,
         });
         await page.getByRole('button', { name: 'Open sheet' }).click();
@@ -151,6 +154,10 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
         await phoneHost.evaluate((host) => host.classList.add('app-editor-size'));
         const phoneInput = phoneHost.locator('input[type="tel"]');
         await expect(phoneInput).toHaveCSS('font-size', '26px');
+        await phoneHost.evaluate((host) => host.classList.add('app-layered-editor'));
+        await expect(phoneInput).toHaveCSS('font-size', touch ? '28px' : '26px');
+        await phoneHost.evaluate((host) => host.classList.remove('app-layered-editor'));
+        await expect(phoneInput).toHaveCSS('font-size', '26px');
         await phoneInput.evaluate((input) => input.classList.add('app-editor-input'));
         await expect(phoneInput).toHaveCSS('font-size', '32px');
         await expect(sheet.getByRole('textbox', { name: 'Application amount' })).toHaveCSS(
@@ -166,6 +173,11 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
             'font-size',
             '16px',
           );
+          const editor = sheet.getByRole('textbox', { name: 'Ordinary editor' });
+          await editor.evaluate((input) => input.classList.add('app-layered-editor'));
+          await expect(editor).toHaveCSS('font-size', '28px');
+          await editor.evaluate((input) => input.classList.remove('app-layered-editor'));
+          await expect(editor).toHaveCSS('font-size', '16px');
         } else {
           const fontSize = await sheet
             .getByRole('textbox', { name: 'Ordinary editor' })

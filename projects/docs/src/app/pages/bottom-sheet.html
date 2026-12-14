@@ -74,14 +74,19 @@
     visible viewport still caps the sheet while the keyboard overlaps it.
     Editors inside open shadow roots are supported; closed roots hide their focused element.
     Keep touch editors at least 16 CSS pixels to avoid focus zoom in iOS Safari, including
-    editors styled inside a shadow root. The default minimum applies to touch input in a sheet;
-    explicit app styles can override it, including with a smaller size. Leave pinch zoom available.
+    editors styled inside a shadow root. Leave pinch zoom available.
   </p>
   <h2>Design tokens</h2>
   <p>
     Uses shared surface, ink, spacing, radius, focus, semantic tone and motion tokens. Override
     local component variables on the host; reduced motion, forced colors and fidelity retain
     functional controls.
+  </p>
+  <p>
+    On touch devices, the sheet's editor font size defaults to <code>max(1em, 16px)</code>.
+    If your app uses cascade layers, set <code>--hy-sheet-editor-font-size</code> on the editor
+    or an ancestor. For example, apply <code>--hy-sheet-editor-font-size: 18px</code> to the
+    pane class you pass in <code>panelClass</code> to size every editor in that sheet.
   </p>
   <h2>API</h2>
   <docs-api-table [rows]="apiRows"
