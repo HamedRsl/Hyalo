@@ -26,6 +26,8 @@ After editing examples during a running dev session, run `npm run docs:sources`.
 Start and build scripts run it automatically. Run `npm run docs:check-sources` to
 compile the copyable HTML and TypeScript together; edit the demo files rather than
 the generated files under `projects/docs/src/app/pages/examples`.
+`npm run docs:sources` also regenerates `projects/docs/public/llms.txt` from the docs
+navigation and the package entry points; `npm run lint` fails when it is stale.
 
 ## Rules for code
 
