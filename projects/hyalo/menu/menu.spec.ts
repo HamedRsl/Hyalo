@@ -17,9 +17,11 @@ describe('HyMenu', () => {
   it('opens, closes, and toggles imperatively without stealing focus on close', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
-    const controller = fixture.debugElement
-      .query(By.directive(HyMenuTrigger))
-      .injector.get(HyMenuTrigger);
+    const trigger = fixture.debugElement.query(By.directive(HyMenuTrigger));
+    const controller = trigger.injector.get(HyMenuTrigger);
+    // CDK closes an unfocused menu stack after its debounced initial focus check.
+    // Keep focus on the trigger when exercising the imperative controls.
+    (trigger.nativeElement as HTMLButtonElement).focus();
     controller.open();
     await fixture.whenStable();
     expect(controller.isOpen()).toBe(true);
@@ -27,6 +29,7 @@ describe('HyMenu', () => {
     controller.close();
     await fixture.whenStable();
     expect(controller.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(trigger.nativeElement);
     controller.toggle();
     await fixture.whenStable();
     expect(controller.isOpen()).toBe(true);
@@ -40,7 +43,9 @@ describe('HyMenu', () => {
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
     await fixture.whenStable();
-    const controller = fixture.debugElement.query(By.directive(HyMenuTrigger)).injector.get(HyMenuTrigger);
+    const trigger = fixture.debugElement.query(By.directive(HyMenuTrigger));
+    const controller = trigger.injector.get(HyMenuTrigger);
+    (trigger.nativeElement as HTMLButtonElement).focus();
     controller.open();
     await fixture.whenStable();
     expect(document.querySelector('hy-menu.audit-panel')).not.toBeNull();

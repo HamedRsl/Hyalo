@@ -65,10 +65,14 @@ hy-icon {
 }
 :host([data-fixed='true']) {
   position: fixed;
-  inset-inline: max(var(--hy-space-3), env(safe-area-inset-left))
-    max(var(--hy-space-3), env(safe-area-inset-right));
-  inset-block-end: max(var(--hy-space-3), env(safe-area-inset-bottom));
+  inset-inline: max(var(--hy-space-3), var(--_hy-safe-area-start, 0px))
+    max(var(--hy-space-3), var(--_hy-safe-area-end, 0px));
+  inset-block-end: max(var(--_hy-safe-area-bottom, 0px), var(--hy-space-3));
   z-index: var(--hy-z-sticky);
+}
+/* Hiding the bar also removes its links from Tab order while editing. */
+:host([data-keyboard-hidden]) {
+  display: none;
 }
 @media (forced-colors: active) {
   a[aria-current] {

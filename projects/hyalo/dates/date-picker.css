@@ -11,10 +11,15 @@
   flex-wrap: wrap;
   min-inline-size: 0;
 }
+input:not(:where(.hy-bottom-sheet-pane *)),
+textarea:not(:where(.hy-bottom-sheet-pane *)),
+select {
+  font: inherit;
+}
+
 input,
 textarea,
 select {
-  font: inherit;
   color: inherit;
   min-inline-size: 0;
   inline-size: 100%;

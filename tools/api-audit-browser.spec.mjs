@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { mkdtemp, mkdir, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 
@@ -11,6 +11,335 @@ const require = createRequire(join(tools, 'package.json'));
 const { chromium, firefox, webkit } = require('playwright');
 const { expect } = require('playwright/test');
 const base = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4200';
+
+test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear the keyboard', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 664 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    });
+    await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+    assert.ok(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches));
+    await page.getByRole('button', { name: 'Open sheet' }).tap();
+    const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+    await sheet.getByRole('button', { name: 'Expand fully' }).tap();
+
+    const floor = [
+      ['hy-number-input input', 1],
+      ['hy-password input', 1],
+      ['hy-date-picker input', 1],
+      ['hy-time-picker input[type="time"]', 1],
+      ['hy-transfer-block .recipient input', 1],
+      ['hy-search-field input', 1],
+      ['hy-phone-input input[type="tel"]', 1],
+      ['hy-masked-input input', 1],
+      ['hy-otp input:not([type="hidden"])', 6],
+      ['hy-combobox input', 1],
+      ['hy-multi-select input', 1],
+    ];
+    const assertFontFloor = async (selector, count) => {
+      const fields = sheet.locator(selector);
+      await expect(fields, selector).toHaveCount(count);
+      const sizes = await fields.evaluateAll((inputs) =>
+        inputs.map((input) => parseFloat(getComputedStyle(input).fontSize)),
+      );
+      assert.ok(sizes.every((size) => size >= 16), `${selector}: expected at least 16px, got ${sizes}`);
+    };
+    await sheet.getByText('Delivery fee example').click();
+    for (const [selector, count] of floor) {
+      await assertFontFloor(selector, count);
+    }
+    await sheet.getByRole('button', { name: 'Edit Delivery contact' }).click();
+    await assertFontFloor('hy-inline-edit input', 1);
+    await sheet.getByRole('button', { name: 'Edit Delivery instructions' }).click();
+    await assertFontFloor('hy-inline-edit textarea', 1);
+
+    // These are the form font-size rules used by Bootstrap Reboot and
+    // Tailwind v3 preflight. Load each after the built Hyalo stylesheet.
+    for (const reset of [
+      'button, input, optgroup, select, textarea { font-size: inherit; }',
+      'button, input, optgroup, select, textarea { font-size: 100%; }',
+    ]) {
+      const style = await page.addStyleTag({ content: reset });
+      for (const [selector, count] of floor) await assertFontFloor(selector, count);
+      await assertFontFloor('hy-inline-edit input', 1);
+      await assertFontFloor('hy-inline-edit textarea', 1);
+      await style.evaluate((element) => element.remove());
+    }
+
+    const input = sheet.locator('hy-search-field input');
+    await input.tap();
+    await expect(input).toBeFocused();
+    const keyboardViewport = 364;
+    await page.evaluate((height) => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: height });
+      visualViewport.dispatchEvent(new Event('resize'));
+    }, keyboardViewport);
+    await expect.poll(async () => (await sheet.boundingBox()).y).toBeGreaterThanOrEqual(-1);
+    const close = sheet.getByRole('button', { name: 'Close' });
+    await expect(close).toBeVisible();
+    await expect.poll(async () => {
+      const { y, height } = await sheet.boundingBox();
+      return y + height;
+    }).toBeLessThanOrEqual(keyboardViewport + 1);
+    await expect(input).toBeFocused();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium bottom-sheet touch sizing leaves application-owned native editor styles intact', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
+  try {
+    for (const touch of [true, false]) {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 664 },
+        isMobile: touch,
+        hasTouch: touch,
+        reducedMotion: 'reduce',
+      });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        assert.equal(
+          await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches),
+          touch,
+        );
+        await page.addStyleTag({
+          content: `
+            button, input, optgroup, select, textarea { font-size: inherit; }
+            .app-amount { font-size: 28px; }
+            .app-note { font-size: 24px; }
+            .app-editor-size { font-size: 26px; }
+            .app-editor-input { font-size: 32px; }
+            .app-small-editor { font-size: 12px; }
+            .app-custom-editor { font-size: 30px; }
+            @layer app {
+              .app-layered-editor { --hy-sheet-editor-font-size: 28px; }
+            }
+          `,
+        });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Expand fully' }).click();
+        await sheet.evaluate((panel) => {
+          const fixture = document.createElement('div');
+          fixture.style.fontSize = '14px';
+          fixture.innerHTML =
+            '<input aria-label="Ordinary editor">' +
+            '<input class="app-amount" aria-label="Application amount">' +
+            '<textarea class="app-note" aria-label="Application note"></textarea>' +
+            '<input type="range" aria-label="Non-text editor">';
+          panel.prepend(fixture);
+        });
+        await sheet.getByRole('button', { name: 'Edit Delivery reference' }).click();
+        await expect(sheet.getByRole('textbox', { name: 'Custom delivery editor' })).toHaveCSS(
+          'font-size',
+          '30px',
+        );
+        for (const selector of ['hy-time-picker input', 'hy-transfer-block .recipient input']) {
+          const field = sheet.locator(selector);
+          await field.evaluate((input) => input.classList.add('app-editor-input'));
+          await expect(field).toHaveCSS('font-size', '32px');
+          await field.evaluate((input) => input.classList.replace('app-editor-input', 'app-small-editor'));
+          await expect(field).toHaveCSS('font-size', '12px');
+        }
+        const phoneHost = sheet.locator('hy-phone-input');
+        await phoneHost.evaluate((host) => host.classList.add('app-editor-size'));
+        const phoneInput = phoneHost.locator('input[type="tel"]');
+        await expect(phoneInput).toHaveCSS('font-size', '26px');
+        await phoneHost.evaluate((host) => host.classList.add('app-layered-editor'));
+        await expect(phoneInput).toHaveCSS('font-size', touch ? '28px' : '26px');
+        await phoneHost.evaluate((host) => host.classList.remove('app-layered-editor'));
+        await expect(phoneInput).toHaveCSS('font-size', '26px');
+        await phoneInput.evaluate((input) => input.classList.add('app-editor-input'));
+        await expect(phoneInput).toHaveCSS('font-size', '32px');
+        await expect(sheet.getByRole('textbox', { name: 'Application amount' })).toHaveCSS(
+          'font-size',
+          '28px',
+        );
+        await expect(sheet.getByRole('textbox', { name: 'Application note' })).toHaveCSS(
+          'font-size',
+          '24px',
+        );
+        if (touch) {
+          await expect(sheet.getByRole('textbox', { name: 'Ordinary editor' })).toHaveCSS(
+            'font-size',
+            '16px',
+          );
+          const editor = sheet.getByRole('textbox', { name: 'Ordinary editor' });
+          await editor.evaluate((input) => input.classList.add('app-layered-editor'));
+          await expect(editor).toHaveCSS('font-size', '28px');
+          await editor.evaluate((input) => input.classList.remove('app-layered-editor'));
+          await expect(editor).toHaveCSS('font-size', '16px');
+        } else {
+          const fontSize = await sheet
+            .getByRole('textbox', { name: 'Ordinary editor' })
+            .evaluate((input) => parseFloat(getComputedStyle(input).fontSize));
+          assert.ok(fontSize < 16, `fine-pointer editor unexpectedly has a ${fontSize}px floor`);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium bottom-sheet caps a CSS variable that resolves to an unbounded height', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 664 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    });
+    await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: ':root { --delivery-sheet-max-height: none; }' });
+    await page.getByRole('button', { name: 'Open sheet' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+    await sheet.getByRole('button', { name: 'Expand fully' }).click();
+    const pane = page.locator('.hy-bottom-sheet-pane');
+    await expect(pane).toHaveCSS('max-height', 'none');
+
+    const input = sheet.locator('hy-search-field input');
+    await input.tap();
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: 364 });
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await expect(pane).toHaveCSS('max-height', '364px');
+    await expect(input).toBeFocused();
+    await input.blur();
+    await expect(pane).toHaveCSS('max-height', 'none');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium composite editors outside a bottom sheet retain their inherited typography', async () => {
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    for (const touch of [false, true]) {
+      const page = await browser.newPage({ isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Edit Delivery instructions' }).click();
+        await page.addStyleTag({
+          content: 'input, textarea { font-size: 13px; font-family: monospace; }',
+        });
+        // Use the rendered controls, with their real Angular encapsulation
+        // attributes, in a normal container outside the sheet overlay.
+        const fonts = await sheet.evaluate((panel) => {
+          const outside = document.createElement('div');
+          outside.style.cssText = 'font: 18px serif';
+          document.body.append(outside);
+          const controls = [
+            'hy-number-input', 'hy-password', 'hy-date-picker', 'hy-time-picker',
+            'hy-search-field', 'hy-phone-input', 'hy-masked-input', 'hy-otp',
+            'hy-combobox', 'hy-multi-select', 'hy-inline-edit:has(textarea)', 'hy-transfer-block',
+          ];
+          const result = controls.map((name) => {
+            const clone = panel.querySelector(name).cloneNode(true);
+            outside.append(clone);
+            const field = clone.querySelector('input:not([type="hidden"]), textarea');
+            const css = getComputedStyle(field);
+            return [name, css.fontSize, css.fontFamily];
+          });
+          outside.remove();
+          return result;
+        });
+        for (const [name, size, family] of fonts) {
+          assert.equal(size, '18px', name + ' size');
+          assert.equal(family, 'serif', name + ' family');
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chromium sheet floor covers search, URL, and composer styles without overriding the app', async () => {
+  const fixtures = [
+    ['data-grid', '<div class="toolbar"><input type="search"></div>'],
+    ['tree-table', '<div class="toolbar"><input type="search"></div>'],
+    ['rich-text', '<div class="toolbar"><input type="url"></div>'],
+    ['chat', '<div class="composer"><textarea></textarea></div>'],
+    ['command', '<div class="search"><input type="search"></div>'],
+  ];
+  const scopedEditors = await Promise.all(
+    fixtures.map(async ([name, markup]) => {
+      const css = await readFile(
+        new URL(`../projects/hyalo/${name}/${name}.css`, import.meta.url),
+        'utf8',
+      );
+      return { name, markup, css };
+    }),
+  );
+  const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  try {
+    for (const touch of [true, false]) {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 664 },
+        isMobile: touch,
+        hasTouch: touch,
+        reducedMotion: 'reduce',
+      });
+      try {
+        await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Open sheet' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Delivery details' });
+        await sheet.getByRole('button', { name: 'Expand fully' }).click();
+        await page.addStyleTag({ content: '.app-sheet-editor { font-size: 31px; }' });
+
+        // Mount the real styles at a component-sized scope to isolate cascade
+        // behavior from grid, rich-text, and command service state.
+        const sizes = await sheet.evaluate((panel, editors) => {
+          return editors.map(({ name, markup, css }) => {
+            const scope = document.createElement('div');
+            scope.id = 'sheet-editor-' + name;
+            scope.style.fontSize = '12px';
+            scope.innerHTML = markup;
+            const style = document.createElement('style');
+            style.textContent = `@scope (#${scope.id}) { ${css} }`;
+            scope.append(style);
+            panel.append(scope);
+            const editor = scope.querySelector('input, textarea');
+            const baseline = getComputedStyle(editor).fontSize;
+            editor.classList.add('app-sheet-editor');
+            const override = getComputedStyle(editor).fontSize;
+            scope.remove();
+            return { name, baseline, override };
+          });
+        }, scopedEditors);
+        for (const { name, baseline, override } of sizes) {
+          assert.equal(baseline, touch ? '16px' : '12px', `${name} built-in editor size`);
+          assert.equal(override, '31px', `${name} application editor size`);
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
 
 for (const [engine, type, width] of [
   ['chromium', chromium, 360],
