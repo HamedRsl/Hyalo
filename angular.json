@@ -83,6 +83,9 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "hosted": {
+              "baseHref": "/docs/"
             }
           },
           "defaultConfiguration": "production"
