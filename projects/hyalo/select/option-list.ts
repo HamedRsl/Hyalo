@@ -5,8 +5,8 @@ export function ɵoptionKey({ key, value }: { key?: string | number; value: unkn
     ((typeof value === 'object' && value !== null) || typeof value === 'function')
   )
     throw new Error('HySelect: object values require a stable option key');
-  const identity = key ?? value;
-  return typeof identity + ':' + String(identity);
+  if (key !== undefined) return 'key:' + typeof key + ':' + String(key);
+  return typeof value + ':' + String(value);
 }
 
 /** @internal */

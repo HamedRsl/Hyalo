@@ -303,12 +303,22 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected readonly useNative = signal(true);
   protected readonly keyedOptions = computed(() => {
     const keys = new Set<string>();
-    return [...this.options(), ...this.remoteOptions()].map((option, index) => {
+    const options = [...this.options(), ...this.remoteOptions()];
+    const implicitValues = new Set<unknown>();
+    for (const option of options) {
+      if (option.key === undefined) implicitValues.add(option.value);
+    }
+    return options.map((option, index) => {
       const value = option.value;
       const key = ɵoptionKey(option);
       if (keys.has(key)) throw new Error('HySelect: duplicate option key ' + key);
       keys.add(key);
+      // Preserve submitted values unless an implicit value already occupies the same native key.
+      const nativeKey = option.key === undefined || implicitValues.has(option.key)
+        ? key
+        : ɵoptionKey({ value: option.key });
       return {
+        nativeKey,
         index,
         option,
         key,
@@ -336,6 +346,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
         options: {
           option: HySelectOption<T>;
           key: string;
+          nativeKey: string;
           disabled: boolean;
           context: HySelectOptionContext<T>;
         }[];
@@ -716,7 +727,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       this.clear();
       return;
     }
-    const choice = this.keyedOptions().find((item) => item.key === key);
+    const choice = this.keyedOptions().find((item) => item.nativeKey === key);
     if (choice && !choice.disabled) {
       if (choice.option.value === undefined) this.clear();
       else this.value.set(choice.option.value);
