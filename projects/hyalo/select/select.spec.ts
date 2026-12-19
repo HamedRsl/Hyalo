@@ -4,7 +4,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_TEXT_FIELD } from '@hyalo/angular/field';
 
-import { HyFidelity } from '@hyalo/angular';
+import { HyFidelity } from '@hyalo/angular/core';
 import { provideHyalo } from '@hyalo/angular/core';
 
 import { HySelect } from './select';

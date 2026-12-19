@@ -1,7 +1,7 @@
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyFidelity, provideHyalo } from '@hyalo/angular';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
 import { HyButton } from './button';
 
 @Component({

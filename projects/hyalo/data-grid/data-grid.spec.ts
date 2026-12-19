@@ -79,3 +79,10 @@ describe('HyDataGrid',()=>{
   const f=fixture();f.componentRef.setInput('lazy',true);f.componentRef.setInput('totalRecords',200);await f.whenStable();f.componentInstance.setSearch('missing');expect(f.componentInstance.filteredData()).toHaveLength(2);expect(f.componentInstance.query().search).toBe('missing');expect(f.componentInstance.pageCount()).toBe(8);
  });
 });
+
+it.each(['', 'bad_tag'])('renders with an invalid locale %s', async (locale) => {
+  const view = fixture();
+  view.componentRef.setInput('locale', locale);
+  await view.whenStable();
+  expect(view.nativeElement.textContent).toContain('Name');
+});

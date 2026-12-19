@@ -195,7 +195,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 - `@hyalo/angular/otp`: HyOtp
 - `@hyalo/angular/overlay`: HyHoverIntent, hyConnectedPositions, hyDropdownPositions
 - `@hyalo/angular/pagination`: HyPagination
-- `@hyalo/angular/password`: HyPassword
+- `@hyalo/angular/password` (deprecated): HyPassword
 - `@hyalo/angular/phone-input`: HyPhoneInput
 - `@hyalo/angular/popover`: HyPopover, HyTooltip, HyTooltipPanel
 - `@hyalo/angular/progress`: HY_PROGRESS, HyProgress, HySpinner

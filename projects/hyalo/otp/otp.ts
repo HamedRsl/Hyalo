@@ -11,7 +11,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, pickLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
 const OTP_MESSAGES = {
   en: {
     verification: 'Verification code',
@@ -40,11 +40,11 @@ const OTP_TEXT = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './otp.html',
-  styleUrl: './otp.css',
+  styleUrls: ['../internal/form-control-base.css', './otp.css'],
 })
 export class HyOtp extends HyValueControl implements FormValueControl<string> {
   private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(OTP_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(OTP_MESSAGES);
   readonly value = model('');
   readonly length = input(6);
   readonly masked = input(false);
@@ -53,7 +53,7 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
   /** Accessible name of one slot; the position is one-based. */
   readonly cellLabel = input<(position: number, count: number) => string>();
   private readonly number = computed(() => new Intl.NumberFormat(resolveLocale(this.globalLocale.locale())));
-  private readonly otpText = computed(() => pickLocaleMessages(OTP_TEXT, this.globalLocale.locale()));
+  private readonly otpText = ɵinjectLocaleMessages(OTP_TEXT);
   protected cellDescription(position: number): string {
     return this.cellLabel()?.(position, this.count()) ??
       this.otpText().cell(this.number().format(position), this.number().format(this.count()));

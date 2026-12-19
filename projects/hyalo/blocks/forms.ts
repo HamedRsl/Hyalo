@@ -24,7 +24,7 @@ import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import { HyFileUpload } from '@hyalo/angular/file-upload';
 import { HySelectableCheckbox } from '@hyalo/angular/selectable-card';
 import { HyButton } from '@hyalo/angular/button';
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 
 /** Built-in text of the sign-in block. Pass any subset to `labels` to replace it. */
 export interface HyAuthBlockLabels {
@@ -173,9 +173,9 @@ export class HyAuthBlock {
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HyAuthBlockLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
+  private readonly localized = ɵinjectLocaleMessages(AUTH_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(AUTH_MESSAGES, this.locale() || this.globalLocale.locale());
+    const messages = this.localized();
     return { ...messages, ...this.labels(), heading: this.heading() ?? messages.heading };
   });
   readonly pending = input(false);
@@ -219,7 +219,6 @@ export class HyBookingBlock {
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HyBookingBlockLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
   /** Dates keep the English format when the locale is not set, blank or invalid. */
   protected readonly dateLocale = computed(() => resolveLocale(this.locale()));
   readonly referenceDate = input<HyDate>('2026-01-01');
@@ -231,11 +230,9 @@ export class HyBookingBlock {
   readonly error = input('');
   readonly requested = output<HyBookingValue & { readonly timeZone: string }>();
   protected readonly attempted = signal(false);
+  private readonly localized = ɵinjectLocaleMessages(BOOKING_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(
-      BOOKING_MESSAGES,
-      this.locale() || this.globalLocale.locale(),
-    );
+    const messages = this.localized();
     return {
       ...messages,
       ...this.labels(),
@@ -301,12 +298,9 @@ export class HySettingsBlock {
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HySettingsBlockLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
+  private readonly localized = ɵinjectLocaleMessages(SETTINGS_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
-    const messages = pickLocaleMessages(
-      SETTINGS_MESSAGES,
-      this.locale() || this.globalLocale.locale(),
-    );
+    const messages = this.localized();
     return { ...messages, ...this.labels(), heading: this.heading() ?? messages.heading };
   });
   protected readonly f = form(this.value, (p) =>

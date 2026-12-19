@@ -2,13 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   input,
   model,
   output,
   signal,
 } from '@angular/core';
-import { HyLocale, pickLocaleMessages, normalizeDigits, normalizeSearch } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, normalizeDigits, normalizeSearch } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
 import {
@@ -53,11 +52,10 @@ const PHONE_INPUT_MESSAGES = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './phone-input.html',
-  styleUrl: './phone-input.css',
+  styleUrl: '../internal/form-control-base.css',
 })
 export class HyPhoneInput extends HyValueControl implements FormValueControl<string> {
-  private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(PHONE_INPUT_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(PHONE_INPUT_MESSAGES);
   readonly value = model('');
   /** Supply supported countries and their numbering policies; Iran remains the default. */
   readonly countries = input<readonly HyPhoneCountry[]>([]);

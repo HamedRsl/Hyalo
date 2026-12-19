@@ -189,3 +189,13 @@ test('nested entry points are listed by full subpath, like ng-packagr discovers 
     write('projects/hyalo/select/testing/public-api.ts', 'export declare class HyOptionHarness {}');
     assert.match(run('--check').stderr, /Stale projects\/docs\/public\/llms\.txt/);
   }));
+
+test('only flags entry points whose runtime exports are all deprecated', () =>
+  withFixture(({ entry, run, lines }) => {
+    entry('chat', 'export declare class HyChat {}');
+    entry('old', '/** @deprecated Use HyNew. */\nexport declare class HyOld {}');
+    entry('mixed', "export { HyOld } from '@hyalo/angular/old';\nexport declare class HyNew {}");
+    assert.equal(run().status, 0);
+    assert.ok(lines().includes('- `@hyalo/angular/old` (deprecated): HyOld'));
+    assert.ok(lines().includes('- `@hyalo/angular/mixed`: HyNew, HyOld'));
+  }));

@@ -204,7 +204,7 @@ export class HyContextMenuTrigger {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'hy-context-menu' },
   templateUrl: './context-menu.html',
-  styleUrl: './context-menu.css',
+  styleUrls: ['../internal/compact-base.css', './context-menu.css'],
 })
 export class HyContextMenu<T = unknown> {
   protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);

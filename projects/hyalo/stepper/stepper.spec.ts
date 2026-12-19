@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { HyLocale, provideHyalo } from '@hyalo/angular';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HY_STEPPER, HyStepper } from './stepper';
 
 @Component({

@@ -1,5 +1,5 @@
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import {
+import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HyPalette } from './palette';
 
 const root = document.documentElement;

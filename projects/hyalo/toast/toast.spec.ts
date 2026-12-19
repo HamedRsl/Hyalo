@@ -1,7 +1,7 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
 import { Component, viewChild, TemplateRef } from '@angular/core';
-import { HyMotion } from '@hyalo/angular';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HyLocale } from '@hyalo/angular/core';
 import { HyToaster, type HyToastContext } from './toaster';
 

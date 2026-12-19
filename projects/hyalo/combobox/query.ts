@@ -1,3 +1,4 @@
+import { ɵoptionKey, ɵoptionRange, ɵnearOptionEnd, ɵoptionOffset } from '@hyalo/angular/select';
 import {
   DestroyRef,
   Directive,
@@ -14,7 +15,7 @@ import {
 } from '@angular/core';
 import type { ConnectedPosition, ScrollStrategy } from '@angular/cdk/overlay';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, normalizeSearch, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, normalizeSearch, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import type { HySelectOption } from '@hyalo/angular/select';
 export type HyOptionLoader<T> = (
   query: string,
@@ -130,9 +131,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = computed(() =>
-    pickLocaleMessages(OPTION_QUERY_MESSAGES, this.effectiveLocale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(OPTION_QUERY_MESSAGES, () => this.effectiveLocale());
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
@@ -262,9 +261,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
             : normalizeSearch(this.optionLabel(option), this.effectiveLocale()).includes(query)),
       )
       .map((option, index) => {
-        if (option.key === undefined && typeof option.value === 'object' && option.value !== null)
-          throw new Error('Object options require a stable key');
-        const key = String(option.key ?? typeof option.value + ':' + String(option.value));
+        const key = ɵoptionKey(option);
         if (keys.has(key)) throw new Error('Duplicate option key: ' + key);
         keys.add(key);
         return {
@@ -277,23 +274,9 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
         };
       });
   });
-  protected readonly range = computed(() => {
-    const total = this.results().length,
-      height = Math.max(1, this.itemHeight());
-    const start = this.virtualized()
-      ? Math.min(
-          Math.max(0, total - 1),
-          Math.max(0, Math.floor(this.viewportOffset() / height) - 2),
-        )
-      : 0;
-    return {
-      start,
-      end: this.virtualized()
-        ? Math.min(total, start + Math.ceil(Math.max(1, this.viewportHeight()) / height) + 4)
-        : total,
-      total,
-    };
-  });
+  protected readonly range = computed(() =>
+    ɵoptionRange(this.results().length, this.virtualized(), this.viewportOffset(), this.itemHeight(), this.viewportHeight()),
+  );
   protected readonly visibleResults = computed(() =>
     this.results().slice(this.range().start, this.range().end),
   );
@@ -403,11 +386,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   protected scrollOptions(event: Event): void {
     const host = event.target as HTMLElement;
     this.viewportOffset.set(host.scrollTop);
-    if (
-      host.scrollTop + host.clientHeight >=
-      host.scrollHeight - Math.max(1, this.itemHeight()) * 2
-    )
-      this.loadMore();
+    if (ɵnearOptionEnd(host, this.itemHeight())) this.loadMore();
   }
   protected installOptionKeyboard(activate: (value: T) => void): void {
     const destroy = inject(DestroyRef);
@@ -450,7 +429,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
     if (index < 0 || index >= items.length) return;
     this.activeIndex.set(index);
     this.viewportOffset.set(
-      Math.max(0, index * Math.max(1, this.itemHeight()) - Math.max(1, this.viewportHeight()) / 2),
+      ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()),
     );
     queueMicrotask(() => {
       const option = this.element.ownerDocument.getElementById(this.id() + '-option-' + index),

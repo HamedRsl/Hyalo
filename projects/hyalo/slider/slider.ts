@@ -7,7 +7,7 @@ import { HyValueControl } from '@hyalo/angular/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './slider.html',
-  styleUrl: './slider.css',
+  styleUrls: ['../internal/form-control-base.css', './slider.css'],
 })
 export class HySlider extends HyValueControl implements FormValueControl<number> {
   readonly value = model(0);

@@ -7,7 +7,7 @@ import { HyValueControl } from '@hyalo/angular/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './range-slider.html',
-  styleUrl: './range-slider.css',
+  styleUrls: ['../internal/form-control-base.css', './range-slider.css'],
 })
 export class HyRangeSlider
   extends HyValueControl

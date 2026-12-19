@@ -31,7 +31,7 @@ import { HyOptionQuery } from './query';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './combobox.html',
-  styleUrl: './combobox.css',
+  styleUrls: ['../internal/form-control-base.css', './combobox.css'],
 })
 export class HyCombobox<T> extends HyOptionQuery<T> implements FormValueControl<T | null> {
   constructor() {

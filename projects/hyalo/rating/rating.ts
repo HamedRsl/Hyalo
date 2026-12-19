@@ -19,7 +19,7 @@ import { HyValueControl } from '@hyalo/angular/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './rating.html',
-  styleUrl: './rating.css',
+  styleUrls: ['../internal/form-control-base.css', './rating.css'],
 })
 export class HyRating extends HyValueControl implements FormValueControl<number> {
   readonly value = model(0);
