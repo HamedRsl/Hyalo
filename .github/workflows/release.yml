@@ -53,7 +53,6 @@ jobs:
           npm test
           npm run build
           npm run check:package
-          npm run check:consumer
           npm run size
       - name: Pack the library
         if: steps.version.outputs.publish == 'true'
@@ -61,6 +60,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/hyalo-release"
           npm pack --pack-destination "$RUNNER_TEMP/hyalo-release"
+      - name: Validate the archive that will be published
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          shopt -s nullglob
+          packages=("$RUNNER_TEMP"/hyalo-release/*.tgz)
+          if [[ ${#packages[@]} -ne 1 ]]; then
+            echo "Expected exactly one package archive" >&2
+            exit 1
+          fi
+          npm run check:consumer -- "${packages[0]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.version.outputs.publish == 'true'
         with:
