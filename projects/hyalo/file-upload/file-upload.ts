@@ -79,7 +79,7 @@ const UPLOAD_STATUS: Readonly<Record<HyUploadState['status'], string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './file-upload.html',
-  styleUrl: './file-upload.css',
+  styleUrls: ['../internal/form-control-base.css', './file-upload.css'],
 })
 export class HyFileUpload extends HyValueControl implements FormValueControl<readonly File[]> {
   readonly value = model<readonly File[]>([]);

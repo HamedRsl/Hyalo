@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { HyLocale, HyMotion, provideHyalo } from '@hyalo/angular';
+import { HyLocale, provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HyProgress, HySpinner } from './progress';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyProgress', () => {

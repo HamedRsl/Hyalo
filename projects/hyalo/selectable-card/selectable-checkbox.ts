@@ -6,7 +6,7 @@ import { HyValueControl } from '@hyalo/angular/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './selectable-checkbox.html',
-  styleUrl: './selectable-card.css',
+  styleUrls: ['../internal/form-control-base.css', './selectable-card.css'],
 })
 export class HySelectableCheckbox extends HyValueControl implements FormCheckboxControl {
   readonly checked = model(false);

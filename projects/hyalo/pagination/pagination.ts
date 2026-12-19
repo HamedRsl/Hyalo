@@ -1,5 +1,5 @@
 import { HySelect } from '@hyalo/angular/select';
-import { pickLocaleMessages, HyLocale, normalizeDigits } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, normalizeDigits } from '@hyalo/angular/core';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input, model } from '@angular/core';
 import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -55,7 +55,7 @@ export class HyPagination {
   readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  protected readonly messages = computed(() => pickLocaleMessages(PAGINATION_MESSAGES, this.effectiveLocale()));
+  protected readonly messages = ɵinjectLocaleMessages(PAGINATION_MESSAGES, () => this.effectiveLocale());
   readonly label = input<string>();
   readonly previousLabel = input<string>();
   readonly nextLabel = input<string>();

@@ -1,3 +1,4 @@
+import { isDateAvailable, isDateRangeValid } from './date-validation';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,13 +10,12 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyDatePicker } from './date-picker';
 import { HyCalendar, type HyCalendarOptions, type HyRangeStrategy } from './calendar';
 import {
   HY_DATE_ADAPTER,
-  dateEpoch,
   type HyDate,
   type HyDateAdapter,
   type HyDateRange,
@@ -56,9 +56,7 @@ export class HyDateRangePicker
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(DATE_RANGE_MESSAGES, this.effectiveLocale()),
-  );
+  protected readonly messages = ɵinjectLocaleMessages(DATE_RANGE_MESSAGES, () => this.effectiveLocale());
   readonly minDate = input<HyDate>();
   readonly maxDate = input<HyDate>();
   readonly startLabel = input<string>();
@@ -67,16 +65,7 @@ export class HyDateRangePicker
   readonly isDateDisabled = input<(date: HyDate) => boolean>(() => false);
   readonly presets = input<readonly HyDateRangePreset[]>([]);
   protected presetDisabled(range: HyDateRange): boolean {
-    return (
-      this.blocked() ||
-      !this.validRange(range) ||
-      !this.adapter().deserialize(range.start) ||
-      !this.adapter().deserialize(range.end) ||
-      range.start < (this.minDate() ?? this.adapter().min) ||
-      range.end > (this.maxDate() ?? this.adapter().max) ||
-      this.isDateDisabled()(range.start) ||
-      this.isDateDisabled()(range.end)
-    );
+    return this.blocked() || !this.validRange(range);
   }
   protected applyPreset(range: HyDateRange): void {
     if (!this.presetDisabled(range)) {
@@ -112,10 +101,9 @@ export class HyDateRangePicker
     this.draftStart.set(start);
   }
   private validRange(range: HyDateRange): boolean {
-    if (range.start > range.end) return false;
-    const days = (dateEpoch(range.end) - dateEpoch(range.start)) / 86400000 + 1,
-      max = this.maxRangeDays();
-    return days >= Math.max(1, this.minRangeDays()) && (max === undefined || days <= max);
+    return isDateRangeValid(range, this.adapter(), this.minRangeDays(), this.maxRangeDays(),
+      date => isDateAvailable(date, this.adapter(), this.minDate(), this.maxDate(), this.isDateDisabled()),
+    );
   }
   protected changeRange(range: HyDateRange | null): void {
     if (!this.blocked()) this.value.set(range);

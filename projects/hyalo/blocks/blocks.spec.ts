@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyNumberTicker } from '@hyalo/angular/number-ticker';
 import { HyStat } from '@hyalo/angular/stat';

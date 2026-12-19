@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '../core/config';
 import { HyFidelity } from '../fidelity/fidelity';
 import { HyMaterialDirective } from './material';
 

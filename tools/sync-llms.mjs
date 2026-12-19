@@ -100,13 +100,16 @@ const valueExports = (entry) => {
   const source = program.getSourceFile(entryFiles.get(entry));
   if (!source)
     throw new Error(`Missing entry file for ${pkg.name}/${entry}: ${entryFiles.get(entry)}`);
-  const names = checker
+  const symbols = checker
     .getExportsOfModule(checker.getSymbolAtLocation(source))
-    .filter((symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'))
-    .map((symbol) => symbol.name)
-    .sort();
+    .filter((symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'));
+  const deprecated = symbols.every((symbol) => {
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    return target.getJsDocTags(checker).some((tag) => tag.name === 'deprecated');
+  });
+  const names = symbols.map((symbol) => symbol.name).sort();
   if (!names.length) throw new Error(`No value exports found for ${pkg.name}/${entry}`);
-  return names;
+  return (deprecated ? ' (deprecated)' : '') + ': ' + names.join(', ');
 };
 
 // Links are relative to llms.txt, so they follow whatever base path serves the docs.
@@ -137,8 +140,7 @@ const content = [
   '',
   ...entries.map(
     (entry) =>
-      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}: ` +
-      valueExports(entry).join(', '),
+      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}` + valueExports(entry),
   ),
   '',
 ].join('\n');

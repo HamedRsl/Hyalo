@@ -30,3 +30,4 @@ export { normalizeMeasurement as ɵnormalizeMeasurement } from './measurement';
 /** @internal */
 export type { HyMeasurement as ɵHyMeasurement } from './measurement';
 export * from './mobile';
+export * from './tabular';

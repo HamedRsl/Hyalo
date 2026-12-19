@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Tree,TreeItem,TreeItemGroup } from '@angular/aria/tree';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,TemplateRef,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
-import { HyLocale,injectId,inlineArrowStep,normalizeSearch,pickLocaleMessages,resolveLocale } from '@hyalo/angular/core';
+import { HyLocale,injectId,inlineArrowStep,normalizeSearch,ɵinjectLocaleMessages,resolveLocale } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { flattenHyTree,setHyTreeChecked,canMoveHyTreeNode,type HyTreeNode,type HyTreeKey,type HyTreeMove } from './tree-model';
 export interface HyTreeNodeContext<T>{readonly $implicit:HyTreeNode<T>;readonly level:number;readonly expanded:boolean;readonly selected:boolean;readonly checked:boolean;readonly indeterminate:boolean;}
@@ -40,7 +40,7 @@ const TREE_MESSAGES={
  },
 } satisfies Record<string,TreeMessages>;
 interface TreeView<T> extends HyTreeNodeContext<T>{readonly node:HyTreeNode<T>;readonly children:readonly TreeView<T>[];readonly loading:boolean;readonly error:string;readonly expandable:boolean;readonly id:string;}
-@Component({selector:'hy-tree',imports:[NgTemplateOutlet,Tree,TreeItem,TreeItemGroup,HyIcon],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./tree.html',styleUrl:'./tree.css'})
+@Component({selector:'hy-tree',imports:[NgTemplateOutlet,Tree,TreeItem,TreeItemGroup,HyIcon],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./tree.html',styleUrls: ['../internal/compact-base.css', './tree.css']})
 export class HyTree<T>{
  readonly nodes=input.required<readonly HyTreeNode<T>[]>();
  /** Accessible name of the tree. Defaults to the localized "Tree". */
@@ -59,7 +59,7 @@ export class HyTree<T>{
  private readonly tree=viewChild(Tree);
  /** Blank or invalid locales fall back to English, so filtering never throws. */
  private readonly effectiveLocale=computed(()=>resolveLocale(this.locale()||this.globalLocale.locale()));
- private readonly messages=computed(()=>pickLocaleMessages(TREE_MESSAGES,this.effectiveLocale()));
+ private readonly messages=ɵinjectLocaleMessages(TREE_MESSAGES, () => this.effectiveLocale());
  protected readonly text=computed(()=>{
   const messages=this.messages();
   return {...messages,...this.labels(),label:this.label()??messages.label,emptyLabel:this.emptyLabel()??messages.emptyLabel};

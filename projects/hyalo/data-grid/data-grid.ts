@@ -5,8 +5,8 @@ import { Grid,GridRow,GridCell,GridCellWidget } from '@angular/aria/grid';
 import { CdkVirtualScrollViewport,CdkVirtualForOf,CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import { CdkDrag,CdkDragHandle,CdkDropList,type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy,Component,DestroyRef,ElementRef,InjectionToken,TemplateRef,afterNextRender,computed,effect,inject,input,model,output,signal,viewChild } from '@angular/core';
-import { HyLocale,inlineArrowStep,isRtl,normalizeSearch,parseLocaleNumber } from '@hyalo/angular/core';
-import { aggregateHyGrid,compareHyGridValues,filterHyGridValue,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
+import { HyLocale,resolveLocale,ɵinjectLocaleMessages,inlineArrowStep,isRtl,parseLocaleNumber } from '@hyalo/angular/core';
+import { aggregateHyGrid,ɵgridQuery,exportHyGridCsv,encodeHyGridState,decodeHyGridState,type HyGridKey,type HyGridValue,type HyGridColumn,type HyGridSort,type HyGridFilter,type HyGridQuery,type HyGridConfig,type HyGridRowMetadata,type HyGridCellContext,type HyGridEditorContext,type HyGridEdit,type HyGridState,type HyGridCsvOptions } from './grid-model';
 import { GRID_MESSAGES } from './grid-labels';
 
 export const HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status};
@@ -15,7 +15,7 @@ interface Cell<T>{readonly column:HyGridColumn<T>;readonly value:HyGridValue;rea
 interface Row<T>{readonly kind:'row'|'group';readonly key:string;readonly domKey:string;readonly row:T|null;readonly rowKey:HyGridKey;readonly label:string;readonly cells:readonly Cell<T>[];readonly level:number;readonly expanded:boolean|undefined;readonly position?:number;readonly siblingCount?:number;readonly count:number;readonly selected:boolean;readonly disabled:boolean;readonly groupId?:string;}
 interface EditSession<T>{readonly key:HyGridKey;readonly row:T;readonly column:string|null;readonly values:Readonly<Record<string,HyGridValue>>;readonly token:number;}
 interface ColumnGesture{readonly pointer:number;readonly id:string;readonly x:number;readonly width:number;readonly direction:number;readonly target:HTMLElement;readonly widths:Readonly<Record<string,number>>;}
-@Component({selector:'hy-data-grid',imports:[HySelect,HyIcon,NgTemplateOutlet,Grid,GridRow,GridCell,GridCellWidget,CdkVirtualScrollViewport,CdkVirtualForOf,CdkFixedSizeVirtualScroll,CdkDropList,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()'},templateUrl:'./data-grid.html',styleUrl:'./data-grid.css'})
+@Component({selector:'hy-data-grid',imports:[HySelect,HyIcon,NgTemplateOutlet,Grid,GridRow,GridCell,GridCellWidget,CdkVirtualScrollViewport,CdkVirtualForOf,CdkFixedSizeVirtualScroll,CdkDropList,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()'},templateUrl:'./data-grid.html',styleUrls: ['../internal/compact-base.css', './data-grid.css']})
 export class HyDataGrid<T>{
  readonly data=model<readonly T[]>([]);readonly columns=input.required<readonly HyGridColumn<T>[]>();readonly rowKey=input.required<(row:T)=>HyGridKey>();readonly caption=input.required<string>();
  readonly config=input<HyGridConfig>({});readonly locale=input<string>();readonly lazy=input(false);readonly totalRecords=input<number|null>(null);readonly loading=input(false);readonly error=input('');readonly disabled=input(false);
@@ -32,8 +32,8 @@ export class HyDataGrid<T>{
  protected readonly ready=signal(false);protected readonly editing=signal<EditSession<T>|null>(null);protected readonly editMessage=signal('');readonly saving=signal(false);
  private dragCancelled=false;private editToken=0;private activeSave=0;private columnGesture:ColumnGesture|null=null;
  readonly options=computed(()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;});
- protected readonly effectiveLocale=computed(()=>this.locale()??this.globalLocale.locale());
- private readonly messages = computed(() => GRID_MESSAGES[new Intl.Locale(this.effectiveLocale()).language === 'fa' ? 'fa' : 'en']);
+ protected readonly effectiveLocale=computed(()=>resolveLocale(this.locale() ?? this.globalLocale.locale()));
+ private readonly messages = ɵinjectLocaleMessages(GRID_MESSAGES, this.effectiveLocale);
  protected readonly labels = computed(() => ({ ...this.messages().labels, ...this.defaults.labels, ...this.config().labels }));
  protected readonly numberFormat = computed(() => new Intl.NumberFormat(this.effectiveLocale()));
  protected readonly visibleColumns=computed(()=>{if(!this.columns().length)throw new Error('A data grid needs at least one column');
@@ -49,9 +49,8 @@ export class HyDataGrid<T>{
  readonly filteredData=computed(()=>{
   const data=this.data(),seen=new Set<HyGridKey>();for(const row of data){const key=this.rowKey()(row);if(seen.has(key))throw new Error('Duplicate row key: '+key);seen.add(key);}
   if(this.lazy())return data;
-  const columns=new Map(this.columns().map(column=>[column.id,column])),locale=this.effectiveLocale(),query=normalizeSearch(this.search(),locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
-  const result=data.filter(row=>this.filters().every(filter=>{const column=columns.get(filter.column);return !!column&&filterHyGridValue(column.cell(row),filter,locale);})&&(!query||this.columns().some(column=>normalizeSearch(String(column.cell(row)??''),locale).includes(query))));
-  return [...result].sort((a,b)=>{for(const sort of this.sorts()){const column=columns.get(sort.column);if(!column?.sortable)continue;const value=column.compare?column.compare(a,b):compareHyGridValues(column.cell(a),column.cell(b),collator);if(Number.isFinite(value)&&value)return value*(sort.direction==='asc'?1:-1);}return 0;});
+  const query = ɵgridQuery(this.columns(), this.filters(), this.sorts(), this.search(), this.effectiveLocale());
+  return data.filter(query.matches).sort(query.compare);
  });
  readonly total=computed(()=>this.lazy()?Math.max(0,this.totalRecords()??this.data().length):this.filteredData().length);
  protected readonly size=computed(()=>Math.max(1,Math.trunc(this.pageSize())||25));

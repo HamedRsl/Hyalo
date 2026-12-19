@@ -71,6 +71,8 @@ Import each one from `@hyalo/angular/<name>`.
 | **Mobile**             | `fab` `keypad` `slide-confirm` `swipe-actions` `swipe-deck` `pull-refresh`                                                                                                                                                                         |
 | **Building blocks**    | `blocks`: hero, pricing, features, testimonials, product, dashboard, sign-in, booking, settings, wallet, transfer and order tracker                                                                                                                |
 
+The `@hyalo/angular/password` entry point is deprecated. Use `hyInput` with `hyPassword` and a field action instead.
+
 ## Optional dependencies
 
 Install the optional peers for the features you use. Hyalo loads the chart, scheduler, rich-text and syntax-highlighting engines on demand.

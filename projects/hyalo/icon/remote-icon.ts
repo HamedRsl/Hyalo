@@ -1,5 +1,5 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, InjectionToken, PLATFORM_ID, inject, type Provider } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, Injectable, InjectionToken, PLATFORM_ID, inject, type Provider } from '@angular/core';
 import { Observable, defer, of, shareReplay, finalize } from 'rxjs';
 import type { HyIconDef, HyIconNode } from './icons';
 

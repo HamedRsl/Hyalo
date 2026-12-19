@@ -1,8 +1,9 @@
+import { isDateAvailable, isDateRangeValid } from './date-validation';
 import {
   definedLabels,
   HyLocale,
   inlineArrowStep,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
   resolveLocale,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -99,7 +100,7 @@ interface CalendarWeek {
   imports: [HyIcon, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './calendar.html',
-  styleUrl: './calendar.css',
+  styleUrls: ['../internal/form-control-base.css', './calendar.css'],
 })
 export class HyCalendar {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -110,9 +111,7 @@ export class HyCalendar {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(CALENDAR_MESSAGES, this.effectiveLocale()),
-  );
+  protected readonly messages = ɵinjectLocaleMessages(CALENDAR_MESSAGES, () => this.effectiveLocale());
   readonly value = model<HyDate | undefined>(undefined);
   /** Supply a deterministic reference date from the host for SSR and hydration. */
   readonly referenceDate = input<HyDate>('2026-01-01');
@@ -276,10 +275,7 @@ export class HyCalendar {
   );
   protected unavailable(date: HyDate): boolean {
     return (
-      this.disabled() ||
-      date < (this.min() ?? this.adapter().min) ||
-      date > (this.max() ?? this.adapter().max) ||
-      this.isDateDisabled()(date)
+      this.disabled() || !isDateAvailable(date, this.adapter(), this.min(), this.max(), this.isDateDisabled())
     );
   }
   protected pick(date: HyDate): void {
@@ -322,17 +318,9 @@ export class HyCalendar {
     this.selected.emit(date);
   }
   private validRange(range: HyDateRange): boolean {
-    if (
-      !this.adapter().deserialize(range.start) ||
-      !this.adapter().deserialize(range.end) ||
-      range.start > range.end ||
-      this.unavailable(range.start) ||
-      this.unavailable(range.end)
-    )
-      return false;
-    const days = (dateEpoch(range.end) - dateEpoch(range.start)) / 86400000 + 1,
-      max = this.maxRangeDays();
-    return days >= Math.max(1, this.minRangeDays()) && (max === undefined || days <= max);
+    return isDateRangeValid(range, this.adapter(), this.minRangeDays(), this.maxRangeDays(),
+      date => !this.unavailable(date),
+    );
   }
   protected previewDate(date: HyDate): void {
     if (!this.rangeMode()) return;

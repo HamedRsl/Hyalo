@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHyalo } from '../core/config';
-import type { HyGsap } from '../core/gsap';
-import { HyFidelity } from '../fidelity/fidelity';
+import { provideHyalo, type HyGsap, HyFidelity } from '@hyalo/angular/core';
 import { HyMotion } from './motion';
 
 describe('HyMotion', () => {

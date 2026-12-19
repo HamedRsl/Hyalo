@@ -1,4 +1,4 @@
-import {
+import { DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   Injector,
@@ -9,7 +9,6 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import type { DialogRef } from '@angular/cdk/dialog';
 import type { HyCommandItem } from '@hyalo/angular/command';

@@ -16,7 +16,7 @@ import { formatMask, parseMask, deleteMaskSeparator, maskCaret } from './mask';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './masked-input.html',
-  styleUrl: './masked-input.css',
+  styleUrl: '../internal/form-control-base.css',
 })
 export class HyMaskedInput extends HyValueControl implements FormValueControl<string> {
   readonly value = model('');
