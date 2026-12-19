@@ -3,8 +3,26 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HyCalendar } from './calendar';
 import { HyDatePicker } from './date-picker';
-import { HyJalaliDateAdapter } from './date-adapter';
+import { HyGregorianDateAdapter, HyJalaliDateAdapter } from './date-adapter';
 describe('calendar interaction', () => {
+  it('updates range preview without formatting the visible months again', async () => {
+    const adapter = new HyGregorianDateAdapter();
+    const format = vi.spyOn(adapter, 'format');
+    const fixture = TestBed.createComponent(HyCalendar);
+    fixture.componentRef.setInput('adapter', adapter);
+    fixture.componentRef.setInput('rangeMode', true);
+    fixture.componentRef.setInput('months', 2);
+    await fixture.whenStable();
+    const day = (date: string): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('[data-date="' + date + '"]');
+    day('2026-01-10').click();
+    await fixture.whenStable();
+    format.mockClear();
+    day('2026-01-12').dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(day('2026-01-11').closest('[data-preview="true"]')).not.toBeNull();
+    expect(format).toHaveBeenCalledTimes(0);
+  });
   it('honors a custom strategy that suppresses live preview', async () => {
     const fixture = TestBed.createComponent(HyCalendar);
     fixture.componentRef.setInput('rangeMode', true);

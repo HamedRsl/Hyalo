@@ -131,6 +131,8 @@ export class HyChart {
   protected readonly fidelityTier = this.fidelity.tier;
   private readonly visible = signal(false);
   private readonly theme = signal(0);
+  private readonly restart = signal(0);
+  private rendered: readonly unknown[] | undefined;
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly palette = viewChild<ElementRef<HTMLElement>>('palette');
   private readonly document = inject(DOCUMENT);
@@ -192,6 +194,7 @@ export class HyChart {
       this.options();
       this.plugins();
       this.fidelity.tier();
+      this.restart();
       if (!this.visible()) return;
       untracked(() => void this.render(data, type, locale));
     });
@@ -207,10 +210,10 @@ export class HyChart {
     });
   }
   protected retry(): void {
-    this.theme.update((value) => value + 1);
+    this.reinitialize();
   }
   getCanvas(): HTMLCanvasElement | null {
-    return this.destroyed ? null : this.canvas()?.nativeElement ?? null;
+    return this.destroyed ? null : (this.canvas()?.nativeElement ?? null);
   }
   toBase64Image(type?: string, quality?: number): string | undefined {
     return this.chart?.toBase64Image(type, quality);
@@ -219,13 +222,11 @@ export class HyChart {
     this.chart?.update();
   }
   reinitialize(): void {
-    this.theme.update((value) => value + 1);
+    this.restart.update((value) => value + 1);
   }
   private async render(data: HyChartData, type: HyChartType, locale: string): Promise<void> {
     const generation = ++this.generation;
     try {
-      const kit = await this.load();
-      if (this.destroyed || generation !== this.generation) return;
       const canvas = this.canvas()?.nativeElement,
         palette = this.palette()?.nativeElement,
         view = this.document.defaultView;
@@ -234,6 +235,32 @@ export class HyChart {
       const ink = view.getComputedStyle(palette).color,
         border = view.getComputedStyle(palette).borderBlockStartColor;
       const rtl = isRtl(this.host.nativeElement);
+      const options = this.options();
+      const plugins = this.plugins();
+      // A host/ancestor mutation can change chart tokens, but unrelated classes should
+      // not discard a live chart or tooltip. Explicit reinitialize always rebuilds it.
+      const next = [
+        canvas,
+        data,
+        type,
+        locale,
+        options,
+        plugins,
+        this.fidelity.tier(),
+        this.restart(),
+        rtl,
+        ink,
+        border,
+        ...colors,
+      ];
+      if (
+        this.chart &&
+        this.rendered?.length === next.length &&
+        next.every((value, index) => Object.is(value, this.rendered?.[index]))
+      )
+        return;
+      const kit = await this.load();
+      if (this.destroyed || generation !== this.generation || !this.visible()) return;
       const datasets = data.series.map((series, index) => ({
         label: series.label,
         data:
@@ -275,7 +302,7 @@ export class HyChart {
       this.chart = new kit.Chart(canvas, {
         type: type === 'area' ? 'line' : type,
         data: { labels: [...data.labels], datasets },
-        plugins: [...this.plugins()],
+        plugins: [...plugins],
         options: mergeChartOptions(
           {
             responsive: true,
@@ -320,7 +347,7 @@ export class HyChart {
                 }),
           },
           {
-            ...this.options(),
+            ...options,
             onClick: (event, elements, chart) => {
               if (elements.length) this.dataPointSelected.emit({ event, elements });
               this.options().onClick?.(event, elements, chart);
@@ -328,6 +355,7 @@ export class HyChart {
           },
         ),
       });
+      this.rendered = next;
       this.error.set(false);
     } catch {
       if (!this.destroyed && generation === this.generation) this.error.set(true);

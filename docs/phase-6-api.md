@@ -6,12 +6,12 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 
 - `HyDataGrid.data`: `readonly T[]` (default: `[]`) - Two-way model; also exposes dataChange.
 - `HyDataGrid.columns`: `readonly HyGridColumn<T>[]` (default: `required`) - Input.
-- `HyDataGrid.rowKey`: `(row:T)=>HyGridKey` (default: `required`) - Input.
+- `HyDataGrid.rowKey`: `(row: T) => HyGridKey` (default: `required`) - Input.
 - `HyDataGrid.caption`: `string` (default: `required`) - Input.
 - `HyDataGrid.config`: `HyGridConfig` (default: `{}`) - Input.
 - `HyDataGrid.locale`: `string` - Input.
 - `HyDataGrid.lazy`: `false` (default: `false`) - Input.
-- `HyDataGrid.totalRecords`: `number|null` (default: `null`) - Input.
+- `HyDataGrid.totalRecords`: `number | null` (default: `null`) - Input.
 - `HyDataGrid.loading`: `false` (default: `false`) - Input.
 - `HyDataGrid.error`: `''` (default: `''`) - Input.
 - `HyDataGrid.disabled`: `false` (default: `false`) - Input.
@@ -21,73 +21,93 @@ Generated from exported source with `node tools/sync-phase6-api.mjs`. Includes d
 - `HyDataGrid.filters`: `readonly HyGridFilter[]` (default: `[]`) - Two-way model; also exposes filtersChange.
 - `HyDataGrid.search`: `''` (default: `''`) - Two-way model; also exposes searchChange.
 - `HyDataGrid.groupBy`: `readonly string[]` (default: `[]`) - Two-way model; also exposes groupByChange.
-- `HyDataGrid.expandedGroups`: `readonly string[]|null` (default: `null`) - Two-way model; also exposes expandedGroupsChange.
+- `HyDataGrid.expandedGroups`: `readonly string[] | null` (default: `null`) - Two-way model; also exposes expandedGroupsChange.
 - `HyDataGrid.selected`: `readonly HyGridKey[]` (default: `[]`) - Two-way model; also exposes selectedChange.
-- `HyDataGrid.columnWidths`: `Readonly<Record<string,number>>` (default: `{}`) - Two-way model; also exposes columnWidthsChange.
+- `HyDataGrid.columnWidths`: `Readonly<Record<string, number>>` (default: `{}`) - Two-way model; also exposes columnWidthsChange.
 - `HyDataGrid.columnOrder`: `readonly string[]` (default: `[]`) - Two-way model; also exposes columnOrderChange.
 - `HyDataGrid.hiddenColumns`: `readonly string[]` (default: `[]`) - Two-way model; also exposes hiddenColumnsChange.
 - `HyDataGrid.expandedRows`: `readonly HyGridKey[]` (default: `[]`) - Two-way model; also exposes expandedRowsChange.
-- `HyDataGrid.rowDetailTemplate`: `TemplateRef<{$implicit:T}>` - Input.
-- `HyDataGrid.rowLabel`: `(row:T)=>string` (default: `()=>this.labels().row`) - Input.
-- `HyDataGrid.rowDisabled`: `(row:T)=>boolean` (default: `()=>false`) - Input.
-- `HyDataGrid.rowMetadata`: `(row:T)=>HyGridRowMetadata` (default: `()=>({})`) - Input.
+- `HyDataGrid.rowDetailTemplate`: `TemplateRef<{ $implicit: T }>` - Input.
+- `HyDataGrid.rowLabel`: `(row: T) => string` (default: `() => this.labels().row`) - Input.
+- `HyDataGrid.rowDisabled`: `(row: T) => boolean` (default: `() => false`) - Input.
+- `HyDataGrid.rowMetadata`: `(row: T) => HyGridRowMetadata` (default: `() => ({})`) - Input.
 - `HyDataGrid.treeGrid`: `false` (default: `false`) - Input.
-- `HyDataGrid.canCommit`: `(edit:HyGridEdit<T>)=>boolean|Promise<boolean>` (default: `()=>true`) - Input.
+- `HyDataGrid.canCommit`: `(edit: HyGridEdit<T>) => boolean | Promise<boolean>` (default: `() => true`) - Input.
 - `HyDataGrid.queryChange`: `HyGridQuery` - Typed event.
 - `HyDataGrid.rowActivated`: `T` - Typed event.
-- `HyDataGrid.rowContext`: `{readonly row:T;readonly originalEvent:MouseEvent}` - Typed event.
-- `HyDataGrid.editStarted`: `{readonly row:T;readonly column:string|null}` - Typed event.
+- `HyDataGrid.rowContext`: `{ readonly row: T; readonly originalEvent: MouseEvent }` - Typed event.
+- `HyDataGrid.editStarted`: `{ readonly row: T; readonly column: string | null }` - Typed event.
 - `HyDataGrid.editCommitted`: `HyGridEdit<T>` - Typed event.
-- `HyDataGrid.editCancelled`: `{readonly row:T}` - Typed event.
+- `HyDataGrid.editCancelled`: `{ readonly row: T }` - Typed event.
 - `HyDataGrid.editError`: `unknown` - Typed event.
-- `HyDataGrid.columnResized`: `{readonly column:string;readonly width:number}` - Typed event.
+- `HyDataGrid.columnResized`: `{ readonly column: string; readonly width: number }` - Typed event.
 - `HyDataGrid.columnsReordered`: `readonly string[]` - Typed event.
-- `HyDataGrid.exported`: `{readonly csv:string;readonly filename:string;readonly count:number}` - Typed event.
+- `HyDataGrid.exported`: `{     readonly csv: string;     readonly filename: string;     readonly count: number;   }` - Typed event.
 - `HyDataGrid.retryRequested`: `void` - Typed event.
-- `HyDataGrid.cellKeydown`: `{readonly row:T;readonly column:string;readonly originalEvent:KeyboardEvent}` - Typed event.
+- `HyDataGrid.cellKeydown`: `{     readonly row: T;     readonly column: string;     readonly originalEvent: KeyboardEvent;   }` - Typed event.
 - `HyDataGrid.saving`: `false` - Read-only derived state.
-- `HyDataGrid.options`: `()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}` - Read-only derived state.
-- `HyDataGrid.filteredData`: `()=>{   const data=this.data(),seen=new Set<HyGridKey>();for(const row of data){const key=this.rowKey()(row);if(seen.has(key))throw new Error('Duplicate row key: '+key);seen.add(key);}   if(this.lazy())return data;   const columns=new Map(this.columns().map(column=>[column.id,column])),locale=this.effectiveLocale(),query=normalizeSearch(this.search(),locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});   const result=data.filter(row=>this.filters().every(filter=>{const column=columns.get(filter.column);return !!column&&filterHyGridValue(column.cell(row),filter,locale);})&&(!query||this.columns().some(column=>normalizeSearch(String(column.cell(row)??''),locale).includes(query))));   return [...result].sort((a,b)=>{for(const sort of this.sorts()){const column=columns.get(sort.column);if(!column?.sortable)continue;const value=column.compare?column.compare(a,b):compareHyGridValues(column.cell(a),column.cell(b),collator);if(Number.isFinite(value)&&value)return value*(sort.direction==='asc'?1:-1);}return 0;});  }` - Read-only derived state.
-- `HyDataGrid.total`: `()=>this.lazy()?Math.max(0,this.totalRecords()??this.data().length):this.filteredData().length` - Read-only derived state.
-- `HyDataGrid.pageCount`: `()=>Math.max(1,Math.ceil(this.total()/this.size()))` - Read-only derived state.
+- `HyDataGrid.options`: `() => {     const defaults = this.defaults === HY_DATA_GRID_DEFAULT_CONFIG ? {} : this.defaults;     const options = {       ...HY_DATA_GRID_DEFAULT_CONFIG,       ...this.messages().status,       ...defaults,       ...this.config(),     };     if (       !Number.isFinite(options.rowHeight) ||       options.rowHeight < 32 ||       !Number.isFinite(options.height) ||       options.height < 1 ||       options.minBufferPx < 0 ||       options.maxBufferPx < options.minBufferPx     )       throw new RangeError('Invalid grid viewport geometry');     return options;   }` - Read-only derived state.
+- `HyDataGrid.filteredData`: `() => {     const data = this.data(),       seen = new Set<HyGridKey>();     for (const row of data) {       const key = this.rowKey()(row);       if (seen.has(key)) throw new Error('Duplicate row key: ' + key);       seen.add(key);     }     if (this.lazy()) return data;     const columns = new Map(this.columns().map((column) => [column.id, column])),       locale = this.effectiveLocale(),       query = normalizeSearch(this.search(), locale),       collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });     const result = data.filter(       (row) =>         this.filters().every((filter) => {           const column = columns.get(filter.column);           return !!column && filterHyGridValue(column.cell(row), filter, locale);         }) &&         (!query ||           this.columns().some((column) =>             normalizeSearch(String(column.cell(row) ?? ''), locale).includes(query),           )),     );     return [...result].sort((a, b) => {       for (const sort of this.sorts()) {         const column = columns.get(sort.column);         if (!column?.sortable) continue;         const value = column.compare           ? column.compare(a, b)           : compareHyGridValues(column.cell(a), column.cell(b), collator);         if (Number.isFinite(value) && value) return value * (sort.direction === 'asc' ? 1 : -1);       }       return 0;     });   }` - Read-only derived state.
+- `HyDataGrid.total`: `() =>     this.lazy()       ? Math.max(0, this.totalRecords() ?? this.data().length)       : this.filteredData().length` - Read-only derived state.
+- `HyDataGrid.pageCount`: `() => Math.max(1, Math.ceil(this.total() / this.size()))` - Read-only derived state.
 - `HyDataGrid.query`: `HyGridQuery` - Read-only derived state.
-- `HyDataGrid.pageData`: `()=>this.lazy()||!this.options().pagination?this.filteredData():this.filteredData().slice((this.currentPage()-1)*this.size(),this.currentPage()*this.size())` - Read-only derived state.
-- `HyDataGrid.allSelected`: `()=>{const rows=this.selectionData().filter(row=>!this.rowDisabled()(row)),selected=new Set(this.selected());return rows.length>0&&rows.every(row=>selected.has(this.rowKey()(row)));}` - Read-only derived state.
-- `HyDataGrid.someSelected`: `()=>!this.allSelected()&&this.selectionData().some(row=>this.selected().includes(this.rowKey()(row)))` - Read-only derived state.
-- `HyDataGrid.setPage`: `setPage(page:number):void{i` - Public method.
-- `HyDataGrid.setPageSize`: `setPageSize(size:number):void{i` - Public method.
-- `HyDataGrid.setFilter`: `setFilter(filter:HyGridFilter|null,column?:string):void{i` - Public method.
-- `HyDataGrid.setSearch`: `setSearch(search:string):void{i` - Public method.
-- `HyDataGrid.toggleSort`: `toggleSort(column:string,multiple=false):void{` - Public method.
-- `HyDataGrid.toggleRow`: `toggleRow(key:HyGridKey):void{` - Public method.
-- `HyDataGrid.toggleAll`: `toggleAll():void{i` - Public method.
-- `HyDataGrid.toggleGroup`: `toggleGroup(id:string):void{i` - Public method.
-- `HyDataGrid.toggleDetails`: `toggleDetails(key:HyGridKey):void{i` - Public method.
-- `HyDataGrid.setColumnVisible`: `setColumnVisible(id:string,visible:boolean):void{i` - Public method.
-- `HyDataGrid.resizeColumn`: `resizeColumn(id:string,width:number):boolean{c` - Public method.
-- `HyDataGrid.moveColumn`: `moveColumn(id:string,before:string):void{i` - Public method.
-- `HyDataGrid.cancelInteractions`: `cancelInteractions():void{t` - Public method.
-- `HyDataGrid.reorderColumn`: `reorderColumn(id:string,index:number):void{i` - Public method.
-- `HyDataGrid.beginEdit`: `beginEdit(row:T,column:string|null=null):void{` - Public method.
-- `HyDataGrid.updateEdit`: `updateEdit(column:string,value:HyGridValue):void{c` - Public method.
-- `HyDataGrid.commitEdit`: `commitEdit():Promise<boolean>{` - Public method.
-- `HyDataGrid.cancelEdit`: `cancelEdit():void{c` - Public method.
-- `HyDataGrid.cancelResize`: `cancelResize():void{c` - Public method.
-- `HyDataGrid.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string{` - Public method.
-- `HyDataGrid.getState`: `getState():HyGridState{r` - Public method.
-- `HyDataGrid.saveState`: `saveState():string{r` - Public method.
-- `HyDataGrid.restoreState`: `restoreState(text:string):void{c` - Public method.
-- `HyDataGrid.reset`: `reset():void{t` - Public method.
-- `HyDataGrid.scrollToRow`: `scrollToRow(key:HyGridKey):void{c` - Public method.
-- `HyDataGrid.focusCell`: `focusCell(key:HyGridKey,column:string):void{t` - Public method.
-- `HyDataGrid.refresh`: `refresh():void{t` - Public method.
+- `HyDataGrid.pageData`: `() =>     this.lazy() || !this.options().pagination       ? this.filteredData()       : this.filteredData().slice(           (this.currentPage() - 1) * this.size(),           this.currentPage() * this.size(),         )` - Read-only derived state.
+- `HyDataGrid.allSelected`: `() => {     const rows = this.selectionData().filter((row) => !this.rowDisabled()(row)),       selected = new Set(this.selected());     return rows.length > 0 && rows.every((row) => selected.has(this.rowKey()(row)));   }` - Read-only derived state.
+- `HyDataGrid.someSelected`: `() =>       !this.allSelected() &&       this.selectionData().some((row) => this.selected().includes(this.rowKey()(row)))` - Read-only derived state.
+- `HyDataGrid.setPage`: `setPage(page: number): void {` - Public method.
+- `HyDataGrid.setPageSize`: `setPageSize(size: number): void {` - Public method.
+- `HyDataGrid.setFilter`: `setFilter(filter: HyGridFilter | null, column?: string): void {` - Public method.
+- `HyDataGrid.setSearch`: `setSearch(search: string): void {` - Public method.
+- `HyDataGrid.toggleSort`: `toggleSort(column: string, multiple = false): void {` - Public method.
+- `HyDataGrid.toggleRow`: `toggleRow(key: HyGridKey): void {` - Public method.
+- `HyDataGrid.toggleAll`: `toggleAll(): void {` - Public method.
+- `HyDataGrid.toggleGroup`: `toggleGroup(id: string): void {` - Public method.
+- `HyDataGrid.toggleDetails`: `toggleDetails(key: HyGridKey): void {` - Public method.
+- `HyDataGrid.setColumnVisible`: `setColumnVisible(id: string, visible: boolean): void {` - Public method.
+- `HyDataGrid.resizeColumn`: `resizeColumn(id: string, width: number): boolean {` - Public method.
+- `HyDataGrid.moveColumn`: `moveColumn(id: string, before: string): void {` - Public method.
+- `HyDataGrid.cancelInteractions`: `cancelInteractions(): void {` - Public method.
+- `HyDataGrid.reorderColumn`: `reorderColumn(id: string, index: number): void {` - Public method.
+- `HyDataGrid.beginEdit`: `beginEdit(row: T, column: string | null = null): void {` - Public method.
+- `HyDataGrid.updateEdit`: `updateEdit(column: string, value: HyGridValue): void {` - Public method.
+- `HyDataGrid.commitEdit`: `commitEdit(): Promise<boolean> {` - Public method.
+- `HyDataGrid.cancelEdit`: `cancelEdit(): void {` - Public method.
+- `HyDataGrid.cancelResize`: `cancelResize(): void {` - Public method.
+- `HyDataGrid.exportCsv`: `exportCsv(options: HyGridCsvOptions = {}): string {` - Public method.
+- `HyDataGrid.getState`: `getState(): HyGridState {` - Public method.
+- `HyDataGrid.saveState`: `saveState(): string {` - Public method.
+- `HyDataGrid.restoreState`: `restoreState(text: string): void {` - Public method.
+- `HyDataGrid.reset`: `reset(): void {` - Public method.
+- `HyDataGrid.scrollToRow`: `scrollToRow(key: HyGridKey): void {` - Public method.
+- `HyDataGrid.focusCell`: `focusCell(key: HyGridKey, column: string): void {` - Public method.
+- `HyDataGrid.refresh`: `refresh(): void {` - Public method.
 
 ~~~ts
-HY_DATA_GRID_DEFAULT_CONFIG:Required<Omit<HyGridConfig, 'labels'>>={pagination:true,pageSizes:[10,25,50,100],virtualScroll:false,rowHeight:48,height:400,minBufferPx:100,maxBufferPx:250,selectionMode:'none',selectAllMode:'page',resizeColumns:true,reorderColumns:true,columnPicker:true,showFilters:false,showToolbar:true,editMode:'cell',...GRID_MESSAGES.en.status}
+HY_DATA_GRID_DEFAULT_CONFIG: Required<Omit<HyGridConfig, 'labels'>> = {
+  pagination: true,
+  pageSizes: [10, 25, 50, 100],
+  virtualScroll: false,
+  rowHeight: 48,
+  height: 400,
+  minBufferPx: 100,
+  maxBufferPx: 250,
+  selectionMode: 'none',
+  selectAllMode: 'page',
+  resizeColumns: true,
+  reorderColumns: true,
+  columnPicker: true,
+  showFilters: false,
+  showToolbar: true,
+  editMode: 'cell',
+  ...GRID_MESSAGES.en.status,
+}
 ~~~
 
 ~~~ts
-HY_DATA_GRID_DEFAULTS=new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS',{providedIn:'root',factory:()=>HY_DATA_GRID_DEFAULT_CONFIG})
+HY_DATA_GRID_DEFAULTS = new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS', {
+  providedIn: 'root',
+  factory: () => HY_DATA_GRID_DEFAULT_CONFIG,
+})
 ~~~
 
 ~~~ts
@@ -271,7 +291,7 @@ export function shareHyGridView(view: HyGridView, options: HyGridShareOptions): 
 - `HyTree.nodes`: `readonly HyTreeNode<T>[]` (default: `required`) - Input.
 - `HyTree.label`: `string` - Accessible name of the tree. Defaults to the localized "Tree".
 - `HyTree.disabled`: `false` (default: `false`) - Input.
-- `HyTree.selectionMode`: `'none'|'single'|'multiple'|'checkbox'` (default: `'single'`) - Input.
+- `HyTree.selectionMode`: `'none' | 'single' | 'multiple' | 'checkbox'` (default: `'single'`) - Input.
 - `HyTree.selectedKeys`: `readonly HyTreeKey[]` (default: `[]`) - Two-way model; also exposes selectedKeysChange.
 - `HyTree.checkedKeys`: `readonly HyTreeKey[]` (default: `[]`) - Two-way model; also exposes checkedKeysChange.
 - `HyTree.expandedKeys`: `readonly HyTreeKey[]` (default: `[]`) - Two-way model; also exposes expandedKeysChange.
@@ -286,22 +306,22 @@ export function shareHyGridView(view: HyGridView, options: HyGridShareOptions): 
 - `HyTree.labels`: `Partial<HyTreeLabels>` (default: `{}`) - Input.
 - `HyTree.nodeTemplate`: `TemplateRef<HyTreeNodeContext<T>>` - Input.
 - `HyTree.draggable`: `false` (default: `false`) - Input.
-- `HyTree.canDrop`: `(move:HyTreeMove)=>boolean` (default: `()=>true`) - Input.
+- `HyTree.canDrop`: `(move: HyTreeMove) => boolean` (default: `() => true`) - Input.
 - `HyTree.nodeActivated`: `HyTreeNodeEvent<T>` - Typed event.
 - `HyTree.nodeContext`: `HyTreeNodeEvent<T>` - Typed event.
-- `HyTree.expanded`: `{readonly node:HyTreeNode<T>;readonly expanded:boolean}` - Typed event.
-- `HyTree.loadError`: `{readonly node:HyTreeNode<T>;readonly error:unknown}` - Typed event.
+- `HyTree.expanded`: `{ readonly node: HyTreeNode<T>; readonly expanded: boolean }` - Typed event.
+- `HyTree.loadError`: `{ readonly node: HyTreeNode<T>; readonly error: unknown }` - Typed event.
 - `HyTree.moveRequested`: `HyTreeMove` - Typed event.
-- `HyTree.resolved`: `()=>{flattenHyTree(this.nodes());const cache=this.loaded(),seen=new Set<HyTreeKey>();const visit=(nodes:readonly HyTreeNode<T>[]):readonly HyTreeNode<T>[]=>nodes.map(node=>{if(seen.has(node.key))throw new Error('Tree keys must be unique and acyclic');seen.add(node.key);return {...node,children:node.children?visit(node.children):cache.has(node.key)?visit(cache.get(node.key)??[]):undefined};});const nodes=visit(this.nodes());flattenHyTree(nodes);return nodes;}` - Read-only derived state.
-- `HyTree.toggle`: `toggle(key:HyTreeKey,open?:boolean):void{` - Public method.
-- `HyTree.expandAll`: `expandAll():void{i` - Public method.
-- `HyTree.collapseAll`: `collapseAll():void{i` - Public method.
-- `HyTree.selectAll`: `selectAll():void{i` - Public method.
-- `HyTree.clearSelection`: `clearSelection():void{i` - Public method.
-- `HyTree.focusNode`: `focusNode(key:HyTreeKey):void{t` - Public method.
-- `HyTree.scrollActiveItemIntoView`: `scrollActiveItemIntoView():void{t` - Public method.
-- `HyTree.requestMove`: `requestMove(move:HyTreeMove):boolean{i` - Public method.
-- `HyTree.load`: `load(key:HyTreeKey):Promise<void>{` - Public method.
+- `HyTree.resolved`: `() => {     flattenHyTree(this.nodes());     const cache = this.loaded(),       seen = new Set<HyTreeKey>();     const visit = (nodes: readonly HyTreeNode<T>[]): readonly HyTreeNode<T>[] =>       nodes.map((node) => {         if (seen.has(node.key)) throw new Error('Tree keys must be unique and acyclic');         seen.add(node.key);         return {           ...node,           children: node.children             ? visit(node.children)             : cache.has(node.key)               ? visit(cache.get(node.key) ?? [])               : undefined,         };       });     const nodes = visit(this.nodes());     flattenHyTree(nodes);     return nodes;   }` - Read-only derived state.
+- `HyTree.toggle`: `toggle(key: HyTreeKey, open?: boolean): void {` - Public method.
+- `HyTree.expandAll`: `expandAll(): void {` - Public method.
+- `HyTree.collapseAll`: `collapseAll(): void {` - Public method.
+- `HyTree.selectAll`: `selectAll(): void {` - Public method.
+- `HyTree.clearSelection`: `clearSelection(): void {` - Public method.
+- `HyTree.focusNode`: `focusNode(key: HyTreeKey): void {` - Public method.
+- `HyTree.scrollActiveItemIntoView`: `scrollActiveItemIntoView(): void {` - Public method.
+- `HyTree.requestMove`: `requestMove(move: HyTreeMove): boolean {` - Public method.
+- `HyTree.load`: `load(key: HyTreeKey): Promise<void> {` - Public method.
 
 ~~~ts
 export type HyTreeKey=string|number;
@@ -335,25 +355,38 @@ export function canMoveHyTreeNode<T>(nodes:readonly HyTreeNode<T>[],move:HyTreeM
 ~~~
 
 ~~~ts
-export interface HyTreeNodeContext<T>{readonly $implicit:HyTreeNode<T>;readonly level:number;readonly expanded:boolean;readonly selected:boolean;readonly checked:boolean;readonly indeterminate:boolean;}
+export interface HyTreeNodeContext<T> {
+  readonly $implicit: HyTreeNode<T>;
+  readonly level: number;
+  readonly expanded: boolean;
+  readonly selected: boolean;
+  readonly checked: boolean;
+  readonly indeterminate: boolean;
+}
 ~~~
 
 ~~~ts
-export interface HyTreeNodeEvent<T>{readonly node:HyTreeNode<T>;readonly originalEvent?:Event;}
+export interface HyTreeNodeEvent<T> {
+  readonly node: HyTreeNode<T>;
+  readonly originalEvent?: Event;
+}
 ~~~
 
 ~~~ts
-export type HyTreeLoader<T>=(node:HyTreeNode<T>,signal:AbortSignal)=>Promise<readonly HyTreeNode<T>[]>;
+export type HyTreeLoader<T> = (
+  node: HyTreeNode<T>,
+  signal: AbortSignal,
+) => Promise<readonly HyTreeNode<T>[]>;
 ~~~
 
 ~~~ts
-export interface HyTreeLabels{
- readonly loadingTree:string;
- readonly loading:string;
- readonly retry:string;
- readonly expand:(label:string)=>string;
- readonly collapse:(label:string)=>string;
- readonly loadFailed:(label:string)=>string;
+export interface HyTreeLabels {
+  readonly loadingTree: string;
+  readonly loading: string;
+  readonly retry: string;
+  readonly expand: (label: string) => string;
+  readonly collapse: (label: string) => string;
+  readonly loadFailed: (label: string) => string;
 }
 ~~~
 
@@ -374,20 +407,20 @@ export interface HyTreeLabels{
 - `HyTreeTable.search`: `''` (default: `''`) - Two-way model; also exposes searchChange.
 - `HyTreeTable.loadingKeys`: `readonly HyTreeKey[]` (default: `[]`) - Input.
 - `HyTreeTable.indent`: `24` (default: `24`) - Input.
-- `HyTreeTable.canCommit`: `(edit:HyGridEdit<HyTreeNode<T>>)=>boolean|Promise<boolean>` (default: `()=>true`) - Input.
+- `HyTreeTable.canCommit`: `(edit: HyGridEdit<HyTreeNode<T>>) => boolean | Promise<boolean>` (default: `() => true`) - Input.
 - `HyTreeTable.expanded`: `HyTreeTableExpand<T>` - Typed event.
 - `HyTreeTable.loadRequested`: `HyTreeNode<T>` - Typed event.
 - `HyTreeTable.editCommitted`: `HyGridEdit<HyTreeNode<T>>` - Typed event.
 - `HyTreeTable.rowActivated`: `HyTreeNode<T>` - Typed event.
 - `HyTreeTable.retryRequested`: `void` - Typed event.
 - `HyTreeTable.labels`: `Partial<HyTreeTableLabels>` (default: `{}`) - Input.
-- `HyTreeTable.toggle`: `toggle(key:HyTreeKey,open?:boolean):void{` - Public method.
-- `HyTreeTable.expandAll`: `expandAll():void{i` - Public method.
-- `HyTreeTable.collapseAll`: `collapseAll():void{i` - Public method.
-- `HyTreeTable.focusNode`: `focusNode(key:HyTreeKey):void{c` - Public method.
-- `HyTreeTable.exportCsv`: `exportCsv(options:HyGridCsvOptions={}):string{r` - Public method.
-- `HyTreeTable.saveState`: `saveState():string{c` - Public method.
-- `HyTreeTable.restoreState`: `restoreState(text:string):void{c` - Public method.
+- `HyTreeTable.toggle`: `toggle(key: HyTreeKey, open?: boolean): void {` - Public method.
+- `HyTreeTable.expandAll`: `expandAll(): void {` - Public method.
+- `HyTreeTable.collapseAll`: `collapseAll(): void {` - Public method.
+- `HyTreeTable.focusNode`: `focusNode(key: HyTreeKey): void {` - Public method.
+- `HyTreeTable.exportCsv`: `exportCsv(options: HyGridCsvOptions = {}): string {` - Public method.
+- `HyTreeTable.saveState`: `saveState(): string {` - Public method.
+- `HyTreeTable.restoreState`: `restoreState(text: string): void {` - Public method.
 
 ~~~ts
 export interface HyTreeTableLabels {
@@ -402,7 +435,10 @@ export interface HyTreeTableLabels {
 ~~~
 
 ~~~ts
-export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expanded:boolean;}
+export interface HyTreeTableExpand<T> {
+  readonly node: HyTreeNode<T>;
+  readonly expanded: boolean;
+}
 ~~~
 
 ## virtual-scroller

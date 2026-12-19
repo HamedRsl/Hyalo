@@ -9,11 +9,13 @@ import { HySelect } from './select';
     [options]="options()"
     [canSelectNullable]="nullable()"
     [virtualized]="virtual()"
+    [native]="native()"
   />`,
 })
 class Host {
   readonly nullable = signal(false);
   readonly virtual = signal(false);
+  readonly native = signal(false);
   readonly options = signal([
     { key: 'none', value: null as number | null, label: 'None' },
     { value: 1, label: 'One' },
@@ -32,7 +34,14 @@ describe('select policy audit regressions', () => {
     select.open();
     await fixture.whenStable();
     expect(document.querySelector('[role="option"]')?.getAttribute('aria-disabled')).toBe('true');
-    expect(fixture.nativeElement.querySelector('option[value="string:none"]').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('option[value="string:none"]')).toBeNull();
+
+    const nativeFixture = TestBed.createComponent(Host);
+    nativeFixture.componentInstance.native.set(true);
+    await nativeFixture.whenStable();
+    expect(nativeFixture.nativeElement.querySelector('option[value="string:none"]').disabled).toBe(
+      true,
+    );
   });
   it('inherits scoped component policy defaults while explicit inputs win', async () => {
     TestBed.configureTestingModule({
@@ -57,18 +66,22 @@ describe('select policy audit regressions', () => {
 it('allows null without a key and uses undefined to restore the placeholder in both surfaces', async () => {
   const fixture = TestBed.createComponent(HySelect<string | null | undefined>);
   fixture.componentRef.setInput('options', [
-    { value: 'steel', label: 'Steel' }, { value: null, label: 'Unassigned' }, { value: undefined, label: 'Reset' },
+    { value: 'steel', label: 'Steel' },
+    { value: null, label: 'Unassigned' },
+    { value: undefined, label: 'Reset' },
   ]);
   fixture.componentRef.setInput('value', 'steel');
   await fixture.whenStable();
   const control = fixture.componentInstance;
   control.open();
   await fixture.whenStable();
-  const reset = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'))
-    .find((option) => option.textContent?.trim() === 'Reset');
+  const reset = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+    (option) => option.textContent?.trim() === 'Reset',
+  );
   reset?.click();
   await fixture.whenStable();
   expect(control.value()).toBeUndefined();
+  (fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement).blur();
   fixture.componentRef.setInput('native', true);
   await fixture.whenStable();
   const el: HTMLSelectElement = fixture.nativeElement.querySelector('select');

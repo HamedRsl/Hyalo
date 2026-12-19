@@ -157,7 +157,7 @@ if (!found.length) throw new Error(`No prerendered routes in ${root}. Run npm ru
 const home = { path: '/', end: '/' };
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.HYALO_CHROMIUM_CHANNEL });
 const problems = [];
 let current = '';
 const opened = { ltr: 0, rtl: 0 };

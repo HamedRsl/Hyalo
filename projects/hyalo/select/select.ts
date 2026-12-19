@@ -72,6 +72,16 @@ export interface HySelectLabels {
   readonly retry: string;
 }
 
+interface KeyedSelectOption<T> {
+  readonly index: number;
+  readonly option: HySelectOption<T>;
+  readonly key: string;
+  readonly disabled: boolean;
+  readonly context: HySelectOptionContext<T>;
+}
+
+const STRICT_OPTION_EQUAL = (a: unknown, b: unknown): boolean => a === b;
+
 interface SelectMessages extends HySelectLabels {
   readonly placeholder: string;
   readonly customValueLabel: string;
@@ -148,7 +158,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly nativeSelect = viewChild<ElementRef<HTMLSelectElement>>('nativeSelect');
   private readonly overlay = viewChild(CdkConnectedOverlay);
-  private readonly connectedDefaults = inject(CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, { optional: true });
+  private readonly connectedDefaults = inject(CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, {
+    optional: true,
+  });
   private readonly overlayDefaults = inject(OVERLAY_DEFAULT_CONFIG, { optional: true });
   private readonly presence = new HyPresence();
 
@@ -164,7 +176,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   readonly compact = input(false, { transform: booleanAttribute });
   readonly name = input('');
   readonly optionTemplate = input<TemplateRef<HySelectOptionContext<T>>>();
-  readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => a === b);
+  readonly compareWith = input<(a: T, b: T) => boolean>(STRICT_OPTION_EQUAL);
   readonly displayWith = input<(value: T) => string>();
   readonly selectedTemplate =
     input<TemplateRef<{ $implicit: T | undefined; option: HySelectOption<T> | undefined }>>();
@@ -179,7 +191,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     if (parent) return { type: 'parent', element: parent };
     const configured = this.connectedDefaults?.usePopover;
     return configured === undefined
-      ? this.overlayDefaults?.usePopover === false ? null : 'global'
+      ? this.overlayDefaults?.usePopover === false
+        ? null
+        : 'global'
       : configured;
   });
   readonly popupWidth = input<string | number>();
@@ -302,19 +316,21 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected readonly positions = hyDropdownPositions();
   protected readonly panelWidth = signal(0);
   protected readonly useNative = signal(true);
-  protected readonly keyedOptions = computed(() => {
-    const keys = new Set<string>();
-    return [...this.options(), ...this.remoteOptions()].map((option, index) => {
+  private readonly optionIndex = computed(() => {
+    const byKey = new Map<string, KeyedSelectOption<T>>();
+    const items = [...this.options(), ...this.remoteOptions()].map((option, index) => {
       const value = option.value;
-      if (option.key === undefined && (typeof value === 'object' && value !== null || typeof value === 'function'))
+      if (
+        option.key === undefined &&
+        ((typeof value === 'object' && value !== null) || typeof value === 'function')
+      )
         throw new Error('HySelect: object values require a stable option key');
       const key =
         option.key === undefined
           ? `${typeof value}:${String(value)}`
           : `${typeof option.key}:${option.key}`;
-      if (keys.has(key)) throw new Error('HySelect: duplicate option key ' + key);
-      keys.add(key);
-      return {
+      if (byKey.has(key)) throw new Error('HySelect: duplicate option key ' + key);
+      const item: KeyedSelectOption<T> = {
         index,
         option,
         key,
@@ -325,7 +341,26 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
         ),
         context: { $implicit: option },
       };
+      byKey.set(key, item);
+      return item;
     });
+    return { items, byKey };
+  });
+  protected readonly keyedOptions = computed(() => this.optionIndex().items);
+  private readonly strictValueIndex = computed(() => {
+    const byValue = new Map<T, KeyedSelectOption<T>>();
+    for (const item of this.keyedOptions()) {
+      // Map considers NaN equal to itself; the comparison contract uses ===.
+      const value = item.option.value;
+      if (!Number.isNaN(value) && !byValue.has(value)) byValue.set(value, item);
+    }
+    return byValue;
+  });
+  private readonly normalizedOptionLabels = computed(() => {
+    const locale = this.effectiveLocale();
+    return this.keyedOptions().map((item) =>
+      item.disabled ? '' : normalizeSearch(this.optionLabel(item.option), locale),
+    );
   });
   protected readonly virtualRange = computed(() => {
     const total = this.keyedOptions().length,
@@ -350,12 +385,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       {
         key: string;
         label: string;
-        options: {
-          option: HySelectOption<T>;
-          key: string;
-          disabled: boolean;
-          context: HySelectOptionContext<T>;
-        }[];
+        options: KeyedSelectOption<T>[];
       }
     >();
     for (const option of this.keyedOptions()) {
@@ -370,11 +400,31 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     }
     return [...groups.values()];
   });
-  protected readonly selectedOption = computed(() =>
-    [...this.options(), ...this.remoteOptions()].find(
-      (o) => this.value() !== undefined && this.compareWith()(o.value, this.value() as T),
-    ),
-  );
+  private readonly selection = computed<{
+    first?: KeyedSelectOption<T>;
+    equivalentKeys?: ReadonlySet<string>;
+  }>(() => {
+    const value = this.value();
+    if (value === undefined) return {};
+    const compare = this.compareWith();
+    if (compare === STRICT_OPTION_EQUAL) {
+      return { first: this.strictValueIndex().get(value) };
+    }
+    if (!this.useNative()) {
+      return { first: this.keyedOptions().find((item) => compare(item.option.value, value)) };
+    }
+    // Preserve native custom-comparator selection flags and use the same pass
+    // for the first matching option. A custom predicate cannot be indexed.
+    const equivalentKeys = new Set<string>();
+    let first: KeyedSelectOption<T> | undefined;
+    for (const item of this.keyedOptions()) {
+      if (!compare(item.option.value, value)) continue;
+      first ??= item;
+      equivalentKeys.add(item.key);
+    }
+    return { first, equivalentKeys };
+  });
+  protected readonly selectedOption = computed(() => this.selection().first?.option);
   protected readonly listValue = computed(() => {
     const v = this.value();
     return v === undefined ? [] : [this.selectedOption()?.value ?? v];
@@ -487,7 +537,10 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
 
   protected setExpanded(open: boolean): void {
     if (open && this.effectiveDisabled()) return;
-    if (open) this.panelWidth.set((this.field ? this.trigger()?.nativeElement : this.host)?.offsetWidth ?? 0);
+    if (open)
+      this.panelWidth.set(
+        (this.field ? this.trigger()?.nativeElement : this.host)?.offsetWidth ?? 0,
+      );
     if (!open) {
       this.searchPrefix = '';
       this.lastType = -Infinity;
@@ -580,8 +633,13 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
   protected optionLabel(option: HySelectOption<T>): string {
     return this.displayWith()?.(option.value) ?? option.label;
   }
-  protected isSelected(value: T): boolean {
-    return this.value() !== undefined && this.compareWith()(value, this.value() as T);
+  protected isNativeSelected(item: KeyedSelectOption<T>): boolean {
+    const value = this.value();
+    if (value === undefined) return false;
+    return (
+      this.selection().equivalentKeys?.has(item.key) ??
+      STRICT_OPTION_EQUAL(item.option.value, value)
+    );
   }
   protected commitCustom(event: Event): void {
     if (event instanceof KeyboardEvent) {
@@ -638,13 +696,17 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       !this.virtualized() ||
       this.effectiveDisabled() ||
       event.isComposing ||
-      event.altKey || event.ctrlKey || event.metaKey
-    ) return;
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
     if (event.key.length === 1 && event.key !== ' ') {
       this.searchVirtual(event);
       return;
     }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape', ' '].includes(event.key)) return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape', ' '].includes(event.key))
+      return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.key === 'Escape') {
@@ -668,7 +730,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
         ? 0
         : event.key === 'End'
           ? items.length - 1
-          : this.virtualIndex() < 0 && direction < 0 ? items.length - 1 : this.virtualIndex() + direction;
+          : this.virtualIndex() < 0 && direction < 0
+            ? items.length - 1
+            : this.virtualIndex() + direction;
     const wraps = this.wrap() && (event.key === 'ArrowDown' || event.key === 'ArrowUp');
     for (let count = 0; count < items.length; count++, index += direction) {
       if (wraps) index = (index + items.length) % items.length;
@@ -693,10 +757,11 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     const query = repeat ? key : this.searchPrefix;
     const items = this.keyedOptions();
     const active = this.virtualIndex();
+    const labels = this.normalizedOptionLabels();
     for (let step = previous && !repeat ? 0 : 1; step <= items.length; step++) {
       const index = (active + step + items.length) % items.length;
       const item = items[index];
-      if (item && !item.disabled && normalizeSearch(this.optionLabel(item.option), this.effectiveLocale()).startsWith(query)) {
+      if (item && !item.disabled && labels[index]?.startsWith(query)) {
         this.focusVirtual(index);
         return;
       }
@@ -718,7 +783,9 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
     queueMicrotask(() => {
       if (this.destroy.destroyed || !this.ready()) return;
       if (this.expanded() || this.host.contains(this.document.activeElement)) return;
-      this.useNative.set(this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'));
+      this.useNative.set(
+        this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'),
+      );
     });
   }
 
@@ -737,7 +804,7 @@ export class HySelect<T> implements FormValueControl<T | undefined>, HyFieldCont
       this.clear();
       return;
     }
-    const choice = this.keyedOptions().find((item) => item.key === key);
+    const choice = this.optionIndex().byKey.get(key);
     if (choice && !choice.disabled) {
       if (choice.option.value === undefined) this.clear();
       else this.value.set(choice.option.value);

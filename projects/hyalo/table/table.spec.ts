@@ -25,16 +25,29 @@ const columns: readonly HyTableColumn<Project>[] = [
       <span class="editor">{{ row.name }} · {{ value }} · {{ editing }}</span>
       <button type="button" (click)="table.commitEdit(24)">Save cost</button>
     </ng-template>
-    <hy-table #table caption="Invoices" [data]="projects()" [rowKey]="key" [loading]="busy()"
-      [columns]="columns()" [loadingTemplate]="loading" [emptyTemplate]="empty" selectable />
+    <hy-table
+      #table
+      caption="Invoices"
+      [data]="projects()"
+      [rowKey]="key"
+      [loading]="busy()"
+      [columns]="columns()"
+      [loadingTemplate]="loading"
+      [emptyTemplate]="empty"
+      selectable
+    />
   `,
 })
 class TemplateTable {
   readonly projects = signal<readonly Project[]>([]);
   readonly busy = signal(true);
   readonly key = (row: Project) => row.id;
-  readonly editor = viewChild<TemplateRef<import('./table').HyTableCellContext<Project>>>('costEditor');
-  readonly columns = computed(() => [columns[0]!, { ...columns[1]!, footer: 'Cost in USD', editTemplate: this.editor() }]);
+  readonly editor =
+    viewChild<TemplateRef<import('./table').HyTableCellContext<Project>>>('costEditor');
+  readonly columns = computed(() => [
+    columns[0]!,
+    { ...columns[1]!, footer: 'Cost in USD', editTemplate: this.editor() },
+  ]);
 }
 async function setup() {
   const fixture = TestBed.createComponent(HyTable<Project>);
@@ -48,6 +61,37 @@ async function setup() {
   return fixture;
 }
 describe('HyTable', () => {
+  it('only rebuilds virtual rows when the rendered range changes', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('virtual', true);
+    fixture.componentRef.setInput('rowHeight', 48);
+    fixture.componentRef.setInput('overscan', 0);
+    fixture.componentRef.setInput(
+      'data',
+      Array.from({ length: 1000 }, (_, index) => ({
+        id: String(index),
+        name: 'row ' + index,
+        cost: index,
+      })),
+    );
+    await fixture.whenStable();
+    const viewport = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.viewport',
+    )!;
+    Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 144 });
+    const scroll = (offset: number) => {
+      viewport.scrollTop = offset;
+      viewport.dispatchEvent(new Event('scroll'));
+    };
+    scroll(0);
+    const first = fixture.componentInstance.view();
+    scroll(4);
+    expect(fixture.componentInstance.view()).toBe(first);
+    scroll(49);
+    expect(fixture.componentInstance.view()).not.toBe(first);
+    expect(fixture.componentInstance.view()[0]?.key).toBe('1');
+  });
+
   it('matches Persian queries against Arabic letters in searches and default column filters', async () => {
     const fixture = await setup();
     const row = { id: 'c', name: 'علي كريمي', cost: 10 };
@@ -73,11 +117,17 @@ describe('HyTable', () => {
     fixture.componentInstance.projects.set(data);
     await fixture.whenStable();
     expect(element.querySelector('tbody em')).toBeNull();
-    expect([...element.querySelectorAll('tfoot td')].map((cell) => cell.textContent?.trim())).toEqual(['', '', 'Cost in USD']);
-    element.querySelector('tbody tr[aria-rowindex] td:last-child')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(
+      [...element.querySelectorAll('tfoot td')].map((cell) => cell.textContent?.trim()),
+    ).toEqual(['', '', 'Cost in USD']);
+    element
+      .querySelector('tbody tr[aria-rowindex] td:last-child')
+      ?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await fixture.whenStable();
     expect(element.querySelector('.editor')?.textContent?.trim()).toBe('Zebra · 20 · true');
-    const save = [...element.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Save cost');
+    const save = [...element.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Save cost',
+    );
     expect(save).toBeDefined();
     save?.click();
     await fixture.whenStable();
@@ -99,25 +149,40 @@ describe('HyTable', () => {
     table.moveColumn('cost', 0);
     table.moveRow('a', 1);
     expect(events).toEqual([
-      { type: 'sort', column: 'name' }, { type: 'selection', key: 'a', row: data[0], originalEvent: click },
-      { type: 'select-all' }, { type: 'context', key: 'b', row: data[1], originalEvent: menu },
-      { type: 'expand', key: 'a', row: data[0] }, { type: 'resize', column: 'cost' },
-      { type: 'column-reorder', column: 'cost' }, { type: 'row-reorder', key: 'a', row: data[0] },
+      { type: 'sort', column: 'name' },
+      { type: 'selection', key: 'a', row: data[0], originalEvent: click },
+      { type: 'select-all' },
+      { type: 'context', key: 'b', row: data[1], originalEvent: menu },
+      { type: 'expand', key: 'a', row: data[0] },
+      { type: 'resize', column: 'cost' },
+      { type: 'column-reorder', column: 'cost' },
+      { type: 'row-reorder', key: 'a', row: data[0] },
     ]);
   });
   it('keeps the editor open after validation, and emits a committed value without writing caller data', async () => {
     const fixture = await setup();
-    fixture.componentRef.setInput('columns', [columns[0]!, {
-      ...columns[1]!, validateEdit: (value: unknown) => typeof value === 'number' && value >= 0 || 'Enter a positive cost',
-    }]);
+    fixture.componentRef.setInput('columns', [
+      columns[0]!,
+      {
+        ...columns[1]!,
+        validateEdit: (value: unknown) =>
+          (typeof value === 'number' && value >= 0) || 'Enter a positive cost',
+      },
+    ]);
     await fixture.whenStable();
     const table = fixture.componentInstance;
-    const invalid = vi.fn(), committed = vi.fn();
+    const invalid = vi.fn(),
+      committed = vi.fn();
     table.editInvalid.subscribe(invalid);
     table.editCommit.subscribe(committed);
     table.startEdit(data[0]!, 'cost');
     expect(table.commitEdit(-2)).toBe(false);
-    expect(invalid).toHaveBeenCalledExactlyOnceWith({ row: data[0], column: 'cost', value: -2, message: 'Enter a positive cost' });
+    expect(invalid).toHaveBeenCalledExactlyOnceWith({
+      row: data[0],
+      column: 'cost',
+      value: -2,
+      message: 'Enter a positive cost',
+    });
     expect(table.editing()?.key).toBe('a');
     expect(table.commitEdit(22)).toBe(true);
     expect(committed).toHaveBeenCalledExactlyOnceWith({ row: data[0], column: 'cost', value: 22 });
@@ -157,8 +222,8 @@ describe('HyTable', () => {
       { column: 'name', direction: 'desc' },
       { column: 'cost', direction: 'asc' },
     ]);
-    expect(table.pageRows().map(row => row.id)).toEqual(['c', 'b', 'a']);
-    expect(rows.map(row => row.id)).toEqual(['a', 'b', 'c']);
+    expect(table.pageRows().map((row) => row.id)).toEqual(['c', 'b', 'a']);
+    expect(rows.map((row) => row.id)).toEqual(['a', 'b', 'c']);
   });
   it('emits server queries without re-filtering, sorting or paging the supplied page', async () => {
     const fixture = await setup();
@@ -167,28 +232,38 @@ describe('HyTable', () => {
     fixture.componentRef.setInput('pageSize', 2);
     fixture.componentRef.setInput('total', 100);
     fixture.componentRef.setInput('search', 'no local match');
-    fixture.componentRef.setInput('filters', {cost: 999});
-    fixture.componentRef.setInput('sort', {column: 'cost', direction: 'asc'});
+    fixture.componentRef.setInput('filters', { cost: 999 });
+    fixture.componentRef.setInput('sort', { column: 'cost', direction: 'asc' });
     const queries: unknown[] = [];
     const table = fixture.componentInstance;
-    table.queryChange.subscribe(query => queries.push(query));
+    table.queryChange.subscribe((query) => queries.push(query));
     table.selected.set(['a']);
     await fixture.whenStable();
     expect(table.pageRows()).toEqual(data);
     expect(table.resultCount()).toBe(100);
-    expect(fixture.nativeElement.querySelector('tbody tr[aria-rowindex]').getAttribute('aria-rowindex')).toBe('6');
-    expect(queries.at(-1)).toMatchObject({page: 3, pageSize: 2, search: 'no local match', filters: {cost: 999}});
+    expect(
+      fixture.nativeElement.querySelector('tbody tr[aria-rowindex]').getAttribute('aria-rowindex'),
+    ).toBe('6');
+    expect(queries.at(-1)).toMatchObject({
+      page: 3,
+      pageSize: 2,
+      search: 'no local match',
+      filters: { cost: 999 },
+    });
     table.setSearch('new');
     await fixture.whenStable();
-    expect(queries.at(-1)).toMatchObject({page: 1, search: 'new'});
-    fixture.componentRef.setInput('data', [{id: 'new', name: 'Next page', cost: 9}]);
+    expect(queries.at(-1)).toMatchObject({ page: 1, search: 'new' });
+    fixture.componentRef.setInput('data', [{ id: 'new', name: 'Next page', cost: 9 }]);
     await fixture.whenStable();
     expect(table.selected()).toEqual(['a']);
   });
 
   it('combines global and custom column filters and resets the local page', async () => {
     const fixture = await setup();
-    fixture.componentRef.setInput('columns', [columns[0]!, {...columns[1]!, filter: (value: unknown, row: Project) => row.cost >= Number(value)}]);
+    fixture.componentRef.setInput('columns', [
+      columns[0]!,
+      { ...columns[1]!, filter: (value: unknown, row: Project) => row.cost >= Number(value) },
+    ]);
     fixture.componentRef.setInput('page', 3);
     fixture.componentRef.setInput('pageSize', 1);
     const table = fixture.componentInstance;
@@ -196,7 +271,7 @@ describe('HyTable', () => {
     table.setSearch('ZEB');
     await fixture.whenStable();
     expect(table.page()).toBe(1);
-    expect(table.pageRows().map(row => row.id)).toEqual(['a']);
+    expect(table.pageRows().map((row) => row.id)).toEqual(['a']);
     table.setSearch('missing');
     await fixture.whenStable();
     expect(table.resultCount()).toBe(0);
@@ -251,7 +326,9 @@ describe('HyTable', () => {
     await fixture.whenStable();
     expect(instance.view().map((row) => row.key)).toEqual(['extra-18', 'extra-19']);
     expect(viewport.querySelectorAll('tbody tr[aria-rowindex]')).toHaveLength(2);
-    expect(viewport.querySelector('tbody tr[aria-rowindex]')?.getAttribute('aria-rowindex')).toBe('22');
+    expect(viewport.querySelector('tbody tr[aria-rowindex]')?.getAttribute('aria-rowindex')).toBe(
+      '22',
+    );
 
     instance.setFilter('name', 'alpha');
     await fixture.whenStable();
@@ -288,9 +365,12 @@ it('associates data cells with row-spanning group headers and their leaf column'
   await fixture.whenStable();
   const row = element.querySelector('tbody tr')!;
   const cells = row.querySelectorAll('td');
-  const labels = (cell: HTMLTableCellElement) => cell.headers.split(' ').map((id) =>
-    Array.from(element.querySelectorAll('th')).find((header) => header.id === id)?.textContent?.trim(),
-  );
+  const labels = (cell: HTMLTableCellElement) =>
+    cell.headers.split(' ').map((id) =>
+      Array.from(element.querySelectorAll('th'))
+        .find((header) => header.id === id)
+        ?.textContent?.trim(),
+    );
   expect(labels(cells[1]!)).toEqual(['Project group', expect.stringContaining('Project')]);
   expect(labels(cells[2]!)).toEqual(['Spending', 'Cost center', expect.stringContaining('Cost')]);
   expect(row.getAttribute('aria-rowindex')).toBe('4');
