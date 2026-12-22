@@ -54,9 +54,11 @@ function flipTransform(host: HTMLElement, before: DOMRect, after: DOMRect): stri
   if (!w || !h) return undefined;
   const xs = [-ox, w - ox];
   const ys = [-oy, h - oy];
-  const corners = xs.flatMap((x) => ys.map((y) => [a * x + c * y, b * x + d * y]));
-  const px = -Math.min(...corners.map(([x]) => x!));
-  const py = -Math.min(...corners.map(([, y]) => y!));
+  const corners = xs.flatMap((x) =>
+    ys.map((y): readonly [number, number] => [a * x + c * y, b * x + d * y]),
+  );
+  const px = -Math.min(...corners.map(([x]) => x));
+  const py = -Math.min(...corners.map(([, y]) => y));
   const dx = before.left - after.left + (sx - 1) * px;
   const dy = before.top - after.top + (sy - 1) * py;
   const inverse = (x: number, y: number): readonly [number, number] => [
