@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ts from 'typescript';
+import { format } from 'prettier';
 
 const dist = resolve('dist/hyalo');
 const snapshot = resolve('docs/packed-api.json');
@@ -184,7 +185,7 @@ for (const entry of preview)
 
 const serialized = JSON.stringify(api, null, 2) + '\n';
 if (process.argv.includes('--write')) {
-  writeFileSync(snapshot, serialized);
+  writeFileSync(snapshot, await format(serialized, { parser: 'json', printWidth: 100 }));
   console.log(`Recorded packed public API for ${exports.length} package exports.`);
 } else {
   const baseline = JSON.parse(readFileSync(snapshot, 'utf8'));
