@@ -178,10 +178,22 @@ export const HY_RICH_TEXT_LOADER = new InjectionToken<() => Promise<typeof impor
 export class HyRichText extends HyValueControl implements FormValueControl<JSONContent | null> {
   override readonly labelable = false;
   protected readonly commandIcons: Record<HyRichTextCommand, string> = {
-    bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', code: 'code',
-    heading1: 'heading', heading2: 'heading', heading3: 'heading', paragraph: 'paragraph',
-    bulletList: 'list-bullets', orderedList: 'list-numbers', blockquote: 'quote', horizontalRule: 'minus',
-    clear: 'text-clear', undo: 'undo', redo: 'redo',
+    bold: 'bold',
+    italic: 'italic',
+    underline: 'underline',
+    strike: 'strike',
+    code: 'code',
+    heading1: 'heading',
+    heading2: 'heading',
+    heading3: 'heading',
+    paragraph: 'paragraph',
+    bulletList: 'list-bullets',
+    orderedList: 'list-numbers',
+    blockquote: 'quote',
+    horizontalRule: 'minus',
+    clear: 'text-clear',
+    undo: 'undo',
+    redo: 'redo',
   };
   readonly value = model<JSONContent | null>(null);
   /** Defaults to the localized "Write something". */
@@ -244,7 +256,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
   /** The `placeholder` input the running editor was created with. */
   private createdPlaceholderInput: string | undefined;
   private revision = 0;
-  private lastValue = '';
+  private lastValue: JSONContent | null = null;
   protected readonly ready = signal(false);
   protected readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly revisionSignal = signal(0);
@@ -288,8 +300,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
     });
     afterRenderEffect(() => {
       this.status();
-      const value = this.value(),
-        blocked = this.blocked(),
+      const blocked = this.blocked(),
         label = this.accessibleName(),
         name = this.name(),
         invalid = this.showsError(),
@@ -309,9 +320,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
               id: this.id(),
               role: 'textbox',
               'aria-multiline': 'true',
-              ...(this.field
-                ? { 'aria-labelledby': this.field.labelId }
-                : { 'aria-label': label }),
+              ...(this.field ? { 'aria-labelledby': this.field.labelId } : { 'aria-label': label }),
               'aria-readonly': String(this.readonly()),
               'aria-disabled': String(this.disabled()),
               'aria-required': String(required),
@@ -321,18 +330,27 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
             },
           },
         });
-        const serialized = JSON.stringify(value);
-        if (serialized !== this.lastValue) {
-          try {
-            this.editor.commands.setContent(
-              value ?? { type: 'doc', content: [{ type: 'paragraph' }] },
-              { emitUpdate: false, errorOnInvalidContent: true },
-            );
-            this.lastValue = serialized;
-            this.refreshState();
-          } catch (error) {
-            this.failed.emit(error);
-          }
+      });
+    });
+    afterRenderEffect(() => {
+      this.status();
+      const value = this.value();
+      untracked(() => {
+        if (!this.editor || value === this.lastValue) return;
+        // A form can echo an equivalent clone; keep selection and undo history in that case.
+        if (JSON.stringify(value) === JSON.stringify(this.lastValue)) {
+          this.lastValue = value;
+          return;
+        }
+        try {
+          this.editor.commands.setContent(
+            value ?? { type: 'doc', content: [{ type: 'paragraph' }] },
+            { emitUpdate: false, errorOnInvalidContent: true },
+          );
+          this.lastValue = value;
+          this.refreshState();
+        } catch (error) {
+          this.failed.emit(error);
         }
       });
     });
@@ -410,7 +428,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
             onUpdate: (props) => {
               if (!this.blocked()) {
                 const json = props.editor.isEmpty ? null : props.editor.getJSON();
-                this.lastValue = JSON.stringify(json);
+                this.lastValue = json;
                 this.value.set(json);
                 this.updated.emit({
                   json,
@@ -444,7 +462,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
           },
         });
       this.editor = editor;
-      this.lastValue = JSON.stringify(this.value());
+      this.lastValue = this.value();
       this.status.set('ready');
       this.refreshState();
       this.initialized.emit(editor);
@@ -575,7 +593,7 @@ export class HyRichText extends HyValueControl implements FormValueControl<JSONC
         this.value() ?? { type: 'doc', content: [{ type: 'paragraph' }] },
         { emitUpdate: false },
       );
-      this.lastValue = JSON.stringify(this.value());
+      this.lastValue = this.value();
       this.refreshState();
     }
   }

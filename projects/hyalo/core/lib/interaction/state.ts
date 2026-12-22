@@ -1,5 +1,4 @@
-import { Directive, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
-import { FocusMonitor } from '@angular/cdk/a11y';
+import { Directive, ElementRef, inject, signal } from '@angular/core';
 
 /**
  * Mirrors interaction state to data attributes so glass effects can stay in
@@ -14,6 +13,8 @@ import { FocusMonitor } from '@angular/cdk/a11y';
     '[attr.data-hover]': 'hovered() || null',
     '[attr.data-press]': 'pressed() || null',
     '[attr.data-focus-visible]': 'focusVisible() || null',
+    '(focus)': 'onFocus()',
+    '(blur)': 'focusVisible.set(false)',
     '(pointerenter)': 'onEnter($event)',
     '(pointerleave)': 'hovered.set(false); pressed.set(false)',
     '(pointerdown)': 'pressed.set(true)',
@@ -23,19 +24,14 @@ import { FocusMonitor } from '@angular/cdk/a11y';
 })
 export class HyInteractive {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly focusMonitor = inject(FocusMonitor);
 
   protected readonly hovered = signal(false);
   protected readonly pressed = signal(false);
   protected readonly focusVisible = signal(false);
 
-  constructor() {
-    afterNextRender(() => {
-      this.focusMonitor.monitor(this.host).subscribe((origin) => {
-        this.focusVisible.set(origin === 'keyboard');
-      });
-    });
-    inject(DestroyRef).onDestroy(() => this.focusMonitor.stopMonitoring(this.host));
+  protected onFocus(): void {
+    // Match the native focus-ring decision, including programmatic focus after a key press.
+    this.focusVisible.set(this.host.nativeElement.matches(':focus-visible'));
   }
 
   protected onEnter(event: PointerEvent): void {

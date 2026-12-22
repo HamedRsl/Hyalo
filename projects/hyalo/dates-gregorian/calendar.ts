@@ -95,6 +95,11 @@ interface CalendarWeek {
   readonly days: readonly CalendarDay[];
   readonly number: number;
 }
+type StaticCalendarDay = Omit<CalendarDay, 'active' | 'selected' | 'preview' | 'comparison'>;
+interface StaticCalendarWeek {
+  readonly days: readonly StaticCalendarDay[];
+  readonly number: number;
+}
 @Component({
   selector: 'hy-calendar',
   imports: [HyIcon, NgTemplateOutlet],
@@ -173,8 +178,11 @@ export class HyCalendar {
       };
     }),
   );
-  protected readonly weeks = computed(() => this.monthWeeks(this.month()));
-  protected readonly monthViews = computed(() =>
+  private readonly dayNumber = computed(() => new Intl.NumberFormat(this.effectiveLocale()));
+  private readonly yearNumber = computed(
+    () => new Intl.NumberFormat(this.effectiveLocale(), { useGrouping: false }),
+  );
+  private readonly monthGeometry = computed(() =>
     Array.from({ length: Math.min(12, Math.max(1, Math.floor(this.months()))) }, (_, index) => {
       const month = this.adapter().addMonths(this.month(), index);
       return {
@@ -187,6 +195,33 @@ export class HyCalendar {
       };
     }),
   );
+  protected readonly weeks = computed<CalendarWeek[]>(() => this.monthViews()[0]?.weeks ?? []);
+  protected readonly monthViews = computed(() => {
+    const active = this.active();
+    const value = this.value();
+    const selectedDates = new Set(this.selectedDates());
+    const selection = this.range();
+    const range =
+      this.selectedRange() ?? (selection ? [selection.start, selection.end] : undefined);
+    const preview = this.preview();
+    const comparison = this.comparisonRange();
+    return this.monthGeometry().map((month) => ({
+      ...month,
+      weeks: month.weeks.map((week) => ({
+        ...week,
+        days: week.days.map((day): CalendarDay => ({
+          ...day,
+          active: day.date === active && !day.outside,
+          selected:
+            day.date === value ||
+            selectedDates.has(day.date) ||
+            !!(range && day.date >= range[0] && day.date <= range[1]),
+          preview: !!(preview && day.date >= preview.start && day.date <= preview.end),
+          comparison: !!(comparison && day.date >= comparison.start && day.date <= comparison.end),
+        })),
+      })),
+    }));
+  });
   protected readonly monthChoices = computed(() => {
     const adapter = this.adapter(),
       year = adapter.parts(this.month()).year;
@@ -206,32 +241,24 @@ export class HyCalendar {
   protected readonly yearChoices = computed(() => {
     const adapter = this.adapter(),
       year = adapter.parts(this.month()).year,
-      start = Math.floor(year / 24) * 24;
+      start = Math.floor(year / 24) * 24,
+      minYear = adapter.parts(this.min() ?? adapter.min).year,
+      maxYear = adapter.parts(this.max() ?? adapter.max).year;
     return Array.from({ length: 24 }, (_, index) => {
       const date = adapter.create(start + index, 1, 1);
       return {
         year: start + index,
         date,
-        label: new Intl.NumberFormat(this.effectiveLocale(), { useGrouping: false }).format(
-          start + index,
-        ),
-        disabled:
-          !date ||
-          start + index < adapter.parts(this.min() ?? adapter.min).year ||
-          start + index > adapter.parts(this.max() ?? adapter.max).year,
+        label: this.yearNumber().format(start + index),
+        disabled: !date || start + index < minYear || start + index > maxYear,
       };
     });
   });
-  private monthWeeks(month: HyDate): CalendarWeek[] {
+  private monthWeeks(month: HyDate): StaticCalendarWeek[] {
     const adapter = this.adapter(),
       visibleMonth = adapter.parts(month).month;
     const start = adapter.addDays(month, -((adapter.weekday(month) - this.firstDay() + 7) % 7));
-    const number = new Intl.NumberFormat(this.effectiveLocale());
-    const selection = this.range();
-    const range =
-      this.selectedRange() ?? (selection ? [selection.start, selection.end] : undefined);
-    const preview = this.preview(),
-      comparison = this.comparisonRange();
+    const number = this.dayNumber();
     return Array.from({ length: 6 }, (_, week) => {
       const weekStart = adapter.addDays(start, week * 7);
       return {
@@ -245,13 +272,7 @@ export class HyCalendar {
             label: adapter.format(date, this.effectiveLocale()),
             outside,
             disabled: this.unavailable(date) || (outside && this.outsideDays() === 'disabled'),
-            active: date === this.active() && !outside,
-            selected:
-              date === this.value() ||
-              this.selectedDates().includes(date) ||
-              !!(range && date >= range[0] && date <= range[1]),
-            preview: !!(preview && date >= preview.start && date <= preview.end),
-            comparison: !!(comparison && date >= comparison.start && date <= comparison.end),
+
             classes: this.cellClass()(date),
           };
         }),

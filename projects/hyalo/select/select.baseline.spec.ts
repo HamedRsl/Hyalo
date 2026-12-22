@@ -126,17 +126,21 @@ describe('HySelect native baseline contract', () => {
   it('selects both options when an explicit key matches another value', async () => {
     const fixture = TestBed.createComponent(HySelect<number>);
     fixture.componentRef.setInput('native', true);
+    fixture.componentRef.setInput('name', 'choice');
     fixture.componentRef.setInput('options', [
       { key: 1, value: 2, label: 'Two' },
       { value: 1, label: 'One' },
     ]);
     await fixture.whenStable();
     const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    for (const [index, value] of [[1, 2], [2, 1]] as const) {
+    const form = document.createElement('form');
+    form.append(fixture.nativeElement);
+    for (const [index, value, nativeValue] of [[1, 2, 'key:number:1'], [2, 1, 'number:1']] as const) {
       select.selectedIndex = index;
       select.dispatchEvent(new Event('change'));
       await fixture.whenStable();
       expect(fixture.componentInstance.value()).toBe(value);
+      expect(new FormData(form).get('choice')).toBe(nativeValue);
     }
   });
 
@@ -208,6 +212,19 @@ describe('HySelect native baseline contract', () => {
     expect(trigger.textContent).toContain('یکسان');
     expect(element.querySelector('label')!.htmlFor).toBe(trigger.id);
     expect([...new FormData(element.querySelector('form')!).keys()]).toEqual([]);
+    expect(select.options).toHaveLength(1);
+    expect(select.querySelector('optgroup')).toBeNull();
+
+    host.native.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('select')).toBe(select);
+    expect(select.hidden).toBe(false);
+    expect(select.options).toHaveLength(4);
+    expect(select.value).toBe('string:first');
+    expect(
+      select.querySelector<HTMLOptionElement>('option[value="string:blocked"]')!.disabled,
+    ).toBe(true);
+    expect(element.querySelector('label')!.htmlFor).toBe(select.id);
   });
   it('buffers replay arriving before required inputs are bound', async () => {
     const fixture = TestBed.createComponent(HySelect<string>);

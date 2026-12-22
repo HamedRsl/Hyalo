@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FocusMonitor } from '@angular/cdk/a11y';
 import { HyInteractive } from './state';
 
 @Component({
@@ -32,14 +31,18 @@ describe('HyInteractive', () => {
     }
   });
 
-  it('marks focus from the keyboard only', async () => {
+  it('mirrors the browser focus-visible decision and clears it on blur', async () => {
     const { fixture, button } = await setup();
-    const focusMonitor = TestBed.inject(FocusMonitor);
-    focusMonitor.focusVia(button, 'keyboard');
+    const matches = vi.spyOn(button, 'matches').mockReturnValue(true);
+    button.focus();
     await fixture.whenStable();
+    expect(matches).toHaveBeenCalledWith(':focus-visible');
     expect(button.dataset['focusVisible']).toBe('true');
     button.blur();
-    focusMonitor.focusVia(button, 'mouse');
+    await fixture.whenStable();
+    expect(button.hasAttribute('data-focus-visible')).toBe(false);
+    matches.mockReturnValue(false);
+    button.focus();
     await fixture.whenStable();
     expect(button.hasAttribute('data-focus-visible')).toBe(false);
   });

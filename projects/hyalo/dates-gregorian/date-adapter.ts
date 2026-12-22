@@ -108,16 +108,27 @@ export abstract class ɵIsoDateAdapter extends HyDateAdapter<HyDate> {
   weekday(value: HyDate): number {
     return new Date(dateEpoch(value)).getUTCDay();
   }
+  private readonly formatters = new Map<string, Intl.DateTimeFormat>();
   format(
     value: HyDate,
     locale: string,
     options: Intl.DateTimeFormatOptions = { dateStyle: 'long' },
   ): string {
-    return new Intl.DateTimeFormat(locale, {
-      ...options,
-      calendar: this.calendar,
-      timeZone: 'UTC',
-    }).format(new Date(dateEpoch(value)));
+    const settings = { ...options, calendar: this.calendar, timeZone: 'UTC' };
+    const key = JSON.stringify([
+      locale,
+      Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)),
+    ]);
+    let formatter = this.formatters.get(key);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, settings);
+      if (this.formatters.size >= 24) {
+        const oldest = this.formatters.keys().next().value;
+        if (oldest !== undefined) this.formatters.delete(oldest);
+      }
+      this.formatters.set(key, formatter);
+    }
+    return formatter.format(new Date(dateEpoch(value)));
   }
 }
 export class HyGregorianDateAdapter extends ɵIsoDateAdapter {

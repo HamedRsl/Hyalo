@@ -20,14 +20,14 @@
   >
     {{ text().placeholder }}
   </option>
-  @for (group of groups(); track group.key) {
+  @for (group of useNative() ? groups() : []; track group.key) {
     @if (group.key) {
       <optgroup [label]="group.label">
         @for (item of group.options; track item.key) {
           <option
             [value]="item.nativeKey"
-            [selected]="isSelected(item.option.value)"
-            [attr.selected]="isSelected(item.option.value) ? '' : null"
+            [selected]="isNativeSelected(item)"
+            [attr.selected]="isNativeSelected(item) ? '' : null"
             [disabled]="item.disabled"
           >
             {{ optionLabel(item.option) }}
@@ -38,8 +38,8 @@
       @for (item of group.options; track item.key) {
         <option
           [value]="item.nativeKey"
-          [selected]="isSelected(item.option.value)"
-          [attr.selected]="isSelected(item.option.value) ? '' : null"
+          [selected]="isNativeSelected(item)"
+          [attr.selected]="isNativeSelected(item) ? '' : null"
           [disabled]="item.disabled"
         >
           {{ optionLabel(item.option) }}
@@ -85,141 +85,143 @@
 </button>
 <ng-template ngComboboxPopup [combobox]="combobox">
   @for (mount of [overlayMount()]; track mount) {
-  <ng-template
-    cdkConnectedOverlay
-    [cdkConnectedOverlayOrigin]="field ? origin : host"
-    [cdkConnectedOverlayOpen]="rendered() && !useNative()"
-    [cdkConnectedOverlayPositions]="overlayPositions() ?? positions"
-    [cdkConnectedOverlayWidth]="popupWidth() ?? ''"
-    [cdkConnectedOverlayScrollStrategy]="scrollStrategy()"
-    [cdkConnectedOverlayOffsetX]="offsetX()"
-    [cdkConnectedOverlayOffsetY]="offsetY()"
-    [cdkConnectedOverlayMinWidth]="panelWidth()"
-    [cdkConnectedOverlayPanelClass]="panelClass()"
-    [cdkConnectedOverlayUsePopover]="mount"
-    cdkConnectedOverlayTransformOriginOn=".hy-select__panel"
-    (attach)="onAttach()"
-    (overlayOutsideClick)="setExpanded(false)"
-  >
-    <!-- The widget relays combobox navigation and contains the actual focus targets. -->
-    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-    <div
-      ngComboboxWidget
-      [activeDescendant]="virtualized() ? virtualActiveId() : listbox.activeDescendant()"
-      class="hy-select__panel hy-glass"
-      data-material="frosted"
-      [style.max-block-size.px]="viewportHeight()"
-      (scroll)="scrollOptions($event)"
-      (keydown)="relayOptionKey($event, listboxElement)"
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="field ? origin : host"
+      [cdkConnectedOverlayOpen]="rendered() && !useNative()"
+      [cdkConnectedOverlayPositions]="overlayPositions() ?? positions"
+      [cdkConnectedOverlayWidth]="popupWidth() ?? ''"
+      [cdkConnectedOverlayScrollStrategy]="scrollStrategy()"
+      [cdkConnectedOverlayOffsetX]="offsetX()"
+      [cdkConnectedOverlayOffsetY]="offsetY()"
+      [cdkConnectedOverlayMinWidth]="panelWidth()"
+      [cdkConnectedOverlayPanelClass]="panelClass()"
+      [cdkConnectedOverlayUsePopover]="mount"
+      cdkConnectedOverlayTransformOriginOn=".hy-select__panel"
+      (attach)="onAttach()"
+      (overlayOutsideClick)="setExpanded(false)"
     >
-      <ng-container [ngTemplateOutlet]="headerTemplate() ?? null" />
-      @if (createValue()) {
-        <input
-          class="hy-select__draft"
-          type="text"
-          [attr.aria-label]="text().customValueLabel"
-          [value]="customText()"
-          (input)="customText.set($any($event.target).value)"
-          (keydown)="commitCustom($event)"
-        /><button type="button" (click)="commitCustom($event)">{{ text().customValueLabel }}</button>
-      }
-      <!-- Focus remains on the combobox trigger while Aria manages the active option. -->
+      <!-- The widget relays combobox navigation and contains the actual focus targets. -->
       <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
       <div
-        #listboxElement
-        ngListbox
-        #listbox="ngListbox"
-        [id]="listboxId"
-        focusMode="activedescendant"
-        selectionMode="explicit"
-        [typeaheadDelay]="typeaheadDelay()"
-        [wrap]="wrap()"
-        [value]="listValue()"
-        (valueChange)="pick($event)"
-        (click)="onPanelClick($event)"
-        (keydown.enter)="close()"
-        (keydown.space)="close()"
+        ngComboboxWidget
+        [activeDescendant]="virtualized() ? virtualActiveId() : listbox.activeDescendant()"
+        class="hy-select__panel hy-glass"
+        data-material="frosted"
+        [style.max-block-size.px]="viewportHeight()"
+        (scroll)="scrollOptions($event)"
+        (keydown)="relayOptionKey($event, listboxElement)"
       >
-        @if (virtualized()) {
-          <div
-            role="presentation"
-            [style.block-size.px]="virtualRange().start * itemHeight()"
-          ></div>
-          @for (item of visibleOptions(); track item.key) {
-            <div
-              ngOption
-              class="hy-select__option"
-              [id]="triggerId + '-option-' + item.index"
-              [value]="item.option.value"
-              [label]="optionLabel(item.option)"
-              [disabled]="item.disabled || (item.option.value === null && !canSelectNullable())"
-              [attr.aria-setsize]="virtualRange().total"
-              [attr.aria-posinset]="item.index + 1"
-              [style.block-size.px]="itemHeight()"
-            >
-              @if (optionTemplate(); as template) {
-                <ng-container
-                  [ngTemplateOutlet]="template"
-                  [ngTemplateOutletContext]="item.context"
-                />
-              } @else {
-                {{ optionLabel(item.option) }}
-              }
-            </div>
-          }
-          <div
-            role="presentation"
-            [style.block-size.px]="(virtualRange().total - virtualRange().end) * itemHeight()"
-          ></div>
-        } @else {
-          @for (group of groups(); track group.key) {
-            <div role="group" [attr.aria-label]="group.label || null">
-              @if (group.label) {
-                <div class="hy-select__group-label">
-                  @if (groupTemplate(); as template) {
-                    <ng-container
-                      [ngTemplateOutlet]="template"
-                      [ngTemplateOutletContext]="{ $implicit: group.label }"
-                    />
-                  } @else {
-                    {{ group.label }}
-                  }
-                </div>
-              }
-              @for (item of group.options; track item.key) {
-                <div
-                  ngOption
-                  class="hy-select__option"
-                  [value]="item.option.value"
-                  [label]="optionLabel(item.option)"
-                  [disabled]="item.disabled"
-                >
-                  @if (optionTemplate(); as template) {
-                    <ng-container
-                      [ngTemplateOutlet]="template"
-                      [ngTemplateOutletContext]="item.context"
-                    />
-                  } @else {
-                    <span>{{ optionLabel(item.option) }}</span>
-                  }
-                  <hy-icon class="hy-select__check" name="check" />
-                </div>
-              }
-            </div>
-          }
+        <ng-container [ngTemplateOutlet]="headerTemplate() ?? null" />
+        @if (createValue()) {
+          <input
+            class="hy-select__draft"
+            type="text"
+            [attr.aria-label]="text().customValueLabel"
+            [value]="customText()"
+            (input)="customText.set($any($event.target).value)"
+            (keydown)="commitCustom($event)"
+          /><button type="button" (click)="commitCustom($event)">
+            {{ text().customValueLabel }}
+          </button>
         }
+        <!-- Focus remains on the combobox trigger while Aria manages the active option. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+        <div
+          #listboxElement
+          ngListbox
+          #listbox="ngListbox"
+          [id]="listboxId"
+          focusMode="activedescendant"
+          selectionMode="explicit"
+          [typeaheadDelay]="typeaheadDelay()"
+          [wrap]="wrap()"
+          [value]="listValue()"
+          (valueChange)="pick($event)"
+          (click)="onPanelClick($event)"
+          (keydown.enter)="close()"
+          (keydown.space)="close()"
+        >
+          @if (virtualized()) {
+            <div
+              role="presentation"
+              [style.block-size.px]="virtualRange().start * itemHeight()"
+            ></div>
+            @for (item of visibleOptions(); track item.key) {
+              <div
+                ngOption
+                class="hy-select__option"
+                [id]="triggerId + '-option-' + item.index"
+                [value]="item.option.value"
+                [label]="optionLabel(item.option)"
+                [disabled]="item.disabled || (item.option.value === null && !canSelectNullable())"
+                [attr.aria-setsize]="virtualRange().total"
+                [attr.aria-posinset]="item.index + 1"
+                [style.block-size.px]="itemHeight()"
+              >
+                @if (optionTemplate(); as template) {
+                  <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="item.context"
+                  />
+                } @else {
+                  {{ optionLabel(item.option) }}
+                }
+              </div>
+            }
+            <div
+              role="presentation"
+              [style.block-size.px]="(virtualRange().total - virtualRange().end) * itemHeight()"
+            ></div>
+          } @else {
+            @for (group of groups(); track group.key) {
+              <div role="group" [attr.aria-label]="group.label || null">
+                @if (group.label) {
+                  <div class="hy-select__group-label">
+                    @if (groupTemplate(); as template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{ $implicit: group.label }"
+                      />
+                    } @else {
+                      {{ group.label }}
+                    }
+                  </div>
+                }
+                @for (item of group.options; track item.key) {
+                  <div
+                    ngOption
+                    class="hy-select__option"
+                    [value]="item.option.value"
+                    [label]="optionLabel(item.option)"
+                    [disabled]="item.disabled"
+                  >
+                    @if (optionTemplate(); as template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="item.context"
+                      />
+                    } @else {
+                      <span>{{ optionLabel(item.option) }}</span>
+                    }
+                    <hy-icon class="hy-select__check" name="check" />
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+        @if (pageBusy()) {
+          <span role="status">{{ text().loading }}</span>
+        }
+        @if (pageFailed()) {
+          <button type="button" (click)="retry()">{{ text().retry }}</button>
+        }
+        @if (!pageBusy() && !pageFailed() && !keyedOptions().length) {
+          <p role="status">{{ text().emptyLabel }}</p>
+        }
+        <ng-container [ngTemplateOutlet]="footerTemplate() ?? null" />
       </div>
-      @if (pageBusy()) {
-        <span role="status">{{ text().loading }}</span>
-      }
-      @if (pageFailed()) {
-        <button type="button" (click)="retry()">{{ text().retry }}</button>
-      }
-      @if (!pageBusy() && !pageFailed() && !keyedOptions().length) {
-        <p role="status">{{ text().emptyLabel }}</p>
-      }
-      <ng-container [ngTemplateOutlet]="footerTemplate() ?? null" />
-    </div>
-  </ng-template>
+    </ng-template>
   }
 </ng-template>
