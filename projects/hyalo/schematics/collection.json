@@ -4,6 +4,11 @@
       "description": "Configure Hyalo in an Angular application.",
       "factory": "./ng-add/index.cjs#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "theme": {
+      "description": "Generate a validated, portable Hyalo theme.",
+      "factory": "./theme/index.cjs#theme",
+      "schema": "./theme/schema.json"
     }
   }
 }

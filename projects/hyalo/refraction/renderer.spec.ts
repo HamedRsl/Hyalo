@@ -20,6 +20,8 @@ function graphics() {
     deleteBuffer: vi.fn(),
     deleteProgram: vi.fn(),
     deleteShader: vi.fn(),
+    NO_ERROR: 0,
+    getError: vi.fn(() => 0),
     texImage2D: vi.fn(),
     drawArrays: vi.fn(),
     uniform1f: vi.fn(),
@@ -49,7 +51,13 @@ function graphics() {
   vi.spyOn(document, 'createElement').mockImplementation(((name: string) => {
     const element = create(name);
     if (name === 'canvas') canvases.push(element as HTMLCanvasElement);
-    if (name === 'img') images.push(element as HTMLImageElement);
+    if (name === 'img') {
+      images.push(element as HTMLImageElement);
+      Object.defineProperties(element, {
+        naturalWidth: { value: 1200 },
+        naturalHeight: { value: 800 },
+      });
+    }
     return element;
   }) as typeof document.createElement);
   const copy = { drawImage: vi.fn() };
@@ -248,6 +256,107 @@ describe('refraction resource lifecycle', () => {
     expect(target.canvas.height).toBe(2048);
     expect(gpu.frames.size).toBe(0);
     renderer.destroy();
+  });
+
+  it('uploads each active source once and measures/copies only dirty targets', () => {
+    const gpu = graphics();
+    const renderer = new RefractionRenderer(document);
+    let strength = 0.12;
+    const first = gpu.target();
+    const second = gpu.target();
+    const third = gpu.target();
+    const removeFirst = renderer.register({ ...first, strength: () => strength });
+    const removeSecond = renderer.register(second);
+    const removeThird = renderer.register(third);
+    expect(gpu.images).toHaveLength(1);
+    gpu.images[0]?.dispatchEvent(new Event('load'));
+    gpu.flush();
+    expect(gpu.gl.texImage2D).toHaveBeenCalledTimes(1);
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(3);
+
+    strength = 0.4;
+    renderer.draw(first.canvas);
+    renderer.draw(first.canvas);
+    gpu.flush();
+    expect(gpu.gl.uniform1f).toHaveBeenCalledWith(expect.anything(), 0.4);
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(4);
+    expect(second.canvas.getBoundingClientRect).toHaveBeenCalledTimes(1);
+    expect(third.canvas.getBoundingClientRect).toHaveBeenCalledTimes(1);
+
+    vi.mocked(second.canvas.getBoundingClientRect).mockReturnValue({
+      width: 150,
+      height: 80,
+    } as DOMRect);
+    renderer.draw(second.canvas);
+    gpu.flush();
+    expect(second.canvas.width).toBe(150);
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(5);
+
+    renderer.draw(third.canvas);
+    renderer.draw();
+    gpu.flush();
+    expect(gpu.gl.drawArrays).toHaveBeenCalledTimes(5);
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(5);
+    expect(gpu.gl.texImage2D).toHaveBeenCalledTimes(1);
+    expect(gpu.frames.size).toBe(0);
+    expect([first, second, third].every(({ canvas }) => canvas.hasAttribute('data-rendered'))).toBe(
+      true,
+    );
+
+    removeFirst();
+    removeSecond();
+    expect(gpu.gl.deleteTexture).not.toHaveBeenCalled();
+    removeThird();
+    expect(gpu.gl.deleteTexture).toHaveBeenCalledTimes(1);
+    renderer.destroy();
+  });
+
+  it('loads replacements without repainting a surface that still uses the shared source', () => {
+    const gpu = graphics();
+    const renderer = new RefractionRenderer(document);
+    const first = gpu.target();
+    const second = gpu.target();
+    const removeOld = renderer.register(first);
+    renderer.register(second);
+    gpu.images[0]?.dispatchEvent(new Event('load'));
+    gpu.flush();
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(2);
+
+    const removeNew = renderer.register({ ...first, src: 'different.jpg' });
+    removeOld();
+    expect(first.canvas.hasAttribute('data-rendered')).toBe(false);
+    expect(second.canvas.hasAttribute('data-rendered')).toBe(true);
+    gpu.images[1]?.dispatchEvent(new Event('load'));
+    gpu.flush();
+    expect(first.canvas.hasAttribute('data-rendered')).toBe(true);
+    expect(gpu.gl.texImage2D).toHaveBeenCalledTimes(2);
+    expect(gpu.copy.drawImage).toHaveBeenCalledTimes(3);
+    expect(second.canvas.getBoundingClientRect).toHaveBeenCalledTimes(1);
+    removeNew();
+    renderer.destroy();
+    expect(gpu.gl.deleteTexture).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps CSS fallback on WebGL upload errors or a failed canvas copy', () => {
+    const gpu = graphics();
+    const renderer = new RefractionRenderer(document);
+    const first = gpu.target();
+    const second = gpu.target();
+    renderer.register(first);
+    renderer.register({ ...second, src: 'different.jpg' });
+    gpu.gl.getError.mockReturnValueOnce(1285);
+    gpu.images[0]?.dispatchEvent(new Event('load'));
+    gpu.copy.drawImage.mockImplementationOnce(() => {
+      throw new Error('No copy');
+    });
+    gpu.images[1]?.dispatchEvent(new Event('load'));
+    gpu.flush();
+    expect(first.canvas.hasAttribute('data-rendered')).toBe(false);
+    expect(second.canvas.hasAttribute('data-rendered')).toBe(false);
+    expect(gpu.gl.drawArrays).toHaveBeenCalledTimes(1);
+    expect(gpu.gl.deleteTexture).toHaveBeenCalledTimes(1);
+    renderer.destroy();
+    expect(gpu.gl.deleteTexture).toHaveBeenCalledTimes(2);
   });
 
   it('discards a pending image after unregister and cancels the final queued draw', () => {

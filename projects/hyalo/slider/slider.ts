@@ -7,7 +7,7 @@ import { HyValueControl } from '@hyalo/angular/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './slider.html',
-  styleUrl: './slider.css',
+  styleUrls: ['../internal/form-control-base.css', './slider.css'],
 })
 export class HySlider extends HyValueControl implements FormValueControl<number> {
   readonly value = model(0);
@@ -15,7 +15,10 @@ export class HySlider extends HyValueControl implements FormValueControl<number>
   readonly max = input<number | undefined>(100);
   readonly step = input(1);
   /** Monotone mapping between value units and normalized native positions (0..1). */
-  readonly scale = input<{ toPosition(value: number): number; fromPosition(position: number): number }>();
+  readonly scale = input<{
+    toPosition(value: number): number;
+    fromPosition(position: number): number;
+  }>();
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly reversed = input(false);
   readonly ticks = input<readonly number[]>([]);
@@ -37,12 +40,17 @@ export class HySlider extends HyValueControl implements FormValueControl<number>
     this.dragEnded.emit(this.value());
   }
   readonly committed = output<number>();
-  protected position(value: number): number { return this.scale()?.toPosition(value) ?? value; }
-  protected commit(): void { if (!this.blocked()) this.committed.emit(this.value()); }
+  protected position(value: number): number {
+    return this.scale()?.toPosition(value) ?? value;
+  }
+  protected commit(): void {
+    if (!this.blocked()) this.committed.emit(this.value());
+  }
   protected change(event: Event): void {
     if (this.blocked()) return;
     const position = Number((event.target as HTMLInputElement).value);
     const value = this.scale()?.fromPosition(position) ?? position;
-    if (Number.isFinite(value)) this.value.set(Math.max(this.min() ?? 0, Math.min(this.max() ?? 100, value)));
+    if (Number.isFinite(value))
+      this.value.set(Math.max(this.min() ?? 0, Math.min(this.max() ?? 100, value)));
   }
 }

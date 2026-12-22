@@ -15,7 +15,7 @@ import {
 import { HySidebarItem } from './sidebar-item';
 import { HySidebarGroup, HySidebarGroups } from './sidebar-group';
 
-const LOCALE_MESSAGES = {
+export const HY_SIDEBAR_MESSAGES = {
   en: {
     label: 'Main navigation',
     collapseLabel: 'Collapse navigation',
@@ -40,15 +40,25 @@ export interface HySidebarResponsive {
 @Injectable({ providedIn: 'root' })
 export class HySidebarController {
   private readonly instances = new Map<string, HySidebar>();
-  get(tag: string): HySidebar | undefined { return this.instances.get(tag); }
+  get(tag: string): HySidebar | undefined {
+    return this.instances.get(tag);
+  }
   register(tag: string, sidebar: HySidebar): () => void {
     if (this.instances.has(tag)) throw new Error('Duplicate sidebar tag: ' + tag);
     this.instances.set(tag, sidebar);
-    return () => { if (this.instances.get(tag) === sidebar) this.instances.delete(tag); };
+    return () => {
+      if (this.instances.get(tag) === sidebar) this.instances.delete(tag);
+    };
   }
-  collapse(tag: string): void { this.get(tag)?.setCollapsed(true); }
-  expand(tag: string): void { this.get(tag)?.setCollapsed(false); }
-  toggle(tag: string): void { this.get(tag)?.toggle(); }
+  collapse(tag: string): void {
+    this.get(tag)?.setCollapsed(true);
+  }
+  expand(tag: string): void {
+    this.get(tag)?.setCollapsed(false);
+  }
+  toggle(tag: string): void {
+    this.get(tag)?.toggle();
+  }
 }
 
 type SidebarState = 'expanded' | 'compact' | 'collapsed';
@@ -69,7 +79,7 @@ type SidebarState = 'expanded' | 'compact' | 'collapsed';
   },
 })
 export class HySidebar {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SIDEBAR_MESSAGES);
   readonly collapsed = model(false);
   readonly tag = input<string>();
   readonly docked = input(false);
@@ -96,7 +106,7 @@ export class HySidebar {
   constructor() {
     const document = inject(DOCUMENT);
     const controller = inject(HySidebarController);
-    effect(onCleanup => {
+    effect((onCleanup) => {
       const tag = this.tag();
       if (tag) onCleanup(controller.register(tag, this));
     });

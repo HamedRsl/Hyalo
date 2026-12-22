@@ -3,7 +3,7 @@
  * leave through data-state (see HyPresence): `closed` and `closing` are the
  * hidden pose, `open` the shown one. CDK sets transform-origin on each panel
  * to the side that faces its trigger, so the scale grows out of the trigger.
- * Popovers are measured when the content resizes, so their pane only fades.
+ * Popovers slide from the actual physical anchor without scaling the measured pane.
  *
  * Transitions rather than keyframes, so a panel reopened mid-exit turns
  * around from where it is. With reduced motion only the fade is left.
@@ -22,9 +22,33 @@
   scale: calc(1 - 0.06 * var(--hy-move));
 }
 
+/* Translate toward the connected edge, without changing the popover's measured size. */
+:is(.hy-popover, .hy-select__panel) {
+  --_hy-enter-x: 0px;
+  --_hy-enter-y: 0px;
+  translate: 0 0;
+}
+:is(.hy-popover, .hy-select__panel)[data-hy-anchor-edge='top'] {
+  --_hy-enter-y: -6px;
+}
+:is(.hy-popover, .hy-select__panel)[data-hy-anchor-edge='bottom'] {
+  --_hy-enter-y: 6px;
+}
+:is(.hy-popover, .hy-select__panel)[data-hy-anchor-edge='left'] {
+  --_hy-enter-x: -6px;
+}
+:is(.hy-popover, .hy-select__panel)[data-hy-anchor-edge='right'] {
+  --_hy-enter-x: 6px;
+}
+:is(.hy-popover, .hy-select__panel):is([data-state='closed'], [data-state='closing']) {
+  translate: calc(var(--_hy-enter-x) * var(--hy-move)) calc(var(--_hy-enter-y) * var(--hy-move));
+  pointer-events: none;
+}
+
 .hy-popover {
   transition:
     opacity var(--hy-dur-enter) var(--hy-ease-out),
+    translate var(--hy-dur-enter) var(--hy-ease-out),
     backdrop-filter var(--hy-dur-enter) var(--hy-ease-out),
     -webkit-backdrop-filter var(--hy-dur-enter) var(--hy-ease-out);
 }
@@ -32,6 +56,7 @@
 .hy-select__panel {
   transition:
     opacity var(--hy-dur-enter) var(--hy-ease-out),
+    translate var(--hy-dur-enter) var(--hy-ease-out),
     scale var(--hy-dur-enter) var(--hy-ease-out),
     backdrop-filter var(--hy-dur-enter) var(--hy-ease-out),
     -webkit-backdrop-filter var(--hy-dur-enter) var(--hy-ease-out);
@@ -58,6 +83,7 @@
   }
 
   :is(.hy-popover, .hy-select__panel)[data-state='open'] {
+    translate: calc(var(--_hy-enter-x) * var(--hy-move)) calc(var(--_hy-enter-y) * var(--hy-move));
     backdrop-filter: blur(0) saturate(100%);
     -webkit-backdrop-filter: blur(0) saturate(100%);
   }

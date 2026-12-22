@@ -43,20 +43,28 @@
   </docs-example>
 
   <h2>Native fallback</h2>
-  <p>Use <code>compact</code> for toolbars to keep the chevron next to the value.
-    A standalone select uses <code>label</code> for its accessible name.</p>
   <p>
-    The themed dropdown adapts its materials to the active fidelity tier. Use <code>native</code>
-    for the platform picker or <code>nativeOnLowFidelity</code> to enable it on the low tier.
+    Use <code>compact</code> for toolbars to keep the chevron next to the value. A standalone select
+    uses <code>label</code> for its accessible name.
   </p>
-  <p>Call <code>open()</code> from a user gesture to request the platform picker where the browser supports it.
-    The native picker owns dismissal and visibility. The open state and panel events describe the custom dropdown.</p>
+  <p>
+    The themed dropdown adapts its materials to the active fidelity tier. Use
+    <code>native</code> for the platform picker or <code>nativeOnLowFidelity</code> to enable it on
+    the low tier.
+  </p>
+  <p>
+    Call <code>open()</code> from a user gesture to request the platform picker where the browser
+    supports it. The native picker owns dismissal and visibility. The open state and panel events
+    describe the custom dropdown.
+  </p>
 
   <h2>Accessibility</h2>
   <ul>
     <li>Follows the APG select-only combobox pattern. Enter, Space or Down open the list.</li>
-    <li>Typing a letter jumps to the next option that starts with it. Use typeaheadDelay to
-      set the search window and wrap to control what arrow keys do at the list edges.</li>
+    <li>
+      Typing a letter jumps to the next option that starts with it. Use typeaheadDelay to set the
+      search window and wrap to control what arrow keys do at the list edges.
+    </li>
     <li>Escape closes without changing the value. Focus stays on the trigger the whole time.</li>
     <li>
       Use <a routerLink="/components/combobox">Combobox</a> when people need editable search, clear
@@ -71,11 +79,53 @@
     remains editable.
   </p>
 
-  <p>Use clear() to restore the placeholder when the field is optional. An undefined option is
-    a reset action. A null option can carry its own label.</p>
+  <p>
+    An empty select has a value of <code>null</code>. For an optional field, call
+    <code>clear()</code> or choose an option whose value is <code>null</code> to restore the
+    placeholder. An existing <code>undefined</code> option also resets the field. Use a distinct
+    value such as <code>'unassigned'</code> if that choice should remain selected.
+  </p>
   <h2>API</h2>
   <p><code>hy-select</code></p>
   <docs-api-table [rows]="rows" />
+
+  <h2 id="testing">Testing</h2>
+  <p>
+    <code>&#64;hyalo/angular/select/testing</code> has an Angular CDK test harness for the select.
+    It finds a select by its label and picks options by their text, so component tests do not depend
+    on how the select is built. Shared names match Angular Material's <code>MatSelectHarness</code>,
+    such as <code>clickOptions</code> and the <code>isSelected</code> option filter. There is no
+    <code>isValid</code>, <code>isMultiple</code> or <code>getOptionGroups</code>, and
+    <code>getOptions</code> fails while the dropdown is closed instead of returning an empty list.
+  </p>
+  <pre
+    tabindex="0"
+    role="region"
+    aria-label="Select harness example"
+  ><code>{{ testingCode }}</code></pre>
+  <ul>
+    <li>
+      The harness classes, their methods and filters are public API and follow the package version.
+      The markup and classes they read are not, and can change in any release.
+    </li>
+    <li>
+      Every call waits for the app to settle. It is checked against the packed package in a zoneless
+      TestBed and needs <code>&#64;angular/cdk</code>, which Hyalo already requires.
+    </li>
+    <li>
+      It drives the themed dropdown. A select that renders the native picker is not matched; test it
+      as a plain <code>select</code> element.
+    </li>
+    <li>
+      With <code>nativeOnLowFidelity</code>, pin the tier in tests, for example with
+      <code>provideHyalo(&#123; fidelity: 'high' &#125;)</code>. Otherwise the detected tier follows
+      the test machine.
+    </li>
+    <li>With <code>virtualized</code>, only the rendered options are found.</li>
+    <li>Select is the first control with a harness. More follow if this one proves useful.</li>
+  </ul>
+  <p><code>HySelectHarness</code></p>
+  <docs-api-table [rows]="harnessRows" />
 
   <docs-tokens [groups]="['select', 'field']" />
 </docs-page>

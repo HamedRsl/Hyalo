@@ -26,9 +26,9 @@ export class HyRefractionRenderer {
       void this.renderer?.then((renderer) => renderer?.destroy());
     });
   }
-  draw(): void {
+  draw(target?: HTMLCanvasElement): void {
     void this.renderer?.then((renderer) => {
-      if (!this.destroyed) renderer?.draw();
+      if (!this.destroyed) renderer?.draw(target);
     });
   }
   async register(target: RefractionTarget): Promise<() => void> {
@@ -61,7 +61,9 @@ export class HyRefractionRenderer {
       };
     const remove = renderer.register(target);
     const resize =
-      typeof ResizeObserver === 'function' ? new ResizeObserver(() => renderer.draw()) : null;
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(() => renderer.draw(target.canvas))
+        : null;
     resize?.observe(target.canvas);
     return () => {
       resize?.disconnect();
@@ -104,7 +106,9 @@ export class HyRefraction {
     });
     effect(() => {
       this.strength();
-      this.renderer.draw();
+      if (this.ready() && this.fidelity.tier() === 'high' && this.src()) {
+        this.renderer.draw(this.canvas().nativeElement);
+      }
     });
   }
 }

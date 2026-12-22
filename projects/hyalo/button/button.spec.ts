@@ -1,7 +1,7 @@
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyFidelity, provideHyalo } from '@hyalo/angular';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
 import { HyButton } from './button';
 
 @Component({
@@ -62,6 +62,15 @@ describe('HyButton', () => {
     expect(fixture.componentInstance.clicks).toBe(0);
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.disabled).toBe(false);
+    const label = button.querySelector<HTMLElement>('.hy-button__label')!;
+    const spinner = button.querySelector<HTMLElement>('.hy-button__spinner')!;
+    expect(label.textContent?.trim()).toBe('Save');
+    expect(label.getAttribute('aria-hidden')).toBeNull();
+    expect(getComputedStyle(label).visibility).not.toBe('hidden');
+    expect(spinner.getAttribute('aria-hidden')).toBe('true');
+    expect(spinner.querySelector('circle')).not.toBeNull();
+    expect(spinner.querySelector('path')).not.toBeNull();
+    await expectNoAxeViolations(fixture.nativeElement);
   });
 
   it('disables links with aria-disabled and removes them from the tab order', async () => {

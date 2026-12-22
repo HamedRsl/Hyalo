@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal, output } f
 import { HyIcon } from '@hyalo/angular/icon';
 import type { HySize } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_AVATAR_MESSAGES = {
   en: {
     label: 'Team',
   },
@@ -15,7 +15,12 @@ const LOCALE_MESSAGES = {
   selector: 'hy-avatar',
   imports: [HyIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'img', '[attr.aria-label]': 'name()', '[attr.data-size]': 'size()', '[style.border-radius]': 'shape() === "circle" ? "50%" : "var(--hy-radius-m)"' },
+  host: {
+    role: 'img',
+    '[attr.aria-label]': 'name()',
+    '[attr.data-size]': 'size()',
+    '[style.border-radius]': 'shape() === "circle" ? "50%" : "var(--hy-radius-m)"',
+  },
   templateUrl: './avatar.html',
   styleUrl: './avatar.css',
 })
@@ -52,7 +57,7 @@ export class HyAvatar {
   styles: ':host { display:flex; flex-wrap:wrap; gap:var(--hy-space-1); }',
 })
 export class HyAvatarGroup {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_AVATAR_MESSAGES);
   readonly label = input<string>();
 }
 export const HY_AVATAR = [HyAvatar, HyAvatarGroup] as const;

@@ -3,7 +3,6 @@ import {
   Component,
   TemplateRef,
   computed,
-  inject,
   input,
   model,
   signal,
@@ -19,12 +18,12 @@ export interface HyPasswordStrengthContext {
 export interface HyPasswordVisibilityContext {
   readonly $implicit: boolean;
 }
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 
 /** @deprecated Use hyInput with hyPassword and a field action instead. */
-const PASSWORD_MESSAGES = {
+export const HY_PASSWORD_MESSAGES = {
   en: {
     showLabel: 'Show password',
     hideLabel: 'Hide password',
@@ -51,17 +50,18 @@ const PASSWORD_MESSAGES = {
   },
 };
 
+/** @deprecated Use hyInput with hyPassword and a field action instead. */
 @Component({
   selector: 'hy-password',
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HyPassword }],
   imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './password.html',
-  styleUrl: './password.css',
+  styleUrl: '../internal/form-control-base.css',
 })
 export class HyPassword extends HyValueControl implements FormValueControl<string> {
-  private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(PASSWORD_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(HY_PASSWORD_MESSAGES);
   readonly value = model('');
   readonly autocomplete = input('new-password');
   readonly minLength = input<number | undefined>(12);
@@ -86,7 +86,9 @@ export class HyPassword extends HyValueControl implements FormValueControl<strin
     ).length;
     return groups >= 3 ? 'stronger' : 'variety';
   });
-  protected readonly strength = computed(() => this.strengthMessages()?.[this.strengthLevel()] ?? this.messages()[this.strengthLevel()]);
+  protected readonly strength = computed(
+    () => this.strengthMessages()?.[this.strengthLevel()] ?? this.messages()[this.strengthLevel()],
+  );
   protected readonly strengthContext = computed<HyPasswordStrengthContext>(() => ({
     $implicit: this.strength(),
     value: this.value(),

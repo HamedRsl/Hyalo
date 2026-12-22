@@ -58,7 +58,99 @@ class ReactiveHost {
   ];
 }
 
+@Component({
+  imports: [HySelect, FormField],
+  template: `<hy-select native [options]="options" [formField]="fields.choice" />`,
+})
+class NullableHost {
+  readonly model = signal<{ choice: number | boolean | string | null }>({ choice: null });
+  readonly fields = form(this.model);
+  readonly options = [
+    { value: 0, label: 'Zero' },
+    { value: false, label: 'False' },
+    { value: '', label: 'Empty string' },
+    { key: 'reset', value: null, label: 'Reset selection' },
+  ];
+}
+
 describe('HySelect native baseline contract', () => {
+  it('keeps a nullable Signal Forms field registered when clearing and resetting', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const field = host.fields.choice;
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(field().value()).toBeNull();
+    expect(select.value).toBe('');
+
+    for (const [key, value] of [
+      ['number:0', 0],
+      ['boolean:false', false],
+      ['string:', ''],
+    ] as const) {
+      select.value = key;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(field().value()).toBe(value);
+
+      select.value = '';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(host.model().choice).toBeNull();
+      expect(host.fields.choice).toBe(field);
+    }
+
+    host.fields().reset({ choice: 0 });
+    await fixture.whenStable();
+    expect(select.value).toBe('number:0');
+    host.fields().reset({ choice: null });
+    await fixture.whenStable();
+    expect(select.value).toBe('');
+    expect(host.fields.choice).toBe(field);
+    expect(field().value()).toBeNull();
+  });
+
+  it('restores the native placeholder if the reset choice is clicked while already empty', async () => {
+    const fixture = TestBed.createComponent(NullableHost);
+    await fixture.whenStable();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      select.value = 'string:reset';
+      expect(select.value).toBe('string:reset');
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.model().choice).toBeNull();
+      expect(select.value).toBe('');
+    }
+  });
+
+  it('selects both options when an explicit key matches another value', async () => {
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput('native', true);
+    fixture.componentRef.setInput('name', 'choice');
+    fixture.componentRef.setInput('options', [
+      { key: 1, value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+    ]);
+    await fixture.whenStable();
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    const form = document.createElement('form');
+    form.append(fixture.nativeElement);
+    for (const [index, value, nativeValue] of [
+      [1, 2, 'key:number:1'],
+      [2, 1, 'number:1'],
+    ] as const) {
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.value()).toBe(value);
+      expect(new FormData(form).get('choice')).toBe(nativeValue);
+    }
+  });
+
   async function setup() {
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
@@ -127,6 +219,19 @@ describe('HySelect native baseline contract', () => {
     expect(trigger.textContent).toContain('یکسان');
     expect(element.querySelector('label')!.htmlFor).toBe(trigger.id);
     expect([...new FormData(element.querySelector('form')!).keys()]).toEqual([]);
+    expect(select.options).toHaveLength(1);
+    expect(select.querySelector('optgroup')).toBeNull();
+
+    host.native.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('select')).toBe(select);
+    expect(select.hidden).toBe(false);
+    expect(select.options).toHaveLength(4);
+    expect(select.value).toBe('string:first');
+    expect(
+      select.querySelector<HTMLOptionElement>('option[value="string:blocked"]')!.disabled,
+    ).toBe(true);
+    expect(element.querySelector('label')!.htmlFor).toBe(select.id);
   });
   it('buffers replay arriving before required inputs are bound', async () => {
     const fixture = TestBed.createComponent(HySelect<string>);

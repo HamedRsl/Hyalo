@@ -4,7 +4,7 @@ Scope: original inventory API-071–API-090 only. No dialog/table ownership, glo
 
 ## Per-ID implementation, executable evidence, remaining acceptance
 
-`audit` below means `projects/hyalo/dates/capabilities.audit.spec.ts`; every test is identified by its API ID in its name. `combined` means `projects/hyalo/date-time-picker/date-time-picker.spec.ts`.
+`audit` below means `projects/hyalo/dates-gregorian/capabilities.audit.spec.ts`; every test is identified by its API ID in its name. `combined` means `projects/hyalo/date-time-picker/date-time-picker.spec.ts`.
 
 | ID      | Current implementation and behavioral evidence                                                                                                                                                                                                                                                                                                                                                               | Remaining                                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,6 +88,6 @@ Bind `rangeMode` and `rangeStrategy` to the calendar, or `rangeStrategy` to a sh
 - RED observed: controlled close/reopen retained the pending draft; linked pending state to visibility as well as value, then passed.
 - RED observed: year-choice ArrowRight left focus unchanged; added enabled-choice navigation and drill-down focus recovery, then passed.
 - Final targeted result: **5 test files passed, 40 tests passed**; targeted ESLint exited 0.
-- Targeted command: `npx ng test hyalo --watch=false --include='projects/hyalo/dates/**/*.spec.ts' --include='projects/hyalo/date-time-picker/**/*.spec.ts'`.
+- Targeted command: `npx ng test hyalo --watch=false --include='projects/hyalo/dates-gregorian/**/*.spec.ts' --include='projects/hyalo/date-time-picker/**/*.spec.ts'`.
 - Targeted ESLint covers modified dates TS/HTML and audit tests. No dependency installs, commits, global source generation or unified JSON edits.
 - jsdom axe invokes unimplemented canvas context checks in the existing combined tests; those warnings do not fail the run, and are not physical-device evidence.

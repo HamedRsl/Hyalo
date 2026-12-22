@@ -5,6 +5,20 @@ import { HyLocale } from '@hyalo/angular/core';
 import { HyMultiSelect } from './multi-select';
 
 describe('multi-select identity and virtual options', () => {
+  it('renders explicit keys alongside matching implicit values', async () => {
+    const fixture = TestBed.createComponent(HyMultiSelect<string | number>);
+    fixture.componentRef.setInput('options', [
+      { key: 1, value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+      { key: '1', value: '2', label: 'String two' },
+      { value: '1', label: 'String one' },
+    ]);
+    await fixture.whenStable();
+    fixture.componentInstance.show();
+    await fixture.whenStable();
+    expect(document.querySelectorAll('[ngOption]')).toHaveLength(4);
+  });
+
   it('displays and removes a programmatic value absent from current options', async () => {
     const fixture = TestBed.createComponent(HyMultiSelect<{ id: number }>);
     fixture.componentRef.setInput('value', [{ id: 42 }]);

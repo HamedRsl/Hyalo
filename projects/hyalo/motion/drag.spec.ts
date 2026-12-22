@@ -42,6 +42,24 @@ describe('HyDragController', () => {
     expect(events[0]?.cancelled).toBe(true);
     expect(events[0]?.velocity).toBe(0);
   });
+  it('keeps dragging when a touch child loses implicit capture to the controller', () => {
+    const end = vi.fn();
+    const child = node.appendChild(document.createElement('button'));
+    drag = new HyDragController(node, {
+      axis: 'y',
+      paint: vi.fn(),
+      ended: end,
+      motion: () => false,
+    });
+    pointer(child, 'pointerdown', 0, 0);
+    pointer(child, 'pointermove', 0, 25);
+    pointer(child, 'lostpointercapture', 0, 25);
+    pointer(node, 'pointermove', 0, 70);
+    pointer(node, 'pointerup', 0, 70);
+    expect(end).toHaveBeenCalledOnce();
+    expect(end.mock.calls[0]?.[0]).toMatchObject({ value: 70, cancelled: false });
+  });
+
   it('restores the previous position after lost capture and releases listeners on disposal', () => {
     const end = vi.fn();
     drag = new HyDragController(node, {

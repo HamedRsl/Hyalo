@@ -1,7 +1,13 @@
 import { routes } from './app.routes';
 import { NAV } from './nav';
 
-const blockDestinations = ['/blocks/notifications', '/blocks/marketplace-chat', '/blocks/transfer'];
+const blockDestinations = [
+  '/blocks/upload-status',
+  '/blocks/workspace',
+  '/blocks/notifications',
+  '/blocks/marketplace-chat',
+  '/blocks/transfer',
+];
 
 describe('copyable application block navigation', () => {
   it('makes each application composition directly routable', () => {

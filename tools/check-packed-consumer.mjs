@@ -1,5 +1,12 @@
 // Fresh consumer smoke test. No project node_modules or lockfile is modified.
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -12,6 +19,7 @@ assert.ok(
   existsSync(npmCli),
   'Run this check with npm run check:consumer so npm_execpath is known',
 );
+const archive = process.argv[2] ? resolve(process.argv[2]) : undefined;
 const dir = mkdtempSync(join(tmpdir(), 'hyalo-consumer-'));
 const run = (command, args) => {
   const result = spawnSync(process.execPath, command === 'npm' ? [npmCli, ...args] : args, {
@@ -23,9 +31,15 @@ const run = (command, args) => {
   return result.stdout;
 };
 try {
-  const packed = JSON.parse(
-    run('npm', ['pack', resolve('dist/hyalo'), '--json', '--pack-destination', dir]),
-  );
+  let filename;
+  if (archive) {
+    filename = 'hyalo-under-test.tgz';
+    copyFileSync(archive, join(dir, filename));
+  } else {
+    [{ filename }] = JSON.parse(
+      run('npm', ['pack', resolve('dist/hyalo'), '--json', '--pack-destination', dir]),
+    );
+  }
   const dependencies = {};
   for (const name of [
     '@angular/core',
@@ -43,7 +57,7 @@ try {
       readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'),
     ).version;
   }
-  dependencies['@hyalo/angular'] = `file:./${packed[0].filename}`;
+  dependencies['@hyalo/angular'] = `file:./${filename}`;
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({ private: true, type: 'module', dependencies }),
@@ -70,13 +84,15 @@ try {
   writeFileSync(
     join(dir, 'main.ts'),
     `
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { provideHyalo } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HySelect } from '@hyalo/angular/select';
 import { HySparkline } from '@hyalo/angular/sparkline';
-@Component({selector:'consumer-root',imports:[HyButton,HySelect,HySparkline],template:'<button hyButton>Continue</button><hy-select [options]="options" /><hy-sparkline label="Trend" [data]="[1,2,3]" />'})
-export class Consumer { readonly options=[{value:1,label:'One'}]; }
+import { HyDatePicker, HyGregorianDateAdapter } from '@hyalo/angular/dates';
+@Component({selector:'consumer-root',imports:[FormField,HyButton,HySelect,HySparkline,HyDatePicker],template:'<button hyButton>Continue</button><hy-select [options]="options" [formField]="field.choice" /><hy-date-picker [adapter]="calendar" /><hy-sparkline label="Trend" [data]="[1,2,3]" />'})
+export class Consumer { readonly calendar = new HyGregorianDateAdapter(); readonly options=[{value:0,label:'Zero'},{value:1,label:'One'}]; readonly field=form(signal({choice:null as number|null})); }
 export const providers=provideHyalo();
 `,
   );
@@ -106,7 +122,7 @@ export const providers=provideHyalo();
   writeFileSync(
     join(dir, 'smoke.mjs'),
     `import '@angular/compiler';
-for(const entry of ['core','button','select','sparkline']) {
+for(const entry of ['core','button','select','sparkline','dates','dates-gregorian','date-time-picker','blocks']) {
   const module=await import('@hyalo/angular/'+entry);
   if(!Object.keys(module).length) throw new Error('Empty export '+entry);
   console.log('Loaded packed entry: '+entry);

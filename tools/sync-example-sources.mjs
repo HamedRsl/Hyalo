@@ -18,6 +18,8 @@ const singleExamplePages = new Set([
   'rich-text',
   'mobile-patterns',
   'bottom-sheet',
+  'workspace',
+  'upload-status',
   'action-sheet',
   'tab-bar',
   'fab',
@@ -228,14 +230,11 @@ for (const name of readdirSync(root).filter((name) => name.endsWith('.html'))) {
       ),
   );
   const body = members.map((node) => print(node, source)).join('\n');
-  const importsText = source.statements
-    .filter(
-      (node) =>
-        ts.isImportDeclaration(node) &&
-        /^(@angular\/|@hyalo\/|@tiptap\/|@fullcalendar\/)/.test(node.moduleSpecifier.text),
-    )
-    .map((node) => node.getText(source))
-    .join('\n');
+  const sourceImports = source.statements.filter(
+    (node) =>
+      ts.isImportDeclaration(node) &&
+      /^(@angular\/|@hyalo\/|@tiptap\/|@fullcalendar\/)/.test(node.moduleSpecifier.text),
+  );
   let helperHtml = '';
   // Copy local data contracts alongside the demo so source does not depend on
   // declarations that only exist in the documentation page.
@@ -287,7 +286,20 @@ for (const name of readdirSync(root).filter((name) => name.endsWith('.html'))) {
       stylesOf(metadata) + '\n' + readFileSync('projects/docs/src/styles.css', 'utf8'),
       html + helperHtml,
     );
-    const code = `${importsText}\n\n${declarations ? declarations + '\n\n' : ''}${helpers ? helpers + '\n\n' : ''}@Component({\n  selector: 'app-${slug}-example',\n  imports: [${imports.join(', ')}],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html',${css ? "\n  styleUrl: './example.css'," : ''}\n})\nexport class ${namePart}Example${index || ''} {\n${body}\n}\n`;
+    // Navigation outside a demo still needs RouterLink on the docs page. Only
+    // copy it when the example uses it, including in an extracted helper template.
+    const usesRouterLink = /(?:\[routerLink\]|\srouterLink)(?:\s|=)/u.test(html + helperHtml);
+    const exampleImports = imports.filter((name) => usesRouterLink || name !== 'RouterLink');
+    const importsText = sourceImports
+      .filter(
+        (node) =>
+          usesRouterLink ||
+          node.moduleSpecifier.text !== '@angular/router' ||
+          node.getText(source).match(/^import\s*\{\s*RouterLink\s*\}\s*from/u) === null,
+      )
+      .map((node) => node.getText(source))
+      .join('\n');
+    const code = `${importsText}\n\n${declarations ? declarations + '\n\n' : ''}${helpers ? helpers + '\n\n' : ''}@Component({\n  selector: 'app-${slug}-example',\n  imports: [${exampleImports.join(', ')}],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html',${css ? "\n  styleUrl: './example.css'," : ''}\n})\nexport class ${namePart}Example${index || ''} {\n${body}\n}\n`;
     return { html, ts: code, css };
   });
   for (const snippet of snippets) {

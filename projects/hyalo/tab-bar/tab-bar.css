@@ -45,15 +45,25 @@ a:focus-visible {
   min-block-size: 1.85rem;
   border-radius: var(--hy-radius-pill);
 }
-a[aria-current] .icon { background: var(--hy-primary-wash); }
-.has-indicator a[aria-current] .icon { background: transparent; }
-.nav-label { max-inline-size: 100%; overflow-wrap: anywhere; line-height: 1.2; }
+a[aria-current] .icon {
+  background: var(--hy-primary-wash);
+}
+.has-indicator a[aria-current] .icon {
+  background: transparent;
+}
+.nav-label {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
 hy-icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
 }
 .badge {
-  position: absolute; inset-inline-end: 0; inset-block-start: -.15rem;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: -0.15rem;
   font-size: 0.75rem;
   padding-inline: var(--hy-space-1);
   border-radius: var(--hy-radius-pill);
@@ -65,10 +75,14 @@ hy-icon {
 }
 :host([data-fixed='true']) {
   position: fixed;
-  inset-inline: max(var(--hy-space-3), env(safe-area-inset-left))
-    max(var(--hy-space-3), env(safe-area-inset-right));
-  inset-block-end: max(var(--hy-space-3), env(safe-area-inset-bottom));
+  inset-inline: max(var(--hy-space-3), var(--_hy-safe-area-start, 0px))
+    max(var(--hy-space-3), var(--_hy-safe-area-end, 0px));
+  inset-block-end: max(var(--_hy-safe-area-bottom, 0px), var(--hy-space-3));
   z-index: var(--hy-z-sticky);
+}
+/* Hiding the bar also removes its links from Tab order while editing. */
+:host([data-keyboard-hidden]) {
+  display: none;
 }
 @media (forced-colors: active) {
   a[aria-current] {
@@ -94,6 +108,10 @@ a {
 }
 .has-indicator a[aria-current] {
   background: transparent;
+}
+:host-context([data-hy-motion='reduced']) .active-indicator,
+:host-context([data-hy-motion='reduced']) a {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .active-indicator,

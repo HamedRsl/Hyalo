@@ -56,7 +56,9 @@
   transition: rotate var(--hy-dur-quick) var(--hy-ease-out);
 }
 
-.hy-select__native { padding-inline-end: 1.25rem; }
+.hy-select__native {
+  padding-inline-end: 1.25rem;
+}
 :host > .hy-select__chevron {
   position: absolute;
   inset-inline-end: 0;
@@ -74,9 +76,31 @@
   border-color: var(--hy-primary);
   box-shadow: 0 0 0 3px var(--hy-primary-wash);
 }
-:host(.hy-select--standalone) > .hy-select__chevron { inset-inline-end: 0.625rem; }
-:host([data-compact]) { display: inline-flex; flex: none; max-inline-size: 100%; }
-:host([data-compact]) .hy-select__value { flex: 0 1 auto; }
+/* Standalone Select owns the rounded keyboard indicator; the field owns it
+ * when embedded. Pointer focus retains the softer focus-within treatment. */
+:host(.hy-select--standalone:has(:focus-visible)) {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  :host(.hy-select--standalone:has(:focus-visible)) {
+    outline-color: Highlight;
+  }
+}
+
+:host(.hy-select--standalone) > .hy-select__chevron {
+  inset-inline-end: 0.625rem;
+}
+:host([data-compact]) {
+  display: inline-flex;
+  flex: none;
+  max-inline-size: 100%;
+}
+:host([data-compact]) .hy-select__value {
+  flex: 0 1 auto;
+}
 
 .hy-select__trigger[aria-expanded='true'] .hy-select__chevron {
   rotate: 180deg;

@@ -180,6 +180,13 @@
             }
           },
           "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "::production",
+            "tsConfig": "projects/size-check/tsconfig.spec.json"
+          }
         }
       }
     }

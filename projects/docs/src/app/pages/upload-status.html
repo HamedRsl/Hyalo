@@ -1,0 +1,58 @@
+<docs-page
+  eyebrow="Motion preview"
+  heading="Upload activity"
+  lead="A status island grows to show progress, then settles to the upload result."
+>
+  <docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column>
+    <div class="upload-preview">
+      <section
+        class="upload-island hy-glass"
+        data-material="solid"
+        [attr.data-uploading]="current()?.status === 'uploading' ? '' : null"
+        aria-label="Upload activity"
+      >
+        <hy-status-island
+          emptyLabel="Ready for upload"
+          label="Upload details"
+          live="off"
+          [items]="items()"
+          [(expanded)]="detailsOpen"
+          (action)="retry(upload)"
+        />
+        @if (current(); as state) {
+          @if (state.status === 'uploading') {
+            <div class="upload-progress">
+              <p>{{ state.progress ?? 0 }}% uploaded</p>
+              <hy-progress label="Attachment upload progress" [value]="state.progress" />
+            </div>
+          }
+        }
+      </section>
+      <hy-file-upload
+        #upload
+        label="Choose an attachment"
+        [maxFiles]="1"
+        [(value)]="files"
+        [uploader]="simulate"
+        (uploadStarted)="start($event)"
+        (uploadProgress)="uploadState.set($event)"
+        (uploadCompleted)="uploadState.set($event)"
+        (uploadFailed)="uploadState.set($event)"
+        (uploadCancelled)="cancel($event)"
+      />
+      <label class="upload-failure"
+        ><input type="checkbox" [checked]="fail()" (change)="fail.set(!fail())" /> Fail the next
+        upload</label
+      >
+    </div>
+  </docs-example>
+
+  <h2>Application state</h2>
+  <p>
+    This preview simulates a transfer without reading or sending the file. The app owns the
+    uploader, progress and result. File Upload exposes the same Upload, Cancel and Retry actions
+    throughout, and the island repeats the current result on demand. CSS expands the surface without
+    opening a popover or moving focus. With reduced motion or without CSS animation support, the
+    same progress, result and controls appear immediately.
+  </p>
+</docs-page>

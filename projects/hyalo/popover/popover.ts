@@ -1,6 +1,8 @@
+import { Directionality } from '@angular/cdk/bidi';
 import type { FocusTrapFactory } from '@angular/cdk/a11y';
 import { take } from 'rxjs';
 import type {
+  ConnectedPosition,
   FlexibleConnectedPositionStrategy,
   FlexibleConnectedPositionStrategyOrigin,
   OverlayRef,
@@ -22,6 +24,7 @@ import {
 import { HyFidelity, injectId, type HyMaterial } from '@hyalo/angular/core';
 import {
   hyConnectedPositions,
+  ɵsetAnchoredMotion,
   type HyPlacement,
   ɵHyPresence as HyPresence,
 } from '@hyalo/angular/overlay';
@@ -68,9 +71,11 @@ export class HyPopover {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly viewContainer = inject(ViewContainerRef);
   private readonly fidelity = inject(HyFidelity);
+  private readonly direction = inject(Directionality);
   protected readonly panelId = injectId('popover');
   private overlayRef: OverlayRef | null = null;
   private position: FlexibleConnectedPositionStrategy | null = null;
+  private lastPlacement?: ConnectedPosition;
   private readonly presence = new HyPresence();
   private destroyed = false;
   private positioned = false;
@@ -111,11 +116,23 @@ export class HyPopover {
       const open = this.open();
       untracked(() => (open ? void this.attach() : this.detach()));
     });
+    effect(() => {
+      const direction = this.direction.valueSignal();
+      untracked(() => {
+        const ref = this.overlayRef;
+        if (!this.open() || !ref?.hasAttached()) return;
+        ref.setDirection(direction);
+        ref.updatePosition();
+        if (this.lastPlacement)
+          ɵsetAnchoredMotion(ref.overlayElement, this.lastPlacement, direction);
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.timer);
       this.hoverDismissal?.abort();
       this.stopPositionTracking();
+      this.presence.cancelExit();
       this.overlayRef?.dispose();
     });
   }
@@ -202,13 +219,22 @@ export class HyPopover {
     const controller = new AbortController();
     this.hoverDismissal = controller;
     const host = this.host.nativeElement;
-    host.ownerDocument.addEventListener('pointermove', (event) => {
-      const rect = host.getBoundingClientRect();
-      if (event.clientX >= rect.left && event.clientX <= rect.right &&
-          event.clientY >= rect.top && event.clientY <= rect.bottom) return;
-      controller.abort();
-      this.hoverDismissal = undefined;
-    }, { capture: true, signal: controller.signal });
+    host.ownerDocument.addEventListener(
+      'pointermove',
+      (event) => {
+        const rect = host.getBoundingClientRect();
+        if (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        )
+          return;
+        controller.abort();
+        this.hoverDismissal = undefined;
+      },
+      { capture: true, signal: controller.signal },
+    );
   }
 
   protected preload(): void {
@@ -247,13 +273,20 @@ export class HyPopover {
         // Content owns its scroll bounds. A flexible-fit box can be shorter
         // than the actual panel and put its heading above the viewport.
         .withFlexibleDimensions(false)
-        .withPush(true);
+        .withPush(true)
+        .withTransformOriginOn('.hy-popover');
       if (parent) this.position.withPopoverLocation({ type: 'parent', element: parent });
       this.overlayRef = createOverlayRef(this.injector, {
         positionStrategy: this.position,
         scrollStrategy: createRepositionScrollStrategy(this.injector),
         panelClass: 'hy-popover-pane',
+        direction: this.direction,
         ...(parent ? { usePopover: true } : {}),
+      });
+      this.position.positionChanges.subscribe((event) => {
+        this.lastPlacement = event.connectionPair;
+        const ref = this.overlayRef;
+        if (ref) ɵsetAnchoredMotion(ref.overlayElement, event.connectionPair, ref.getDirection());
       });
       this.overlayRef.keydownEvents().subscribe((event) => {
         if (event.key === 'Escape' && this.autoClose('escape')) {
@@ -277,8 +310,8 @@ export class HyPopover {
       this.startPositionTracking(pane);
       // Reopened while fading out: turn the exit around.
       if (!this.positioned) this.revealAfterPositioning(pane, focusTraps);
-      else if (this.presence.leaving)
-        this.reveal(this.overlayRef.overlayElement, focusTraps);
+      else if (this.presence.leaving || pane.dataset['state'] !== 'open')
+        this.reveal(pane, focusTraps);
       else if (transferFocus) this.focusInside(pane, focusTraps);
       return;
     }
@@ -295,6 +328,8 @@ export class HyPopover {
     pane.classList.add('hy-glass', 'hy-popover');
     pane.dataset['material'] = this.fidelity.tier() === 'low' ? 'solid' : this.popoverMaterial();
     pane.dataset['state'] = 'closed';
+    pane.inert = true;
+    pane.setAttribute('aria-hidden', 'true');
     pane.style.visibility = 'hidden';
     this.positioned = false;
     pane.addEventListener('focusout', this.onFocusOut);
@@ -344,7 +379,10 @@ export class HyPopover {
   }
 
   private stopPositionTracking(): void {
-    this.host.nativeElement.ownerDocument.removeEventListener('fullscreenchange', this.followFullscreen);
+    this.host.nativeElement.ownerDocument.removeEventListener(
+      'fullscreenchange',
+      this.followFullscreen,
+    );
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     const view = this.host.nativeElement.ownerDocument.defaultView;
@@ -359,8 +397,12 @@ export class HyPopover {
     if (!ref?.hasAttached() || !this.open()) return;
     const host = ref.hostElement;
     const document = host.ownerDocument;
-    if (!host.isConnected || !host.hasAttribute('popover') ||
-      (document.fullscreenElement && !document.fullscreenElement.contains(host))) return;
+    if (
+      !host.isConnected ||
+      !host.hasAttribute('popover') ||
+      (document.fullscreenElement && !document.fullscreenElement.contains(host))
+    )
+      return;
 
     const pane = ref.overlayElement;
     const active = document.activeElement;
@@ -375,6 +417,8 @@ export class HyPopover {
 
   private reveal(pane: HTMLElement, focusTraps: FocusTrapFactory): void {
     pane.style.removeProperty('visibility');
+    pane.inert = false;
+    pane.removeAttribute('aria-hidden');
     this.presence.enter(pane);
     const sequence = ++this.entrySequence;
     const transitions =
@@ -400,14 +444,18 @@ export class HyPopover {
   }
 
   private focusInside(pane: HTMLElement, focusTraps: FocusTrapFactory): void {
+    if (!this.open() || this.destroyed) return;
+    // Visibility and position were committed before reveal. A delayed focus
+    // promise could otherwise steal focus back after a rapid dismiss.
     const trap = focusTraps.create(pane);
-    void trap.focusFirstTabbableElementWhenReady().then((found) => {
-      if (!found && this.open() && !this.destroyed) {
+    try {
+      if (!trap.focusFirstTabbableElement()) {
         pane.tabIndex = -1;
         pane.focus();
       }
+    } finally {
       trap.destroy();
-    });
+    }
   }
 
   private detach(): void {
@@ -416,8 +464,10 @@ export class HyPopover {
     const ref = this.overlayRef;
     if (!ref?.hasAttached()) return;
     ref.overlayElement.removeEventListener('focusout', this.onFocusOut);
+    ref.overlayElement.inert = true;
+    ref.overlayElement.setAttribute('aria-hidden', 'true');
     this.presence.leave(ref.overlayElement, () => {
-      if (this.destroyed) return;
+      if (this.destroyed || this.open()) return;
       ref.detach();
       this.popoverClosed.emit();
     });

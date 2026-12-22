@@ -16,7 +16,7 @@ import { formatMask, parseMask, deleteMaskSeparator, maskCaret } from './mask';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './masked-input.html',
-  styleUrl: './masked-input.css',
+  styleUrl: '../internal/form-control-base.css',
 })
 export class HyMaskedInput extends HyValueControl implements FormValueControl<string> {
   readonly value = model('');
@@ -88,11 +88,7 @@ export class HyMaskedInput extends HyValueControl implements FormValueControl<st
       if (index < 0 || index >= characters.length) return;
       event.preventDefault();
       characters.splice(index, 1);
-      const next = parseMask(
-        characters.join(''),
-        this.mask(),
-        this.tokens(),
-      );
+      const next = parseMask(characters.join(''), this.mask(), this.tokens());
       this.publish(next.raw, next.masked, next.complete);
       input.value = next.masked;
       const position = next.positions[index - 1] ?? 0;

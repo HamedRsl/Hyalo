@@ -29,7 +29,7 @@ function isDef(value: HyIconDef | HyIconNode): value is HyIconDef {
 /** Looks up icons by name: built-ins first, then registered sets in order. */
 @Injectable({ providedIn: 'root' })
 export class HyIconRegistry {
-  private readonly icons = new Map<string, HyIconDef>(Object.entries(HY_BUILTIN_ICONS));
+  private readonly icons = new Map<string, HyIconDef>();
   private readonly sets = inject(HY_ICONS, { optional: true }) ?? [];
 
   constructor() {
@@ -45,7 +45,10 @@ export class HyIconRegistry {
 
   /** Returns the icon, or undefined when the name is unknown. */
   get(name: string): HyIconDef | undefined {
-    return this.icons.get(name);
+    return (
+      this.icons.get(name) ??
+      (Object.hasOwn(HY_BUILTIN_ICONS, name) ? HY_BUILTIN_ICONS[name] : undefined)
+    );
   }
 
   /**
@@ -54,8 +57,9 @@ export class HyIconRegistry {
    */
   lookup(name: string, sets: readonly HyIconSet[] | null): HyIconDef | undefined {
     if (sets && sets !== this.sets) {
-      for (const set of [...sets].reverse()) {
-        const icon = Object.hasOwn(set, name) ? set[name] : undefined;
+      for (let index = sets.length - 1; index >= 0; index--) {
+        const set = sets[index];
+        const icon = set && Object.hasOwn(set, name) ? set[name] : undefined;
         if (icon) return isDef(icon) ? icon : { node: icon };
       }
     }

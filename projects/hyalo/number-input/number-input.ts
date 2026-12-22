@@ -4,19 +4,18 @@ import {
   computed,
   afterRenderEffect,
   effect,
-  inject,
   input,
   model,
   output,
   linkedSignal,
 } from '@angular/core';
+import type { InputSignal } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyValueControl } from '@hyalo/angular/field';
+import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 import {
   definedLabels,
-  HyLocale,
   parseLocaleNumber,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
   resolveLocale,
 } from '@hyalo/angular/core';
 
@@ -26,11 +25,13 @@ export interface HyNumberInputLabels {
   readonly increase: string;
 }
 
+type CurrencyDisplay = 'symbol' | 'narrowSymbol' | 'code' | 'name';
+
 interface NumberInputMessages extends HyNumberInputLabels {
   readonly validationMessage: string;
 }
 
-const NUMBER_INPUT_MESSAGES = {
+export const HY_NUMBER_INPUT_MESSAGES = {
   en: {
     decrease: 'Decrease value',
     increase: 'Increase value',
@@ -45,23 +46,22 @@ const NUMBER_INPUT_MESSAGES = {
 
 @Component({
   selector: 'hy-number-input',
+  providers: [{ provide: ɵHY_FORMS_CONTROL, useExisting: HyNumberInput }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)', '[attr.data-buttons]': 'buttonLayout()' },
   templateUrl: './number-input.html',
-  styleUrl: './number-input.css',
+  styleUrls: ['../internal/form-control-base.css', './number-input.css'],
 })
 export class HyNumberInput extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
+  readonly ɵformNullValue = null;
   /** Formats numbers and picks the text. Without it, numbers stay English and the text follows the Hyalo locale. */
   readonly locale = input<string>();
   /** Replaces the accessible names of the decrease and increase buttons. */
   readonly labels = input<Partial<HyNumberInputLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
   /** Numbers keep the English format when the locale is not set, blank or invalid. */
   private readonly numberLocale = computed(() => resolveLocale(this.locale()));
-  private readonly messages = computed(() =>
-    pickLocaleMessages(NUMBER_INPUT_MESSAGES, this.locale() || this.globalLocale.locale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(HY_NUMBER_INPUT_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({
     ...this.messages(),
     ...definedLabels(this.labels()),
@@ -78,7 +78,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   readonly buttonLayout = input<'horizontal' | 'stacked' | 'hidden'>('horizontal');
   readonly stepMode = input<'add' | 'snap'>('add');
   readonly stepped = output<{ value: number; direction: number }>();
-  readonly currencyDisplay = input<'symbol' | 'narrowSymbol' | 'code' | 'name'>('symbol');
+  readonly currencyDisplay: InputSignal<CurrencyDisplay> = input<CurrencyDisplay>('symbol');
   protected readonly formatted = computed(() =>
     this.value() === null
       ? ''
@@ -177,6 +177,10 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     this.spin(event.key === 'ArrowUp' ? 1 : -1);
+  }
+  /** @internal Clear transient display state after a programmatic classic form write. */
+  ɵafterClassicWrite(): void {
+    this.reset();
   }
   reset(): void {
     this.parseError.set(false);

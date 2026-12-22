@@ -2,13 +2,31 @@ import { TestBed } from '@angular/core/testing';
 import { HyPagination } from './pagination';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyPagination', () => {
+  it.each(['', 'bad_tag'])('falls back to English for invalid locale "%s"', async (locale) => {
+    const fixture = TestBed.createComponent(HyPagination);
+    fixture.componentRef.setInput('total', 100);
+    fixture.componentRef.setInput('pageSizes', [10, 20]);
+    fixture.componentRef.setInput('locale', locale);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[aria-current]')?.textContent?.trim()).toBe('1');
+    const select = element.querySelector('hy-select')!;
+    const native = select.querySelector('select')!;
+    const trigger = select.querySelector('button[role="combobox"]')!;
+    const label = native.hidden ? trigger.textContent : native.selectedOptions.item(0)?.textContent;
+    expect(label?.trim()).toBe('10');
+  });
+
   it('accepts localized page jumps, keeps page bounds, and ignores invalid text', async () => {
     const fixture = TestBed.createComponent(HyPagination);
     fixture.componentRef.setInput('total', 250);
     fixture.componentRef.setInput('showJump', true);
     await fixture.whenStable();
 
-    const field = fixture.nativeElement.querySelector('input[inputmode="numeric"]') as HTMLInputElement;
+    const field = fixture.nativeElement.querySelector(
+      'input[inputmode="numeric"]',
+    ) as HTMLInputElement;
     const jump = (value: string) => {
       field.value = value;
       field.dispatchEvent(new Event('change', { bubbles: true }));

@@ -2,27 +2,161 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Check formatting of changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npm run format:check -- "$BASE" "$HEAD_SHA"
       - run: npm run lint
+      - run: npm run check:api-audit
+      - run: npm run docs:check-api
+      - name: Validate pull request commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/check-commit-range.mjs "$BASE" "$HEAD_SHA"
+      - run: npm run docs:check-sources
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.22.3', '24']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node: ${{ matrix.node }}
       - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - run: npm run build
-      - run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund playwright@1.65.2
-      - run: node "$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
+      - run: npm run check:packed-api
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distribution
+          path: |
+            dist/hyalo
+            dist/docs/browser
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: dist
+      - run: npm run check:package
+      - run: npm run check:consumer
+      - run: npm run check:theme-consumer
+      - run: npm run size
+      - run: npm run test:packed
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PLAYWRIGHT_VERSION: '1.65.2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: dist
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: browser-cache
+        with:
+          path: |
+            ${{ runner.temp }}/browser-tools
+            ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ env.PLAYWRIGHT_VERSION }}
+      - if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+      # Standard hosted runners usually have Chromium's system libraries already.
+      # Probe the actual browser; only install OS dependencies when needed, with a bound.
+      - name: Install and verify Chromium
+        timeout-minutes: 8
+        run: |
+          cli="$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js"
+          timeout 240 node "$cli" install chromium
+          probe() {
+            node -e 'const {chromium}=require(process.env.RUNNER_TEMP + "/browser-tools/node_modules/playwright"); (async()=>{const browser=await chromium.launch(); await browser.close()})().catch(error=>{console.error(error);process.exit(1)})'
+          }
+          if ! probe; then
+            timeout 180 node "$cli" install-deps chromium
+            probe
+          fi
       - run: npm run check:docs-routes
         env:
           HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
-      - run: npm run check:package
-      - run: npm run docs:check-sources
-      - run: npm run size
+      - run: npm run check:field-focus
+        env:
+          HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
+      - name: Check anchored motion and release previews
+        env:
+          HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
+          HYALO_BASE_URL: http://127.0.0.1:4271
+        run: |
+          node tools/serve-browser-docs.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4271/ > /dev/null && break; sleep 1; done
+          npm run check:anchored-motion
+          node --test tools/workspace-preview-browser.spec.mjs tools/presets-browser.spec.mjs tools/upload-status-browser.spec.mjs
+
+  check:
+    if: always()
+    needs: [validate, test, build, package, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: test "$FAILED" = false

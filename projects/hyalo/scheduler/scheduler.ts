@@ -15,7 +15,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { definedLabels, HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import {
+  definedLabels,
+  HyLocale,
+  resolveLocale,
+  ɵinjectLocaleMessages,
+  type HyLocaleMessages,
+} from '@hyalo/angular/core';
 import { HySelect } from '@hyalo/angular/select';
 import type {
   CalendarApi,
@@ -69,27 +75,33 @@ export interface HySchedulerLabels {
 }
 interface SchedulerMessages extends HySchedulerLabels {
   readonly viewLabel: string;
-  readonly views: readonly HySchedulerViewOption[];
   readonly agendaLabel: string;
   readonly emptyLabel: string;
   readonly loadingLabel: string;
-  /** Text inside the calendar. English keeps the FullCalendar defaults. */
-  readonly calendar: Pick<
-    CalendarOptions,
-    | 'allDayText'
-    | 'noEventsText'
-    | 'moreLinkText'
-    | 'moreLinkHint'
-    | 'timeHint'
-    | 'eventHint'
-    | 'closeHint'
-    | 'navLinkHint'
-    | 'weekText'
-    | 'weekTextLong'
-  >;
 }
-const SCHEDULER_MESSAGES = {
-  en: (): SchedulerMessages => ({
+
+type CalendarText = Pick<
+  CalendarOptions,
+  | 'allDayText'
+  | 'noEventsText'
+  | 'moreLinkText'
+  | 'moreLinkHint'
+  | 'timeHint'
+  | 'eventHint'
+  | 'closeHint'
+  | 'navLinkHint'
+  | 'weekText'
+  | 'weekTextLong'
+>;
+
+type CalendarPack = Omit<CalendarText, 'moreLinkText' | 'moreLinkHint'> & {
+  readonly moreLinkText?: string | ((count: number, digits: Intl.NumberFormat) => string);
+  readonly moreLinkHint?: string | ((count: number, digits: Intl.NumberFormat) => string);
+};
+
+/** Text used by the scheduler toolbar and agenda. */
+export const HY_SCHEDULER_MESSAGES: HyLocaleMessages<SchedulerMessages> = {
+  en: {
     previous: 'Previous',
     previousRange: 'Previous calendar range',
     today: 'Today',
@@ -98,18 +110,11 @@ const SCHEDULER_MESSAGES = {
     loadFailed: 'Calendar could not load.',
     retry: 'Retry',
     viewLabel: 'View',
-    views: [
-      { value: 'dayGridMonth', label: 'Month' },
-      { value: 'timeGridWeek', label: 'Week' },
-      { value: 'timeGridDay', label: 'Day' },
-      { value: 'listWeek', label: 'Agenda' },
-    ],
     agendaLabel: 'Event summary',
     emptyLabel: 'No events',
     loadingLabel: 'Loading calendar',
-    calendar: {},
-  }),
-  fa: (digits: Intl.NumberFormat): SchedulerMessages => ({
+  },
+  fa: {
     previous: 'قبلی',
     previousRange: 'بازهٔ قبلی تقویم',
     today: 'امروز',
@@ -118,29 +123,44 @@ const SCHEDULER_MESSAGES = {
     loadFailed: 'تقویم بارگیری نشد.',
     retry: 'تلاش دوباره',
     viewLabel: 'نما',
-    views: [
-      { value: 'dayGridMonth', label: 'ماه' },
-      { value: 'timeGridWeek', label: 'هفته' },
-      { value: 'timeGridDay', label: 'روز' },
-      { value: 'listWeek', label: 'فهرست' },
-    ],
     agendaLabel: 'خلاصهٔ رویدادها',
     emptyLabel: 'رویدادی وجود ندارد',
     loadingLabel: 'در حال بارگیری تقویم',
-    calendar: {
-      allDayText: 'تمام روز',
-      noEventsText: 'رویدادی برای نمایش وجود ندارد',
-      moreLinkText: (count: number) => `${digits.format(count)} مورد دیگر`,
-      moreLinkHint: (count: number) => `نمایش ${digits.format(count)} رویداد دیگر`,
-      timeHint: 'زمان',
-      eventHint: 'رویداد',
-      closeHint: 'بستن',
-      navLinkHint: 'رفتن به $0',
-      weekText: 'هفته',
-      weekTextLong: 'هفته',
-    },
-  }),
-} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => SchedulerMessages>;
+  },
+};
+
+/** Names of the built-in view options. */
+export const HY_SCHEDULER_VIEW_MESSAGES: HyLocaleMessages<Record<HySchedulerView, string>> = {
+  en: {
+    dayGridMonth: 'Month',
+    timeGridWeek: 'Week',
+    timeGridDay: 'Day',
+    listWeek: 'Agenda',
+  },
+  fa: {
+    dayGridMonth: 'ماه',
+    timeGridWeek: 'هفته',
+    timeGridDay: 'روز',
+    listWeek: 'فهرست',
+  },
+};
+
+/** Text inside the calendar. English leaves it to FullCalendar by default. */
+export const HY_SCHEDULER_CALENDAR_MESSAGES: HyLocaleMessages<CalendarPack> = {
+  en: {},
+  fa: {
+    allDayText: 'تمام روز',
+    noEventsText: 'رویدادی برای نمایش وجود ندارد',
+    moreLinkText: (count, digits) => `${digits.format(count)} مورد دیگر`,
+    moreLinkHint: (count, digits) => `نمایش ${digits.format(count)} رویداد دیگر`,
+    timeHint: 'زمان',
+    eventHint: 'رویداد',
+    closeHint: 'بستن',
+    navLinkHint: 'رفتن به $0',
+    weekText: 'هفته',
+    weekTextLong: 'هفته',
+  },
+};
 let engine: Promise<typeof import('./engine')> | undefined;
 const loadEngine = (): Promise<typeof import('./engine')> =>
   (engine ??= import('./engine').catch((error: unknown) => {
@@ -156,7 +176,7 @@ export const HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof impor
   imports: [HySelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scheduler.html',
-  styleUrl: './scheduler.css',
+  styleUrls: ['../internal/compact-base.css', './scheduler.css'],
 })
 export class HyScheduler {
   readonly label = input.required<string>();
@@ -239,24 +259,48 @@ export class HyScheduler {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  /** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
-  private readonly messages = computed(() => {
-    const locale = this.effectiveLocale();
-    return pickLocaleMessages(SCHEDULER_MESSAGES, locale)(new Intl.NumberFormat(locale));
-  });
+  private readonly messages = ɵinjectLocaleMessages(HY_SCHEDULER_MESSAGES, this.effectiveLocale);
+  private readonly viewMessages = ɵinjectLocaleMessages(
+    HY_SCHEDULER_VIEW_MESSAGES,
+    this.effectiveLocale,
+  );
+  private readonly calendarMessages = ɵinjectLocaleMessages(
+    HY_SCHEDULER_CALENDAR_MESSAGES,
+    this.effectiveLocale,
+  );
   /** A FullCalendar locale pack for this language passed in `options.locales` keeps the text it defines; Hyalo fills in the rest, such as screen-reader hints. */
-  private calendarText(options: CalendarOptions): SchedulerMessages['calendar'] {
+  private calendarText(options: CalendarOptions): CalendarText {
     const language = new Intl.Locale(this.effectiveLocale()).language;
     const pack = options.locales?.find(
       (item) => item.code.toLowerCase().split('-')[0] === language,
     );
-    const text = this.messages().calendar;
+    const calendar = this.localizedCalendarText();
     return pack
       ? (Object.fromEntries(
-          Object.entries(text).filter(([key]) => !(key in pack)),
-        ) as SchedulerMessages['calendar'])
-      : text;
+          Object.entries(calendar).filter(([key]) => !(key in pack)),
+        ) as CalendarText)
+      : calendar;
   }
+  /** Built once per locale, so the count formatters keep their identity and options-by-reference checks do not see a change. */
+  private readonly localizedCalendarText = computed<CalendarText>(() => {
+    const { moreLinkText, moreLinkHint, ...text } = this.calendarMessages();
+    const digits = new Intl.NumberFormat(this.effectiveLocale());
+    return {
+      ...text,
+      ...(moreLinkText !== undefined && {
+        moreLinkText:
+          typeof moreLinkText === 'function'
+            ? (count) => moreLinkText(count, digits)
+            : moreLinkText,
+      }),
+      ...(moreLinkHint !== undefined && {
+        moreLinkHint:
+          typeof moreLinkHint === 'function'
+            ? (count) => moreLinkHint(count, digits)
+            : moreLinkHint,
+      }),
+    };
+  });
   protected readonly text = computed(() => {
     const messages = this.messages(),
       labels = definedLabels(this.labels());
@@ -266,7 +310,9 @@ export class HyScheduler {
       previousRange: labels.previousRange ?? labels.previous ?? messages.previousRange,
       nextRange: labels.nextRange ?? labels.next ?? messages.nextRange,
       viewLabel: this.viewLabel() ?? messages.viewLabel,
-      views: this.views() ?? messages.views,
+      views:
+        this.views() ??
+        Object.entries(this.viewMessages()).map(([value, label]) => ({ value, label })),
       agendaLabel: this.agendaLabel() ?? messages.agendaLabel,
       emptyLabel: this.emptyLabel() ?? messages.emptyLabel,
       loadingLabel: this.loadingLabel() ?? messages.loadingLabel,
@@ -288,7 +334,8 @@ export class HyScheduler {
           previous.startStr !== arg.startStr ||
           previous.endStr !== arg.endStr ||
           previous.view.type !== arg.view.type
-        ) this.rangeRevision++;
+        )
+          this.rangeRevision++;
         this.range.set(arg);
         this.title.set(arg.view.title);
         this.view.set(arg.view.type);
@@ -534,11 +581,17 @@ export class HyScheduler {
         return (
           overlappingOccurrencesChanged(
             occurrences.filter((event) => event.id === id),
-            latest, one, range, currentRange,
+            latest,
+            one,
+            range,
+            currentRange,
           ) &&
           overlappingOccurrencesChanged(
             authoritativeOccurrences.filter((event) => event.id === id),
-            latest, one, range, currentRange,
+            latest,
+            one,
+            range,
+            currentRange,
           )
         );
       });
@@ -599,7 +652,7 @@ export class HyScheduler {
   updateSize(): void {
     this.engine.calendar?.updateSize();
   }
-  protected chooseView(view: string | undefined): void {
-    if (view !== undefined) this.changeView(view);
+  protected chooseView(view: string | null): void {
+    if (view !== null) this.changeView(view);
   }
 }

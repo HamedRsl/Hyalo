@@ -1,3 +1,4 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -5,7 +6,7 @@ import { FormField, disabled, form, readonly, required } from '@angular/forms/si
 import { HyField, HyForms } from '@hyalo/angular/field';
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../src/testing/axe';
-import { HySelectableCard } from './selectable-card';
+import { HY_SELECTABLE_CARD_MESSAGES, HySelectableCard } from './selectable-card';
 
 const options = [
   { value: 'unavailable', label: 'Unavailable', disabled: true },
@@ -238,4 +239,28 @@ describe('HySelectableCard', () => {
     const { root } = await setup();
     await expectNoAxeViolations(root);
   });
+});
+
+it('localizes the fallback group name without replacing an explicit card label', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_SELECTABLE_CARD_MESSAGES, { label: 'Option auswählen' }),
+        ],
+      }),
+    ],
+  });
+  const f = TestBed.createComponent(HySelectableCard);
+  f.componentRef.setInput('options', options);
+  await f.whenStable();
+  const group = f.nativeElement.querySelector('[role=radiogroup]');
+  expect(group.getAttribute('aria-label')).toBe('Option auswählen');
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  expect(group.getAttribute('aria-label')).toBe('یک گزینه انتخاب کنید');
+  f.componentRef.setInput('label', 'Plan');
+  await f.whenStable();
+  expect(group.getAttribute('aria-label')).toBe('Plan');
 });

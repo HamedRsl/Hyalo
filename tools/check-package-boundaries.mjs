@@ -12,14 +12,16 @@ function* files(dir) {
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     const file = join(dir, item.name);
     if (item.isDirectory()) yield* files(file);
-    else if (
-      item.name.endsWith('.ts') &&
-      !item.name.endsWith('.spec.ts') &&
-      !file.includes(`${sep}testing${sep}`)
-    )
-      yield file;
+    else if (item.name.endsWith('.ts') && !file.includes(`${sep}testing${sep}`)) yield file;
   }
 }
+// These factories need the resolved locale for both message selection and number formatting.
+const formatterFactories = new Set([
+  'command/command.ts',
+  'kanban/kanban.ts',
+  'rich-text/rich-text.ts',
+  'scheduler/scheduler.ts',
+]);
 for (const file of files(root)) {
   const first = relative(root, file).split(sep)[0];
   const owner = entries.has(first) ? first : '.';
@@ -37,6 +39,22 @@ for (const file of files(root)) {
       specifier = node.arguments[0];
     if (specifier && ts.isStringLiteral(specifier)) {
       const name = specifier.text;
+      if (file.endsWith('.spec.ts')) {
+        if (name === '@hyalo/angular') problems.push(file + ': test imports compatibility facade');
+        return;
+      }
+      if (name === '@hyalo/angular/core' && ts.isImportDeclaration(node)) {
+        const bindings = node.importClause?.namedBindings;
+        if (
+          bindings &&
+          ts.isNamedImports(bindings) &&
+          bindings.elements.some(
+            (item) => (item.propertyName ?? item.name).text === 'pickLocaleMessages',
+          ) &&
+          !formatterFactories.has(relative(root, file).split(sep).join('/'))
+        )
+          problems.push(file + ': use ɵinjectLocaleMessages for component messages');
+      }
       if (name === '@hyalo/angular' || name.startsWith('@hyalo/angular/')) {
         const target = name === '@hyalo/angular' ? '.' : name.slice('@hyalo/angular/'.length);
         if (!entries.has(target)) problems.push(`${file}: unknown entry point ${name}`);
@@ -48,7 +66,12 @@ for (const file of files(root)) {
         if (entries.has(target) && target !== owner)
           problems.push(`${file}: relative import crosses into ${target}`);
       }
-      if (owner === 'core' && /^(gsap|chart\.js|highlight\.js|jalaali-js|@fullcalendar\/[^/]+|@tiptap\/[^/]+|luxon)(\/|$)/.test(name))
+      if (
+        owner === 'core' &&
+        /^(gsap|chart\.js|highlight\.js|jalaali-js|@fullcalendar\/[^/]+|@tiptap\/[^/]+|luxon)(\/|$)/.test(
+          name,
+        )
+      )
         problems.push(`${file}: optional engine imported by core`);
     }
     ts.forEachChild(node, visit);
@@ -96,16 +119,52 @@ if (process.argv.includes('--built')) {
       // Optional engines must remain outside the static import closure of basic controls.
       const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
       for (const node of ast.statements)
-        if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+        if (
+          (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+          node.moduleSpecifier &&
+          ts.isStringLiteral(node.moduleSpecifier)
+        ) {
           const name = node.moduleSpecifier.text;
-          if (/^(gsap|chart\.js|highlight\.js|jalaali-js|@fullcalendar\/[^/]+|@tiptap\/[^/]+|luxon)(\/|$)/.test(name))
+          if (
+            /^(gsap|chart\.js|highlight\.js|jalaali-js|@fullcalendar\/[^/]+|@tiptap\/[^/]+|luxon)(\/|$)/.test(
+              name,
+            )
+          )
             problems.push(`${entry}: eagerly imports ${name}`);
           if (name.startsWith('@hyalo/angular/'))
             inspect(name.slice('@hyalo/angular/'.length), visited);
         }
     };
-    for (const entry of ['core', 'button', 'select', 'sparkline']) inspect(entry);
-    for (const dependency of ['gsap', 'chart.js', 'highlight.js', 'jalaali-js', '@fullcalendar/core', '@fullcalendar/daygrid', '@fullcalendar/timegrid', '@fullcalendar/list', '@fullcalendar/interaction', '@fullcalendar/luxon3', 'luxon', '@tiptap/core', '@tiptap/pm', '@tiptap/starter-kit', '@tiptap/extension-image', '@tiptap/extension-placeholder', '@tiptap/extension-character-count'])
+    for (const entry of [
+      'core',
+      'button',
+      'select',
+      'sparkline',
+      'dates',
+      'dates-gregorian',
+      'date-time-picker',
+      'blocks',
+    ])
+      inspect(entry);
+    for (const dependency of [
+      'gsap',
+      'chart.js',
+      'highlight.js',
+      'jalaali-js',
+      '@fullcalendar/core',
+      '@fullcalendar/daygrid',
+      '@fullcalendar/timegrid',
+      '@fullcalendar/list',
+      '@fullcalendar/interaction',
+      '@fullcalendar/luxon3',
+      'luxon',
+      '@tiptap/core',
+      '@tiptap/pm',
+      '@tiptap/starter-kit',
+      '@tiptap/extension-image',
+      '@tiptap/extension-placeholder',
+      '@tiptap/extension-character-count',
+    ])
       if (!pkg.peerDependenciesMeta?.[dependency]?.optional)
         problems.push(`${dependency}: missing optional peer metadata`);
   }

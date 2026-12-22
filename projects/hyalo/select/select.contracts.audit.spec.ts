@@ -30,7 +30,7 @@ interface Item {
     <ng-template #footer><p>Choices footer</p></ng-template>`,
 })
 class Host {
-  readonly value = signal<Item | undefined>({ id: 2 });
+  readonly value = signal<Item | null>({ id: 2 });
   readonly compare = (a: Item, b: Item) => a.id === b.id;
   readonly options = signal<readonly HySelectOption<Item>[]>([
     { key: 'a', value: { id: 1 }, label: 'Same' },
@@ -157,7 +157,9 @@ describe('select existing contracts audit', () => {
     document.body.appendChild(fixture.nativeElement);
     await fixture.whenStable();
     const element: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    element.showPicker = vi.fn(() => { throw new DOMException('Requires a gesture', 'NotAllowedError'); });
+    element.showPicker = vi.fn(() => {
+      throw new DOMException('Requires a gesture', 'NotAllowedError');
+    });
     const select = fixture.componentInstance;
     const opened = vi.fn();
     select.openedPanel.subscribe(opened);
@@ -178,7 +180,10 @@ it('resets virtual typeahead after the configured delay and leaves arrows at a n
   fixture.componentRef.setInput('virtualized', true);
   fixture.componentRef.setInput('wrap', false);
   fixture.componentRef.setInput('typeaheadDelay', 100);
-  fixture.componentRef.setInput('options', [{ value: 'a', label: 'Alfa' }, { value: 'b', label: 'Beta' }]);
+  fixture.componentRef.setInput('options', [
+    { value: 'a', label: 'Alfa' },
+    { value: 'b', label: 'Beta' },
+  ]);
   await fixture.whenStable();
   const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('button');
   const press = async (key: string, timeStamp: number) => {

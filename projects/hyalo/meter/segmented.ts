@@ -7,7 +7,13 @@ import {
   input,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { HyLocale, resolveLocale, type HyTone, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import {
+  HyLocale,
+  resolveLocale,
+  type HyTone,
+  ɵnormalizeMeasurement,
+  ɵinjectLocaleMessages,
+} from '@hyalo/angular/core';
 
 export interface HyMeterSegment {
   readonly id: string;
@@ -70,6 +76,21 @@ export class HyMeterGroup {
     () => this.range().min + this.segments().reduce((sum, item) => sum + item.value, 0),
   );
 }
+export const HY_SEGMENTED_PROGRESS_MESSAGES = {
+  en: {
+    pending: 'Pending',
+    active: 'In progress',
+    complete: 'Complete',
+    error: 'Needs attention',
+  },
+  fa: {
+    pending: 'در انتظار',
+    active: 'در حال انجام',
+    complete: 'تکمیل شد',
+    error: 'نیازمند توجه',
+  },
+};
+
 export interface HyProgressStep {
   readonly id: string;
   readonly label: string;
@@ -89,12 +110,10 @@ export class HySegmentedProgress {
   readonly stepTemplate = input<TemplateRef<{ $implicit: HyProgressStep; index: number }>>();
   readonly label = input.required<string>();
   readonly steps = input.required<readonly HyProgressStep[]>();
-  readonly stateLabels = input<Readonly<Record<HyProgressStep['state'], string>>>({
-    pending: 'Pending',
-    active: 'In progress',
-    complete: 'Complete',
-    error: 'Needs attention',
-  });
+  /** Overrides localized step status labels. */
+  readonly stateLabels = input<Readonly<Record<HyProgressStep['state'], string>>>();
+  private readonly messages = ɵinjectLocaleMessages(HY_SEGMENTED_PROGRESS_MESSAGES);
+  protected readonly text = computed(() => this.stateLabels() ?? this.messages());
   protected readonly complete = computed(
     () => this.steps().filter((step) => step.state === 'complete').length,
   );

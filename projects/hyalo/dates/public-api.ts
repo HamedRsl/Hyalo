@@ -1,4 +1,2 @@
-export * from './date-adapter';
-export * from './calendar';
-export * from './date-picker';
-export * from './date-range';
+/** Gregorian-safe entry point. Import Jalali conversion from dates-jalali. */
+export * from '@hyalo/angular/dates-gregorian';

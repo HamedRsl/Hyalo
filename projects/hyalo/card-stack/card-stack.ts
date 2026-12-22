@@ -19,7 +19,7 @@ import { contentChild } from '@angular/core';
 
 import { ɵinjectLocaleMessages, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_CARD_STACK_MESSAGES = {
   en: {
     previousLabel: 'Previous card',
     nextLabel: 'Next card',
@@ -53,7 +53,7 @@ export class HyStackItem<T> {
   styleUrl: './card-stack.css',
 })
 export class HyCardStack<T> {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CARD_STACK_MESSAGES);
   private readonly motion = inject(HyMotion);
   protected readonly template = contentChild.required<HyStackItem<T>>(HyStackItem);
   readonly items = input.required<readonly T[]>();

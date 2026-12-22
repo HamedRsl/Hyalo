@@ -1,0 +1,172 @@
+<docs-page
+  docsWorkspaceManifest
+  eyebrow="Application preview"
+  heading="Review workspace"
+  lead="Open a review, resize the desktop detail pane, or use the same queue in a narrow window."
+>
+  <docs-example [code]="example.html" [tsCode]="example.ts" [cssCode]="example.css" column>
+    <section
+      #workspace
+      class="workspace"
+      aria-label="Review workspace"
+      tabindex="-1"
+      [attr.data-hy-surface]="solid() ? 'solid' : null"
+      [attr.data-hy-density]="compact() ? 'compact' : null"
+      (keydown)="onShortcut($event)"
+    >
+      <div class="workspace-toolbar hy-glass" data-material="frosted">
+        <button hyButton type="button" data-workspace-commands (click)="openPalette()">
+          Commands
+        </button>
+        <button
+          hyButton
+          type="button"
+          variant="soft"
+          [hyContextMenuTriggerFor]="actions"
+          #actionMenu="hyContextMenuTrigger"
+          (click)="actionMenu.open()"
+        >
+          Review actions
+        </button>
+        <span role="status">{{ message() }}</span>
+      </div>
+
+      <ng-template #actions>
+        <hy-context-menu
+          [items]="menuItems()"
+          label="Review actions"
+          (activated)="run($event.action.id)"
+        />
+      </ng-template>
+
+      <ng-template #list>
+        <hy-sidebar label="Review queue" [(collapsed)]="collapsed">
+          <strong hySidebarBrand>Review queue</strong>
+          @for (item of records; track item.id) {
+            <button
+              hyButton
+              type="button"
+              class="review-row"
+              [variant]="selected() === item.id ? 'soft' : 'ghost'"
+              [attr.data-review]="item.id"
+              [attr.aria-label]="item.title"
+              [attr.aria-current]="selected() === item.id ? 'true' : null"
+              (click)="pick(item.id)"
+            >
+              <hy-icon name="file-text" />
+              <span class="review-label">{{ item.title }}</span>
+            </button>
+          }
+        </hy-sidebar>
+      </ng-template>
+
+      <ng-template #detail>
+        <article
+          class="workspace-detail"
+          [attr.data-hy-surface]="solid() ? 'solid' : null"
+          [attr.data-hy-density]="compact() ? 'compact' : null"
+        >
+          <h2>{{ record().title }}</h2>
+          <p>{{ flags().has(selected()) ? 'Flagged for follow-up' : 'Ready for review' }}</p>
+          <hy-tabs label="Review sections" [(selected)]="tab">
+            <hy-tab value="summary" label="Summary">
+              <p>{{ record().summary }}</p>
+              <hy-field label="Review note">
+                <textarea
+                  hyInput
+                  #note
+                  rows="3"
+                  [value]="notes()[selected()] ?? ''"
+                  (input)="updateNote(note.value)"
+                ></textarea>
+              </hy-field>
+            </hy-tab>
+            <hy-tab value="activity" label="Activity">
+              <p>{{ record().owner }} added this review to the queue.</p>
+            </hy-tab>
+          </hy-tabs>
+        </article>
+      </ng-template>
+
+      @if (narrow()) {
+        <div class="workspace-narrow"><ng-container [ngTemplateOutlet]="list" /></div>
+        <hy-bottom-sheet
+          label="Review details"
+          [(open)]="sheetOpen"
+          [options]="sheetOptions()"
+          [content]="detail"
+        />
+      } @else {
+        <ng-template #pane let-pane>
+          <ng-container [ngTemplateOutlet]="pane.id === 'list' ? list : detail" />
+        </ng-template>
+        <hy-splitter
+          label="Workspace panes"
+          height="23rem"
+          [panes]="panes"
+          [(sizes)]="sizes"
+          [paneTemplate]="pane"
+        />
+      }
+
+      <div class="workspace-presets">
+        <label
+          ><input type="checkbox" [checked]="solid()" (change)="solid.set(!solid())" /> Solid
+          surfaces</label
+        >
+        <label
+          ><input type="checkbox" [checked]="compact()" (change)="compact.set(!compact())" />
+          Compact spacing</label
+        >
+      </div>
+      <div class="workspace-shortcuts">
+        <label>
+          Flag shortcut
+          <select
+            #binding
+            [value]="flagShortcut() ?? ''"
+            (change)="configureShortcut(binding.value); binding.value = flagShortcut() ?? ''"
+          >
+            <option value="7">Ctrl or Cmd + Shift + 7</option>
+            <option value="9">Ctrl or Cmd + Shift + 9</option>
+            <option value="8">Ctrl or Cmd + Shift + 8</option>
+            <option value="">Off</option>
+          </select>
+        </label>
+        <p>Activity uses Ctrl or Cmd + Shift + 8.</p>
+        <p role="status">{{ shortcutMessage() }}</p>
+        <button
+          hyButton
+          type="button"
+          variant="ghost"
+          [attr.aria-keyshortcuts]="flagKeys()"
+          (click)="run('flag')"
+        >
+          Toggle review flag
+        </button>
+      </div>
+    </section>
+  </docs-example>
+
+  <h2>Selection and sizing</h2>
+  <p>
+    The list and detail share one selected review. The app owns the note, tab and pane sizes in
+    memory. Use the separator arrows or drag to resize. When the layout changes while focus is in a
+    pane or sheet, focus returns to the selected review. Closing the sheet returns focus to its
+    opener.
+  </p>
+
+  <h2>Install the preview</h2>
+  <p>
+    Use Chrome’s install control on this page to open the preview in a standalone window. See the
+    <a href="/pwa">Progressive web app recipe</a> for offline and update handling.
+  </p>
+
+  <h2>Commands and shortcuts</h2>
+  <p>
+    The app defines each command once. The action menu, command palette and shortcuts all invoke
+    that command. Shortcuts only apply while focus is in the workspace and yield to editable fields,
+    composition and open dialogs. The app accepts a small set of Ctrl or Cmd and Shift digit
+    combinations and rejects duplicates. The menu and palette remain available with shortcuts off.
+  </p>
+</docs-page>

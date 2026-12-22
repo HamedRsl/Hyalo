@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, signal, inject } from '@angular/core';
 import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import {
   type HyDateAdapter,
   type HyDate,
   HyGregorianDateAdapter,
-  HyJalaliDateAdapter,
-} from '@hyalo/angular/dates';
+} from '@hyalo/angular/dates-gregorian';
 import { HyAuthBlock, HyBookingBlock, HySettingsBlock } from '@hyalo/angular/blocks';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
