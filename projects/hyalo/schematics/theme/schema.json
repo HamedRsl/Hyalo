@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "Generate a Hyalo theme",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "default": "custom",
+      "description": "Theme name (lowercase kebab-case).",
+      "x-prompt": "Theme name"
+    },
+    "lightPrimary": {
+      "type": "string",
+      "default": "#3a4cd0",
+      "x-prompt": "Light primary (#RRGGBB)"
+    },
+    "darkPrimary": {
+      "type": "string",
+      "default": "#8e9cff",
+      "x-prompt": "Dark primary (#RRGGBB)"
+    },
+    "density": {
+      "type": "string",
+      "enum": ["comfortable", "compact"],
+      "default": "comfortable",
+      "x-prompt": "Density"
+    },
+    "material": {
+      "type": "string",
+      "enum": ["glass", "solid"],
+      "default": "glass",
+      "x-prompt": "Surface material"
+    },
+    "config": {
+      "type": "string",
+      "description": "Workspace-relative version 1 theme JSON specification. Takes precedence over theme-design flags."
+    },
+    "outputPath": {
+      "type": "string",
+      "default": "src/themes",
+      "description": "Workspace-relative output directory."
+    },
+    "cssPath": {
+      "type": "string",
+      "description": "Optional exact workspace-relative .css file path."
+    },
+    "jsonPath": {
+      "type": "string",
+      "description": "Optional exact workspace-relative .json file path."
+    },
+    "project": {
+      "type": "string",
+      "description": "Angular application to wire, only with --wire."
+    },
+    "wire": {
+      "type": "boolean",
+      "default": false,
+      "description": "Explicitly append CSS to selected application's build styles and overrides."
+    }
+  },
+  "additionalProperties": false
+}
