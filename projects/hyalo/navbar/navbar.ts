@@ -108,7 +108,8 @@ export class HyNavbar {
   readonly mobileBreakpoint = input<number>();
   private readonly containerWidth = signal<number | undefined>(undefined);
   protected readonly mobile = computed(() => {
-    const breakpoint = this.mobileBreakpoint(), width = this.containerWidth();
+    const breakpoint = this.mobileBreakpoint(),
+      width = this.containerWidth();
     return breakpoint !== undefined && width !== undefined && width <= Math.max(0, breakpoint);
   });
 
@@ -122,7 +123,7 @@ export class HyNavbar {
       const view = host.ownerDocument.defaultView;
       if (!view) return;
       if (typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(entries => {
+        const observer = new ResizeObserver((entries) => {
           this.containerWidth.set(entries[0]?.contentRect.width ?? host.clientWidth);
         });
         observer.observe(host);

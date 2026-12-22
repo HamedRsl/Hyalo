@@ -92,8 +92,8 @@ describe('async selection', () => {
     expect(root.querySelectorAll('button')).toHaveLength(1);
     fixture.componentRef.setInput('clearable', true);
     await fixture.whenStable();
-    const clear = [...root.querySelectorAll('button')].find((button) =>
-      button.getAttribute('aria-label') === 'Remove city',
+    const clear = [...root.querySelectorAll('button')].find(
+      (button) => button.getAttribute('aria-label') === 'Remove city',
     )!;
     clear.click();
     await fixture.whenStable();
@@ -177,7 +177,9 @@ describe('combobox localization', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.componentInstance.show();
     await fixture.whenStable();
-    expect([...document.querySelectorAll('[ngOption]')].map((option) => option.textContent!.trim())).toEqual(['Tehran']);
+    expect(
+      [...document.querySelectorAll('[ngOption]')].map((option) => option.textContent!.trim()),
+    ).toEqual(['Tehran']);
   });
 
   it('lets an explicit locale input win over the Hyalo locale', async () => {
@@ -186,7 +188,9 @@ describe('combobox localization', () => {
     fixture.componentRef.setInput('options', [{ value: 'a', label: 'A' }]);
     fixture.componentRef.setInput('locale', 'en');
     await fixture.whenStable();
-    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder).toBe('Search options');
+    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder).toBe(
+      'Search options',
+    );
   });
 
   it.each(['combobox', 'multi-select'])(

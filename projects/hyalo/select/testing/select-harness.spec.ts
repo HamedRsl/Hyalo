@@ -59,8 +59,16 @@ class Host {
 @Component({
   imports: [HySelect],
   template: `
-    <ng-template #chosen let-value let-option="option">{{ option?.label ?? 'Tag ' + value }}</ng-template>
-    <hy-select label="Tag" [options]="none" [loadPage]="loadPage" [value]="tag()" [selectedTemplate]="chosen" />
+    <ng-template #chosen let-value let-option="option">{{
+      option?.label ?? 'Tag ' + value
+    }}</ng-template>
+    <hy-select
+      label="Tag"
+      [options]="none"
+      [loadPage]="loadPage"
+      [value]="tag()"
+      [selectedTemplate]="chosen"
+    />
     <hy-select label="Owner" [options]="none" [loadPage]="loadPage" [value]="null" />
     <hy-select label="Unbound" [options]="none" [loadPage]="loadPage" />
   `,
@@ -71,10 +79,18 @@ class PagedHost {
   /** Page requests held until the test releases them. */
   readonly waiting: (() => void)[] = [];
   // The bound tag is on the second page, which is never loaded.
-  readonly loadPage = async ({ offset }: HySelectPageRequest): Promise<HySelectPage<string | null>> => {
+  readonly loadPage = async ({
+    offset,
+  }: HySelectPageRequest): Promise<HySelectPage<string | null>> => {
     await new Promise<void>((resolve) => this.waiting.push(resolve));
     return offset === 0
-      ? { options: [{ value: null, label: 'Unassigned' }, { value: 'new', label: 'New' }], hasMore: true }
+      ? {
+          options: [
+            { value: null, label: 'Unassigned' },
+            { value: 'new', label: 'New' },
+          ],
+          hasMore: true,
+        }
       : { options: [{ value: 'archived', label: 'Archived' }], hasMore: false };
   };
 }

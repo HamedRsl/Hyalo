@@ -83,7 +83,11 @@ describe('HySelect native baseline contract', () => {
     expect(field().value()).toBeNull();
     expect(select.value).toBe('');
 
-    for (const [key, value] of [['number:0', 0], ['boolean:false', false], ['string:', '']] as const) {
+    for (const [key, value] of [
+      ['number:0', 0],
+      ['boolean:false', false],
+      ['string:', ''],
+    ] as const) {
       select.value = key;
       select.dispatchEvent(new Event('change'));
       await fixture.whenStable();
@@ -135,7 +139,10 @@ describe('HySelect native baseline contract', () => {
     const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
     const form = document.createElement('form');
     form.append(fixture.nativeElement);
-    for (const [index, value, nativeValue] of [[1, 2, 'key:number:1'], [2, 1, 'number:1']] as const) {
+    for (const [index, value, nativeValue] of [
+      [1, 2, 'key:number:1'],
+      [2, 1, 'number:1'],
+    ] as const) {
       select.selectedIndex = index;
       select.dispatchEvent(new Event('change'));
       await fixture.whenStable();

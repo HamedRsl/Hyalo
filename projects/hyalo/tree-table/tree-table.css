@@ -1,1 +1,13 @@
-.hierarchy{display:flex;align-items:center;gap:.5rem}.hierarchy button,.spacer{flex:none;inline-size:2.75rem}.spacer{display:inline-block}
+.hierarchy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hierarchy button,
+.spacer {
+  flex: none;
+  inline-size: 2.75rem;
+}
+.spacer {
+  display: inline-block;
+}

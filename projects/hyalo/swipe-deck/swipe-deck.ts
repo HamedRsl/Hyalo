@@ -156,7 +156,11 @@ export class HySwipeDeck<T> {
       this.decided.emit({ item, index, direction });
       this.index.set(index + 1);
       if (index + 1 >= this.items().length) this.finished.emit();
-      this.announcement.set(direction === 'start' ? (this.startLabel() ?? this.localeMessages().startLabel) : (this.endLabel() ?? this.localeMessages().endLabel));
+      this.announcement.set(
+        direction === 'start'
+          ? (this.startLabel() ?? this.localeMessages().startLabel)
+          : (this.endLabel() ?? this.localeMessages().endLabel),
+      );
     };
     if (animate && this.drag)
       this.drag.settle(

@@ -88,11 +88,7 @@ export class HyMaskedInput extends HyValueControl implements FormValueControl<st
       if (index < 0 || index >= characters.length) return;
       event.preventDefault();
       characters.splice(index, 1);
-      const next = parseMask(
-        characters.join(''),
-        this.mask(),
-        this.tokens(),
-      );
+      const next = parseMask(characters.join(''), this.mask(), this.tokens());
       this.publish(next.raw, next.masked, next.complete);
       input.value = next.masked;
       const position = next.positions[index - 1] ?? 0;

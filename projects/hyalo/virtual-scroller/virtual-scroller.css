@@ -1,4 +1,18 @@
-cdk-virtual-scroll-viewport{display:block;inline-size:100%;border:1px solid var(--hy-line-strong);border-radius:var(--hy-radius-m);background:var(--hy-surface-1)}cdk-virtual-scroll-viewport[hidden],ul[hidden]{display:none} [role=listitem]{box-sizing:border-box;overflow:hidden;}
+cdk-virtual-scroll-viewport {
+  display: block;
+  inline-size: 100%;
+  border: 1px solid var(--hy-line-strong);
+  border-radius: var(--hy-radius-m);
+  background: var(--hy-surface-1);
+}
+cdk-virtual-scroll-viewport[hidden],
+ul[hidden] {
+  display: none;
+}
+[role='listitem'] {
+  box-sizing: border-box;
+  overflow: hidden;
+}
 
 .cdk-virtual-scroll-orientation-horizontal {
   container-type: size;

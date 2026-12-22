@@ -1,4 +1,5 @@
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   Injector,
@@ -49,7 +50,10 @@ import { DocsSettings, type DirChoice, type MotionChoice, type ThemeChoice } fro
 })
 export class App {
   protected readonly settings = inject(DocsSettings);
-  protected readonly locales = [{ value: 'en', label: 'English' }, { value: 'fa', label: 'فارسی' }];
+  protected readonly locales = [
+    { value: 'en', label: 'English' },
+    { value: 'fa', label: 'فارسی' },
+  ];
   protected readonly materials = [
     { value: '', label: 'Component default' },
     { value: 'clear', label: 'Clear' },

@@ -1,5 +1,12 @@
 import { toGregorian, toJalaali, isValidJalaaliDate } from 'jalaali-js';
-import { ɵIsoDateAdapter as IsoDateAdapter, ɵdateUtc as utc, ɵdateIso as iso, dateEpoch, type HyDate, type HyDateParts } from '@hyalo/angular/dates-gregorian';
+import {
+  ɵIsoDateAdapter as IsoDateAdapter,
+  ɵdateUtc as utc,
+  ɵdateIso as iso,
+  dateEpoch,
+  type HyDate,
+  type HyDateParts,
+} from '@hyalo/angular/dates-gregorian';
 
 /** Calendar conversion stays independent of browser ICU leap-year choices. */
 export class HyJalaliDateAdapter extends IsoDateAdapter {

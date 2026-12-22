@@ -73,7 +73,9 @@ describe('HyFilterBar options', () => {
     expect(select.hasAttribute('data-empty')).toBe(true);
     expect(field.hasAttribute('data-filled')).toBe(false);
 
-    fixture.componentInstance.clauses.set([{ id: 's', field: 'status', operator: 'eq', value: 'done' }]);
+    fixture.componentInstance.clauses.set([
+      { id: 's', field: 'status', operator: 'eq', value: 'done' },
+    ]);
     await fixture.whenStable();
     expect(select.hasAttribute('data-empty')).toBe(false);
     expect(field.hasAttribute('data-filled')).toBe(true);

@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -13,7 +14,12 @@ import { DOCUMENT,
   booleanAttribute,
 } from '@angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
-import { ɵinjectLocaleMessages, HyLocale, injectId, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import {
+  ɵinjectLocaleMessages,
+  HyLocale,
+  injectId,
+  ɵnormalizeMeasurement,
+} from '@hyalo/angular/core';
 
 export const HY_PROGRESS_MESSAGES = {
   en: {

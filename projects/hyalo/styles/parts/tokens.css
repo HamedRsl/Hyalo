@@ -76,7 +76,8 @@
 
   /* Type */
   --hy-font-display: 'Inter Display', 'Inter', 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
-  --hy-font-body: 'Inter', 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hy-font-body:
+    'Inter', 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hy-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --hy-font-fa: 'Vazirmatn', 'Estedad', Tahoma, sans-serif;
   --hy-step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);

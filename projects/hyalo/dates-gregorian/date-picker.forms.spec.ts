@@ -37,7 +37,9 @@ describe('HyDatePicker with classic forms', () => {
     input.value = '2026/02/11';
     input.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    const picker = fixture.debugElement.query(By.directive(HyDatePicker)).injector.get(HyDatePicker);
+    const picker = fixture.debugElement
+      .query(By.directive(HyDatePicker))
+      .injector.get(HyDatePicker);
     expect(date.value).toBe('2026-02-11');
     expect(picker.value()).toBe('2026-02-11');
     expect(input.value).toBe('2026/02/11');

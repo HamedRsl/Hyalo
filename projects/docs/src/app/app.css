@@ -25,7 +25,13 @@
   gap: var(--hy-space-3);
 }
 
-.settings-choice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.settings-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
 .palette-picker[aria-busy] {
   cursor: progress;
@@ -115,7 +121,9 @@ hy-navbar {
   position: sticky;
   inset-block-start: calc(5rem + env(safe-area-inset-top, 0px));
   align-self: start;
-  max-block-size: calc(100dvh - 6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-block-size: calc(
+    100dvh - 6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
   overflow-y: auto;
 }
 

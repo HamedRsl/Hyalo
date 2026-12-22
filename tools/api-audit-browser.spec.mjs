@@ -14,7 +14,9 @@ const base = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4200';
 
 test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear the keyboard', async () => {
   const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
-  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 664 },
@@ -47,7 +49,10 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
       const sizes = await fields.evaluateAll((inputs) =>
         inputs.map((input) => parseFloat(getComputedStyle(input).fontSize)),
       );
-      assert.ok(sizes.every((size) => size >= 16), `${selector}: expected at least 16px, got ${sizes}`);
+      assert.ok(
+        sizes.every((size) => size >= 16),
+        `${selector}: expected at least 16px, got ${sizes}`,
+      );
     };
     await sheet.getByText('Delivery fee example').click();
     for (const [selector, count] of floor) {
@@ -82,10 +87,12 @@ test('chromium bottom-sheet editors meet the touch focus-zoom floor and clear th
     await expect.poll(async () => (await sheet.boundingBox()).y).toBeGreaterThanOrEqual(-1);
     const close = sheet.getByRole('button', { name: 'Close' });
     await expect(close).toBeVisible();
-    await expect.poll(async () => {
-      const { y, height } = await sheet.boundingBox();
-      return y + height;
-    }).toBeLessThanOrEqual(keyboardViewport + 1);
+    await expect
+      .poll(async () => {
+        const { y, height } = await sheet.boundingBox();
+        return y + height;
+      })
+      .toBeLessThanOrEqual(keyboardViewport + 1);
     await expect(input).toBeFocused();
   } finally {
     await browser.close();
@@ -147,7 +154,9 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
           const field = sheet.locator(selector);
           await field.evaluate((input) => input.classList.add('app-editor-input'));
           await expect(field).toHaveCSS('font-size', '32px');
-          await field.evaluate((input) => input.classList.replace('app-editor-input', 'app-small-editor'));
+          await field.evaluate((input) =>
+            input.classList.replace('app-editor-input', 'app-small-editor'),
+          );
           await expect(field).toHaveCSS('font-size', '12px');
         }
         const phoneHost = sheet.locator('hy-phone-input');
@@ -195,7 +204,9 @@ test('chromium bottom-sheet touch sizing leaves application-owned native editor 
 
 test('chromium bottom-sheet caps a CSS variable that resolves to an unbounded height', async () => {
   const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
-  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 664 },
@@ -228,10 +239,16 @@ test('chromium bottom-sheet caps a CSS variable that resolves to an unbounded he
 
 test('chromium composite editors outside a bottom sheet retain their inherited typography', async () => {
   const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
-  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
   try {
     for (const touch of [false, true]) {
-      const page = await browser.newPage({ isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        isMobile: touch,
+        hasTouch: touch,
+        reducedMotion: 'reduce',
+      });
       try {
         await page.goto(base + '/components/bottom-sheet', { waitUntil: 'networkidle' });
         await page.getByRole('button', { name: 'Open sheet' }).click();
@@ -247,9 +264,18 @@ test('chromium composite editors outside a bottom sheet retain their inherited t
           outside.style.cssText = 'font: 18px serif';
           document.body.append(outside);
           const controls = [
-            'hy-number-input', 'hy-password', 'hy-date-picker', 'hy-time-picker',
-            'hy-search-field', 'hy-phone-input', 'hy-masked-input', 'hy-otp',
-            'hy-combobox', 'hy-multi-select', 'hy-inline-edit:has(textarea)', 'hy-transfer-block',
+            'hy-number-input',
+            'hy-password',
+            'hy-date-picker',
+            'hy-time-picker',
+            'hy-search-field',
+            'hy-phone-input',
+            'hy-masked-input',
+            'hy-otp',
+            'hy-combobox',
+            'hy-multi-select',
+            'hy-inline-edit:has(textarea)',
+            'hy-transfer-block',
           ];
           const result = controls.map((name) => {
             const clone = panel.querySelector(name).cloneNode(true);
@@ -292,7 +318,9 @@ test('chromium sheet floor covers search, URL, and composer styles without overr
     }),
   );
   const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
-  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' });
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: 'chromium' },
+  );
   try {
     for (const touch of [true, false]) {
       const page = await browser.newPage({
@@ -365,11 +393,14 @@ for (const [engine, type, width] of [
         Object.defineProperty(visualViewport, 'height', { configurable: true, value: 285 });
         visualViewport.dispatchEvent(new Event('resize'));
       });
-      const bottom = () => bar.evaluate((element) =>
-        element.getBoundingClientRect().bottom - visualViewport.offsetTop);
+      const bottom = () =>
+        bar.evaluate(
+          (element) => element.getBoundingClientRect().bottom - visualViewport.offsetTop,
+        );
       await expect.poll(bottom).toBeLessThanOrEqual(285);
 
-      const persian = 'سلام، برای هماهنگی زمان تحویل صندلی پیام می‌دهم. لطفاً زمان مناسب را به من اطلاع بدهید.';
+      const persian =
+        'سلام، برای هماهنگی زمان تحویل صندلی پیام می‌دهم. لطفاً زمان مناسب را به من اطلاع بدهید.';
       await input.fill(persian);
       await expect(input).toBeFocused();
       await expect(input).toHaveCSS('direction', 'rtl');
@@ -413,30 +444,41 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
       await page.goto(base + '/components/text-field', { waitUntil: 'networkidle' });
       // The gap below the last visible part of the field, and the error region's box.
-      const measure = (control) => control.evaluate((input) => {
-        const field = input.closest('hy-field');
-        const error = field.querySelector('.hy-field__error');
-        const last = field.querySelector('.hy-field__hint') ?? field.querySelector('.hy-field__box');
-        const box = error.getBoundingClientRect();
-        return {
-          subscript: field.dataset.subscript,
-          live: error.getAttribute('aria-live'),
-          trailing: field.getBoundingClientRect().bottom - (error.textContent.trim() ? box : last.getBoundingClientRect()).bottom,
-          error: [box.width, box.height],
-        };
-      });
+      const measure = (control) =>
+        control.evaluate((input) => {
+          const field = input.closest('hy-field');
+          const error = field.querySelector('.hy-field__error');
+          const last =
+            field.querySelector('.hy-field__hint') ?? field.querySelector('.hy-field__box');
+          const box = error.getBoundingClientRect();
+          return {
+            subscript: field.dataset.subscript,
+            live: error.getAttribute('aria-live'),
+            trailing:
+              field.getBoundingClientRect().bottom -
+              (error.textContent.trim() ? box : last.getBoundingClientRect()).bottom,
+            error: [box.width, box.height],
+          };
+        });
 
       const email = page.getByRole('textbox', { name: 'Email', exact: true });
       // Without a hint and with one.
       for (const control of [page.getByRole('searchbox', { name: 'Search', exact: true }), email]) {
         const valid = await measure(control);
-        assert.deepEqual(valid, { subscript: 'dynamic', live: 'polite', trailing: 0, error: [1, 1] }, JSON.stringify(valid));
+        assert.deepEqual(
+          valid,
+          { subscript: 'dynamic', live: 'polite', trailing: 0, error: [1, 1] },
+          JSON.stringify(valid),
+        );
       }
 
       await email.focus();
       await email.blur();
       await expect(email).toHaveAttribute('aria-invalid', 'true');
-      await expect(page.locator('hy-field', { has: email }).locator('.hy-field__error')).toHaveCSS('opacity', '1');
+      await expect(page.locator('hy-field', { has: email }).locator('.hy-field__error')).toHaveCSS(
+        'opacity',
+        '1',
+      );
       const invalid = await measure(email);
       assert.equal(invalid.trailing, 0, JSON.stringify(invalid));
       assert.ok(invalid.error[0] > 1 && invalid.error[1] > 1, JSON.stringify(invalid));
@@ -457,23 +499,30 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await input.focus();
 
       // Types a value and records the first frame that shows the error.
-      const reveal = (value) => input.evaluate((element, value) => new Promise((resolve) => {
-        const error = element.closest('hy-field').querySelector('.hy-field__error');
-        const top = element.getBoundingClientRect().top;
-        element.value = value;
-        element.dispatchEvent(new Event('input', { bubbles: true }));
-        requestAnimationFrame(function sample() {
-          if (!error.textContent.trim()) return requestAnimationFrame(sample);
-          resolve({
-            announced: element.getAttribute('aria-describedby') === error.id
-              && element.getAttribute('aria-invalid') === 'true',
-            focused: document.activeElement === element,
-            moved: element.getBoundingClientRect().top - top,
-            opacity: Number(getComputedStyle(error).opacity),
-            durations: error.getAnimations().map((animation) => animation.effect.getTiming().duration),
-          });
-        });
-      }, value));
+      const reveal = (value) =>
+        input.evaluate(
+          (element, value) =>
+            new Promise((resolve) => {
+              const error = element.closest('hy-field').querySelector('.hy-field__error');
+              const top = element.getBoundingClientRect().top;
+              element.value = value;
+              element.dispatchEvent(new Event('input', { bubbles: true }));
+              requestAnimationFrame(function sample() {
+                if (!error.textContent.trim()) return requestAnimationFrame(sample);
+                resolve({
+                  announced:
+                    element.getAttribute('aria-describedby') === error.id &&
+                    element.getAttribute('aria-invalid') === 'true',
+                  focused: document.activeElement === element,
+                  moved: element.getBoundingClientRect().top - top,
+                  opacity: Number(getComputedStyle(error).opacity),
+                  durations: error
+                    .getAnimations()
+                    .map((animation) => animation.effect.getTiming().duration),
+                });
+              });
+            }, value),
+        );
       const hide = async () => {
         await input.fill('ada@example.com');
         await expect(input).not.toHaveAttribute('aria-invalid');
@@ -487,7 +536,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
           [true, true, 0],
           JSON.stringify(shown),
         );
-        assert.ok(shown.opacity < 1 && shown.durations.length === 2 && Math.min(...shown.durations) > 100, JSON.stringify(shown));
+        assert.ok(
+          shown.opacity < 1 && shown.durations.length === 2 && Math.min(...shown.durations) > 100,
+          JSON.stringify(shown),
+        );
       }
       await expect(page.locator('.hy-field__error').first()).toHaveCSS('opacity', '1');
 
@@ -525,19 +577,33 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       assert.equal((await input.boundingBox()).height, single);
 
       const history = page.getByRole('region', { name: 'Conversation with Maya Chen' });
-      await history.evaluate((element) => { element.scrollTop = 0; });
+      await history.evaluate((element) => {
+        element.scrollTop = 0;
+      });
       await expect(composer).not.toHaveAttribute('data-history-scrolled', 'true');
       const resting = (await composer.boundingBox()).height;
-      await history.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+      await history.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
       await expect(composer).toHaveAttribute('data-history-scrolled', 'true');
       await expect.poll(async () => (await composer.boundingBox()).height).toBeLessThan(resting);
       await expect(composer.getByRole('button', { name: 'Send message' })).toBeVisible();
 
-      await page.locator('[data-message-id="seller-1"] .marketplace-bubble').click({ button: 'right' });
-      const reactLabel = page.getByRole('menuitem', { name: 'React', exact: true }).locator('span').first();
-      const replyLabel = page.getByRole('menuitem', { name: 'Reply', exact: true }).locator('span').first();
+      await page
+        .locator('[data-message-id="seller-1"] .marketplace-bubble')
+        .click({ button: 'right' });
+      const reactLabel = page
+        .getByRole('menuitem', { name: 'React', exact: true })
+        .locator('span')
+        .first();
+      const replyLabel = page
+        .getByRole('menuitem', { name: 'Reply', exact: true })
+        .locator('span')
+        .first();
       await expect(reactLabel).toHaveCSS('display', 'flex');
-      assert.ok(Math.abs((await reactLabel.boundingBox()).x - (await replyLabel.boundingBox()).x) < 1);
+      assert.ok(
+        Math.abs((await reactLabel.boundingBox()).x - (await replyLabel.boundingBox()).x) < 1,
+      );
       await reactLabel.hover();
       await expect(page.getByRole('menuitem', { name: /Thumbs up/ })).toBeVisible();
     } finally {
@@ -552,25 +618,32 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await page.goto(base + '/blocks/notifications', { waitUntil: 'networkidle' });
       const trigger = page.getByRole('button', { name: 'Open notifications' });
       await trigger.scrollIntoViewIfNeeded();
-      const frames = await trigger.evaluate((button) => new Promise((resolve) => {
-        const samples = [];
-        const started = performance.now();
-        function sample() {
-          const panel = document.querySelector('.hy-popover:has(.notification-panel)');
-          if (panel?.dataset.state === 'open' && Number(getComputedStyle(panel).opacity) > 0) {
-            const box = panel.getBoundingClientRect();
-            samples.push([box.x, box.y, box.width, box.height]);
-          }
-          if (performance.now() - started < 550) requestAnimationFrame(sample);
-          else resolve(samples);
-        }
-        button.click();
-        requestAnimationFrame(sample);
-      }));
+      const frames = await trigger.evaluate(
+        (button) =>
+          new Promise((resolve) => {
+            const samples = [];
+            const started = performance.now();
+            function sample() {
+              const panel = document.querySelector('.hy-popover:has(.notification-panel)');
+              if (panel?.dataset.state === 'open' && Number(getComputedStyle(panel).opacity) > 0) {
+                const box = panel.getBoundingClientRect();
+                samples.push([box.x, box.y, box.width, box.height]);
+              }
+              if (performance.now() - started < 550) requestAnimationFrame(sample);
+              else resolve(samples);
+            }
+            button.click();
+            requestAnimationFrame(sample);
+          }),
+      );
       assert.ok(frames.length > 2);
       const settled = frames.at(-1);
-      assert.ok(frames.every((frame) => frame.every((value, index) =>
-        Math.abs(value - settled[index]) <= 1)), JSON.stringify(frames.slice(0, 8)));
+      assert.ok(
+        frames.every((frame) =>
+          frame.every((value, index) => Math.abs(value - settled[index]) <= 1),
+        ),
+        JSON.stringify(frames.slice(0, 8)),
+      );
       await expect(page.getByRole('dialog', { name: 'Notifications', exact: true })).toBeVisible();
     } finally {
       await browser.close();
@@ -594,13 +667,17 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await go('/components/sidebar');
       const sidebar = page.locator('hy-sidebar');
       await sidebar.getByRole('button', { name: 'Collapse navigation' }).click();
-      await expect.poll(() => sidebar.evaluate((rail) => {
-        const bounds = rail.getBoundingClientRect();
-        return Array.from(rail.querySelectorAll('a hy-icon')).every((icon) => {
-          const box = icon.getBoundingClientRect();
-          return box.left >= bounds.left && box.right <= bounds.right;
-        });
-      })).toBe(true);
+      await expect
+        .poll(() =>
+          sidebar.evaluate((rail) => {
+            const bounds = rail.getBoundingClientRect();
+            return Array.from(rail.querySelectorAll('a hy-icon')).every((icon) => {
+              const box = icon.getBoundingClientRect();
+              return box.left >= bounds.left && box.right <= bounds.right;
+            });
+          }),
+        )
+        .toBe(true);
       await expect(sidebar.locator('ul').first()).toHaveCSS('list-style-type', 'none');
 
       await go('/components/otp');
@@ -618,14 +695,22 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await page.locator('hy-multi-select').first().getByRole('combobox').press('ArrowDown');
       const options = page.locator('.options.hy-glass').getByRole('listbox');
       await expect(options.locator('[data-active="true"]')).toHaveCount(1);
-      await expect(options.getByRole('option', { name: 'Design', selected: true }).locator('hy-icon')).toBeVisible();
+      await expect(
+        options.getByRole('option', { name: 'Design', selected: true }).locator('hy-icon'),
+      ).toBeVisible();
 
       await go('/components/kanban');
-      const destination = page.getByRole('combobox', { name: 'Move Review design tokens to column' });
+      const destination = page.getByRole('combobox', {
+        name: 'Move Review design tokens to column',
+      });
       await destination.press('Enter');
       await page.locator('.hy-select__panel').getByRole('option', { name: 'In progress' }).click();
-      await expect(page.getByRole('button', { name: 'Review design tokens', exact: true })).toBeVisible();
-      await expect(page.getByRole('status').filter({ hasText: 'Review design tokens moved to In progress' })).toBeAttached();
+      await expect(
+        page.getByRole('button', { name: 'Review design tokens', exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Review design tokens moved to In progress' }),
+      ).toBeAttached();
 
       await go('/components/tab-bar');
       const active = page.locator('hy-tab-bar a[aria-current="page"]');
@@ -647,9 +732,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await preview.press('Enter');
       const menu = page.locator('.hy-select__panel.hy-glass').getByRole('listbox');
       await expect(menu).toBeVisible();
-      await expect.poll(async () =>
-        Math.abs((await menu.locator('..').boundingBox()).width - triggerWidth),
-      ).toBeLessThan(4);
+      await expect
+        .poll(async () => Math.abs((await menu.locator('..').boundingBox()).width - triggerWidth))
+        .toBeLessThan(4);
       await menu.getByRole('option', { name: 'Loading' }).click();
       await expect(preview).toContainText('Loading');
       await expect(page.getByText('Checking for updates…', { exact: true })).toBeVisible();
@@ -686,9 +771,13 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const sidebar = page.locator('hy-sidebar').first();
       const expandedWidth = (await sidebar.boundingBox()).width;
       await sidebar.getByRole('button', { name: 'Collapse navigation' }).click();
-      await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(expandedWidth - 40);
+      await expect
+        .poll(async () => (await sidebar.boundingBox()).width)
+        .toBeLessThan(expandedWidth - 40);
       await sidebar.getByRole('button', { name: 'Expand navigation' }).click();
-      await expect.poll(async () => (await sidebar.boundingBox()).width).toBeGreaterThan(expandedWidth - 2);
+      await expect
+        .poll(async () => (await sidebar.boundingBox()).width)
+        .toBeGreaterThan(expandedWidth - 2);
 
       await page.goto(base + '/components/combobox', { waitUntil: 'networkidle' });
       const combo = page.getByRole('combobox').first();
@@ -696,7 +785,13 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const options = page.locator('hy-combobox .options, .options.hy-glass').first();
       await expect(options.getByRole('option').first()).toBeVisible();
       await expect(options.locator('[data-active="true"]')).toHaveCount(1);
-      assert.equal(await options.getByRole('option').nth(2).evaluate((row) => getComputedStyle(row).outlineStyle), 'none');
+      assert.equal(
+        await options
+          .getByRole('option')
+          .nth(2)
+          .evaluate((row) => getComputedStyle(row).outlineStyle),
+        'none',
+      );
 
       await page.goto(base + '/components/code-block', { waitUntil: 'networkidle' });
       const copy = page.getByRole('button', { name: 'Copy Table import', exact: true });
@@ -728,7 +823,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const tile = layout.getByRole('region', { name: 'Capacity' });
       const handle = tile.getByRole('button', { name: /Move Capacity/ });
       await expect(handle).toHaveCSS('cursor', 'grab');
-      await expect(tile.getByRole('button', { name: /Resize Capacity/ })).toHaveCSS('cursor', 'nwse-resize');
+      await expect(tile.getByRole('button', { name: /Resize Capacity/ })).toHaveCSS(
+        'cursor',
+        'nwse-resize',
+      );
       await handle.click();
       await tile.getByRole('button', { name: 'Move inline end' }).click();
       await expect(tile).toContainText('Column 2');
@@ -754,12 +852,18 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const grid = page.locator('hy-data-grid');
       await expect(grid.getByRole('button', { name: 'Export CSV' }).locator('svg')).toBeVisible();
       const header = grid.locator('.header');
-      await expect.poll(() => header.evaluate((row) => {
-        const last = row.lastElementChild;
-        return Math.abs(row.getBoundingClientRect().right - last.getBoundingClientRect().right);
-      })).toBeLessThan(2);
+      await expect
+        .poll(() =>
+          header.evaluate((row) => {
+            const last = row.lastElementChild;
+            return Math.abs(row.getBoundingClientRect().right - last.getBoundingClientRect().right);
+          }),
+        )
+        .toBeLessThan(2);
       await grid.locator('summary[aria-label="Columns"]').click();
-      await expect(grid.getByRole('button', { name: 'Move Team earlier' }).locator('svg')).toBeVisible();
+      await expect(
+        grid.getByRole('button', { name: 'Move Team earlier' }).locator('svg'),
+      ).toBeVisible();
     } finally {
       await browser.close();
     }
@@ -783,12 +887,18 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(trigger.locator('svg')).toBeVisible();
       await trigger.click();
       await fit();
-      await page.locator('hy-date-range hy-date-picker').first().getByRole('button', { name: 'Calendar', exact: true }).click();
+      await page
+        .locator('hy-date-range hy-date-picker')
+        .first()
+        .getByRole('button', { name: 'Calendar', exact: true })
+        .click();
       await fit();
       const persian = page.locator('[lang="fa"] hy-date-picker input');
       await expect(persian).toHaveCSS('font-family', /Vazirmatn/);
       const loaded = await page.evaluate(async () =>
-        (await document.fonts.load('16px Vazirmatn', 'تاریخ')).some((font) => font.status === 'loaded'),
+        (await document.fonts.load('16px Vazirmatn', 'تاریخ')).some(
+          (font) => font.status === 'loaded',
+        ),
       );
       assert.equal(loaded, true);
     } finally {
@@ -799,7 +909,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} building-block dashboard scroll, scheduler chevron and chat reply`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/dashboard', { waitUntil: 'networkidle' });
       const content = page.locator('.workspace-content');
       const sidebar = page.locator('.workspace > hy-sidebar');
@@ -833,7 +946,11 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const composer = page.locator('.marketplace-composer');
       await composer.locator('textarea').fill('Can you confirm pickup?');
       await composer.locator('button[type="submit"]').click();
-      await expect(page.locator('.marketplace-history .marketplace-bubble').filter({ hasText: 'Can you confirm pickup?' })).toBeVisible();
+      await expect(
+        page
+          .locator('.marketplace-history .marketplace-bubble')
+          .filter({ hasText: 'Can you confirm pickup?' }),
+      ).toBeVisible();
     } finally {
       await browser.close();
     }
@@ -932,7 +1049,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     try {
       const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
       await page.goto(base + '/components/dialog', { waitUntil: 'networkidle' });
-      await page.addStyleTag({ content: '.docs-geometry-pane > .cdk-dialog-container { animation-duration: 350ms !important; }' });
+      await page.addStyleTag({
+        content:
+          '.docs-geometry-pane > .cdk-dialog-container { animation-duration: 350ms !important; }',
+      });
       const trigger = page.getByRole('button', { name: 'Open geometry dialog' });
       const dialog = page.getByRole('dialog', { name: 'Dialog geometry' });
       const widen = dialog.getByRole('button', { name: 'Widen' });
@@ -941,14 +1061,19 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         document.addEventListener('focusin', (event) => {
           const element = event.target;
           if (element.id === 'geometry-dialog' || element.id === 'geometry-resize') {
-            document.body.dataset.geometryFocus = [document.body.dataset.geometryFocus, element.id].filter(Boolean).join(' ');
+            document.body.dataset.geometryFocus = [document.body.dataset.geometryFocus, element.id]
+              .filter(Boolean)
+              .join(' ');
           }
         });
       });
       await trigger.press('Enter');
       await expect(dialog).toBeFocused();
       await expect(widen).toBeFocused();
-      assert.equal(await page.locator('body').getAttribute('data-geometry-focus'), 'geometry-dialog geometry-resize');
+      assert.equal(
+        await page.locator('body').getAttribute('data-geometry-focus'),
+        'geometry-dialog geometry-resize',
+      );
       await close.press('Enter');
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
@@ -975,15 +1100,20 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} docked drawer modes, local backdrop and RTL geometry`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1024, height: 800 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/components/drawer', { waitUntil: 'networkidle' });
       const layout = page.locator('hy-drawer-layout');
       await layout.scrollIntoViewIfNeeded();
       const content = layout.locator('.content');
       const toggle = layout.getByRole('button', { name: 'Toggle filters' });
       const drawer = layout.getByRole('complementary', { name: 'Docked filters' });
-      const mode = (name) => page.getByRole('group', { name: 'Drawer mode' }).getByRole('button', { name, exact: true });
-      const side = (name) => page.getByRole('group', { name: 'Drawer side' }).getByRole('button', { name, exact: true });
+      const mode = (name) =>
+        page.getByRole('group', { name: 'Drawer mode' }).getByRole('button', { name, exact: true });
+      const side = (name) =>
+        page.getByRole('group', { name: 'Drawer side' }).getByRole('button', { name, exact: true });
       const baseline = await content.boundingBox();
       assert.ok(baseline);
       await toggle.press('Enter');
@@ -1009,11 +1139,17 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(layout).toHaveAttribute('data-mode', 'over');
       await toggle.press('Enter');
       bounds = await content.boundingBox();
-      assert.ok(bounds && Math.abs(bounds.x - baseline.x) <= 1 && Math.abs(bounds.width - baseline.width) <= 1);
+      assert.ok(
+        bounds &&
+          Math.abs(bounds.x - baseline.x) <= 1 &&
+          Math.abs(bounds.width - baseline.width) <= 1,
+      );
       await layout.locator('.backdrop').click({ position: { x: baseline.width - 8, y: 8 } });
       await expect(drawer).toHaveCount(0);
       await expect(toggle).toBeFocused();
-      await layout.evaluate((el) => { el.dir = 'rtl'; });
+      await layout.evaluate((el) => {
+        el.dir = 'rtl';
+      });
       await side('end').click();
       await expect(layout).toHaveAttribute('data-side', 'end');
       await mode('side').click();
@@ -1137,7 +1273,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const scroller = page.locator('hy-virtual-scroller');
       const viewport = scroller.getByRole('list', { name: 'Workspace activity' });
       await expect(viewport).toHaveClass(/cdk-virtual-scroll-orientation-horizontal/);
-      await scroller.evaluate((host) => { host.style.inlineSize = '440px'; });
+      await scroller.evaluate((host) => {
+        host.style.inlineSize = '440px';
+      });
       await viewport.focus();
       await scroller.evaluate((host) => window.ng.getComponent(host).scrollToIndex(5000));
       const target = viewport.locator('[aria-posinset="5001"]');
@@ -1149,11 +1287,13 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       assert.ok(await viewport.evaluate((host) => host.scrollLeft < 0));
 
       const count = await viewport.getByRole('listitem').count();
-      await scroller.evaluate((host) => { host.style.inlineSize = '1040px'; });
+      await scroller.evaluate((host) => {
+        host.style.inlineSize = '1040px';
+      });
       await expect.poll(() => viewport.getByRole('listitem').count()).toBeGreaterThan(count);
       await expect(target).toBeInViewport();
       await expect(viewport).toBeFocused();
-      assert.ok(await viewport.getByRole('listitem').count() < 30);
+      assert.ok((await viewport.getByRole('listitem').count()) < 30);
     } finally {
       await browser.close();
     }
@@ -1175,7 +1315,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         mimeType: 'application/pdf',
         buffer: Buffer.from('%PDF demo'),
       });
-      const upload = page.locator('hy-file-upload').filter({ has: page.locator('input:not([webkitdirectory])') });
+      const upload = page
+        .locator('hy-file-upload')
+        .filter({ has: page.locator('input:not([webkitdirectory])') });
       await upload.getByRole('button', { name: 'Upload', exact: true }).click();
       await expect(
         upload.getByRole('progressbar', { name: 'Upload progress for invoice.pdf' }),
@@ -1409,7 +1551,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(banner).toHaveCSS('border-start-start-radius', '0px');
       await expect(banner).toHaveCSS('border-inline-start-width', '0px');
       const card = page.locator('hy-alert section').filter({ hasText: 'Your changes are saved' });
-      assert.ok(parseFloat(await card.evaluate((node) => getComputedStyle(node).borderTopLeftRadius)) > 0);
+      assert.ok(
+        parseFloat(await card.evaluate((node) => getComputedStyle(node).borderTopLeftRadius)) > 0,
+      );
 
       await page.goto(base + '/components/badge');
       for (const direction of ['ltr', 'rtl']) {
@@ -1431,15 +1575,24 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const craft = await nav.getByRole('link', { name: 'Craft' }).boundingBox();
       assert.ok(material && craft && Math.abs(craft.y - material.y) < 1 && craft.x > material.x);
       const chapterPane = nav.locator('nav');
-      await nav.evaluate((node) => { node.style.inlineSize = '11rem'; });
+      await nav.evaluate((node) => {
+        node.style.inlineSize = '11rem';
+      });
       assert.ok(await chapterPane.evaluate((node) => node.scrollWidth > node.clientWidth));
 
       await page.goto(base + '/components/description-list');
       const list = page.locator('hy-description-list');
-      await list.evaluate((node) => { node.style.inlineSize = '34rem'; });
-      const columnCount = () => list.locator('dl').evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+      await list.evaluate((node) => {
+        node.style.inlineSize = '34rem';
+      });
+      const columnCount = () =>
+        list
+          .locator('dl')
+          .evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' ').length);
       await expect.poll(columnCount).toBe(2);
-      await list.evaluate((node) => { node.style.inlineSize = '24rem'; });
+      await list.evaluate((node) => {
+        node.style.inlineSize = '24rem';
+      });
       await expect.poll(columnCount).toBe(1);
       const term = await list.locator('dt').first().boundingBox();
       const detail = await list.locator('dd').first().boundingBox();
@@ -1481,15 +1634,20 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       });
       await hotspot.click();
       if (canFullscreen) {
-        await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('scene')))
+        await expect
+          .poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('scene')))
           .toBe(true);
       }
-      const details = page.locator('.scene-panels').getByRole('dialog', { name: 'Sapphire crystal' });
+      const details = page
+        .locator('.scene-panels')
+        .getByRole('dialog', { name: 'Sapphire crystal' });
       await expect(details).toBeVisible();
       await expect(details).toContainText('Scratch-resistant');
       const anchor = await hotspot.boundingBox();
       const tip = await details.boundingBox();
-      assert.ok(anchor && tip && Math.abs(anchor.x + anchor.width / 2 - (tip.x + tip.width / 2)) < 32);
+      assert.ok(
+        anchor && tip && Math.abs(anchor.x + anchor.width / 2 - (tip.x + tip.width / 2)) < 32,
+      );
       await details.getByRole('button', { name: 'Close details' }).click();
       await expect(details).toHaveCount(0);
       if (canFullscreen) await page.evaluate(() => document.exitFullscreen());
@@ -1497,7 +1655,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await page.goto(base + '/components/hover-card', { waitUntil: 'networkidle' });
       const cardTrigger = page.getByRole('button', { name: 'Mina Rahimi' });
       await cardTrigger.focus();
-      const card = page.locator('.profile-panels').getByRole('dialog', { name: 'Mina Rahimi profile' });
+      const card = page
+        .locator('.profile-panels')
+        .getByRole('dialog', { name: 'Mina Rahimi profile' });
       await expect(card).toHaveClass(/team-profile-pane/);
       await cardTrigger.press('ArrowDown');
       const profile = card.getByRole('link', { name: 'View workspace' });
@@ -1509,7 +1669,12 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await page.goto(base + '/components/select', { waitUntil: 'networkidle' });
       const select = page.getByRole('combobox', { name: 'Select with custom panel mount' });
       await select.evaluate((trigger) => {
-        Object.assign(trigger.style, { position: 'fixed', width: '230px', left: '160px', bottom: '12px' });
+        Object.assign(trigger.style, {
+          position: 'fixed',
+          width: '230px',
+          left: '160px',
+          bottom: '12px',
+        });
       });
       await select.press('Enter');
       const list = page.locator('.select-panels').getByRole('listbox');
@@ -1517,8 +1682,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const triggerBox = await select.boundingBox();
       const paneBox = await page.locator('.select-panels .cdk-overlay-pane').boundingBox();
       assert.ok(triggerBox && paneBox && paneBox.y + paneBox.height <= triggerBox.y + 2);
-      assert.ok(Math.abs(paneBox.x - triggerBox.x - 12) < 3,
-        `Expected a 12px offset, measured ${paneBox.x - triggerBox.x}px`);
+      assert.ok(
+        Math.abs(paneBox.x - triggerBox.x - 12) < 3,
+        `Expected a 12px offset, measured ${paneBox.x - triggerBox.x}px`,
+      );
       await list.getByRole('option', { name: 'France' }).click();
       await expect(select).toContainText('France');
       await expect(list).toHaveCount(0);
@@ -1531,13 +1698,19 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const pane = page.locator('.select-panels .cdk-overlay-pane');
       const initialTop = (await select.boundingBox()).y;
       await page.evaluate(() => window.scrollBy(0, 65));
-      await expect.poll(async () => Math.abs((await select.boundingBox()).y - initialTop)).toBeGreaterThan(20);
-      await expect.poll(async () => {
-        const trigger = await select.boundingBox();
-        const popup = await pane.boundingBox();
-        return Math.min(Math.abs(popup.y - trigger.y - trigger.height - 6),
-          Math.abs(trigger.y - popup.y - popup.height - 6));
-      }).toBeLessThan(3);
+      await expect
+        .poll(async () => Math.abs((await select.boundingBox()).y - initialTop))
+        .toBeGreaterThan(20);
+      await expect
+        .poll(async () => {
+          const trigger = await select.boundingBox();
+          const popup = await pane.boundingBox();
+          return Math.min(
+            Math.abs(popup.y - trigger.y - trigger.height - 6),
+            Math.abs(trigger.y - popup.y - popup.height - 6),
+          );
+        })
+        .toBeLessThan(3);
       await select.press('Escape');
       await expect(list).toHaveCount(0);
     } finally {
@@ -1577,7 +1750,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} context menu pointer, keyboard and recursive actions`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1024, height: 850 }, hasTouch: true });
+      const page = await browser.newPage({
+        viewport: { width: 1024, height: 850 },
+        hasTouch: true,
+      });
       await page.goto(base + '/components/context-menu', { waitUntil: 'networkidle' });
       const target = page.locator('.context-target');
       const root = page.getByRole('menu', { name: 'Project actions' });
@@ -1599,7 +1775,8 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         const box = await target.boundingBox();
         assert.ok(box);
         await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{ x: box.x + 30, y: box.y + box.height / 2 }],
+          type: 'touchStart',
+          touchPoints: [{ x: box.x + 30, y: box.y + box.height / 2 }],
         });
         await expect(root).toBeVisible();
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -1618,9 +1795,13 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const picker = page.locator('hy-field').filter({ hasText: 'Time to confirm' });
       await picker.getByRole('button', { name: '14:00' }).press('Enter');
       await expect(page.getByText('Pending time: 14:00', { exact: true })).toBeVisible();
-      await expect(page.getByRole('status').filter({ hasText: 'Confirmed time: 09:00' })).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Confirmed time: 09:00' }),
+      ).toBeVisible();
       await picker.getByRole('button', { name: 'Confirm' }).press('Enter');
-      await expect(page.getByRole('status').filter({ hasText: 'Confirmed time: 14:00' })).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Confirmed time: 14:00' }),
+      ).toBeVisible();
     } finally {
       await browser.close();
     }
@@ -1672,7 +1853,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const start = await height();
       await checklist.click();
       await expect.poll(animationCount).toBe(1);
-      await expect(page.getByRole('status').filter({ hasText: 'Finished: checklist' })).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Finished: checklist' }),
+      ).toBeVisible();
       expect(await height()).toBeGreaterThan(start + 55);
       await page.getByRole('button', { name: 'Show overview' }).click();
       await expect.poll(animationCount).toBe(1);
@@ -1680,7 +1863,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(overview).toHaveAttribute('aria-selected', 'true');
 
       const scroll = () => list.evaluate((el) => Math.abs(el.scrollLeft));
-      const size = await list.evaluate((el) => ({ scroll: el.scrollWidth, visible: el.clientWidth }));
+      const size = await list.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        visible: el.clientWidth,
+      }));
       expect(size.scroll).toBeGreaterThan(size.visible);
       await tabs.getByRole('button', { name: 'Next tabs' }).click();
       await expect.poll(scroll).toBeGreaterThan(20);
@@ -1710,7 +1896,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const city = page.getByRole('combobox', { name: 'Search cities' });
       await city.fill('unavailable');
       await expect(page.getByRole('status').filter({ hasText: 'Loading options' })).toBeVisible();
-      await expect(page.getByRole('status').filter({ hasText: 'Could not load options' })).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Could not load options' }),
+      ).toBeVisible();
       await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
       await city.fill('shir');
       await expect(page.getByRole('option', { name: 'Shiraz' })).toBeVisible();
@@ -1754,27 +1942,37 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} choice label geometry, disabled keyboard activation and controlled drag`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1060, height: 800 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1060, height: 800 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/components/checkbox-radio-switch', { waitUntil: 'networkidle' });
       const policies = page.locator('[aria-label="Choice policies"]');
       for (const [role, name] of [
-        ['checkbox', 'Quarterly reports'], ['radio', 'Weekly review'], ['switch', 'Public profile'],
+        ['checkbox', 'Quarterly reports'],
+        ['radio', 'Weekly review'],
+        ['switch', 'Public profile'],
       ]) {
         const input = policies.getByRole(role, { name });
         const row = input.locator('xpath=ancestor::label');
         const label = row.locator('.hy-choice__label');
         const control = row.locator('.hy-choice__control');
         const description = row.locator('xpath=following-sibling::p');
-        const edge = async (locator, rtl) => locator.evaluate((el, rtl) => {
-          const rect = el.getBoundingClientRect();
-          const padding = parseFloat(getComputedStyle(el).paddingInlineStart) || 0;
-          return rtl ? rect.right - padding : rect.left + padding;
-        }, rtl);
+        const edge = async (locator, rtl) =>
+          locator.evaluate((el, rtl) => {
+            const rect = el.getBoundingClientRect();
+            const padding = parseFloat(getComputedStyle(el).paddingInlineStart) || 0;
+            return rtl ? rect.right - padding : rect.left + padding;
+          }, rtl);
         for (const rtl of [false, true]) {
-          await policies.evaluate((el, rtl) => { el.dir = rtl ? 'rtl' : 'ltr'; }, rtl);
+          await policies.evaluate((el, rtl) => {
+            el.dir = rtl ? 'rtl' : 'ltr';
+          }, rtl);
           const labelStart = await edge(label, rtl);
-          assert.ok(rtl ? labelStart > await edge(control, rtl) : labelStart < await edge(control, rtl));
-          assert.ok(Math.abs(labelStart - await edge(description, rtl)) <= 1);
+          assert.ok(
+            rtl ? labelStart > (await edge(control, rtl)) : labelStart < (await edge(control, rtl)),
+          );
+          assert.ok(Math.abs(labelStart - (await edge(description, rtl))) <= 1);
         }
         await expect(input).toHaveAttribute('aria-disabled', 'true');
         await input.focus();
@@ -1786,7 +1984,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(daily).toBeChecked();
       await daily.press('ArrowDown');
       await expect(daily).toBeChecked();
-      await policies.evaluate((el) => { el.dir = 'ltr'; });
+      await policies.evaluate((el) => {
+        el.dir = 'ltr';
+      });
       const sharing = policies.getByRole('switch', { name: 'Share activity' });
       const track = sharing.locator('xpath=parent::span');
       await track.scrollIntoViewIfNeeded();
@@ -1833,7 +2033,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const viewport = carousel.getByRole('group', { name: 'Atelier collection' });
       await page.getByRole('button', { name: 'Select second slide externally' }).click();
       await expect(page.getByText('Settled slide 2', { exact: true })).toBeVisible();
-      await viewport.evaluate((el) => el.scrollTo({ left: el.scrollWidth - el.clientWidth, behavior: 'instant' }));
+      await viewport.evaluate((el) =>
+        el.scrollTo({ left: el.scrollWidth - el.clientWidth, behavior: 'instant' }),
+      );
       await expect(page.getByText('Settled slide 3', { exact: true })).toBeVisible();
     } finally {
       await browser.close();
@@ -1845,7 +2047,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     try {
       const page = await browser.newPage({ viewport: { width: 1160, height: 850 } });
       const response = await page.request.get(base + '/components/bento');
-      assert.match((await response.text()).match(/<hy-bento[^>]*>[\s\S]*?<\/hy-bento>/i)?.[0] ?? '', /tileId="revenue"[\s\S]+tileId="projects"/i);
+      assert.match(
+        (await response.text()).match(/<hy-bento[^>]*>[\s\S]*?<\/hy-bento>/i)?.[0] ?? '',
+        /tileId="revenue"[\s\S]+tileId="projects"/i,
+      );
       await page.goto(base + '/components/bento', { waitUntil: 'networkidle' });
       const tiles = page.locator('hy-bento .grid > [draggable="true"]');
       await expect(tiles).toHaveCount(3);
@@ -1853,7 +2058,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await first.press('Alt+ArrowRight');
       await expect(tiles.nth(1)).toHaveAttribute('tileId', 'revenue');
       await expect(first).toBeFocused();
-      await first.dragTo(tiles.nth(0), { sourcePosition: { x: 8, y: 8 }, targetPosition: { x: 8, y: 8 } });
+      await first.dragTo(tiles.nth(0), {
+        sourcePosition: { x: 8, y: 8 },
+        targetPosition: { x: 8, y: 8 },
+      });
       await expect(tiles.nth(0)).toHaveAttribute('tileId', 'revenue');
     } finally {
       await browser.close();
@@ -1874,10 +2082,16 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(input).toHaveCount(1);
       await input.setInputFiles(folder);
       const paths = await input.evaluate((element) =>
-        window.ng.getComponent(element.closest('hy-file-upload')).value()
-          .map((file) => file.webkitRelativePath).sort()
+        window.ng
+          .getComponent(element.closest('hy-file-upload'))
+          .value()
+          .map((file) => file.webkitRelativePath)
+          .sort(),
       );
-      assert.deepEqual(paths, ['hyalo-directory-fixture/nested/child.txt', 'hyalo-directory-fixture/root.txt']);
+      assert.deepEqual(paths, [
+        'hyalo-directory-fixture/nested/child.txt',
+        'hyalo-directory-fixture/root.txt',
+      ]);
     } finally {
       await browser.close();
       await Promise.allSettled([
@@ -2007,14 +2221,19 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(modal).toHaveAttribute('aria-modal', 'true');
       const distanceFromCenter = async () => {
         const box = await modal.boundingBox();
-        return Math.max(Math.abs(box.x + box.width / 2 - 195), Math.abs(box.y + box.height / 2 - 325));
+        return Math.max(
+          Math.abs(box.x + box.width / 2 - 195),
+          Math.abs(box.y + box.height / 2 - 325),
+        );
       };
       await expect.poll(distanceFromCenter).toBeLessThan(5);
       const day = modal.getByRole('button', { name: 'November 17, 2026', exact: true });
       await day.tap();
       await expect(modal).toHaveCount(0);
-      await expect(page.getByRole('textbox', { name: 'Appointment date' })).toHaveValue('2026/11/17');
-      await page.evaluate(() => document.documentElement.dir = 'rtl');
+      await expect(page.getByRole('textbox', { name: 'Appointment date' })).toHaveValue(
+        '2026/11/17',
+      );
+      await page.evaluate(() => (document.documentElement.dir = 'rtl'));
       await page.getByRole('button', { name: 'Toggle appointment calendar' }).tap();
       await expect.poll(distanceFromCenter).toBeLessThan(5);
       await modal.getByRole('button', { name: 'Close calendar' }).tap();
@@ -2074,7 +2293,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         assert.ok(box && Math.abs(box.width - 260) < 1);
         assert.ok(Math.abs(box.x - anchor.x - 8) < 2);
         assert.ok(Math.abs(box.y + box.height - anchor.y + 6) < 2);
-        await page.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }));
+        await page.evaluate(() =>
+          document.addEventListener('mousedown', (event) => event.preventDefault(), { once: true }),
+        );
         await page.mouse.click(12, 100);
         await expect(pane).toBeVisible();
         await trigger.press('Escape');
@@ -2126,27 +2347,34 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
           node.dir = dir;
           node.scrollTo({ left: dir === 'rtl' ? -200 : 200, top: 720 });
         }, direction);
-        await expect.poll(() => viewport.evaluate((node, dir) => {
-          const bounds = node.getBoundingClientRect();
-          const header = node.querySelector('thead').getBoundingClientRect();
-          const [first, second] = node.querySelectorAll('tbody > tr.frozen-row');
-          const [start, owner, , end] = Array.from(first.cells, (cell) => cell.getBoundingClientRect());
-          const inlineStart = dir === 'rtl' ? bounds.right - start.right : start.left - bounds.left;
-          const inlineEnd = dir === 'rtl' ? end.left - bounds.left : bounds.right - end.right;
-          const adjacent = dir === 'rtl' ? start.left - owner.right : owner.left - start.right;
-          return Math.max(
-            Math.abs(header.top - bounds.top - 1),
-            Math.abs(first.getBoundingClientRect().top - header.bottom),
-            Math.abs(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom),
-            Math.abs(inlineStart - 1),
-            Math.abs(inlineEnd - 1),
-            Math.abs(adjacent),
-          );
-        }, direction)).toBeLessThan(2);
+        await expect
+          .poll(() =>
+            viewport.evaluate((node, dir) => {
+              const bounds = node.getBoundingClientRect();
+              const header = node.querySelector('thead').getBoundingClientRect();
+              const [first, second] = node.querySelectorAll('tbody > tr.frozen-row');
+              const [start, owner, , end] = Array.from(first.cells, (cell) =>
+                cell.getBoundingClientRect(),
+              );
+              const inlineStart =
+                dir === 'rtl' ? bounds.right - start.right : start.left - bounds.left;
+              const inlineEnd = dir === 'rtl' ? end.left - bounds.left : bounds.right - end.right;
+              const adjacent = dir === 'rtl' ? start.left - owner.right : owner.left - start.right;
+              return Math.max(
+                Math.abs(header.top - bounds.top - 1),
+                Math.abs(first.getBoundingClientRect().top - header.bottom),
+                Math.abs(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom),
+                Math.abs(inlineStart - 1),
+                Math.abs(inlineEnd - 1),
+                Math.abs(adjacent),
+              );
+            }, direction),
+          )
+          .toBeLessThan(2);
         await expect(rows.nth(0)).toContainText('Project 1');
         await expect(rows.nth(1)).toContainText('Project 2');
         assert.ok(Number(await rows.nth(2).getAttribute('aria-rowindex')) > 5);
-        assert.ok(await rows.count() < 24);
+        assert.ok((await rows.count()) < 24);
       }
     } finally {
       await browser.close();
@@ -2167,13 +2395,15 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const detail = viewport.getByText('Delivery notes for Project 2', { exact: true });
       await expect(detail).toBeVisible();
       await expect.poll(async () => (await detail.boundingBox())?.height ?? 0).toBeGreaterThan(100);
-      await viewport.evaluate((node) => node.scrollTop = 3400);
-      await expect.poll(async () => Number(await rows.nth(1).getAttribute('aria-rowindex'))).toBeGreaterThan(30);
+      await viewport.evaluate((node) => (node.scrollTop = 3400));
+      await expect
+        .poll(async () => Number(await rows.nth(1).getAttribute('aria-rowindex')))
+        .toBeGreaterThan(30);
       await expect(rows.nth(0)).toContainText('Project 1');
       await expect(viewport.getByText(/^Batch (8|9|10|11|12) · 5 projects$/).first()).toBeVisible();
       await expect(detail).toHaveCount(0);
-      assert.ok(await rows.count() < 24);
-      await viewport.evaluate((node) => node.scrollTop = 0);
+      assert.ok((await rows.count()) < 24);
+      await viewport.evaluate((node) => (node.scrollTop = 0));
       await expect(detail).toBeVisible();
       await second.getByRole('button', { name: 'Toggle row details' }).click();
       await expect(detail).toHaveCount(0);
@@ -2191,13 +2421,15 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const group = table.getByRole('columnheader', { name: 'Project details' });
       await expect(group).toHaveAttribute('rowspan', '2');
       const cell = table.getByRole('cell', { name: 'Mina' });
-      const labels = await cell.evaluate((el) => el.headers.split(' ').map((id) =>
-        el.ownerDocument.getElementById(id)?.textContent?.trim(),
-      ));
+      const labels = await cell.evaluate((el) =>
+        el.headers.split(' ').map((id) => el.ownerDocument.getElementById(id)?.textContent?.trim()),
+      );
       assert.deepEqual(labels.slice(0, 2), ['Allocation', 'Staffing']);
       assert.match(labels[2], /^Owner/);
       const bounds = await group.boundingBox();
-      const leaf = await table.getByRole('columnheader', { name: 'Project', exact: true }).boundingBox();
+      const leaf = await table
+        .getByRole('columnheader', { name: 'Project', exact: true })
+        .boundingBox();
       assert.ok(bounds && leaf && Math.abs(bounds.x - leaf.x) < 1);
     } finally {
       await browser.close();
@@ -2246,14 +2478,20 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} select virtual typeahead honors delay and wrap policy`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1060, height: 800 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1060, height: 800 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/components/select', { waitUntil: 'networkidle' });
       const trigger = page.getByRole('combobox', { name: /Virtual country/ });
       await trigger.press('ArrowDown');
       const active = async (name) => {
         const option = page.getByRole('listbox').getByRole('option', { name, exact: true });
         await expect(option).toBeVisible();
-        await expect(trigger).toHaveAttribute('aria-activedescendant', await option.getAttribute('id'));
+        await expect(trigger).toHaveAttribute(
+          'aria-activedescendant',
+          await option.getAttribute('id'),
+        );
       };
       await active('Germany');
       await trigger.press('ArrowUp');
@@ -2273,12 +2511,21 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await standard.press('ArrowDown');
       await standard.press('End');
       const last = page.getByRole('listbox').getByRole('option', { name: 'Netherlands' });
-      await expect(standard).toHaveAttribute('aria-activedescendant', await last.getAttribute('id'));
+      await expect(standard).toHaveAttribute(
+        'aria-activedescendant',
+        await last.getAttribute('id'),
+      );
       await standard.press('ArrowDown');
-      await expect(standard).toHaveAttribute('aria-activedescendant', await last.getAttribute('id'));
+      await expect(standard).toHaveAttribute(
+        'aria-activedescendant',
+        await last.getAttribute('id'),
+      );
       await standard.press('f');
       const france = page.getByRole('listbox').getByRole('option', { name: 'France' });
-      await expect(standard).toHaveAttribute('aria-activedescendant', await france.getAttribute('id'));
+      await expect(standard).toHaveAttribute(
+        'aria-activedescendant',
+        await france.getAttribute('id'),
+      );
     } finally {
       await browser.close();
     }
@@ -2315,13 +2562,17 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await page.goto(base + '/components/timeline', { waitUntil: 'networkidle' });
       const list = page.getByRole('list', { name: 'Release timeline' });
       const items = list.getByRole('listitem');
-      const y = async () => Promise.all([0, 1, 2].map((i) => items.nth(i).locator('.event').boundingBox()));
-      const dots = async () => Promise.all([0, 1, 2].map((i) => items.nth(i).locator('.dot').boundingBox()));
+      const y = async () =>
+        Promise.all([0, 1, 2].map((i) => items.nth(i).locator('.event').boundingBox()));
+      const dots = async () =>
+        Promise.all([0, 1, 2].map((i) => items.nth(i).locator('.dot').boundingBox()));
       let [plan, build, review] = await y();
       const rail = await dots();
       assert.ok(plan.y > build.y && plan.y > review.y);
       assert.ok(rail.every((marker) => Math.abs(marker.y - rail[0].y) < 1));
-      await list.evaluate((el) => { el.dir = 'rtl'; });
+      await list.evaluate((el) => {
+        el.dir = 'rtl';
+      });
       [plan, build, review] = await y();
       assert.ok(plan.x > build.x && build.x > review.x);
       assert.ok(plan.y > build.y && plan.y > review.y);
@@ -2333,7 +2584,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} responsive toast changes placement without replacing the message`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1024, height: 800 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/components/toast', { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'Responsive toast' }).click();
       const stack = page.getByRole('region', { name: 'Notifications' });
@@ -2357,7 +2611,10 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   test(`${engine} lightbox template context and responsive thumbnail geometry`, async () => {
     const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
     try {
-      const page = await browser.newPage({ viewport: { width: 1060, height: 800 }, reducedMotion: 'reduce' });
+      const page = await browser.newPage({
+        viewport: { width: 1060, height: 800 },
+        reducedMotion: 'reduce',
+      });
       await page.goto(base + '/components/lightbox', { waitUntil: 'networkidle' });
       const group = page.getByRole('group', { name: 'Atelier collection' });
       const steel = group.getByRole('button', { name: /Steel watch/ });
@@ -2377,7 +2634,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       const image = viewer.getByRole('img', { name: /Steel watch/ });
       await expect(image).toBeVisible();
       const zoom = viewer.getByRole('button', { name: 'Zoom in' });
-      await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect
+        .poll(() => image.evaluate((el) => el.complete && el.naturalWidth > 0))
+        .toBe(true);
       await zoom.click();
       await expect(image).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)');
       const stage = viewer.getByRole('group', { name: 'Pan zoomed image with arrow keys' });
@@ -2389,22 +2648,33 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await stage.scrollIntoViewIfNeeded();
       const dragOrigin = await stage.boundingBox();
       assert.ok(dragOrigin);
-      await page.mouse.move(dragOrigin.x + dragOrigin.width / 2, dragOrigin.y + dragOrigin.height / 2);
+      await page.mouse.move(
+        dragOrigin.x + dragOrigin.width / 2,
+        dragOrigin.y + dragOrigin.height / 2,
+      );
       await page.mouse.down();
       await expect(stage).toHaveAttribute('data-dragging', 'true');
-      await page.mouse.move(dragOrigin.x + dragOrigin.width / 2, dragOrigin.y + dragOrigin.height / 2 - 64, { steps: 4 });
+      await page.mouse.move(
+        dragOrigin.x + dragOrigin.width / 2,
+        dragOrigin.y + dragOrigin.height / 2 - 64,
+        { steps: 4 },
+      );
       await page.mouse.up();
       await expect.poll(offset).toBeLessThan(0);
       const flip = viewer.getByRole('button', { name: 'Flip horizontally' });
       await flip.click();
       await expect(flip).toHaveAttribute('aria-pressed', 'true');
-      await expect.poll(() => image.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeLessThan(0);
+      await expect
+        .poll(() => image.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
+        .toBeLessThan(0);
       await viewer.getByRole('button', { name: 'Reset image' }).click();
       await expect(image).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
       await zoom.press('ArrowRight');
       await expect(viewer.getByRole('img', { name: /Gold watch/ })).toBeVisible();
       await expect(viewer.getByText('Gold, 38 mm. Photo 2 of 2.')).toBeVisible();
-      await page.getByRole('button', { name: 'Show only steel watch', includeHidden: true }).evaluate((button) => button.click());
+      await page
+        .getByRole('button', { name: 'Show only steel watch', includeHidden: true })
+        .evaluate((button) => button.click());
       await expect(viewer.getByText('Steel, 42 mm. Photo 1 of 1.')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(viewer).toHaveCount(0);

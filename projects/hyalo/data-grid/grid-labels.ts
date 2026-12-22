@@ -1,7 +1,12 @@
 import type { HyGridConfig, HyGridLabels } from './grid-model';
 
 interface GridMessages {
-  readonly status: Required<Pick<HyGridConfig, 'emptyLabel' | 'loadingLabel' | 'errorLabel' | 'searchLabel' | 'selectionLabel'>>;
+  readonly status: Required<
+    Pick<
+      HyGridConfig,
+      'emptyLabel' | 'loadingLabel' | 'errorLabel' | 'searchLabel' | 'selectionLabel'
+    >
+  >;
   readonly labels: HyGridLabels;
 }
 
@@ -102,4 +107,7 @@ const GRID_MESSAGES = {
 export const HY_DATA_GRID_MESSAGES = { en: GRID_MESSAGES.en.labels, fa: GRID_MESSAGES.fa.labels };
 
 /** Page-level status and control names used by the grid. */
-export const HY_DATA_GRID_STATUS_MESSAGES = { en: GRID_MESSAGES.en.status, fa: GRID_MESSAGES.fa.status };
+export const HY_DATA_GRID_STATUS_MESSAGES = {
+  en: GRID_MESSAGES.en.status,
+  fa: GRID_MESSAGES.fa.status,
+};

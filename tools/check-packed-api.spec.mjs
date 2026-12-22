@@ -61,7 +61,8 @@ test('packed API tracks named exports, public declarations, and exact wildcard t
         {}, { "selected": "choose" }, never, never, true, never>;
     }
   `;
-  const abstract = 'export declare abstract class extension { protected abstract resize(width: number): void; }';
+  const abstract =
+    'export declare abstract class extension { protected abstract resize(width: number): void; }';
   write('dist/hyalo/notification-center.d.ts', abstract);
   write('dist/hyalo/keypad.d.ts', bindings);
   const generated = run('--write');

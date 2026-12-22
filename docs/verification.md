@@ -48,10 +48,10 @@ hardware threshold. Emulation is not a mid-tier physical phone or GPU-driver tes
 
 The production build was measured in local headless Chromium on November 26, 2026.
 
-| Profile | Scrolled surface | Distance | P95 frame interval | Frames over 32 ms | Long tasks |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Desktop, 1440 × 1000 | Workspace content | 1,228 px | 7.1 ms | 2 | 0 |
-| Mobile emulation, 390 × 844, 4× CPU throttling | Document | 2,572 px | 7.1 ms | 5 | 4 |
+| Profile                                        | Scrolled surface  | Distance | P95 frame interval | Frames over 32 ms | Long tasks |
+| ---------------------------------------------- | ----------------- | -------: | -----------------: | ----------------: | ---------: |
+| Desktop, 1440 × 1000                           | Workspace content | 1,228 px |             7.1 ms |                 2 |          0 |
+| Mobile emulation, 390 × 844, 4× CPU throttling | Document          | 2,572 px |             7.1 ms |                 5 |          4 |
 
 The 2.5-second scroll samples describe this build and workstation.
 The same production build passed all 60 browser scenarios across Chromium, Firefox,

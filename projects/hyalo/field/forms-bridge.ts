@@ -1,10 +1,33 @@
 import {
-  DestroyRef, Directive, ElementRef, Injector, PendingTasks, effect, forwardRef, inject, input,
-  signal, untracked, type DoCheck, type ModelSignal, type OutputRef, type WritableSignal,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injector,
+  PendingTasks,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  signal,
+  untracked,
+  type DoCheck,
+  type ModelSignal,
+  type OutputRef,
+  type WritableSignal,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, NgControl, Validators, type AbstractControl, type ControlValueAccessor } from '@angular/forms';
+import {
+  NG_VALUE_ACCESSOR,
+  NgControl,
+  Validators,
+  type AbstractControl,
+  type ControlValueAccessor,
+} from '@angular/forms';
 import type { Subscription } from 'rxjs';
-import { ɵHY_CLASSIC_FORM_STATE, ɵHY_FORMS_CONTROL, type ɵHyClassicFormState } from './field-control';
+import {
+  ɵHY_CLASSIC_FORM_STATE,
+  ɵHY_FORMS_CONTROL,
+  type ɵHyClassicFormState,
+} from './field-control';
 
 /** Value and disabled ownership used by the opt-in classic forms adapter. */
 export interface HyFormsControl<T> {
@@ -56,11 +79,13 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
   constructor() {
     effect((cleanup) => {
       const explicit = this.hyForms();
-      const target = explicit || (this.injector.get(ɵHY_FORMS_CONTROL, null, { self: true }) as HyFormsControl<T> | null);
+      const target =
+        explicit ||
+        (this.injector.get(ɵHY_FORMS_CONTROL, null, { self: true }) as HyFormsControl<T> | null);
       const model = target?.value ?? target?.checked;
       if (!target || !model) throw new Error('hyForms requires a value or checked model.');
       this.target = target;
-      this.empty = 'ɵformNullValue' in target ? target.ɵformNullValue as T : untracked(model);
+      this.empty = 'ɵformNullValue' in target ? (target.ɵformNullValue as T) : untracked(model);
       target.formDisabled.set(this.disabled);
       // Classic writes can reset drafts by reading the model and its formatting inputs.
       // Keep those reads out of the attachment effect so edits can't replay stale writes.
@@ -119,8 +144,12 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     const first = errors ? Object.keys(errors)[0] : undefined;
     const detail: unknown = first ? errors?.[first] : undefined;
     const errorMessage =
-      typeof detail === 'object' && detail !== null &&
-      'message' in detail && typeof detail.message === 'string' ? detail.message : first;
+      typeof detail === 'object' &&
+      detail !== null &&
+      'message' in detail &&
+      typeof detail.message === 'string'
+        ? detail.message
+        : first;
     const required =
       control.hasValidator(Validators.required) || control.hasValidator(Validators.requiredTrue);
     const current = untracked(this.formState);
@@ -132,7 +161,8 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
       current.pending === control.pending &&
       current.required === required &&
       current.errorMessage === errorMessage
-    ) return;
+    )
+      return;
 
     this.formState.set({
       invalid: control.invalid,
@@ -149,8 +179,12 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     this.hasValue = true;
     this.apply(value);
   }
-  registerOnChange(fn: (value: T) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
+  registerOnChange(fn: (value: T) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
   setDisabledState(disabled: boolean): void {
     this.disabled = disabled;
     this.target?.formDisabled.set(disabled);
@@ -165,6 +199,8 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     try {
       model.set(value === null ? this.empty : value);
       this.target?.ɵafterClassicWrite?.();
-    } finally { this.writing = false; }
+    } finally {
+      this.writing = false;
+    }
   }
 }

@@ -59,7 +59,11 @@
 }
 
 :root[data-hy-fidelity='low'] .hy-select__panel.hy-glass,
-.hy-select__panel.hy-glass:is([data-material='solid'], [data-hy-surface='solid'], [data-hy-surface='solid'] *) {
+.hy-select__panel.hy-glass:is(
+    [data-material='solid'],
+    [data-hy-surface='solid'],
+    [data-hy-surface='solid'] *
+  ) {
   background: var(--hy-surface-1);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -86,5 +90,8 @@
     transition-property: opacity, translate, scale;
     box-shadow: none;
   }
-  .hy-select__option[data-active='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hy-select__option[data-active='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

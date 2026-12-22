@@ -314,7 +314,10 @@ export class HyLightboxView {
     if (restart) this.pause();
     this.configuration.set({ ...(options ?? previous), images });
     if (options && options.label !== previous.label) {
-      this.ref.containerElement?.setAttribute('aria-label', options.label ?? this.localeMessages().label);
+      this.ref.containerElement?.setAttribute(
+        'aria-label',
+        options.label ?? this.localeMessages().label,
+      );
     }
     if (oldImage?.src !== images[next]?.src || this.index() !== next) this.resetTransform();
     if (this.index() !== next) {
@@ -449,7 +452,7 @@ export class HyGallery {
       const active = this.active();
       const images = this.images();
       const options = this.options();
-      const label = (this.label() ?? this.localeMessages().label);
+      const label = this.label() ?? this.localeMessages().label;
       untracked(() => {
         if (!visible) {
           active?.close();
