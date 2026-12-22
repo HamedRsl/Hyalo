@@ -5,9 +5,7 @@
   (dragleave)="drag($event, false)"
   (drop)="drop($event)"
 >
-  <label [attr.for]="id()">{{
-    label() || labels().choose || 'Choose files or drop them here'
-  }}</label>
+  <label [attr.for]="id()">{{ label() || labels().choose || text().choose }}</label>
   <input
     type="file"
     [id]="id()"
@@ -21,12 +19,7 @@
     (change)="browse($event)"
   />
   <p class="message">
-    {{
-      labels().help?.(maxSize()) ??
-        'Maximum ' +
-          maxSize() / 1024 / 1024 +
-          ' MB per file. Files stay on this device until your application uploads them.'
-    }}
+    {{ labels().help?.(maxSize()) ?? text().help(maxSize()) }}
   </p>
 </div>
 @if (toolbarTemplate(); as template) {
@@ -36,7 +29,7 @@
   />
 } @else if (uploader() && multiple() && value().length) {
   <button type="button" [disabled]="blocked() || !readyFiles().length" (click)="uploadReady()">
-    {{ labels().uploadAll ?? 'Upload files' }}
+    {{ labels().uploadAll ?? text().uploadAll }}
   </button>
 }
 @if (!value().length) {
@@ -54,7 +47,7 @@
             [ngTemplateOutletContext]="{ $implicit: file, state: uploadState }"
           />
         } @else {
-          {{ file.name }} ({{ file.size }} bytes)
+          {{ file.name }} ({{ text().bytes(file.size) }})
         }
         @if (uploader() || uploadState.status !== 'idle') {
           <span
@@ -88,7 +81,7 @@
                   [disabled]="blocked() || shown !== 'upload'"
                   (click)="upload(file)"
                 >
-                  {{ labels().upload ?? 'Upload' }}
+                  {{ labels().upload ?? text().upload }}
                 </button>
               </span>
             }
@@ -97,14 +90,14 @@
                 max="100"
                 tabindex="-1"
                 [attr.value]="uploadState.progress"
-                [attr.aria-label]="labels().progress?.(file) ?? 'Upload progress for ' + file.name"
+                [attr.aria-label]="labels().progress?.(file) ?? text().progress(file)"
               ></progress>
               <button
                 type="button"
                 [disabled]="blocked() || shown !== 'progress'"
                 (click)="cancel(file)"
               >
-                {{ labels().cancel ?? 'Cancel upload' }}
+                {{ labels().cancel ?? text().cancel }}
               </button>
             </span>
             <span class="done" [class.shown]="shown === 'done'" aria-hidden="true">
@@ -126,28 +119,30 @@
                   [disabled]="blocked() || shown !== 'retry'"
                   (click)="upload(file)"
                 >
-                  {{ labels().retry ?? 'Retry upload' }}
+                  {{ labels().retry ?? text().retry }}
                 </button>
               </span>
             }
           </span>
         }
         @if (previewFile()) {
-          <button type="button" (click)="preview(file)">{{ labels().preview ?? 'Preview' }}</button>
+          <button type="button" (click)="preview(file)">
+            {{ labels().preview ?? text().preview }}
+          </button>
         }
         @if (downloadFile()) {
           <button type="button" (click)="download(file)">
-            {{ labels().download ?? 'Download' }}
+            {{ labels().download ?? text().download }}
           </button>
         }
         <button
           type="button"
           class="hy-upload-remove"
           [disabled]="blocked()"
-          [attr.aria-label]="(labels().remove ?? 'Remove') + ' ' + file.name"
+          [attr.aria-label]="(labels().remove ?? text().remove) + ' ' + file.name"
           (click)="remove($index)"
         >
-          {{ labels().remove ?? 'Remove' }}
+          {{ labels().remove ?? text().remove }}
         </button>
       </div>
       @if (uploadState.previewUrl; as url) {

@@ -1,9 +1,9 @@
 <div
   role="group"
-  [attr.aria-label]="label() || 'Range'"
+  [attr.aria-label]="label() || messages().label"
   [attr.aria-labelledby]="field?.labelId ?? null"
 >
-  <label [attr.for]="id()">Minimum: {{ value()[0] }}</label>
+  <label [attr.for]="id()">{{ messages().minimum }}: {{ value()[0] }}</label>
   <input
     type="range"
     [id]="id()"
@@ -22,7 +22,7 @@
     [attr.title]="valueFormatter()(value()[0])"
     [attr.list]="id() + '-marks'"
   />
-  <label [attr.for]="id() + '-end'">Maximum: {{ value()[1] }}</label>
+  <label [attr.for]="id() + '-end'">{{ messages().maximum }}: {{ value()[1] }}</label>
   <input
     type="range"
     [id]="id() + '-end'"
@@ -41,6 +41,8 @@
     [attr.list]="id() + '-marks'"
   />
   <datalist [id]="id() + '-marks'">
-    @for (mark of marks(); track $index) { <option [value]="position(mark.value)" [label]="mark.label"></option> }
+    @for (mark of marks(); track $index) {
+      <option [value]="position(mark.value)" [label]="mark.label"></option>
+    }
   </datalist>
 </div>

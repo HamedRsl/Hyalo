@@ -1,5 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { type HyTone, type ɵHyMeasurement, ɵnormalizeMeasurement } from '@hyalo/angular/core';
+import {
+  type HyTone,
+  type ɵHyMeasurement,
+  ɵnormalizeMeasurement,
+  ɵinjectLocaleMessages,
+} from '@hyalo/angular/core';
+
+export const HY_METER_MESSAGES = {
+  en: {
+    emptyLabel: 'No reading',
+    optimum: 'Optimum',
+    suboptimal: 'Acceptable',
+    worst: 'Suboptimal',
+  },
+  fa: {
+    emptyLabel: 'بدون مقدار',
+    optimum: 'بهینه',
+    suboptimal: 'قابل قبول',
+    worst: 'نامطلوب',
+  },
+};
 
 @Component({
   selector: 'hy-meter',
@@ -24,16 +44,15 @@ export class HyMeter {
   readonly min = input(0);
   readonly max = input(100);
   readonly valueText = input('');
-  readonly emptyLabel = input('No reading');
+  /** Overrides the localized missing-reading label. */
+  readonly emptyLabel = input<string>();
+  private readonly text = ɵinjectLocaleMessages(HY_METER_MESSAGES);
   readonly tone = input<HyTone>('primary');
   readonly low = input<number>();
   readonly high = input<number>();
   readonly optimum = input<number>();
-  readonly qualityLabels = input({
-    optimum: 'Optimum',
-    suboptimal: 'Acceptable',
-    worst: 'Suboptimal',
-  });
+  /** Overrides localized threshold labels. */
+  readonly qualityLabels = input<{ optimum: string; suboptimal: string; worst: string }>();
   protected readonly quality = computed<'optimum' | 'suboptimal' | 'worst' | null>(() => {
     const { min, max, value } = this.reading();
     if (value === null || [this.low(), this.high(), this.optimum()].every((v) => v === undefined))
@@ -49,12 +68,16 @@ export class HyMeter {
   });
   protected readonly thresholdText = computed(() => {
     const quality = this.quality();
-    return quality ? `${this.reading().value}: ${this.qualityLabels()[quality]}` : null;
+    return quality
+      ? `${this.reading().value}: ${(this.qualityLabels() ?? this.text())[quality]}`
+      : null;
   });
   protected readonly reading = computed<ɵHyMeasurement>(() =>
     ɵnormalizeMeasurement(this.value(), this.min(), this.max()),
   );
   protected readonly accessibleLabel = computed(() =>
-    this.reading().value === null ? this.label() + ': ' + this.emptyLabel() : this.label(),
+    this.reading().value === null
+      ? this.label() + ': ' + (this.emptyLabel() ?? this.text().emptyLabel)
+      : this.label(),
   );
 }

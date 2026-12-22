@@ -27,10 +27,24 @@ import {
 import { HyDialogRef, HY_DIALOG_DATA, type HyDrawerConfig } from '@hyalo/angular/dialog';
 import {
   HyFidelity,
+  ɵinjectLocaleMessages,
   ɵfocusedMobileEditor as focusedMobileEditor,
   ɵtrackMobileViewport as trackMobileViewport,
 } from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/angular/motion';
+
+export const HY_BOTTOM_SHEET_MESSAGES = {
+  en: {
+    handle: 'Resize sheet',
+    close: 'Close',
+    content: 'Sheet content',
+  },
+  fa: {
+    handle: 'تغییر اندازه پنجره',
+    close: 'بستن',
+    content: 'محتوای پنجره',
+  },
+};
 
 export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
   readonly breakpoints?: readonly number[];
@@ -274,6 +288,7 @@ class HySheetComponent implements OnChanges {
 })
 export class HyBottomSheetPanel {
   protected readonly context = inject(HY_DIALOG_DATA) as SheetContext;
+  protected readonly messages = ɵinjectLocaleMessages(HY_BOTTOM_SHEET_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly motion = inject(HyMotion);
   private readonly gestures = inject(HY_GESTURE_CONFIG);

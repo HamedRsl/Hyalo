@@ -1,5 +1,6 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyGauge } from './gauge';
+import { HY_GAUGE_MESSAGES, HyGauge } from './gauge';
 import { gaugeArc } from './geometry';
 import { expectNoAxeViolations } from '../src/testing/axe';
 
@@ -46,4 +47,34 @@ describe('HyGauge', () => {
     expect(f.nativeElement.querySelector('.fill').getAttribute('d')).toBe('');
     await expectNoAxeViolations(f.nativeElement);
   });
+});
+
+it('localizes a missing gauge reading while keeping explicit emptyLabel overrides', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [localeMessages('de', HY_GAUGE_MESSAGES, { emptyLabel: 'Keine Messung' })],
+      }),
+    ],
+  });
+  const f = TestBed.createComponent(HyGauge);
+  f.componentRef.setInput('label', 'Voltage');
+  f.componentRef.setInput('value', null);
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('Voltage: Keine Messung');
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('Voltage: بدون مقدار');
+  f.componentRef.setInput('emptyLabel', 'No reading');
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('Voltage: No reading');
+  f.componentRef.setInput('emptyLabel', '');
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('Voltage: ');
+  f.componentRef.setInput('emptyLabel', undefined);
+  f.componentRef.setInput('locale', 'invalid locale!');
+  f.componentRef.setInput('value', 12);
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('12');
 });

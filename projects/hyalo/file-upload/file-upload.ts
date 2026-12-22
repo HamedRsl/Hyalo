@@ -19,6 +19,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 
 export interface HyUploadContext {
   readonly signal: AbortSignal;
@@ -65,12 +66,57 @@ const RESULT_LAYER = {
   error: 'retry',
   cancelled: 'retry',
 } as const satisfies Record<HyUploadState['status'], string>;
-const UPLOAD_STATUS: Readonly<Record<HyUploadState['status'], string>> = {
-  idle: 'Ready',
-  uploading: 'Uploading',
-  success: 'Completed',
-  error: 'Upload failed',
-  cancelled: 'Cancelled',
+export const HY_FILE_UPLOAD_MESSAGES = {
+  en: {
+    directoryError: 'Could not read this folder.',
+    choose: 'Choose files or drop them here',
+    remove: 'Remove',
+    preview: 'Preview',
+    download: 'Download',
+    upload: 'Upload',
+    uploadAll: 'Upload files',
+    retry: 'Retry upload',
+    cancel: 'Cancel upload',
+    idle: 'Ready',
+    uploading: 'Uploading',
+    success: 'Completed',
+    error: 'Upload failed',
+    cancelled: 'Cancelled',
+    progress: (file: File) => 'Upload progress for ' + file.name,
+    help: (maxSize: number) =>
+      'Maximum ' +
+      maxSize / 1024 / 1024 +
+      ' MB per file. Files stay on this device until your application uploads them.',
+    bytes: (size: number) => size + ' bytes',
+    invalidType: (file: File) => file.name + ': file type is not accepted.',
+    tooLarge: (file: File) => file.name + ': file is too large.',
+    tooMany: (file: File) => file.name + ': file limit reached.',
+  },
+  fa: {
+    directoryError: 'خواندن این پوشه ممکن نیست.',
+    choose: 'فایل\u200cها را انتخاب کنید یا اینجا رها کنید',
+    remove: 'حذف',
+    preview: 'پیش\u200cنمایش',
+    download: 'دانلود',
+    upload: 'بارگذاری',
+    uploadAll: 'بارگذاری فایل\u200cها',
+    retry: 'تلاش مجدد',
+    cancel: 'لغو بارگذاری',
+    idle: 'آماده',
+    uploading: 'در حال بارگذاری',
+    success: 'تکمیل شد',
+    error: 'بارگذاری ناموفق بود',
+    cancelled: 'لغو شد',
+    progress: (file: File) => 'پیشرفت بارگذاری ' + file.name,
+    help: (maxSize: number) =>
+      'حداکثر ' +
+      new Intl.NumberFormat('fa').format(maxSize / 1024 / 1024) +
+      ' مگابایت برای هر فایل. فایل‌ها تا زمان بارگذاری توسط برنامه روی این دستگاه باقی می‌مانند.',
+    bytes: (size: number) => new Intl.NumberFormat('fa').format(size) + ' بایت',
+    invalidType: (file: File) => file.name + ': نوع فایل مجاز نیست.',
+    tooLarge: (file: File) => file.name + ': حجم فایل بیش از حد مجاز است.',
+    tooMany: (file: File) => file.name + ': به سقف تعداد فایل‌ها رسیده‌اید.',
+  },
 };
 
 @Component({
@@ -96,6 +142,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   readonly previewFile = input<(file: File) => string | Promise<string>>();
   readonly downloadFile = input<(file: File) => void | Promise<void>>();
   readonly labels = input<HyUploadLabels>({});
+  protected readonly text = ɵinjectLocaleMessages(HY_FILE_UPLOAD_MESSAGES);
   readonly fileTemplate = input<TemplateRef<HyUploadFileContext>>();
   readonly toolbarTemplate = input<TemplateRef<HyUploadToolbarContext>>();
   readonly emptyTemplate = input<TemplateRef<unknown>>();
@@ -140,7 +187,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
   protected readonly dragging = signal(false);
   protected readonly messages = signal<readonly string[]>([]);
   protected statusLabel(status: HyUploadState['status']): string {
-    return this.labels().status?.[status] ?? UPLOAD_STATUS[status];
+    return this.labels().status?.[status] ?? this.text()[status];
   }
   protected uploadReady(): void {
     for (const file of this.readyFiles()) void this.upload(file);
@@ -180,7 +227,7 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
         },
         () => {
           if (!controller.signal.aborted && !this.destroyed) {
-            const errors = [this.labels().directoryError ?? 'Could not read this folder.'];
+            const errors = [this.labels().directoryError ?? this.text().directoryError];
             this.messages.set(errors);
             this.rejected.emit(errors);
           }
@@ -444,13 +491,11 @@ export class HyFileUpload extends HyValueControl implements FormValueControl<rea
               : file.type.toLowerCase() === pattern,
         );
       if (!accepted)
-        errors.push(
-          this.labels().invalidType?.(file) ?? file.name + ': file type is not accepted.',
-        );
+        errors.push(this.labels().invalidType?.(file) ?? this.text().invalidType(file));
       else if (file.size > this.maxSize())
-        errors.push(this.labels().tooLarge?.(file) ?? file.name + ': file is too large.');
+        errors.push(this.labels().tooLarge?.(file) ?? this.text().tooLarge(file));
       else if (next.length >= (this.multiple() ? this.maxFiles() : 1))
-        errors.push(this.labels().tooMany?.(file) ?? file.name + ': file limit reached.');
+        errors.push(this.labels().tooMany?.(file) ?? this.text().tooMany(file));
       else if (
         !next.some(
           (item) =>

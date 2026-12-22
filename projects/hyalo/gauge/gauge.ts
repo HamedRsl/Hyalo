@@ -8,11 +8,22 @@ import {
 } from '@angular/core';
 import {
   HyLocale,
+  resolveLocale,
+  ɵinjectLocaleMessages,
   type HyTone,
   type ɵHyMeasurement,
   ɵnormalizeMeasurement,
 } from '@hyalo/angular/core';
 import { gaugeArc, pointOnGauge } from './geometry';
+
+export const HY_GAUGE_MESSAGES = {
+  en: {
+    emptyLabel: 'No reading',
+  },
+  fa: {
+    emptyLabel: 'بدون مقدار',
+  },
+};
 
 export interface HyGaugeBand {
   /** Inclusive upper bound. Supply translated threshold wording through valueText. */
@@ -51,21 +62,28 @@ export class HyGauge {
   readonly format = input<Intl.NumberFormatOptions>({ maximumFractionDigits: 1 });
   readonly unit = input('');
   readonly valueText = input('');
-  readonly emptyLabel = input('No reading');
+  /** Overrides the localized missing-reading label. */
+  readonly emptyLabel = input<string>();
+  private readonly text = ɵinjectLocaleMessages(HY_GAUGE_MESSAGES, () => this.locale());
+  private readonly missingReading = computed(() => this.emptyLabel() ?? this.text().emptyLabel);
   protected readonly reading = computed<ɵHyMeasurement>(() =>
     ɵnormalizeMeasurement(this.value(), this.min(), this.max()),
   );
   protected readonly formatter = computed(
-    () => new Intl.NumberFormat(this.locale() ?? this.globalLocale.locale(), this.format()),
+    () =>
+      new Intl.NumberFormat(
+        resolveLocale(this.locale() || this.globalLocale.locale()),
+        this.format(),
+      ),
   );
   protected readonly formatted = computed(() => {
     const value = this.reading().value;
     return value === null
-      ? this.emptyLabel()
+      ? this.missingReading()
       : this.formatter().format(value) + (this.unit() ? ' ' + this.unit() : '');
   });
   protected readonly accessibleLabel = computed(() =>
-    this.reading().value === null ? this.label() + ': ' + this.emptyLabel() : this.label(),
+    this.reading().value === null ? this.label() + ': ' + this.missingReading() : this.label(),
   );
   protected readonly effectiveTone = computed(() => {
     const value = this.reading().value;

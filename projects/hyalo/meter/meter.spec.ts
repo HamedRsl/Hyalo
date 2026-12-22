@@ -1,5 +1,6 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyMeter } from './meter';
+import { HY_METER_MESSAGES, HyMeter } from './meter';
 import { expectNoAxeViolations } from '../src/testing/axe';
 
 describe('HyMeter', () => {
@@ -63,4 +64,46 @@ describe('HyMeter', () => {
       await expectNoAxeViolations(f.nativeElement);
     }
   });
+});
+
+it('uses app meter messages, partial pack fallback and explicit quality overrides', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_METER_MESSAGES, {
+            emptyLabel: 'Keine Messung',
+            worst: 'Schlecht',
+          }),
+        ],
+      }),
+    ],
+  });
+  const f = TestBed.createComponent(HyMeter);
+  for (const [key, value] of Object.entries({
+    label: 'CPU',
+    value: 85,
+    low: 20,
+    high: 80,
+    optimum: 10,
+  }))
+    f.componentRef.setInput(key, value);
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('85: Schlecht');
+  f.componentRef.setInput('value', 10);
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('10: Optimum');
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('10: بهینه');
+  f.componentRef.setInput('qualityLabels', { optimum: '', suboptimal: 'OK', worst: 'Bad' });
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('10: ');
+  f.componentRef.setInput('value', null);
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('CPU: بدون مقدار');
+  f.componentRef.setInput('emptyLabel', 'No reading');
+  await f.whenStable();
+  expect(f.nativeElement.getAttribute('aria-label')).toBe('CPU: No reading');
 });
