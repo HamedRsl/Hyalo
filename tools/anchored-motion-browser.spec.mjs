@@ -12,7 +12,9 @@ const origin = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
 for (const direction of ['ltr', 'rtl']) {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     test(`select and popover follow actual collision placement: ${direction}, ${reducedMotion}`, async () => {
-      const browser = await chromium.launch({ channel: 'chromium' });
+      const browser = await chromium.launch({
+        channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+      });
       try {
         const page = await browser.newPage({
           viewport: { width: 1100, height: 800 },
@@ -20,6 +22,14 @@ for (const direction of ['ltr', 'rtl']) {
         });
         async function open(path, triggerSelector, panelSelector) {
           await page.goto(origin + path, { waitUntil: 'networkidle' });
+          // SSR controls are visible before Angular has connected their handlers.
+          // Wait for the navigation and page hydration annotations to be consumed.
+          await expect(page.locator('docs-root')).toBeVisible();
+          await expect(page.locator('docs-page [ngh]')).toHaveCount(0);
+          await expect(page.getByRole('button', { name: 'Display settings' })).not.toHaveAttribute(
+            'ngh',
+            /.+/,
+          );
           if (direction === 'rtl') {
             await page.getByRole('button', { name: 'Display settings' }).click();
             await page
