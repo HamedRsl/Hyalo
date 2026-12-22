@@ -43,3 +43,43 @@ describe('HyFilterBar search', () => {
     expect(input.value).toBe('');
   });
 });
+
+type StatusClause = HyFilterClause<{ status: { operator: 'eq'; value: string } }>;
+@Component({
+  imports: [HyFilterBar],
+  template: '<hy-filter-bar [fields]="fields" [(clauses)]="clauses" />',
+})
+class StatusHost {
+  readonly clauses = signal<readonly StatusClause[]>([]);
+  readonly fields: readonly HyFilterField<StatusClause>[] = [
+    {
+      field: 'status',
+      label: 'Status',
+      options: [
+        { value: 'open', label: 'Open' },
+        { value: 'done', label: 'Done' },
+      ],
+      create: (id, value) => ({ id, field: 'status', operator: 'eq', value }),
+    },
+  ];
+}
+describe('HyFilterBar options', () => {
+  it('leaves its select empty while no clause is set', async () => {
+    const fixture = TestBed.createComponent(StatusHost);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const select = el.querySelector('hy-select')!;
+    const field = el.querySelector('hy-field')!;
+    expect(select.hasAttribute('data-empty')).toBe(true);
+    expect(field.hasAttribute('data-filled')).toBe(false);
+
+    fixture.componentInstance.clauses.set([{ id: 's', field: 'status', operator: 'eq', value: 'done' }]);
+    await fixture.whenStable();
+    expect(select.hasAttribute('data-empty')).toBe(false);
+    expect(field.hasAttribute('data-filled')).toBe(true);
+
+    fixture.componentInstance.clauses.set([]);
+    await fixture.whenStable();
+    expect(select.hasAttribute('data-empty')).toBe(true);
+  });
+});

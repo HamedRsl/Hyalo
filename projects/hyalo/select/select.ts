@@ -8,6 +8,7 @@ import {
   TemplateRef,
   afterNextRender,
   ElementRef,
+  PendingTasks,
   booleanAttribute,
   computed,
   effect,
@@ -42,7 +43,12 @@ import {
   ɵinjectLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
-import { ɵHY_CLASSIC_FORM_STATE, HY_FIELD, ɵHY_FORMS_CONTROL, type HyFieldControl } from '@hyalo/angular/field';
+import {
+  ɵHY_CLASSIC_FORM_STATE,
+  HY_FIELD,
+  ɵHY_FORMS_CONTROL,
+  type HyFieldControl,
+} from '@hyalo/angular/field';
 import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
 
 /** One choice in a select. */
@@ -143,6 +149,8 @@ const SELECT_MESSAGES = {
     class: 'hy-select',
     '[attr.data-native]': 'useNative() || null',
     '[attr.data-compact]': 'compact() || null',
+    // Read by HySelectHarness.isEmpty(); the same rule floats the hy-field label.
+    '[attr.data-empty]': '!filled() || null',
     '[class.hy-select--standalone]': '!field',
     '(focusout)': 'scheduleMode()',
   },
@@ -155,6 +163,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly ready = signal(false);
   private pendingNativeKey: string | undefined;
   protected readonly field = inject(HY_FIELD, { optional: true });
@@ -165,6 +174,8 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private readonly connectedDefaults = inject(CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, {
     optional: true,
   });
+  /** Whether a value is chosen; null and undefined mean empty. */
+  readonly filled = computed(() => this.value() != null);
   private readonly overlayDefaults = inject(OVERLAY_DEFAULT_CONFIG, { optional: true });
   private readonly presence = new HyPresence();
 
@@ -328,12 +339,17 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     const byKey = new Map<string, KeyedSelectOption<T>>();
     const byNativeKey = new Map<string, KeyedSelectOption<T>>();
     const options = [...this.options(), ...this.remoteOptions()];
-    const implicitValues = new Set(options.filter(option => option.key === undefined).map(option => option.value));
+    const implicitValues = new Set(
+      options.filter((option) => option.key === undefined).map((option) => option.value),
+    );
     const items = options.map((option, index) => {
       const value = option.value;
       const key = ɵoptionKey(option);
       if (byKey.has(key)) throw new Error('HySelect: duplicate option key ' + key);
-      const nativeKey = option.key === undefined || implicitValues.has(option.key) ? key : ɵoptionKey({value: option.key});
+      const nativeKey =
+        option.key === undefined || implicitValues.has(option.key)
+          ? key
+          : ɵoptionKey({ value: option.key });
       const item: KeyedSelectOption<T> = {
         nativeKey,
         index,
@@ -369,7 +385,13 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     );
   });
   protected readonly virtualRange = computed(() =>
-    ɵoptionRange(this.keyedOptions().length, this.virtualized(), this.virtualOffset(), this.itemHeight(), this.viewportHeight()),
+    ɵoptionRange(
+      this.keyedOptions().length,
+      this.virtualized(),
+      this.virtualOffset(),
+      this.itemHeight(),
+      this.viewportHeight(),
+    ),
   );
   protected readonly visibleOptions = computed(() =>
     this.keyedOptions().slice(this.virtualRange().start, this.virtualRange().end),
@@ -406,7 +428,11 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       return { first: this.strictValueIndex().get(value) };
     }
     if (!this.useNative()) {
-      return { first: this.keyedOptions().find((item) => item.option.value != null && compare(item.option.value, value)) };
+      return {
+        first: this.keyedOptions().find(
+          (item) => item.option.value != null && compare(item.option.value, value),
+        ),
+      };
     }
     // Preserve native custom-comparator selection flags and use the same pass
     // for the first matching option. A custom predicate cannot be indexed.
@@ -530,6 +556,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       errorMessage: this.errorMessage,
       required: this.effectiveRequired,
       disabled: this.effectiveDisabled,
+      filled: this.filled,
       labelable: true,
     });
   }
@@ -663,7 +690,10 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       this.customValueRejected.emit({ text, error });
       return;
     }
-    if (value === undefined || (value === null && (this.effectiveRequired() || !this.canSelectNullable()))) {
+    if (
+      value === undefined ||
+      (value === null && (this.effectiveRequired() || !this.canSelectNullable()))
+    ) {
       this.customValueRejected.emit({ text });
       return;
     }
@@ -772,9 +802,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
 
   private focusVirtual(index: number): void {
     this.virtualIndex.set(index);
-    this.virtualOffset.set(
-      ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()),
-    );
+    this.virtualOffset.set(ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()));
     queueMicrotask(() => {
       const panel = this.panelElement();
       if (panel) panel.scrollTop = this.virtualOffset();
@@ -782,12 +810,18 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   }
 
   protected scheduleMode(): void {
+    // Tracked so whenStable() also waits for the first switch away from the native picker.
+    const finished = this.pendingTasks.add();
     queueMicrotask(() => {
-      if (this.destroy.destroyed || !this.ready()) return;
-      if (this.expanded() || this.host.contains(this.document.activeElement)) return;
-      this.useNative.set(
-        this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'),
-      );
+      try {
+        if (this.destroy.destroyed || !this.ready()) return;
+        if (this.expanded() || this.host.contains(this.document.activeElement)) return;
+        this.useNative.set(
+          this.native() || (this.nativeOnLowFidelity() && this.fidelity.tier() === 'low'),
+        );
+      } finally {
+        finished();
+      }
     });
   }
 
