@@ -76,7 +76,7 @@ export function ɵsetAnchoredMotion(
   const x =
     pair.overlayX === 'center'
       ? 'center'
-      : (pair.overlayX === 'start') === (direction === 'ltr')
+      : (pair.overlayX === 'start') === (direction === 'ltr') // physical-ok: CDK's resolved direction determines the physical anchor edge
         ? 'left'
         : 'right';
   const y = pair.overlayY;

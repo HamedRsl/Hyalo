@@ -132,7 +132,7 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
       this.writeSlot(input, index - 1, '');
       this.focusSlot(input, index - 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      // physical-ok: the slots are always dir="ltr", like the code itself
+      // physical-ok: code slots always use dir="ltr"
       event.preventDefault();
       this.focusSlot(input, index + (event.key === 'ArrowRight' ? 1 : -1)); // physical-ok
     }
