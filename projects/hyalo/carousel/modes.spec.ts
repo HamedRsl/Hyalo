@@ -20,7 +20,20 @@ class Host {
 }
 
 describe('HyCarousel modes', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.documentElement.removeAttribute('data-hy-motion');
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it('does not publish intermediate scroll positions during a commanded smooth navigation', async () => {
+    document.documentElement.removeAttribute('data-hy-motion');
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.mode.set('slide');
@@ -33,20 +46,35 @@ describe('HyCarousel modes', () => {
     const slides = viewport.querySelectorAll('hy-slide');
     vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue({ x: 0 } as DOMRect);
     vi.spyOn(slides[1]!, 'getBoundingClientRect').mockReturnValue({ x: 300 } as DOMRect);
+    TestBed.inject(HyMotion).setReduced(null);
+    expect(TestBed.inject(HyMotion).enabled()).toBe(true);
     carousel.goTo(1);
     await fixture.whenStable();
+    expect(viewport.scrollBy).toHaveBeenLastCalledWith({ left: 300, behavior: 'smooth' });
+    const pending = new Map<number, FrameRequestCallback>();
+    let nextFrame = 0;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      pending.set(++nextFrame, callback);
+      return nextFrame;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      pending.delete(id);
+    });
     viewport.scrollLeft = 20;
     viewport.dispatchEvent(new Event('scroll'));
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    await fixture.whenStable();
+    // Process any queued render/scroll frames without depending on wall-clock timing.
+    const callbacks = [...pending.values()];
+    pending.clear();
+    callbacks.forEach((callback) => callback(0));
+    TestBed.tick();
     expect(fixture.componentInstance.index()).toBe(1);
     vi.mocked(slides[1]!.getBoundingClientRect).mockReturnValue({ x: 0 } as DOMRect);
     viewport.scrollLeft = 300;
     viewport.dispatchEvent(new Event('scrollend'));
     carousel.goTo(2);
-    await fixture.whenStable();
+    TestBed.tick();
     expect(fixture.componentInstance.index()).toBe(0);
-    vi.restoreAllMocks();
+    fixture.destroy();
   });
   it('tracks native RTL scrolling and ignores leftover scroll events in fade mode', async () => {
     const fixture = TestBed.createComponent(Host);

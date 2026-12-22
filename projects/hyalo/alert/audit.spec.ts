@@ -32,20 +32,33 @@ describe('alert audit contracts', () => {
 
   it('restarts timed dismissal on duration changes and cancels it on destruction', async () => {
     const f = TestBed.createComponent(HyAlert);
-    f.componentRef.setInput('duration', 100);
     const dismissed = vi.fn();
     f.componentInstance.dismissed.subscribe(dismissed);
     await f.whenStable();
-    f.componentRef.setInput('duration', 200);
-    await f.whenStable();
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    expect(f.componentInstance.visible()).toBe(true);
-    await vi.waitFor(() => expect(f.componentInstance.visible()).toBe(false));
-    expect(dismissed).toHaveBeenCalledTimes(1);
-    f.componentInstance.visible.set(true);
-    await f.whenStable();
-    f.destroy();
-    await new Promise((resolve) => setTimeout(resolve, 220));
-    expect(dismissed).toHaveBeenCalledTimes(1);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      f.componentRef.setInput('duration', 100);
+      f.detectChanges();
+      TestBed.tick();
+      vi.advanceTimersByTime(60);
+      f.componentRef.setInput('duration', 200);
+      f.detectChanges();
+      TestBed.tick();
+      vi.advanceTimersByTime(120);
+      expect(f.componentInstance.visible()).toBe(true);
+      vi.advanceTimersByTime(79);
+      expect(dismissed).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(f.componentInstance.visible()).toBe(false);
+      expect(dismissed).toHaveBeenCalledExactlyOnceWith(undefined);
+      f.componentInstance.visible.set(true);
+      f.detectChanges();
+      TestBed.tick();
+      f.destroy();
+      vi.advanceTimersByTime(220);
+      expect(dismissed).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
