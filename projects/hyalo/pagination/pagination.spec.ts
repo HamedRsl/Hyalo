@@ -11,7 +11,11 @@ describe('HyPagination', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('[aria-current]')?.textContent?.trim()).toBe('1');
-    expect(element.querySelector('hy-select option:checked')?.textContent?.trim()).toBe('10');
+    const select = element.querySelector('hy-select')!;
+    const native = select.querySelector('select')!;
+    const trigger = select.querySelector('button[role="combobox"]')!;
+    const label = native.hidden ? trigger.textContent : native.selectedOptions.item(0)?.textContent;
+    expect(label?.trim()).toBe('10');
   });
 
   it('accepts localized page jumps, keeps page bounds, and ignores invalid text', async () => {
