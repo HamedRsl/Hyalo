@@ -53,9 +53,12 @@ the same.
 Run `npm run build:lib` followed by `npm run check:packed-api`. CI checks that export
 targets are on the npm pack list and compares those targets, named exports, and
 declaration fingerprints against the baseline. Fingerprints ignore comments and
-line endings. They retain generated Angular metadata so selector, input and
-output changes also require review. Preview declaration changes can refresh
-the baseline through the same review.
+line endings, as well as private class members and protected implementation
+members. Protected Angular inputs, outputs, models, abstract members, and public
+or protected constructor signatures remain part of the compatibility check.
+Generated Angular metadata is checked for selector and binding changes. Diagnostics
+identify added, removed and retargeted named exports. Preview declaration changes
+can refresh the baseline through the same review.
 
 For intentional changes, run `npm run docs:packed-api` after rebuilding the
 library and commit the updated inventory with the migration notes.
@@ -77,8 +80,7 @@ the facade in an optimized Angular build.
 
 ## Release baseline
 
-Refresh the inventory from the combined release branch as outstanding 0.8.0
-changes land. The committed inventory records the package built from this branch.
+Refresh the inventory from the combined release branch as release changes land. The committed inventory records the package built from this branch.
 
 
 ## 0.8.0: saved grid views and file upload
