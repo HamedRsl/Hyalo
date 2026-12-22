@@ -11,10 +11,39 @@ const require = createRequire(join(tools, 'package.json'));
 const { chromium } = require('playwright');
 const { expect } = require('playwright/test');
 const base = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
+
+async function navigate(page, url) {
+  const failed = [];
+  const onFailed = (request) => {
+    if (['script', 'stylesheet'].includes(request.resourceType()))
+      failed.push(request.url() + ': ' + request.failure()?.errorText);
+  };
+  const onResponse = (response) => {
+    if (
+      response.status() >= 400 &&
+      ['script', 'stylesheet'].includes(response.request().resourceType())
+    )
+      failed.push(response.url() + ': HTTP ' + response.status());
+  };
+  page.on('requestfailed', onFailed);
+  page.on('response', onResponse);
+  try {
+    await page.goto(url, { waitUntil: 'networkidle' });
+    assert.deepEqual(
+      failed,
+      [],
+      'Docs assets failed to load; check the deployment or loopback server.',
+    );
+  } finally {
+    page.off('requestfailed', onFailed);
+    page.off('response', onResponse);
+  }
+}
+
 const url = base + '/blocks/workspace/';
 
 async function exerciseWorkspace(page, desktop = true) {
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await navigate(page, url);
   const workspace = page.getByRole('region', { name: 'Review workspace' });
   await expect(workspace).toBeVisible();
   // Prerendered controls may already be visible but still lack client handlers.
@@ -128,7 +157,7 @@ test('emulated touch drags a partial sheet, recovers after cancel, then scrolls 
       hasTouch: true,
       reducedMotion: 'reduce',
     });
-    await page.goto(base + '/components/bottom-sheet/', { waitUntil: 'networkidle' });
+    await navigate(page, base + '/components/bottom-sheet/');
     const sheetButton = page.getByRole('button', { name: 'Open sheet' });
     await expect(sheetButton).toBeVisible();
     await expect(sheetButton).not.toHaveAttribute('ngh', /.+/);
