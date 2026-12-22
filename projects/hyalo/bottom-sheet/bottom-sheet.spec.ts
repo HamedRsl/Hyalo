@@ -1,9 +1,10 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
 import { HyMotion } from '@hyalo/angular/motion';
-import { HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
+import { HY_BOTTOM_SHEET_MESSAGES, HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
 import { pointer } from '../src/testing/pointer';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { mockMobileViewport } from '../src/testing/mobile-viewport';
@@ -264,4 +265,38 @@ it('releases a sheet even when the animation finished promise is suspended', asy
     if (descriptor) Object.defineProperty(HTMLElement.prototype, 'animate', descriptor);
     else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
   }
+});
+
+it('localizes default sheet controls and preserves configured labels', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_BOTTOM_SHEET_MESSAGES, {
+            handle: 'Größe ändern',
+            close: 'Schließen',
+          }),
+        ],
+      }),
+    ],
+  });
+  TestBed.inject(HyMotion).setReduced(true);
+  const service = TestBed.inject(HyBottomSheet);
+  const ref = service.open(Body, { label: 'Delivery', closeLabel: 'Finish' });
+  TestBed.tick();
+  const handle = document.querySelector('[data-hy-sheet-handle]')!;
+  expect(handle.getAttribute('aria-label')).toBe('Größe ändern');
+  expect(
+    document.querySelector('.hy-sheet-panel .close')?.textContent?.trim() ??
+      document
+        .querySelector('[data-hy-sheet-handle]')!
+        .parentElement!.querySelector('.close')!
+        .textContent!.trim(),
+  ).toBe('Finish');
+  TestBed.inject(HyLocale).setLocale('fa');
+  TestBed.tick();
+  expect(handle.getAttribute('aria-label')).toBe('تغییر اندازه پنجره');
+  ref.close();
+  await ref.closed;
 });

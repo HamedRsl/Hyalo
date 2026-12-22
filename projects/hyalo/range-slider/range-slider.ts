@@ -1,6 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
+
+export const HY_RANGE_SLIDER_MESSAGES = {
+  en: {
+    label: 'Range',
+    minimum: 'Minimum',
+    maximum: 'Maximum',
+  },
+  fa: {
+    label: 'بازه',
+    minimum: 'حداقل',
+    maximum: 'حداکثر',
+  },
+};
 
 @Component({
   selector: 'hy-range-slider',
@@ -13,16 +27,22 @@ export class HyRangeSlider
   extends HyValueControl
   implements FormValueControl<readonly [number, number]>
 {
+  protected readonly messages = ɵinjectLocaleMessages(HY_RANGE_SLIDER_MESSAGES);
   readonly value = model<readonly [number, number]>([0, 100]);
   readonly minValue = input(0);
   readonly maxValue = input(100);
   readonly step = input(1);
-  readonly scale = input<{ toPosition(value: number): number; fromPosition(position: number): number }>();
+  readonly scale = input<{
+    toPosition(value: number): number;
+    fromPosition(position: number): number;
+  }>();
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly reversed = input(false);
   readonly marks = input<readonly { value: number; label: string }[]>([]);
   readonly valueFormatter = input<(value: number) => string>(String);
-  protected position(value: number): number { return this.scale()?.toPosition(value) ?? value; }
+  protected position(value: number): number {
+    return this.scale()?.toPosition(value) ?? value;
+  }
   readonly minDistance = input(0);
   readonly maxDistance = input<number>();
   readonly startDisabled = input(false);

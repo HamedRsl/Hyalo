@@ -1,6 +1,16 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
+
+export const HY_SELECTABLE_CARD_MESSAGES = {
+  en: {
+    label: 'Choose an option',
+  },
+  fa: {
+    label: 'یک گزینه انتخاب کنید',
+  },
+};
 
 @Component({
   selector: 'hy-selectable-card',
@@ -11,6 +21,7 @@ import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
   styleUrls: ['../internal/form-control-base.css', './selectable-card.css'],
 })
 export class HySelectableCard extends HyValueControl implements FormValueControl<string> {
+  protected readonly messages = ɵinjectLocaleMessages(HY_SELECTABLE_CARD_MESSAGES);
   readonly value = model('');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly options = input.required<

@@ -1,5 +1,6 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyRating } from './rating';
+import { HY_RATING_MESSAGES, HyRating } from './rating';
 
 function setup() {
   const fixture = TestBed.createComponent(HyRating);
@@ -42,4 +43,32 @@ describe('HyRating', () => {
     expect(fixture.componentInstance.value()).toBe(0);
     expect(radios().some((radio) => radio.checked)).toBe(false);
   });
+});
+
+it('updates rating labels using app packs and respects explicit label and locale', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_RATING_MESSAGES, {
+            rating: 'Bewertung',
+            choice: (n, max) => n + ' von ' + max,
+          }),
+        ],
+      }),
+    ],
+  });
+  const { fixture, element, radios } = setup();
+  await fixture.whenStable();
+  expect(element.querySelector('[role=radiogroup]')!.getAttribute('aria-label')).toBe('Bewertung');
+  expect(radios()[0]!.getAttribute('aria-label')).toBe('1 von 5');
+  TestBed.inject(HyLocale).setLocale('fa');
+  await fixture.whenStable();
+  expect(radios()[0]!.getAttribute('aria-label')).toBe('۱ از ۵');
+  fixture.componentRef.setInput('locale', 'en');
+  fixture.componentRef.setInput('label', 'Quality');
+  await fixture.whenStable();
+  expect(element.querySelector('[role=radiogroup]')!.getAttribute('aria-label')).toBe('Quality');
+  expect(radios()[0]!.getAttribute('aria-label')).toBe('1 out of 5');
 });
