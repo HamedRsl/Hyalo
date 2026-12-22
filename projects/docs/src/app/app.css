@@ -187,3 +187,10 @@ hy-navbar {
     display: inline-flex;
   }
 }
+
+/* Keep the search action available on narrow touch displays without the desktop shortcut hint. */
+@media (max-width: 48rem) {
+  hy-navbar [hyNavbarActions] kbd {
+    display: none;
+  }
+}
