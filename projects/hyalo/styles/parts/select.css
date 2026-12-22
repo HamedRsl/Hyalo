@@ -46,10 +46,42 @@
 }
 
 .hy-select__panel.hy-glass {
+  /* Menus need a readable surface over busy images, without discarding the
+   * shared reflective fill or its inset edge lighting. Bound the filter cost. */
+  --_fill: linear-gradient(
+    var(--_fill-angle),
+    color-mix(in srgb, var(--hy-surface-1) 94%, transparent),
+    color-mix(in srgb, var(--hy-surface-1) 86%, transparent)
+  );
+  --_blur: min(12px, var(--hy-glass-blur));
   border: 1px solid var(--hy-line-strong);
+  box-shadow: var(--hy-glass-edge), var(--hy-shadow-m);
+}
+
+:where(:root[data-hy-fidelity='low']) .hy-select__panel.hy-glass,
+.hy-select__panel.hy-glass:is([data-material='solid'], [data-hy-surface='solid'], [data-hy-surface='solid'] *) {
+  background: var(--hy-surface-1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--hy-shadow-m);
 }
 
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .hy-select__panel.hy-glass {
+    background: var(--hy-surface-1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--hy-shadow-m);
+  }
+}
+
 @media (forced-colors: active) {
+  .hy-select__panel.hy-glass {
+    background: Canvas;
+    border-color: CanvasText;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
   .hy-select__option[data-active='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
