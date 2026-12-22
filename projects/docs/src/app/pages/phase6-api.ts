@@ -627,7 +627,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     },
     {
       name: 'HyVirtualScroller.itemTemplate',
-      type: 'TemplateRef<HyVirtualItemContext<T>>',
+      type: 'TemplateRef<HyVirtualScrollerItemContext<T>>',
       default: 'required',
       description: 'Input.',
     },

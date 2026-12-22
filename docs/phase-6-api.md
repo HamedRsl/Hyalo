@@ -433,7 +433,7 @@ export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expan
 - `HyVirtualScroller.maxBufferPx`: `240` (default: `240`) - Input.
 - `HyVirtualScroller.templateCacheSize`: `20` (default: `20`) - Input.
 - `HyVirtualScroller.appendOnly`: `false` (default: `false`) - Input.
-- `HyVirtualScroller.itemTemplate`: `TemplateRef<HyVirtualItemContext<T>>` (default: `required`) - Input.
+- `HyVirtualScroller.itemTemplate`: `TemplateRef<HyVirtualScrollerItemContext<T>>` (default: `required`) - Input.
 - `HyVirtualScroller.itemLabel`: `(item:T)=>string` (default: `required`) - Input.
 - `HyVirtualScroller.trackBy`: `(item:T)=>string|number` (default: `required`) - Input.
 - `HyVirtualScroller.label`: `string` - Accessible name of the list. Defaults to the localized "Scrollable items".
@@ -455,7 +455,19 @@ export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expan
 - `HyVirtualScroller.getRenderedRange`: `getRenderedRange():ListRange` - Public method.
 
 ~~~ts
-export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
+export interface HyVirtualScrollerItemContext<T> {
+  readonly $implicit: T;
+  readonly index: number;
+  readonly count: number;
+  readonly first: boolean;
+  readonly last: boolean;
+  readonly even: boolean;
+  readonly odd: boolean;
+}
+~~~
+
+~~~ts
+export type HyVirtualItemContext<T> = HyVirtualScrollerItemContext<T>;
 ~~~
 
 ~~~ts

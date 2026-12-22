@@ -143,6 +143,42 @@ async function waitForPage(page, traffic, route, problems, label) {
   );
 }
 
+// Exercise the real demo from the production build without Angular debug APIs.
+async function checkVirtualScroller(page, direction, problems) {
+  const route = direction + ' /components/virtual-scroller';
+  try {
+    await page.getByRole('button', { name: 'Horizontal', exact: true }).click({ timeout: 5000 });
+    const viewport = page.getByRole('list', { name: 'Workspace activity' });
+    await viewport.locator('[aria-posinset="1"]').waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Go to row 5001', exact: true }).click({ timeout: 5000 });
+    const target = viewport.locator('[aria-posinset="5001"]');
+    await target.waitFor({ timeout: 5000 });
+    const geometry = await target.evaluate((row) => {
+      const viewport = row.closest('cdk-virtual-scroll-viewport');
+      const card = row.querySelector('.virtual-item');
+      const rowBox = row.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      return {
+        itemHeight: row.clientHeight,
+        cardHeight: card.getBoundingClientRect().height,
+        viewportHeight: viewport.clientHeight,
+        inView: rowBox.right > bounds.left && rowBox.left < bounds.right,
+        offset: viewport.scrollLeft,
+      };
+    });
+    if (
+      Math.abs(geometry.itemHeight - geometry.viewportHeight) > 1 ||
+      Math.abs(geometry.cardHeight - geometry.itemHeight) > 1 ||
+      !geometry.inView ||
+      (direction === 'rtl' ? geometry.offset >= 0 : geometry.offset <= 0)
+    ) {
+      throw new Error(JSON.stringify(geometry));
+    }
+  } catch (error) {
+    problems.push({ route, kind: 'virtual scroller', text: String(error).split('\n')[0] });
+  }
+}
+
 function report(opened, problems) {
   console.log(`Opened ${opened.ltr} routes in English (LTR) and ${opened.rtl} in Persian (RTL).`);
   if (!problems.length) {
@@ -181,6 +217,7 @@ try {
       current = path;
       await ltr.goto(base + path);
       await waitForPage(ltr, ltrTraffic, end, problems, `ltr ${path}`);
+      if (path === '/components/virtual-scroller') await checkVirtualScroller(ltr, 'ltr', problems);
       opened.ltr += 1;
     }
     await ltr.close();
@@ -205,6 +242,7 @@ try {
         dispatchEvent(new PopStateEvent('popstate'));
       }, path);
       await waitForPage(rtl, rtlTraffic, end, problems, `rtl ${path}`);
+      if (path === '/components/virtual-scroller') await checkVirtualScroller(rtl, 'rtl', problems);
       opened.rtl += 1;
       const html = await rtl.evaluate(() => [
         document.documentElement.dir,

@@ -3,7 +3,19 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef
 import { CdkVirtualForOf, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll } from '@angular/cdk/scrolling';
 import type { ListRange } from '@angular/cdk/collections';
 import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
-export interface HyVirtualItemContext<T>{readonly $implicit:T;readonly index:number;readonly count:number;readonly first:boolean;readonly last:boolean;readonly even:boolean;readonly odd:boolean;}
+/** Template values provided to an item in the fixed-size CDK viewport. */
+export interface HyVirtualScrollerItemContext<T> {
+  readonly $implicit: T;
+  readonly index: number;
+  readonly count: number;
+  readonly first: boolean;
+  readonly last: boolean;
+  readonly even: boolean;
+  readonly odd: boolean;
+}
+
+/** @deprecated Use HyVirtualScrollerItemContext instead. */
+export type HyVirtualItemContext<T> = HyVirtualScrollerItemContext<T>;
 /** Built-in text of the virtual scroller. Pass any subset to `labels` to replace it. */
 export interface HyVirtualScrollerLabels{readonly retry:string;}
 interface VirtualScrollerMessages extends HyVirtualScrollerLabels{readonly label:string;readonly emptyLabel:string;readonly loadingLabel:string;}
@@ -21,7 +33,7 @@ export class HyVirtualScroller<T>{
  readonly maxBufferPx=input(240);
  readonly templateCacheSize=input(20);
  readonly appendOnly=input(false);
- readonly itemTemplate=input.required<TemplateRef<HyVirtualItemContext<T>>>();
+ readonly itemTemplate=input.required<TemplateRef<HyVirtualScrollerItemContext<T>>>();
  readonly itemLabel=input.required<(item:T)=>string>();
  readonly trackBy=input.required<(item:T)=>string|number>();
  /** Accessible name of the list. Defaults to the localized "Scrollable items". */
