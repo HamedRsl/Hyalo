@@ -8,6 +8,12 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact unpublished package version to retry
+        required: true
+        type: string
 
 permissions: {}
 
@@ -17,6 +23,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -39,6 +46,7 @@ jobs:
         id: version
         env:
           BEFORE: ${{ github.event.before }}
+          RETRY_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
         run: node tools/npm-release.mjs "$BEFORE"
       - name: Install the pinned npm CLI and dependencies
         if: steps.version.outputs.publish == 'true'
