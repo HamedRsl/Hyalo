@@ -8,6 +8,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 
 - Register typed application locale packs through `provideHyalo({ messages })` with language fallback, scoped overrides, dynamic locale changes, and English/Persian compatibility.
 - Test Select through the optional CDK harness entry point, including native and enhanced controls and nullable values.
+- Generate validated, versioned CSS tokens and portable theme JSON with `ng generate @hyalo/angular:theme`, including optional workspace wiring, overwrite protection and contrast guidance.
 - Opt in to independent Solid surfaces and Compact density for data-heavy screens, without changing defaults.
 - Opt in to Bottom Sheet drag-to-scroll handoff. The default remains modal and unchanged.
 - Preview a responsive workspace composed of existing primitives, scoped desktop commands, and an upload progress-to-result Status Island in the documentation.
@@ -22,6 +23,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Reduce repeated grid, tree, virtual table, Select, calendar, rich-text, chart, icon and refraction work without adding mandatory dependencies.
 - Keep motion settings synchronized between injectors, retry optional motion engines, and retain authored transforms during FLIP.
 - Preserve one rounded keyboard focus indicator in native fields and Select, keep glass panels readable at every fidelity, and preserve the accessible name of busy buttons.
+- Animate Select and Popover from their resolved anchor after placement flips, preserving keyboard focus and immediate dismissal under reduced motion.
 - Improve CI/release checks, verify packed API compatibility and validate the exact archive published to npm.
 
 ### Migration
