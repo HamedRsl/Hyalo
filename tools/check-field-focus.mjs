@@ -201,6 +201,10 @@ try {
     document.documentElement.dataset.hyFidelity = 'high';
     delete document.documentElement.dataset.hySurface;
   });
+  // Check the final blur, not a transient starting-style interpolation.
+  await panel.evaluate(async (node) => {
+    await Promise.allSettled(node.getAnimations().map((animation) => animation.finished));
+  });
   const glass = await panelState(panel);
   const blur = Number(glass.blur.match(/blur\(([\d.]+)px\)/)?.[1]);
   assert.ok(
@@ -246,14 +250,14 @@ try {
   const busy = await save.evaluate((node) => ({
     busy: node.getAttribute('aria-busy'),
     width: node.getBoundingClientRect().width,
-    label: getComputedStyle(node.querySelector('.hy-button__label')).visibility,
+    labelVisibility: getComputedStyle(node.querySelector('.hy-button__label')).visibility,
     animation: getComputedStyle(node.querySelector('.hy-button__default-spinner')).animationName,
     track: !!node.querySelector('.hy-button__spinner-track'),
     decoration: node.querySelector('.hy-button__spinner').getAttribute('aria-hidden'),
   }));
   assert.equal(busy.busy, 'true');
   assert.ok(Math.abs(width - busy.width) < 1, 'loading changed button width');
-  assert.notEqual(busy.label, 'hidden');
+  assert.notEqual(busy.labelVisibility, 'hidden');
   assert.equal(busy.animation, 'none', 'OS reduced motion must stop the default spinner');
   assert.ok(busy.track && busy.decoration === 'true');
   assert.equal(await save.count(), 1, 'accessible name lost while loading');
