@@ -11,11 +11,27 @@ const { expect } = require('playwright/test');
 const origin = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
 
 test('solid surface and compact spacing are independent in the workspace and preserve control sizes', async () => {
-  const browser = await chromium.launch({ channel: 'chromium' });
+  const browser = await chromium.launch({
+    channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+  });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 950 },
+      forcedColors: 'none',
+      contrast: 'no-preference',
+    });
+    // The test compares surface and density independently, not machine detection.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 8 });
+      Object.defineProperty(navigator, 'hardwareConcurrency', { configurable: true, value: 8 });
+    });
     await page.goto(origin + '/blocks/workspace/', { waitUntil: 'networkidle' });
     const workspace = page.getByRole('region', { name: 'Review workspace' });
+    await expect(workspace).toBeVisible();
+    // In a prerendered page, buttons exist before hydration attaches the handlers.
+    // Wait for Angular's SSR hydration annotations to be consumed in this preview.
+    await expect(workspace.locator('[ngh]')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-hy-fidelity', 'high');
     const solid = workspace.getByRole('checkbox', { name: 'Solid surfaces' });
     const compact = workspace.getByRole('checkbox', { name: 'Compact spacing' });
     const toolbar = workspace.locator('.workspace-toolbar');
@@ -58,6 +74,8 @@ test('solid surface and compact spacing are independent in the workspace and pre
 
     await page.goto(origin + '/components/data-grid/', { waitUntil: 'networkidle' });
     const grid = page.locator('hy-data-grid').first();
+    await expect(grid).toBeVisible();
+    await expect(grid.locator('[ngh]')).toHaveCount(0);
     const cell = grid.getByRole('gridcell').first();
     const padding = await cell.evaluate((element) => getComputedStyle(element).paddingInlineStart);
     const height = await cell.evaluate((element) => element.getBoundingClientRect().height);
