@@ -10,6 +10,34 @@ const { chromium } = require('playwright');
 const { expect } = require('playwright/test');
 const origin = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
 
+async function navigate(page, url) {
+  const failed = [];
+  const onFailed = (request) => {
+    if (['script', 'stylesheet'].includes(request.resourceType()))
+      failed.push(request.url() + ': ' + request.failure()?.errorText);
+  };
+  const onResponse = (response) => {
+    if (
+      response.status() >= 400 &&
+      ['script', 'stylesheet'].includes(response.request().resourceType())
+    )
+      failed.push(response.url() + ': HTTP ' + response.status());
+  };
+  page.on('requestfailed', onFailed);
+  page.on('response', onResponse);
+  try {
+    await page.goto(url, { waitUntil: 'networkidle' });
+    assert.deepEqual(
+      failed,
+      [],
+      'Docs assets failed to load; check the deployment or loopback server.',
+    );
+  } finally {
+    page.off('requestfailed', onFailed);
+    page.off('response', onResponse);
+  }
+}
+
 test('solid surface and compact spacing are independent in the workspace and preserve control sizes', async () => {
   const browser = await chromium.launch({
     channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
@@ -25,7 +53,7 @@ test('solid surface and compact spacing are independent in the workspace and pre
       Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 8 });
       Object.defineProperty(navigator, 'hardwareConcurrency', { configurable: true, value: 8 });
     });
-    await page.goto(origin + '/blocks/workspace/', { waitUntil: 'networkidle' });
+    await navigate(page, origin + '/blocks/workspace/');
     const workspace = page.getByRole('region', { name: 'Review workspace' });
     await expect(workspace).toBeVisible();
     // In a prerendered page, buttons exist before hydration attaches the handlers.
@@ -72,7 +100,7 @@ test('solid surface and compact spacing are independent in the workspace and pre
     await input.focus();
     await expect(field.locator('.hy-field__box')).toHaveCSS('outline-style', 'solid');
 
-    await page.goto(origin + '/components/data-grid/', { waitUntil: 'networkidle' });
+    await navigate(page, origin + '/components/data-grid/');
     const grid = page.locator('hy-data-grid').first();
     await expect(grid).toBeVisible();
     await expect(grid.locator('[ngh]')).toHaveCount(0);
