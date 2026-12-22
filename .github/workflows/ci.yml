@@ -35,7 +35,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npm exec --no -- commitlint --from "$BASE" --to "$HEAD_SHA"
+        run: node tools/check-commit-range.mjs "$BASE" "$HEAD_SHA"
       - run: npm run docs:check-sources
 
   test:
@@ -88,6 +88,7 @@ jobs:
           path: dist
       - run: npm run check:package
       - run: npm run check:consumer
+      - run: npm run check:theme-consumer
       - run: npm run size
       - run: npm run test:packed
 
@@ -122,6 +123,19 @@ jobs:
       - run: npm run check:docs-routes
         env:
           HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
+      - run: npm run check:field-focus
+        env:
+          HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
+      - name: Check anchored motion
+        env:
+          HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
+          HYALO_BASE_URL: http://127.0.0.1:4271
+        run: |
+          python3 -m http.server 4271 --bind 127.0.0.1 --directory dist/docs/browser &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4271/ > /dev/null && break; sleep 1; done
+          npm run check:anchored-motion
 
   check:
     if: always()
