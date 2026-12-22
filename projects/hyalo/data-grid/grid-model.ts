@@ -70,6 +70,8 @@ export interface HyGridEdit<T>{readonly key:HyGridKey;readonly row:T;readonly ne
 export interface HyGridState{readonly version:1;readonly query:HyGridQuery;readonly widths:Readonly<Record<string,number>>;readonly order:readonly string[];readonly hidden:readonly string[];readonly selected:readonly HyGridKey[];readonly expandedGroups?:readonly string[]|null;readonly expandedRows?:readonly HyGridKey[];}
 export interface HyGridCsvOptions {
  readonly scope?: 'page' | 'filtered' | 'selected' | 'loaded-page' | 'loaded-selection';
+ /** Confirms that host-filtered data is complete when a lazy grid has no totalRecords. */
+ readonly completeResult?: boolean;
  readonly delimiter?: ',' | ';' | '\t';
  readonly filename?: string;
  readonly bom?: boolean;

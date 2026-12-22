@@ -912,24 +912,24 @@ export class HyDataGrid<T> {
       case 'selected': {
         const selected = new Set(this.selected());
         rows = this.filteredData().filter((row) => selected.has(this.rowKey()(row)));
-        if (this.lazy() && rows.length !== selected.size) {
+        if (this.lazy() && selected.size && (rows.length !== selected.size || this.loading() || this.error())) {
           throw new RangeError(
-            "Some selected rows are not loaded. Use 'loaded-selection' or export all selected keys in your app.",
+            "Some selected rows are not loaded or could not be refreshed. Use 'loaded-selection' or export all selected keys in your app.",
           );
         }
         break;
       }
-      case 'filtered':
+      case 'filtered': {
         rows = this.filteredData();
-        if (
-          this.lazy() &&
-          (this.totalRecords() !== rows.length || this.loading() || this.error())
-        ) {
+        const total = this.totalRecords();
+        const complete = total === null ? options.completeResult === true : total === rows.length;
+        if (this.lazy() && (!complete || this.loading() || this.error())) {
           throw new RangeError(
             "The complete filtered result is not loaded. Use 'loaded-page' or requestServerExport.",
           );
         }
         break;
+      }
     }
     const csv = exportHyGridCsv(rows, this.visibleColumns(), options),
       filename = options.filename ?? 'export.csv';
