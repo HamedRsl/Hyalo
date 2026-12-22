@@ -1,6 +1,7 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
 import type { HyFidelityTier, HyMaterial, HySize, HyTone } from './axes';
 import type { HyGsapLoader } from './gsap';
+import type { HyLocaleMessagesEntry } from '../../locale-text';
 
 /** Behavioral defaults for supported component families. Explicit inputs win. */
 export interface HyComponentPolicies {
@@ -20,6 +21,12 @@ export interface HyComponentPolicies {
 export interface HyConfig {
   readonly components?: HyComponentPolicies;
   readonly locale?: string;
+  /**
+   * Text for more languages, or changes to the built-in English and Persian text.
+   * Create each entry with `localeMessages()`. Entries from parent providers are kept,
+   * and a later entry wins for the same key.
+   */
+  readonly messages?: readonly HyLocaleMessagesEntry[];
   /** Default material for glass surfaces. */
   readonly material: HyMaterial;
   /** Default control size. */
@@ -73,6 +80,7 @@ export function provideHyalo(config: Partial<HyConfig> = {}): Provider {
       return {
         ...parent,
         ...config,
+        messages: [...(parent.messages ?? []), ...(config.messages ?? [])],
         components: {
           select: { ...parent.components?.select, ...config.components?.select },
           tooltip: { ...parent.components?.tooltip, ...config.components?.tooltip },

@@ -34,16 +34,18 @@ const IRAN: HyPhoneCountry = {
   example: 'Iranian mobile number, for example 0912 345 6789. +98 and Persian digits are accepted.',
   normalize: normalizeIranianPhone,
 };
-const PHONE_INPUT_MESSAGES = {
+export const HY_PHONE_INPUT_MESSAGES = {
   en: {
     countrySearchLabel: 'Search countries',
     countryLabel: 'Country',
-    example: 'Iranian mobile number, for example 0912 345 6789. +98 and Persian digits are accepted.',
+    example:
+      'Iranian mobile number, for example 0912 345 6789. +98 and Persian digits are accepted.',
   },
   fa: {
     countrySearchLabel: 'جست‌وجوی کشورها',
     countryLabel: 'کشور',
-    example: 'شمارهٔ همراه ایران، برای نمونه ۰۹۱۲ ۳۴۵ ۶۷۸۹. پیش‌شمارهٔ ‎+۹۸ و ارقام فارسی پذیرفته می‌شوند.',
+    example:
+      'شمارهٔ همراه ایران، برای نمونه ۰۹۱۲ ۳۴۵ ۶۷۸۹. پیش‌شمارهٔ ‎+۹۸ و ارقام فارسی پذیرفته می‌شوند.',
   },
 };
 
@@ -55,7 +57,7 @@ const PHONE_INPUT_MESSAGES = {
   styleUrl: '../internal/form-control-base.css',
 })
 export class HyPhoneInput extends HyValueControl implements FormValueControl<string> {
-  protected readonly messages = ɵinjectLocaleMessages(PHONE_INPUT_MESSAGES);
+  protected readonly messages = ɵinjectLocaleMessages(HY_PHONE_INPUT_MESSAGES);
   readonly value = model('');
   /** Supply supported countries and their numbering policies; Iran remains the default. */
   readonly countries = input<readonly HyPhoneCountry[]>([]);

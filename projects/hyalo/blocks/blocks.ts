@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  model,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyCard } from '@hyalo/angular/card';
@@ -28,7 +22,7 @@ interface BlockMessages {
 }
 
 /** Default text of the content blocks, picked by locale. Every value can be replaced by its input. */
-const BLOCK_MESSAGES = {
+export const HY_BLOCKS_MESSAGES = {
   en: {
     heroAction: 'Get started',
     pricingHeading: 'Plans for your next chapter',
@@ -75,7 +69,7 @@ export class HyHeroBlock {
   readonly actionLabel = input<string>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly actionText = computed(() => this.actionLabel() ?? this.messages().heroAction);
 }
 export interface HyPricingPlan {
@@ -115,7 +109,7 @@ export class HyPricingBlock {
   readonly billingLabel = input<string>();
   /** Defaults to the localized "Choose". */
   readonly actionLabel = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
@@ -145,7 +139,7 @@ export class HyFeatureBlock {
   readonly features = input.required<readonly HyFeature[]>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly headingText = computed(() => this.heading() ?? this.messages().featureHeading);
 }
 export interface HyTestimonial {
@@ -167,7 +161,7 @@ export class HyTestimonialsBlock {
   readonly items = input.required<readonly HyTestimonial[]>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly headingText = computed(
     () => this.heading() ?? this.messages().testimonialsHeading,
   );
@@ -189,7 +183,7 @@ export class HyProductBlock {
   readonly actionLabel = input<string>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly actionText = computed(
     () => this.actionLabel() ?? this.messages().productAction,
   );
@@ -206,7 +200,7 @@ export class HyDashboardBlock {
   readonly contentLabel = input<string>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly contentName = computed(
     () => this.contentLabel() ?? this.messages().dashboardContent,
   );
@@ -249,7 +243,7 @@ export class HyActivityBlock {
   readonly items = input.required<readonly HyActivity[]>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly headingText = computed(
     () => this.heading() ?? this.messages().activityHeading,
   );
@@ -267,6 +261,6 @@ export class HyFilterToolbarBlock<C extends HyFilterToken> {
   readonly label = input<string>();
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
-  private readonly messages = ɵinjectLocaleMessages(BLOCK_MESSAGES, this.locale);
+  private readonly messages = ɵinjectLocaleMessages(HY_BLOCKS_MESSAGES, this.locale);
   protected readonly labelText = computed(() => this.label() ?? this.messages().filter);
 }

@@ -17,7 +17,7 @@ import {
 import { HyButton } from '@hyalo/angular/button';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_PULL_REFRESH_MESSAGES = {
   en: {
     pullLabel: 'Pull to refresh',
     releaseLabel: 'Release to refresh',
@@ -46,7 +46,7 @@ const LOCALE_MESSAGES = {
   },
 })
 export class HyPullRefresh {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_PULL_REFRESH_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly indicator = viewChild.required<ElementRef<HTMLElement>>('indicator');

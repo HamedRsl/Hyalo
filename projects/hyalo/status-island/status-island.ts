@@ -18,7 +18,7 @@ import { HyPopover } from '@hyalo/angular/popover';
 import { HyProgress } from '@hyalo/angular/progress';
 import type { HyAction, HyTone } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_STATUS_ISLAND_MESSAGES = {
   en: {
     label: 'Activity',
     emptyLabel: 'No active tasks',
@@ -81,7 +81,7 @@ export class HyStatusQueue {
   styleUrl: './status-island.css',
 })
 export class HyStatusIsland {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_STATUS_ISLAND_MESSAGES);
   private readonly queue = inject(HyStatusQueue);
   readonly items = input<readonly HyIslandStatus[]>();
   readonly disabled = input(false);

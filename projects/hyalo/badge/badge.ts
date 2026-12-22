@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ɵinjectLocaleMessages, HY_CONFIG, HyMaterialDirective, type HySize, type HyTone } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_BADGE_MESSAGES = {
   en: {
     removeLabel: 'Remove',
   },
@@ -27,7 +27,7 @@ const LOCALE_MESSAGES = {
   styleUrl: './badge.css',
 })
 export class HyBadge {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_BADGE_MESSAGES);
   private readonly config = inject(HY_CONFIG);
   readonly tone = input<HyTone>(this.config.tone);
   readonly size = input<HySize>(this.config.size);

@@ -17,7 +17,7 @@ import {
 import { HyIcon } from '@hyalo/angular/icon';
 import { ɵinjectLocaleMessages, HyMaterialDirective, injectId } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_NAVBAR_MESSAGES = {
   en: {
     label: 'Main',
     menuLabel: 'Menu',
@@ -84,7 +84,7 @@ export type HyNavbarAppearance = 'floating' | 'full';
   styleUrl: './navbar.css',
 })
 export class HyNavbar {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NAVBAR_MESSAGES);
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
   protected readonly linksId = injectId('navbar-links');
 

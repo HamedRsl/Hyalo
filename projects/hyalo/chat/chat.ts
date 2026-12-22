@@ -18,7 +18,7 @@ import { ɵinjectLocaleMessages, HyLocale } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyChatComposer } from './composer';
 
-const LOCALE_MESSAGES = {
+export const HY_CHAT_MESSAGES = {
   en: {
     retryLabel: 'Retry message',
     sending: 'Sending',
@@ -71,7 +71,7 @@ export interface HyChatMessage {
   host: { '[attr.data-direction]': 'message().direction ?? "incoming"' },
 })
 export class HyChatBubble {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CHAT_MESSAGES, () => this.locale());
   private readonly globalLocale = inject(HyLocale);
   readonly message = input.required<HyChatMessage>();
   readonly locale = input<string>();
@@ -106,7 +106,7 @@ export class HyChatBubble {
   styleUrl: './chat.css',
 })
 export class HyMessageList {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES, () => this.locale());
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CHAT_MESSAGES, () => this.locale());
   readonly messageTemplate = input<TemplateRef<{ $implicit: HyChatMessage; index: number }>>();
   readonly showSender = input(true);
   readonly showAvatar = input(true);

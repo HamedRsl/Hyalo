@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { HyInput } from './input';
 
-const FIELD_MESSAGES = {
+export const HY_PASSWORD_MODE_MESSAGES = {
   en: {
     showLabel: 'Show password',
     hideLabel: 'Hide password',
@@ -54,14 +62,14 @@ export class HyPasswordMode {
   styleUrl: './password-mode.css',
 })
 export class HyPasswordToggle {
-  protected readonly messages = ɵinjectLocaleMessages(FIELD_MESSAGES);
+  protected readonly messages = ɵinjectLocaleMessages(HY_PASSWORD_MODE_MESSAGES);
   readonly target = input.required<HyPasswordMode>({ alias: 'hyPasswordToggle' });
   readonly showLabel = input<string>();
   readonly hideLabel = input<string>();
 
   protected label(): string {
     return this.target().revealed()
-      ? this.hideLabel() ?? this.messages().hideLabel
-      : this.showLabel() ?? this.messages().showLabel;
+      ? (this.hideLabel() ?? this.messages().hideLabel)
+      : (this.showLabel() ?? this.messages().showLabel);
   }
 }

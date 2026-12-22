@@ -3,8 +3,9 @@
 import { Component, inject, signal, afterNextRender } from '@angular/core';
 
 import { provideClientHydration, withIncrementalHydration } from '@angular/platform-browser';
+import { HY_COPY_MESSAGES, HyCopy } from '@hyalo/angular/copy';
 import { HySelect } from '../../hyalo/select/select';
-import { HyFidelity } from '@hyalo/angular/core';
+import { HyFidelity, localeMessages, provideHyalo } from '@hyalo/angular/core';
 
 @Component({
   selector: 'docs-hydration-choice',
@@ -23,8 +24,9 @@ export class HydrationChoice {
 
 @Component({
   selector: 'docs-hydration-fixture',
-  imports: [HydrationChoice],
+  imports: [HydrationChoice, HyCopy],
   template: `<main>
+    <hy-copy id="localized-copy" locale="de-AT" text="Hyalo" />
     <section id="eager"><docs-hydration-choice /></section>
     @defer (hydrate on interaction) {
       <section id="deferred"><docs-hydration-choice /></section>
@@ -48,4 +50,7 @@ export class HydrationFixture {
   }
 }
 
-export const hydrationProviders = [provideClientHydration(withIncrementalHydration())];
+export const hydrationProviders = [
+  provideClientHydration(withIncrementalHydration()),
+  provideHyalo({ messages: [localeMessages('de', HY_COPY_MESSAGES, { label: 'Kopieren' })] }),
+];

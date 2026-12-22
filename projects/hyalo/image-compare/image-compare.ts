@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ɵinjectLocaleMessages, injectId } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_IMAGE_COMPARE_MESSAGES = {
   en: {
     label: 'Reveal before image',
   },
@@ -26,7 +26,7 @@ const LOCALE_MESSAGES = {
   styleUrl: './image-compare.css',
 })
 export class HyImageCompare {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_IMAGE_COMPARE_MESSAGES);
   readonly before = input.required<string>();
   readonly after = input.required<string>();
   readonly beforeAlt = input.required<string>();

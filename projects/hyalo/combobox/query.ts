@@ -15,7 +15,12 @@ import {
 } from '@angular/core';
 import type { ConnectedPosition, ScrollStrategy } from '@angular/cdk/overlay';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, normalizeSearch, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import {
+  HyLocale,
+  normalizeSearch,
+  ɵinjectLocaleMessages,
+  resolveLocale,
+} from '@hyalo/angular/core';
 import type { HySelectOption } from '@hyalo/angular/select';
 export type HyOptionLoader<T> = (
   query: string,
@@ -63,7 +68,7 @@ interface OptionQueryMessages extends HyOptionQueryLabels {
   readonly summary: (count: number) => string;
 }
 
-const OPTION_QUERY_MESSAGES = {
+export const HY_OPTION_QUERY_MESSAGES = {
   en: {
     placeholder: 'Search options',
     emptyLabel: 'No matching options',
@@ -131,7 +136,9 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = ɵinjectLocaleMessages(OPTION_QUERY_MESSAGES, () => this.effectiveLocale());
+  private readonly messages = ɵinjectLocaleMessages(HY_OPTION_QUERY_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
@@ -275,7 +282,13 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
       });
   });
   protected readonly range = computed(() =>
-    ɵoptionRange(this.results().length, this.virtualized(), this.viewportOffset(), this.itemHeight(), this.viewportHeight()),
+    ɵoptionRange(
+      this.results().length,
+      this.virtualized(),
+      this.viewportOffset(),
+      this.itemHeight(),
+      this.viewportHeight(),
+    ),
   );
   protected readonly visibleResults = computed(() =>
     this.results().slice(this.range().start, this.range().end),
@@ -428,9 +441,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
     while (index >= 0 && index < items.length && items[index]?.disabled) index += direction;
     if (index < 0 || index >= items.length) return;
     this.activeIndex.set(index);
-    this.viewportOffset.set(
-      ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()),
-    );
+    this.viewportOffset.set(ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()));
     queueMicrotask(() => {
       const option = this.element.ownerDocument.getElementById(this.id() + '-option-' + index),
         viewport = option?.closest<HTMLElement>('.options');

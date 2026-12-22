@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(
   process.env.HY_PLAYWRIGHT ? pathToFileURL(resolve(process.env.HY_PLAYWRIGHT)).href : 'playwright'
 );
+const localePackOnly = process.argv.includes('--locale-pack-only');
 const root = resolve('dist/hydration-fixture/browser');
 const server = createServer(async (req, res) => {
   try {
@@ -31,7 +32,7 @@ let browser;
 const results = [];
 try {
   browser = await chromium.launch({ headless: true, channel: 'chromium' });
-  for (const tier of ['high', 'medium', 'low']) {
+  for (const tier of localePackOnly ? ['high'] : ['high', 'medium', 'low']) {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
@@ -60,7 +61,10 @@ try {
     });
     await page.goto('http://127.0.0.1:4301/', { waitUntil: 'commit' });
     await page.waitForSelector('#eager select');
+    const copy = page.locator('#localized-copy button');
+    assert.equal(await copy.getAttribute('aria-label'), 'Kopieren', 'server-rendered app pack');
     await page.evaluate(() => {
+      window.retainedCopy = document.querySelector('#localized-copy button');
       window.retained = [...document.querySelectorAll('hy-select')].map((host) => ({
         host,
         select: host.querySelector('select'),
@@ -69,16 +73,29 @@ try {
       }));
     });
     assert.equal(await page.evaluate(() => !!window.ng), false, 'bootstrap must be blocked');
-    await page.locator('#eager select').focus();
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.locator('#eager select').inputValue(), 'string:second');
-    const events = await page.evaluate(() => window.eventEvidence);
-    assert(
-      events.some((e) => e.type === 'change' && e.trusted && e.value === 'string:second'),
-      'must use trusted browser selection, not dispatchEvent/selectOption',
-    );
+    if (!localePackOnly) {
+      await page.locator('#eager select').focus();
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await page.locator('#eager select').inputValue(), 'string:second');
+      const events = await page.evaluate(() => window.eventEvidence);
+      assert(
+        events.some((e) => e.type === 'change' && e.trusted && e.value === 'string:second'),
+        'must use trusted browser selection, not dispatchEvent/selectOption',
+      );
+    }
     release();
     await page.waitForFunction(() => document.querySelector('#booted').textContent === 'true');
+    assert.equal(await copy.getAttribute('aria-label'), 'Kopieren', 'hydrated app pack');
+    assert(
+      await copy.evaluate((button) => button === window.retainedCopy),
+      'hydration retains the copy button',
+    );
+    if (localePackOnly) {
+      assert.deepEqual(errors, []);
+      results.push({ locale: 'de-AT', label: 'Kopieren', errors });
+      await context.close();
+      continue;
+    }
     await page.waitForFunction(
       () => document.querySelector('#eager .model').textContent === 'second',
     );

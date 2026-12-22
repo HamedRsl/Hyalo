@@ -96,7 +96,7 @@ interface SelectMessages extends HySelectLabels {
   readonly emptyLabel: string;
 }
 
-const SELECT_MESSAGES = {
+export const HY_SELECT_MESSAGES = {
   en: {
     placeholder: 'Select',
     customValueLabel: 'Add option',
@@ -232,7 +232,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() || this.globalLocale.locale());
-  private readonly messages = ɵinjectLocaleMessages(SELECT_MESSAGES, () => this.effectiveLocale());
+  private readonly messages = ɵinjectLocaleMessages(HY_SELECT_MESSAGES, () => this.effectiveLocale());
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {

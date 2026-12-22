@@ -61,7 +61,7 @@ interface TreeMessages extends HyTreeLabels {
   readonly label: string;
   readonly emptyLabel: string;
 }
-const TREE_MESSAGES = {
+export const HY_TREE_MESSAGES = {
   en: {
     label: 'Tree',
     emptyLabel: 'No matching items',
@@ -138,7 +138,7 @@ export class HyTree<T> {
   private readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = ɵinjectLocaleMessages(TREE_MESSAGES, () => this.effectiveLocale());
+  private readonly messages = ɵinjectLocaleMessages(HY_TREE_MESSAGES, () => this.effectiveLocale());
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {

@@ -21,7 +21,7 @@ import { HY_DIALOG_DATA, HyDialog, HyDialogRef } from '@hyalo/angular/dialog';
 import { HyButton } from '@hyalo/angular/button';
 import { ɵinjectLocaleMessages, inlineArrowStep } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_LIGHTBOX_MESSAGES = {
   en: {
     label: 'Image gallery',
     openLabel: 'Open image',
@@ -159,7 +159,7 @@ interface GalleryData extends HyLightboxOptions {
   styleUrl: './lightbox.css',
 })
 export class HyLightboxView {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_LIGHTBOX_MESSAGES);
   private readonly initialData = inject(HY_DIALOG_DATA) as GalleryData;
   private readonly configuration = signal<GalleryData>(this.initialData);
   protected readonly data = this.configuration.asReadonly();
@@ -363,7 +363,7 @@ export class HyLightboxView {
 /** Opens a gallery using the kit dialog's focus trap, Escape handling and focus restore. */
 @Injectable({ providedIn: 'root' })
 export class HyLightbox {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_LIGHTBOX_MESSAGES);
   private readonly dialog = inject(HyDialog);
   open(images: readonly HyGalleryImage[], options: HyLightboxOptions = {}): HyLightboxRef | null {
     if (!images.length) return null;
@@ -426,7 +426,7 @@ export class HyLightbox {
   styleUrl: './gallery.css',
 })
 export class HyGallery {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_LIGHTBOX_MESSAGES);
   private readonly lightbox = inject(HyLightbox);
   readonly images = input.required<readonly HyGalleryImage[]>();
   readonly label = input<string>();

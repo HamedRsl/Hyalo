@@ -12,7 +12,7 @@ import { HyField, HyInput } from '@hyalo/angular/field';
 import { HySelect } from '@hyalo/angular/select';
 import { type HySelectOption } from '@hyalo/angular/select';
 import { type HyFilterToken } from './state';
-const FILTER_MESSAGES = {
+export const HY_FILTER_MESSAGES = {
   en: {
     label: 'Filter results',
     clearLabel: 'Clear filters',
@@ -49,7 +49,7 @@ export interface HyFilterField<C extends HyFilterToken> {
   styleUrl: './filter-bar.css',
 })
 export class HyFilterBar<C extends HyFilterToken> {
-  protected readonly messages = ɵinjectLocaleMessages(FILTER_MESSAGES);
+  protected readonly messages = ɵinjectLocaleMessages(HY_FILTER_MESSAGES);
   readonly fields = input.required<readonly HyFilterField<C>[]>();
   readonly clauses = model<readonly C[]>([]);
   readonly label = input<string>();
