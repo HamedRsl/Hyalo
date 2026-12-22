@@ -91,7 +91,27 @@ describe('pointer CSS setters with GSAP', () => {
 class PointerHost {}
 
 describe('live pointer motion preferences', () => {
+  let frames: Map<number, FrameRequestCallback>;
+  let serial: number;
+  const flush = (): void => {
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach((callback) => callback(0));
+    TestBed.tick();
+  };
   beforeEach(() => {
+    frames = new Map();
+    serial = 0;
+    document.documentElement.removeAttribute('data-hy-motion');
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     vi.stubGlobal(
       'IntersectionObserver',
       class {
@@ -118,6 +138,8 @@ describe('live pointer motion preferences', () => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
   });
   afterEach(() => {
+    TestBed.resetTestingModule();
+    document.documentElement.removeAttribute('data-hy-motion');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -127,11 +149,27 @@ describe('live pointer motion preferences', () => {
     async (preference) => {
       const fixture = TestBed.createComponent(PointerHost);
       await fixture.whenStable();
+      const motion = TestBed.inject(HyMotion);
+      const fidelity = TestBed.inject(HyFidelity);
+      motion.setReduced(null);
+      TestBed.tick();
+      expect(motion.enabled()).toBe(true);
+      // Drive the sampler RAF explicitly after Angular has rendered the participants.
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        frames.set(++serial, callback);
+        return serial;
+      });
+      vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
       const tilt: HTMLElement = fixture.nativeElement.querySelector('[hyTilt]');
       const magnetic: HTMLElement = fixture.nativeElement.querySelector('[hyMagnetic]');
       const move = (element: HTMLElement): void => {
         element.dispatchEvent(
-          new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 80, clientY: 30 }),
+          new PointerEvent('pointermove', {
+            pointerType: 'mouse',
+            clientX: 80,
+            clientY: 30,
+            bubbles: true,
+          }),
         );
       };
       for (const element of [tilt, magnetic]) {
@@ -146,14 +184,14 @@ describe('live pointer motion preferences', () => {
         element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
         move(element);
       }
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      expect(frames.size).toBeGreaterThan(0);
+      flush();
       expect(parseFloat(tilt.style.getPropertyValue('--hy-ry'))).toBeGreaterThan(0);
       expect(parseFloat(magnetic.style.getPropertyValue('--hy-mx'))).toBeGreaterThan(0);
-      const motion = TestBed.inject(HyMotion);
-      const fidelity = TestBed.inject(HyFidelity);
       if (preference === 'reduced') motion.setReduced(true);
       else fidelity.setTier('low');
-      await fixture.whenStable();
+      TestBed.tick();
+      flush();
       expect(tilt.style.getPropertyValue('--hy-ry')).toBe('0deg');
       expect(magnetic.style.getPropertyValue('--hy-mx')).toBe('0px');
       move(tilt);
@@ -162,12 +200,13 @@ describe('live pointer motion preferences', () => {
       expect(magnetic.style.getPropertyValue('--hy-mx')).toBe('0px');
       motion.setReduced(false);
       fidelity.setTier('high');
-      await fixture.whenStable();
-      move(tilt);
+      TestBed.tick();
+      flush();
+      expect(motion.enabled()).toBe(true);
       move(tilt);
       move(magnetic);
-      move(magnetic);
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      expect(frames.size).toBeGreaterThan(0);
+      flush();
       expect(parseFloat(tilt.style.getPropertyValue('--hy-ry'))).toBeGreaterThan(0);
       expect(parseFloat(magnetic.style.getPropertyValue('--hy-mx'))).toBeGreaterThan(0);
       fixture.destroy();
