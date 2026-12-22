@@ -1,9 +1,20 @@
 :host {
   display: inline-block;
   max-inline-size: 100%;
+  min-inline-size: 0;
+}
+button {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   gap: var(--hy-space-3);
   inline-size: min(var(--hy-island-width, 20rem), calc(100vw - 4rem));
   color: var(--hy-ink);

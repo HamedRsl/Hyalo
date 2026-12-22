@@ -21,8 +21,10 @@
   --_fill-top: var(--hy-glass-fill-top);
   --_fill-bottom: var(--hy-glass-fill-bottom);
   --_tint: var(--hy-glass-tint);
+  /* The fill is lightest at the top inline-start corner, so it mirrors in RTL. */
+  --_fill-angle: 160deg;
   --_fill: linear-gradient(
-    160deg,
+    var(--_fill-angle),
     rgb(var(--_tint) / var(--_fill-top)),
     rgb(var(--_tint) / var(--_fill-bottom))
   );
@@ -47,6 +49,10 @@
   box-shadow: var(--hy-glass-edge), var(--_shadow);
 }
 
+.hy-glass:dir(rtl) {
+  --_fill-angle: 200deg;
+}
+
 /* Thickness: bigger surfaces read as heavier material. */
 .hy-glass[data-thickness='thin'] {
   --_depth: 0.5;
@@ -68,18 +74,33 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   --_fill: linear-gradient(
-    160deg,
+    var(--_fill-angle),
     color-mix(in srgb, var(--hy-primary) 22%, transparent),
     color-mix(in srgb, var(--hy-primary) 8%, transparent)
   );
 }
 
-.hy-glass[data-material='solid'] {
+.hy-glass:is([data-material='solid'], [data-hy-surface='solid'], [data-hy-surface='solid'] *) {
   --_fill: linear-gradient(var(--hy-surface-1), var(--hy-surface-1));
   --hy-ink-2: inherit;
   --hy-ink-3: inherit;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* Keep material depth on medium-tier touch screens at a smaller blur radius.
+ * Touch gets the same static reflection without the pointer glow layer.
+ * Solid/tinted retain their existing filters; accessibility fallbacks still win.
+ */
+@media (pointer: coarse) {
+  :where(:root[data-hy-fidelity='medium']) .hy-glass {
+    --_blur: min(12px, calc(var(--hy-glass-blur) * var(--_depth) * var(--_clarity) * 0.75));
+    background: var(--hy-glass-reflection), var(--_fill);
+  }
+  :where(:root[data-hy-fidelity='medium']) .hy-backdrop:not(.hy-backdrop-transparent) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* No blur support, or the user asked for less transparency: go solid. */

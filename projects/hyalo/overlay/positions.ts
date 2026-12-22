@@ -66,3 +66,26 @@ export function hyDropdownPositions(offset = 6): ConnectedPosition[] {
     { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -offset },
   ];
 }
+
+/** @internal Set the physical anchor edge from CDK's actual connected pair. */
+export function ɵsetAnchoredMotion(
+  panel: HTMLElement,
+  pair: ConnectedPosition,
+  direction: 'ltr' | 'rtl',
+): void {
+  const x =
+    pair.overlayX === 'center'
+      ? 'center'
+      : (pair.overlayX === 'start') === (direction === 'ltr') // physical-ok: CDK's resolved direction determines the physical anchor edge
+        ? 'left'
+        : 'right';
+  const y = pair.overlayY;
+  panel.style.transformOrigin = `${x} ${y}`;
+  const edge =
+    pair.originY !== y && y !== 'center'
+      ? y
+      : pair.originX !== pair.overlayX && x !== 'center'
+        ? x
+        : 'none';
+  panel.dataset['hyAnchorEdge'] = edge;
+}

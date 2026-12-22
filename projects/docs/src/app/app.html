@@ -1,10 +1,11 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
-<hy-navbar label="Site" appearance="full">
+<hy-navbar class="hy-mobile-insets" label="Site" appearance="full">
   <a hyNavbarBrand routerLink="/">
     <img class="brand-mark" src="hyalo-mark.png" alt="" width="24" height="24" />
     Hyalo
   </a>
+  <a href="/">Home</a>
   <a
     routerLink="/"
     routerLinkActive="active"
@@ -98,13 +99,25 @@
     @defer (on immediate) {
       <div class="settings-choice">
         <span>Locale</span>
-        <hy-select compact label="Locale" [options]="locales" [value]="settings.locale()"
-          [panelContainer]="settingsOverlayMount" (valueChange)="settings.setLocale($event ?? '')" />
+        <hy-select
+          compact
+          label="Locale"
+          [options]="locales"
+          [value]="settings.locale()"
+          [panelContainer]="settingsOverlayMount"
+          (valueChange)="settings.setLocale($event ?? '')"
+        />
       </div>
       <div class="settings-choice">
         <span>Material</span>
-        <hy-select compact label="Material" [options]="materials" [value]="settings.material() ?? ''"
-          [panelContainer]="settingsOverlayMount" (valueChange)="settings.setMaterial($event ?? '')" />
+        <hy-select
+          compact
+          label="Material"
+          [options]="materials"
+          [value]="settings.material() ?? ''"
+          [panelContainer]="settingsOverlayMount"
+          (valueChange)="settings.setMaterial($event ?? '')"
+        />
       </div>
     }
     <p>Detected: {{ settings.detectedTier() }} · Active: {{ settings.tier() }}</p>
@@ -149,7 +162,7 @@
   </nav>
 </ng-template>
 
-<div class="layout hy-glass-scope">
+<div class="layout hy-glass-scope hy-mobile-insets">
   <nav class="sidebar" aria-label="Pages">
     <ng-container [ngTemplateOutlet]="navList" />
   </nav>

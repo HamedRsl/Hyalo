@@ -14,6 +14,7 @@ export function bindPointer(handlers: () => PointerHandlers): void {
 
 export interface HyCssSetter {
   (value: number): void;
+  refresh(): void;
   destroy(): void;
 }
 export function cssVarSetter(
@@ -26,14 +27,21 @@ export function cssVarSetter(
   let quick: ((value: number) => unknown) | undefined;
   let engine: Awaited<ReturnType<HyMotion['gsap']>>;
   let disposed = false;
-  void motion.gsap().then((gsap) => {
-    if (!gsap || disposed) return;
-    engine = gsap;
-    el.classList.add('hy-gsap');
-    // quickTo preserves a custom property's existing unit instead of appending one.
-    if (!el.style.getPropertyValue(name)) el.style.setProperty(name, `0${unit}`);
-    quick = gsap.quickTo(el, name, vars);
-  });
+  let loading = false;
+  const refresh = (): void => {
+    if (disposed || loading || engine) return;
+    loading = true;
+    void motion.gsap().then((gsap) => {
+      loading = false;
+      if (!gsap || disposed) return;
+      engine = gsap;
+      el.classList.add('hy-gsap');
+      // quickTo preserves a custom property's existing unit instead of appending one.
+      if (!el.style.getPropertyValue(name)) el.style.setProperty(name, `0${unit}`);
+      quick = gsap.quickTo(el, name, vars);
+    });
+  };
+  refresh();
   const set = ((value: number): void => {
     if (disposed) return;
     if (quick && motion.enabled()) quick(value);
@@ -42,6 +50,7 @@ export function cssVarSetter(
       el.style.setProperty(name, `${value}${unit}`);
     }
   }) as HyCssSetter;
+  set.refresh = refresh;
   set.destroy = () => {
     disposed = true;
     engine?.killTweensOf(el);

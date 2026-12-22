@@ -90,11 +90,11 @@
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-hy-motion='full']) .hy-tilt {
+  :root .hy-tilt {
     transform: none;
     transition: none;
   }
-  :root:not([data-hy-motion='full']) .hy-magnetic {
+  :root .hy-magnetic {
     translate: none;
     transition: none;
   }

@@ -1,0 +1,52 @@
+.upload-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--hy-space-4);
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.upload-island {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--hy-space-2);
+  box-sizing: border-box;
+  inline-size: min(15rem, 100%);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  justify-items: start;
+  padding: var(--hy-space-2);
+  border-radius: var(--hy-radius-m);
+}
+
+.upload-island[data-uploading] {
+  inline-size: 100%;
+}
+
+.upload-progress {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.upload-progress p {
+  margin: 0 0 var(--hy-space-1);
+}
+
+.upload-failure {
+  display: flex;
+  align-items: center;
+  gap: var(--hy-space-2);
+  min-block-size: 44px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .upload-island {
+    transition: inline-size var(--hy-dur-settle) var(--hy-ease-out);
+  }
+}
+
+:host-context([data-hy-motion='reduced']) .upload-island {
+  transition: none;
+}

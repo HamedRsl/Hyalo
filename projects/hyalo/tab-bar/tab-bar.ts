@@ -12,8 +12,15 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
-import { HyMaterialDirective, inlineArrowStep, type HyNavigationItem } from '@hyalo/angular/core';
+import {
+  HyMaterialDirective,
+  inlineArrowStep,
+  ɵfocusedMobileEditor as focusedMobileEditor,
+  ɵtrackMobileViewport as trackMobileViewport,
+  type HyNavigationItem,
+} from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { Directionality } from '@angular/cdk/bidi';
 import { HyMotion } from '@hyalo/angular/motion';
@@ -31,8 +38,10 @@ export interface HyNavigationContext {
   templateUrl: './tab-bar.html',
   styleUrl: './tab-bar.css',
   host: {
+    class: 'hy-mobile-insets',
     '[attr.data-orientation]': 'orientation()',
     '[attr.data-fixed]': 'fixed()',
+    '[attr.data-keyboard-hidden]': '(fixed() && keyboardHidden()) || null',
     '(keydown)': 'keys($event)',
   },
 })
@@ -43,6 +52,7 @@ export class HyTabBar {
   readonly activeId = input<string>();
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly fixed = input(false, { transform: booleanAttribute });
+  protected readonly keyboardHidden = signal(false);
   readonly selected = output<HyNavigationItem>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly showLabels = input(true, { transform: booleanAttribute });
@@ -74,11 +84,24 @@ export class HyTabBar {
     const bounds = nav.getBoundingClientRect();
     indicator.style.inlineSize = anchor.width + 'px';
     indicator.style.blockSize = anchor.height + 'px';
-    indicator.style.translate = (anchor.left - bounds.left) + 'px ' + (anchor.top - bounds.top) + 'px';
+    indicator.style.translate =
+      anchor.left - bounds.left + 'px ' + (anchor.top - bounds.top) + 'px';
     indicator.hidden = false;
     nav.classList.add('has-indicator');
   }
   constructor() {
+    afterRenderEffect((onCleanup) => {
+      if (!this.fixed()) return;
+      const dispose = trackMobileViewport(this.element, () => {
+        // Never hide the editable itself if a custom item contains the focus.
+        const keyboardVisible = !!this.element.style.getPropertyValue('--_hy-keyboard-viewport');
+        this.keyboardHidden.set(keyboardVisible && !focusedMobileEditor(this.element));
+      });
+      onCleanup(() => {
+        dispose();
+        this.keyboardHidden.set(false);
+      });
+    });
     let initialized = false;
     afterRenderEffect(() => {
       this.activeId();

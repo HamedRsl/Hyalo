@@ -1,11 +1,16 @@
 import type { HyGridConfig, HyGridLabels } from './grid-model';
 
 interface GridMessages {
-  readonly status: Required<Pick<HyGridConfig, 'emptyLabel' | 'loadingLabel' | 'errorLabel' | 'searchLabel' | 'selectionLabel'>>;
+  readonly status: Required<
+    Pick<
+      HyGridConfig,
+      'emptyLabel' | 'loadingLabel' | 'errorLabel' | 'searchLabel' | 'selectionLabel'
+    >
+  >;
   readonly labels: HyGridLabels;
 }
 
-export const GRID_MESSAGES = {
+const GRID_MESSAGES = {
   en: {
     status: {
       emptyLabel: 'No results',
@@ -17,6 +22,8 @@ export const GRID_MESSAGES = {
     labels: {
       reset: 'Reset',
       exportCsv: 'Export CSV',
+      exportLoadedPage: 'Export loaded page as CSV',
+      exportLoadedSelection: 'Export loaded selection as CSV',
       columns: 'Columns',
       earlier: 'Earlier',
       later: 'Later',
@@ -60,6 +67,8 @@ export const GRID_MESSAGES = {
     labels: {
       reset: 'بازنشانی',
       exportCsv: 'خروجی CSV',
+      exportLoadedPage: 'خروجی CSV از صفحهٔ بارگذاری‌شده',
+      exportLoadedSelection: 'خروجی CSV از انتخاب‌های بارگذاری‌شده',
       columns: 'ستون‌ها',
       earlier: 'جلوتر',
       later: 'عقب‌تر',
@@ -93,3 +102,12 @@ export const GRID_MESSAGES = {
     },
   },
 } satisfies Record<string, GridMessages>;
+
+/** Labels and announcement formatters used by the grid. */
+export const HY_DATA_GRID_MESSAGES = { en: GRID_MESSAGES.en.labels, fa: GRID_MESSAGES.fa.labels };
+
+/** Page-level status and control names used by the grid. */
+export const HY_DATA_GRID_STATUS_MESSAGES = {
+  en: GRID_MESSAGES.en.status,
+  fa: GRID_MESSAGES.fa.status,
+};

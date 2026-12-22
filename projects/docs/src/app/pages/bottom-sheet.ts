@@ -1,14 +1,45 @@
 import { EXAMPLE } from './examples/bottom-sheet';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
+import { HyTransferBlock } from '@hyalo/angular/blocks';
+import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyButton } from '@hyalo/angular/button';
+import { HyCombobox } from '@hyalo/angular/combobox';
+import { HyInlineEdit } from '@hyalo/angular/inline-edit';
+import { HyMaskedInput } from '@hyalo/angular/masked-input';
+import { HyMultiSelect } from '@hyalo/angular/multi-select';
+import { HyOtp } from '@hyalo/angular/otp';
+import { HyPhoneInput } from '@hyalo/angular/phone-input';
+import { HyDatePicker } from '@hyalo/angular/dates';
+import { HyNumberInput } from '@hyalo/angular/number-input';
+import { HyPassword } from '@hyalo/angular/password';
+import { HySearchField } from '@hyalo/angular/search-field';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 @Component({
   selector: 'docs-bottom-sheet-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyBottomSheetHost, HyButton],
+  imports: [
+    DocsPage,
+    DocsExample,
+    DocsImport,
+    DocsApiTable,
+    HyBottomSheetHost,
+    HyButton,
+    HyTimePicker,
+    HyTransferBlock,
+    HyDatePicker,
+    HyNumberInput,
+    HyPassword,
+    HySearchField,
+    HyCombobox,
+    HyInlineEdit,
+    HyMaskedInput,
+    HyMultiSelect,
+    HyOtp,
+    HyPhoneInput,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bottom-sheet.html',
   styleUrl: './mobile-demos.css',
@@ -16,6 +47,13 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
 export default class Page {
   protected readonly example = EXAMPLE;
   protected readonly apiRows: ApiRow[] = [
+    {
+      name: 'HyBottomSheetConfig.scrollHandoff',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Lets touch drag resize a partial sheet from its body, with native touch scrolling at the full stop.',
+    },
     {
       name: 'HyBottomSheetConfig.handle',
       type: 'boolean',
@@ -106,7 +144,8 @@ export default class Page {
       name: 'HyBottomSheetConfig.maxHeight',
       type: 'string',
       default: 'data',
-      description: 'Maximum panel height as a CSS length.',
+      description:
+        'Maximum height as a CSS length or none. The keyboard still caps the visible pane while open.',
     },
     {
       name: 'HyBottomSheetConfig.width',
@@ -297,5 +336,6 @@ export default class Page {
   ];
   protected readonly open = signal(false);
   protected readonly point = signal(0.35);
+  protected readonly previewed = signal(false);
   protected readonly rowsOfContent = Array.from({ length: 12 }, (_, i) => i + 1);
 }

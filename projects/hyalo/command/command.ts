@@ -6,19 +6,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   Injectable,
+  Injector,
   DestroyRef,
   ElementRef,
   effect,
   computed,
   inject,
+  runInInjectionContext,
   signal,
 } from '@angular/core';
 import {
   definedLabels,
   HyLocale,
+  type HyLocaleMessages,
   injectId,
   normalizeSearch,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
   resolveLocale,
 } from '@hyalo/angular/core';
 export interface HyCommandItem<T = unknown> {
@@ -54,9 +57,14 @@ interface CommandMessages extends HyCommandLabels {
   readonly loadingLabel: string;
   readonly errorLabel: string;
 }
-/** Persian counts use the digits of the chosen locale, so `fa-u-nu-latn` keeps Latin digits. */
-const COMMAND_MESSAGES = {
-  en: (): CommandMessages => ({
+type CommandPack = Omit<CommandMessages, 'results' | 'truncated'> & {
+  readonly results: (count: number, digits: Intl.NumberFormat) => string;
+  readonly truncated: (shown: number, digits: Intl.NumberFormat) => string;
+};
+
+/** Text and count formatters used by the command palette. */
+export const HY_COMMAND_MESSAGES: HyLocaleMessages<CommandPack> = {
+  en: {
     palette: 'Command palette',
     search: 'Command search',
     list: 'Commands',
@@ -68,32 +76,33 @@ const COMMAND_MESSAGES = {
     backLabel: 'Back',
     loadingLabel: 'Loading commands',
     errorLabel: 'Could not load commands',
-  }),
-  fa: (digits: Intl.NumberFormat): CommandMessages => ({
+  },
+  fa: {
     palette: 'فهرست فرمان‌ها',
     search: 'جست‌وجوی فرمان',
     list: 'فرمان‌ها',
     close: 'بستن فهرست فرمان‌ها',
-    results: (count) => `${digits.format(count)} نتیجه`,
-    truncated: (shown) => `نمایش ${digits.format(shown)} مورد اول`,
+    results: (count, digits) => `${digits.format(count)} نتیجه`,
+    truncated: (shown, digits) => `نمایش ${digits.format(shown)} مورد اول`,
     placeholder: 'جست‌وجوی صفحه‌ها و کارها',
     emptyLabel: 'فرمانی پیدا نشد',
     backLabel: 'بازگشت',
     loadingLabel: 'در حال بارگیری فرمان‌ها',
     errorLabel: 'فرمان‌ها بارگیری نشدند',
-  }),
-} satisfies Record<'en' | 'fa', (digits: Intl.NumberFormat) => CommandMessages>;
+  },
+};
 /** Merges the localized text with the config. A `label` names the dialog, search box and list unless `labels` names one of them. */
-function commandText(config: HyCommandConfig, globalLocale: string): CommandMessages {
-  const locale = resolveLocale(config.locale || globalLocale),
-    localized = pickLocaleMessages(COMMAND_MESSAGES, locale)(new Intl.NumberFormat(locale)),
-    labels = definedLabels(config.labels ?? {});
-  const messages = { ...localized, ...labels };
+function commandText(config: HyCommandConfig, pack: CommandPack, locale: string): CommandMessages {
+  const digits = new Intl.NumberFormat(locale);
+  const labels = definedLabels(config.labels ?? {});
+  const messages = { ...pack, ...labels };
   return {
     ...messages,
-    palette: labels.palette ?? config.label ?? localized.palette,
-    search: labels.search ?? config.label ?? localized.search,
-    list: labels.list ?? config.label ?? localized.list,
+    palette: labels.palette ?? config.label ?? pack.palette,
+    search: labels.search ?? config.label ?? pack.search,
+    list: labels.list ?? config.label ?? pack.list,
+    results: labels.results ?? ((count) => pack.results(count, digits)),
+    truncated: labels.truncated ?? ((shown) => pack.truncated(shown, digits)),
     placeholder: config.placeholder ?? messages.placeholder,
     emptyLabel: config.emptyLabel ?? messages.emptyLabel,
     backLabel: config.backLabel ?? messages.backLabel,
@@ -128,7 +137,14 @@ export class HyCommandPanel {
   protected readonly id = injectId('command');
   private readonly globalLocale = inject(HyLocale);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  protected readonly text = computed(() => commandText(this.data, this.globalLocale.locale()));
+  private readonly pack = ɵinjectLocaleMessages(HY_COMMAND_MESSAGES, () => this.data.locale);
+  protected readonly text = computed(() =>
+    commandText(
+      this.data,
+      this.pack(),
+      resolveLocale(this.data.locale || this.globalLocale.locale()),
+    ),
+  );
   protected readonly query = signal('');
   protected readonly pages = signal<readonly (readonly HyCommandItem[])[]>([]);
   private readonly remote = signal<readonly HyCommandItem[]>([]);
@@ -225,11 +241,14 @@ export class HyCommandPanel {
 @Injectable({ providedIn: 'root' })
 export class HyCommand {
   private readonly dialog = inject(Dialog);
-  private readonly globalLocale = inject(HyLocale);
+  private readonly injector = inject(Injector);
   open<T>(config: HyCommandConfig<T>): DialogRef<HyCommandItem<T>> {
+    const messages = runInInjectionContext(this.injector, () =>
+      ɵinjectLocaleMessages(HY_COMMAND_MESSAGES, () => config.locale),
+    );
     return this.dialog.open<HyCommandItem<T>>(HyCommandPanel, {
       data: config,
-      ariaLabel: commandText(config, this.globalLocale.locale()).palette,
+      ariaLabel: config.labels?.palette ?? config.label ?? messages().palette,
       autoFocus: 'input',
       restoreFocus: true,
       width: '36rem',

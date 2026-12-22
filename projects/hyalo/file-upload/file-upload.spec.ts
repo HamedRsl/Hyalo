@@ -1,8 +1,9 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Component, ElementRef, effect, signal, viewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
-import { HyFileUpload, type HyUploader } from './file-upload';
+import { HY_FILE_UPLOAD_MESSAGES, HyFileUpload, type HyUploader } from './file-upload';
 
 @Component({
   imports: [HyFileUpload],
@@ -50,12 +51,14 @@ describe('file validation', () => {
     const reports: Parameters<HyUploader>[1][] = [];
     const reject: ((reason: unknown) => void)[] = [];
     const resolve: ((value: unknown) => void)[] = [];
-    component.uploader.set((_file, context) =>
-      new Promise((done, fail) => {
-        reports.push(context);
-        resolve.push(done);
-        reject.push(fail);
-      }));
+    component.uploader.set(
+      (_file, context) =>
+        new Promise((done, fail) => {
+          reports.push(context);
+          resolve.push(done);
+          reject.push(fail);
+        }),
+    );
     await fixture.whenStable();
     const events: unknown[] = [];
     const upload = control();
@@ -280,29 +283,41 @@ it('traverses nested directory drops across batches and preserves relative paths
   fixture.componentRef.setInput('multiple', true);
   await fixture.whenStable();
   const entry = (path: string) => ({
-    isFile: true, isDirectory: false, fullPath: path,
-    file: (resolve: (file: File) => void) => resolve(new File(['x'], 'notes.txt', { lastModified: 0 })),
+    isFile: true,
+    isDirectory: false,
+    fullPath: path,
+    file: (resolve: (file: File) => void) =>
+      resolve(new File(['x'], 'notes.txt', { lastModified: 0 })),
   });
   const nested = {
     isDirectory: true,
     createReader: () => {
       const batches = [[entry('/folder/nested/notes.txt')], []];
-      return { readEntries: (resolve: (batch: unknown[]) => void) => resolve(batches.shift() ?? []) };
+      return {
+        readEntries: (resolve: (batch: unknown[]) => void) => resolve(batches.shift() ?? []),
+      };
     },
   };
   const root = {
     isDirectory: true,
     createReader: () => {
       const batches = [[entry('/folder/notes.txt')], [nested], []];
-      return { readEntries: (resolve: (batch: unknown[]) => void) => resolve(batches.shift() ?? []) };
+      return {
+        readEntries: (resolve: (batch: unknown[]) => void) => resolve(batches.shift() ?? []),
+      };
     },
   };
   const event = new Event('drop', { bubbles: true, cancelable: true });
-  Object.defineProperty(event, 'dataTransfer', { value: { items: [{ webkitGetAsEntry: () => root }], files: [] } });
+  Object.defineProperty(event, 'dataTransfer', {
+    value: { items: [{ webkitGetAsEntry: () => root }], files: [] },
+  });
   fixture.nativeElement.querySelector('.dropzone').dispatchEvent(event);
-  await vi.waitFor(() => expect(fixture.componentInstance.value().map((file) => file.webkitRelativePath)).toEqual([
-    'folder/notes.txt', 'folder/nested/notes.txt',
-  ]));
+  await vi.waitFor(() =>
+    expect(fixture.componentInstance.value().map((file) => file.webkitRelativePath)).toEqual([
+      'folder/notes.txt',
+      'folder/nested/notes.txt',
+    ]),
+  );
 });
 
 // Stands in for the Enter key: synthetic key events do not activate controls, so a keydown
@@ -694,4 +709,43 @@ it('moves focus to the right neighbour when removals confirmed together finish i
   expect(fixture.componentInstance.value()).toEqual([c, d]);
   expect(document.activeElement).toBe(host.querySelector('.hy-upload-name'));
   expect(document.activeElement?.textContent).toContain('c.pdf');
+});
+
+it('uses app upload labels and validation messages with explicit overrides and built-in fallbacks', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_FILE_UPLOAD_MESSAGES, {
+            choose: 'Dateien wählen',
+            invalidType: (file) => file.name + ': unzulässig',
+            remove: 'Entfernen',
+          }),
+        ],
+      }),
+    ],
+  });
+  const f = TestBed.createComponent(HyFileUpload);
+  f.componentRef.setInput('accept', '.pdf');
+  await f.whenStable();
+  expect(f.nativeElement.textContent).toContain('Dateien wählen');
+  expect(f.nativeElement.textContent).toContain('Maximum 10 MB per file');
+  const error = vi.fn();
+  f.componentInstance.rejected.subscribe(error);
+  f.componentInstance.addFiles([new File(['x'], 'note.txt', { type: 'text/plain' })]);
+  await f.whenStable();
+  expect(error).toHaveBeenCalledWith(['note.txt: unzulässig']);
+  f.componentRef.setInput('value', [new File(['ok'], 'accepted.pdf')]);
+  f.componentRef.setInput('labels', { remove: 'Delete locally' });
+  await f.whenStable();
+  expect(f.nativeElement.querySelector('.hy-upload-remove').textContent.trim()).toBe(
+    'Delete locally',
+  );
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  expect(f.nativeElement.textContent).toContain('فایل‌ها را انتخاب کنید');
+  expect(f.nativeElement.querySelector('.hy-upload-remove').textContent.trim()).toBe(
+    'Delete locally',
+  );
 });

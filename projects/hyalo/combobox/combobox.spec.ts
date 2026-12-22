@@ -5,6 +5,20 @@ import { HyCombobox } from './combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 
 describe('async selection', () => {
+  it('renders explicit keys alongside matching implicit values', async () => {
+    const fixture = TestBed.createComponent(HyCombobox<string | number>);
+    fixture.componentRef.setInput('options', [
+      { key: 1, value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+      { key: '1', value: '2', label: 'String two' },
+      { value: '1', label: 'String one' },
+    ]);
+    await fixture.whenStable();
+    fixture.componentInstance.show();
+    await fixture.whenStable();
+    expect(document.querySelectorAll('[ngOption]')).toHaveLength(4);
+  });
+
   it('renders bounded virtual suggestions with comparator display and keyboard navigation', async () => {
     const fixture = TestBed.createComponent(HyCombobox<{ id: number }>);
     fixture.componentRef.setInput(
@@ -78,8 +92,8 @@ describe('async selection', () => {
     expect(root.querySelectorAll('button')).toHaveLength(1);
     fixture.componentRef.setInput('clearable', true);
     await fixture.whenStable();
-    const clear = [...root.querySelectorAll('button')].find((button) =>
-      button.getAttribute('aria-label') === 'Remove city',
+    const clear = [...root.querySelectorAll('button')].find(
+      (button) => button.getAttribute('aria-label') === 'Remove city',
     )!;
     clear.click();
     await fixture.whenStable();
@@ -163,7 +177,9 @@ describe('combobox localization', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.componentInstance.show();
     await fixture.whenStable();
-    expect([...document.querySelectorAll('[ngOption]')].map((option) => option.textContent!.trim())).toEqual(['Tehran']);
+    expect(
+      [...document.querySelectorAll('[ngOption]')].map((option) => option.textContent!.trim()),
+    ).toEqual(['Tehran']);
   });
 
   it('lets an explicit locale input win over the Hyalo locale', async () => {
@@ -172,7 +188,9 @@ describe('combobox localization', () => {
     fixture.componentRef.setInput('options', [{ value: 'a', label: 'A' }]);
     fixture.componentRef.setInput('locale', 'en');
     await fixture.whenStable();
-    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder).toBe('Search options');
+    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder).toBe(
+      'Search options',
+    );
   });
 
   it.each(['combobox', 'multi-select'])(

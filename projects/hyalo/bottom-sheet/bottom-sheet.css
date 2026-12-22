@@ -47,3 +47,8 @@ button:focus-visible,
   clip-path: inset(50%);
   overflow: hidden;
 }
+
+/* The browser owns vertical panning again once the sheet reaches its full stop. */
+.body-drag {
+  touch-action: pan-x pinch-zoom;
+}

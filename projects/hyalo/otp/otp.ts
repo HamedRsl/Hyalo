@@ -11,23 +11,21 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HyValueControl } from '@hyalo/angular/field';
-import { HyLocale, pickLocaleMessages, resolveLocale, normalizeDigits } from '@hyalo/angular/core';
-const OTP_MESSAGES = {
+import {
+  HyLocale,
+  ɵinjectLocaleMessages,
+  resolveLocale,
+  normalizeDigits,
+} from '@hyalo/angular/core';
+export const HY_OTP_MESSAGES = {
   en: {
     verification: 'Verification code',
-  },
-  fa: {
-    verification: 'کد تأیید',
-  },
-};
-
-const OTP_TEXT = {
-  en: {
     cell: (position: string, count: string) => `Character ${position} of ${count}`,
     instructions: (count: string, numeric: boolean) =>
       `Enter ${count} ${numeric ? 'digits' : 'characters'}. You can paste the complete code.`,
   },
   fa: {
+    verification: 'کد تأیید',
     cell: (position: string, count: string) => `نویسهٔ ${position} از ${count}`,
     instructions: (count: string, numeric: boolean) =>
       `${count} ${numeric ? 'رقم' : 'نویسه'} وارد کنید. می‌توانید کد کامل را جای‌گذاری کنید.`,
@@ -40,11 +38,11 @@ const OTP_TEXT = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './otp.html',
-  styleUrl: './otp.css',
+  styleUrls: ['../internal/form-control-base.css', './otp.css'],
 })
 export class HyOtp extends HyValueControl implements FormValueControl<string> {
   private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(OTP_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(HY_OTP_MESSAGES);
   readonly value = model('');
   readonly length = input(6);
   readonly masked = input(false);
@@ -52,14 +50,17 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
   readonly inputMode = input<'single' | 'per-character'>('single');
   /** Accessible name of one slot; the position is one-based. */
   readonly cellLabel = input<(position: number, count: number) => string>();
-  private readonly number = computed(() => new Intl.NumberFormat(resolveLocale(this.globalLocale.locale())));
-  private readonly otpText = computed(() => pickLocaleMessages(OTP_TEXT, this.globalLocale.locale()));
+  private readonly number = computed(
+    () => new Intl.NumberFormat(resolveLocale(this.globalLocale.locale())),
+  );
   protected cellDescription(position: number): string {
-    return this.cellLabel()?.(position, this.count()) ??
-      this.otpText().cell(this.number().format(position), this.number().format(this.count()));
+    return (
+      this.cellLabel()?.(position, this.count()) ??
+      this.messages().cell(this.number().format(position), this.number().format(this.count()))
+    );
   }
   protected readonly instructions = computed(() =>
-    this.otpText().instructions(this.number().format(this.count()), this.mode() === 'numeric'),
+    this.messages().instructions(this.number().format(this.count()), this.mode() === 'numeric'),
   );
   readonly formatter = input<(text: string) => string>();
   readonly cellTemplate = input<TemplateRef<{ $implicit: string; index: number }>>();
@@ -130,7 +131,10 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
       event.preventDefault();
       this.writeSlot(input, index - 1, '');
       this.focusSlot(input, index - 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { // physical-ok: the slots are always dir="ltr", like the code itself
+      return;
+    }
+    // physical-ok: code slots always use dir="ltr".
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       this.focusSlot(input, index + (event.key === 'ArrowRight' ? 1 : -1)); // physical-ok
     }
@@ -140,8 +144,11 @@ export class HyOtp extends HyValueControl implements FormValueControl<string> {
     const code = this.value();
     const position = Math.min(index, code.length);
     const text = this.normalize(this.formatter()?.(raw) ?? raw);
-    const next = (text.length >= this.count() ? text : code.slice(0, position) + text +
-      code.slice(position + Math.max(1, text.length))).slice(0, this.count());
+    const next = (
+      text.length >= this.count()
+        ? text
+        : code.slice(0, position) + text + code.slice(position + Math.max(1, text.length))
+    ).slice(0, this.count());
     input.value = next[index] ?? '';
     this.publish(next);
     if (text) this.focusSlot(input, Math.min(this.count() - 1, position + text.length));

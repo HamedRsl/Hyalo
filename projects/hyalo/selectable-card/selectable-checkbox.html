@@ -5,7 +5,7 @@
     [name]="name()"
     [checked]="checked()"
     [disabled]="blocked()"
-    [required]="required()"
+    [required]="effectiveRequired()"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="showsError() || null"
     (change)="change($event)" /><span><ng-content /></span

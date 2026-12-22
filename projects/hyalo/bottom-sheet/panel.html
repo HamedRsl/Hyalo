@@ -3,7 +3,7 @@
     <button
       type="button"
       data-hy-sheet-handle
-      [attr.aria-label]="context.config.handleLabel ?? 'Resize sheet'"
+      [attr.aria-label]="context.config.handleLabel ?? messages().handle"
       (click)="cycle()"
       (keydown)="keys($event)"
     >
@@ -11,15 +11,16 @@
     </button>
   }
   <button type="button" class="close" (click)="close()">
-    {{ context.config.closeLabel ?? 'Close' }}
+    {{ context.config.closeLabel ?? messages().close }}
   </button>
 </header>
 <div
   class="body"
+  [class.body-drag]="bodyDrag()"
   [style.max-block-size.px]="bodyHeight()"
   tabindex="0"
   role="region"
-  [attr.aria-label]="context.config.label ?? 'Sheet content'"
+  [attr.aria-label]="context.config.label ?? messages().content"
 >
   @if (template) {
     <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="templateContext" />

@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import type { Calendar, CalendarOptions } from '@fullcalendar/core';
-import { HyLocale, provideHyalo } from '@hyalo/angular/core';
-import { HY_SCHEDULER_LOADER, HyScheduler } from './scheduler';
+import type { Calendar, CalendarApi, CalendarOptions } from '@fullcalendar/core';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
+import {
+  HY_SCHEDULER_CALENDAR_MESSAGES,
+  HY_SCHEDULER_LOADER,
+  HY_SCHEDULER_MESSAGES,
+  HY_SCHEDULER_VIEW_MESSAGES,
+  HyScheduler,
+} from './scheduler';
 
 const pending = () => new Promise<never>(() => undefined);
 const render = async (
@@ -46,6 +52,32 @@ const capture = () => {
 };
 
 describe('scheduler localization', () => {
+  it('uses app messages for toolbar, view names and FullCalendar hints', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({
+          locale: 'de-AT',
+          messages: [
+            localeMessages('de', HY_SCHEDULER_MESSAGES, { today: 'Heute' }),
+            localeMessages('de', HY_SCHEDULER_VIEW_MESSAGES, { dayGridMonth: 'Monat' }),
+            localeMessages('de', HY_SCHEDULER_CALENDAR_MESSAGES, {
+              allDayText: 'Ganztägig',
+              moreLinkHint: (count, digits) => `Weitere Termine (${digits.format(count)})`,
+            }),
+          ],
+        }),
+      ],
+    });
+    const { seen, loader } = capture();
+    const { root, texts } = await render({ options: { allDayText: 'Den ganzen Tag' } }, loader);
+    expect(texts).toEqual(['Previous', 'Heute', 'Next']);
+    expect(root.querySelector('.view-select')?.textContent).toContain('Monat');
+    expect(seen.at(-1)?.allDayText).toBe('Den ganzen Tag');
+    const hint = seen.at(-1)?.moreLinkHint;
+    expect(typeof hint === 'function' && hint.call({} as CalendarApi, 3)).toBe(
+      'Weitere Termine (3)',
+    );
+  });
   it('keeps the English text and FullCalendar defaults by default', async () => {
     const { seen, loader } = capture();
     const { root, texts, names } = await render({}, loader);

@@ -26,7 +26,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HyIcon } from '@hyalo/angular/icon';
 import { ɵinjectLocaleMessages, HyMaterialDirective } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_CONTEXT_MENU_MESSAGES = {
   en: {
     label: 'Context actions',
     selected: 'Selected',
@@ -88,7 +88,11 @@ export class HyContextMenuTrigger {
   private pressTimer: ReturnType<typeof setTimeout> | undefined;
   private pressPoint: { readonly x: number; readonly y: number } | undefined;
   private readonly clearPressClick = (): void => {
-    this.element.ownerDocument.defaultView?.removeEventListener('click', this.ignorePressClick, true);
+    this.element.ownerDocument.defaultView?.removeEventListener(
+      'click',
+      this.ignorePressClick,
+      true,
+    );
   };
   private readonly ignorePressClick = (event: MouseEvent): void => {
     if (event.detail === 0 || !event.composedPath().includes(this.element)) return;
@@ -124,14 +128,16 @@ export class HyContextMenuTrigger {
     const view = this.element.ownerDocument.defaultView;
     if (!view || this.trigger.disabled) return;
     event.preventDefault();
-    this.element.dispatchEvent(new view.MouseEvent('contextmenu', {
-      bubbles: true,
-      cancelable: true,
-      button: event.button,
-      clientX: event.clientX,
-      clientY: event.clientY,
-      ctrlKey: event.ctrlKey,
-    }));
+    this.element.dispatchEvent(
+      new view.MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        button: event.button,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        ctrlKey: event.ctrlKey,
+      }),
+    );
     // Projected content may attach after CDK attempts its initial focus.
     this.focusMenu();
   }
@@ -157,7 +163,10 @@ export class HyContextMenuTrigger {
     return this.trigger.isOpen();
   }
   protected keys(event: KeyboardEvent): void {
-    if (!this.trigger.disabled && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+    if (
+      !this.trigger.disabled &&
+      (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
+    ) {
       event.preventDefault();
       event.stopPropagation();
       this.open();
@@ -168,20 +177,26 @@ export class HyContextMenuTrigger {
     this.cancelPress();
     this.clearPressClick();
     const delay = this.longPressDelay();
-    if (!event.isPrimary || event.pointerType !== 'touch' || delay <= 0 || this.trigger.disabled) return;
+    if (!event.isPrimary || event.pointerType !== 'touch' || delay <= 0 || this.trigger.disabled)
+      return;
     const point = { x: event.clientX, y: event.clientY };
     this.pressPoint = point;
     this.pressTimer = setTimeout(() => {
       this.cancelPress();
       if (this.trigger.disabled) return;
-      this.element.ownerDocument.defaultView?.addEventListener('click', this.ignorePressClick, true);
+      this.element.ownerDocument.defaultView?.addEventListener(
+        'click',
+        this.ignorePressClick,
+        true,
+      );
       this.openAt(point);
     }, delay);
   }
 
   protected movePress(event: PointerEvent): void {
     const point = this.pressPoint;
-    if (point && Math.hypot(event.clientX - point.x, event.clientY - point.y) > 10) this.cancelPress();
+    if (point && Math.hypot(event.clientX - point.x, event.clientY - point.y) > 10)
+      this.cancelPress();
   }
 
   protected cancelPress(): void {
@@ -204,10 +219,10 @@ export class HyContextMenuTrigger {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'hy-context-menu' },
   templateUrl: './context-menu.html',
-  styleUrl: './context-menu.css',
+  styleUrls: ['../internal/compact-base.css', './context-menu.css'],
 })
 export class HyContextMenu<T = unknown> {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CONTEXT_MENU_MESSAGES);
   readonly items = input<readonly HyContextAction<T>[]>([]);
   readonly context = input<T | null>(null);
   readonly label = input<string>();

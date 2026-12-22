@@ -55,6 +55,8 @@ export class Product {}
 
 Import `provideHyalo` from `@hyalo/angular/core` and add `provideHyalo({ material: 'frosted', size: 'md', locale: 'en' })` to the providers in `app.config.ts` to set app-wide defaults.
 
+Components ship English and Persian text. For another language, pass entries made with `localeMessages()` to `provideHyalo({ messages })`; any key you leave out stays English.
+
 ## Components
 
 Import each one from `@hyalo/angular/<name>`.
@@ -71,20 +73,22 @@ Import each one from `@hyalo/angular/<name>`.
 | **Mobile**             | `fab` `keypad` `slide-confirm` `swipe-actions` `swipe-deck` `pull-refresh`                                                                                                                                                                         |
 | **Building blocks**    | `blocks`: hero, pricing, features, testimonials, product, dashboard, sign-in, booking, settings, wallet, transfer and order tracker                                                                                                                |
 
+The `@hyalo/angular/password` entry point is deprecated. Use `hyInput` with `hyPassword` and a field action instead.
+
 ## Optional dependencies
 
 Install the optional peers for the features you use. Hyalo loads the chart, scheduler, rich-text and syntax-highlighting engines on demand.
 
-| Feature | Packages |
-| --- | --- |
-| Charts | `chart.js` |
+| Feature                        | Packages                                                                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Charts                         | `chart.js`                                                                                                                                                  |
 | [Scheduler](docs/scheduler.md) | `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/list`, `@fullcalendar/interaction`, `@fullcalendar/luxon3`, `luxon` |
-| Rich text | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count` |
-| Code highlighting | `highlight.js` |
-| Date adapter | `jalaali-js` |
-| GSAP pointer effects | `gsap` |
+| Rich text                      | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count`        |
+| Code highlighting              | `highlight.js`                                                                                                                                              |
+| Jalali date adapter            | `jalaali-js`                                                                                                                                                |
+| GSAP pointer effects           | `gsap`                                                                                                                                                      |
 
-The `@hyalo/angular/dates` adapter imports `jalaali-js` statically. For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
+The Gregorian `@hyalo/angular/dates` and `@hyalo/angular/dates-gregorian` entry points do not require `jalaali-js`. If you previously imported `HyJalaliDateAdapter` from `@hyalo/angular/dates`, install the optional peer and move that import to `@hyalo/angular/dates-jalali`. For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
 
 ## Theming
 

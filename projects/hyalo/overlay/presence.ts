@@ -15,6 +15,11 @@ export class HyPresence {
     return this.cancel !== null;
   }
 
+  /** Cancel a pending exit when its owner detaches or is destroyed. */
+  cancelExit(): void {
+    this.cancel?.();
+  }
+
   /** Shows a panel that was just attached, or turns a leaving one around. */
   enter(el: HTMLElement): void {
     if (this.cancel) {

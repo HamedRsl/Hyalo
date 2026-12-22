@@ -1,5 +1,6 @@
 import { EXAMPLE } from './examples/virtual-list';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HY_VIRTUAL_LIST, type HyVirtualRange } from '@hyalo/angular/virtual-list';
 import { HyButton } from '@hyalo/angular/button';
 import { HySkeleton } from '@hyalo/angular/skeleton';
@@ -16,6 +17,7 @@ import { DocsTokens } from '../shared/tokens-table';
     DocsImport,
     DocsApiTable,
     DocsTokens,
+    RouterLink,
     HY_VIRTUAL_LIST,
     HyButton,
     HySkeleton,

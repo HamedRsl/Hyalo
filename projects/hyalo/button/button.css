@@ -161,7 +161,7 @@
 }
 
 :host([data-loading]) .hy-button__label {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .hy-button__spinner {
@@ -169,9 +169,10 @@
   inset: 0;
   display: grid;
   place-items: center;
+  pointer-events: none;
 }
 
-.hy-button__spinner svg {
+.hy-button__spinner .hy-button__default-spinner {
   inline-size: 1.25em;
   block-size: 1.25em;
   fill: none;
@@ -187,14 +188,25 @@
   }
 }
 
+/* Keep a legible progress shape while avoiding any animation on reduce. */
+.hy-button__spinner .hy-button__spinner-track {
+  opacity: 0.3;
+}
+:host-context([data-hy-motion='reduced']) .hy-button__spinner .hy-button__default-spinner {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .hy-button__spinner svg {
-    animation-duration: 2.4s;
+  .hy-button__spinner .hy-button__default-spinner {
+    animation: none;
   }
 }
 
 @media (forced-colors: active) {
   :host {
     border-color: ButtonText;
+  }
+  :host(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }

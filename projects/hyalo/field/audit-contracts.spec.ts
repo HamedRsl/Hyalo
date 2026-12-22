@@ -8,8 +8,10 @@ import { HyField, type HyErrorStateMatcher } from './field';
 
 @Component({
   imports: [HyNumberInput, HyForms, ReactiveFormsModule, FormsModule],
-  template: `<form [formGroup]="group"><hy-number-input #amount [hyForms]="amount" formControlName="amount" /></form>
-    <hy-number-input #other [hyForms]="other" [(ngModel)]="value" />`,
+  template: `<form [formGroup]="group">
+      <hy-number-input #amount [hyForms]="amount" formControlName="amount" />
+    </form>
+    <hy-number-input hyForms [(ngModel)]="value" />`,
 })
 class BridgeHost {
   readonly group = new FormGroup({ amount: new FormControl<number | null>(4) });
@@ -18,7 +20,13 @@ class BridgeHost {
 
 @Component({
   imports: [HyField, HyNumberInput],
-  template: `<hy-field label="Amount" [submitted]="submitted()" [errorStateMatcher]="matcher" [error]="server()"><hy-number-input [invalid]="true" [errors]="errors" [dirty]="dirty()" [pending]="pending()" /></hy-field>`,
+  template: `<hy-field
+    label="Amount"
+    [submitted]="submitted()"
+    [errorStateMatcher]="matcher"
+    [error]="server()"
+    ><hy-number-input [invalid]="true" [errors]="errors" [dirty]="dirty()" [pending]="pending()"
+  /></hy-field>`,
 })
 class PolicyHost {
   readonly errors = [{ kind: 'required', message: 'Required amount' }];
@@ -26,7 +34,8 @@ class PolicyHost {
   readonly dirty = signal(false);
   readonly pending = signal(false);
   readonly server = signal('');
-  readonly matcher: HyErrorStateMatcher = (state) => state.invalid && !state.pending && (state.dirty || state.submitted);
+  readonly matcher: HyErrorStateMatcher = (state) =>
+    state.invalid && !state.pending && (state.dirty || state.submitted);
 }
 
 describe('forms audit contracts', () => {

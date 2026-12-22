@@ -2,11 +2,42 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## 0.9.0
+
+### Added
+
+- Register typed application locale packs through `provideHyalo({ messages })` with language fallback, scoped overrides, dynamic locale changes, and English/Persian compatibility.
+- Test Select through the optional CDK harness entry point, including native and enhanced controls and nullable values.
+- Generate validated, versioned CSS tokens and portable theme JSON with `ng generate @hyalo/angular:theme`, including optional workspace wiring, overwrite protection and contrast guidance.
+- Opt in to independent Solid surfaces and Compact density for data-heavy screens, without changing defaults.
+- Opt in to Bottom Sheet drag-to-scroll handoff. The default remains modal and unchanged.
+- Preview a responsive workspace composed of existing primitives, scoped desktop commands, and an upload progress-to-result Status Island in the documentation.
+
+### Fixed
+
+- Preserve native Select submitted values, typed keys, focus, required reset behavior and classic form validation while reducing enhanced native option rendering.
+- Keep keyboard-aware mobile overlays and navigation within the visible viewport, including when a focused editor pans the viewport.
+- Report correct horizontal Virtual Scroller item layout and retain the deprecated item-context alias.
+- Preserve explicit complete-result exports when a lazy Data Grid has no server total; reject incomplete or stale full exports.
+- Sort Date-valued Table cells by timestamp with safe locale fallback; validate date-range endpoints and inclusive length without rejecting a disabled interior day alone.
+- Reduce repeated grid, tree, virtual table, Select, calendar, rich-text, chart, icon and refraction work without adding mandatory dependencies.
+- Keep motion settings synchronized between injectors, retry optional motion engines, and retain authored transforms during FLIP.
+- Preserve one rounded keyboard focus indicator in native fields and Select, keep glass panels readable at every fidelity, and preserve the accessible name of busy buttons.
+- Animate Select and Popover from their resolved anchor after placement flips, preserving keyboard focus and immediate dismissal under reduced motion.
+- Improve CI/release checks, verify packed API compatibility and validate the exact archive published to npm.
+
+### Migration
+
+- Use `HyVirtualScrollerItemContext` for the fixed-size virtual scroller in new code; the old name is retained.
+- Gauge/Meter `emptyLabel`, Meter `qualityLabels`, Segmented Progress `stateLabels`, and Rating `locale` are optional overrides. Their input signals return `undefined` when unbound; rendered values resolve from the effective locale and app messages. Existing string/object bindings remain valid, including explicit English/empty overrides. Rating follows the app locale by default.
+- The Gregorian entry points and the 0.8.0 nullable Select reset contract are unchanged.
+- Preview examples remain app-owned and do not require a native runtime. Actual physical-device, WebView and accessibility checks are tracked separately in the verification ledger.
+
 ## 0.8.0 (2026-12-14)
 
 ### Migration
 
-- Select uses `null` consistently for an empty selection, including standalone values. Initialize nullable signals with `null` and update bindings and templates that checked for `undefined`. Existing nullish reset options still clear the control.
+- Select uses `null` consistently for an empty selection, including standalone values. Initialize nullable signals with `null` and update bindings and templates that checked for `undefined`. Existing nullish reset options still clear the control. A labeled null option resets to the placeholder and is disabled in required controls; use a distinct value such as `unassigned` to select and display it.
 - `@hyalo/angular/dates` no longer requires `jalaali-js`. Move `HyJalaliDateAdapter` imports to `@hyalo/angular/dates-jalali`; the Gregorian `dates-gregorian` entry point remains available.
 - For lazy Data Grid CSV, use `loaded-page` or `loaded-selection` to export only the rows loaded in the browser. The toolbar and default export use the loaded page. An explicit `filtered` or `selected` export throws if any requested rows are unavailable. Use `requestServerExport` to hand the active query to your app for a complete server export.
 

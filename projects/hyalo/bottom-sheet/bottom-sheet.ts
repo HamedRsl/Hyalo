@@ -25,8 +25,26 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { HyDialogRef, HY_DIALOG_DATA, type HyDrawerConfig } from '@hyalo/angular/dialog';
-import { HyFidelity } from '@hyalo/angular/core';
+import {
+  HyFidelity,
+  ɵinjectLocaleMessages,
+  ɵfocusedMobileEditor as focusedMobileEditor,
+  ɵtrackMobileViewport as trackMobileViewport,
+} from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/angular/motion';
+
+export const HY_BOTTOM_SHEET_MESSAGES = {
+  en: {
+    handle: 'Resize sheet',
+    close: 'Close',
+    content: 'Sheet content',
+  },
+  fa: {
+    handle: 'تغییر اندازه پنجره',
+    close: 'بستن',
+    content: 'محتوای پنجره',
+  },
+};
 
 export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
   readonly breakpoints?: readonly number[];
@@ -34,6 +52,8 @@ export interface HyBottomSheetConfig<D = unknown> extends HyDrawerConfig<D> {
   readonly handleLabel?: string;
   readonly closeLabel?: string;
   readonly handle?: boolean;
+  /** Lets a vertical touch drag on the body resize a partial sheet. The full stop uses native scrolling. */
+  readonly scrollHandoff?: boolean;
   readonly handleBehavior?: 'cycle' | 'none';
   readonly canDismiss?:
     boolean | ((result: unknown, reason: HySheetDismissReason) => boolean | Promise<boolean>);
@@ -186,14 +206,16 @@ export class HyBottomSheet {
       height: signal(0),
     };
     let surface!: SheetSurfaceRef<R>;
-    const position = createGlobalPositionStrategy(this.injector).bottom('0').centerHorizontally();
+    const position = createGlobalPositionStrategy(this.injector)
+      .bottom('var(--_hy-keyboard-overlap, 0px)')
+      .centerHorizontally();
     const cdkRef = this.cdk.open<R, SheetContext>(HyBottomSheetPanel, {
       data: context,
       injector: config.injector,
       viewContainerRef: config.viewContainerRef,
       direction: config.direction,
       minHeight: config.minHeight,
-      maxHeight: config.maxHeight,
+      maxHeight: config.maxHeight ?? '85dvh',
       scrollStrategy: config.scrollStrategy,
       closeOnNavigation: config.closeOnNavigation,
       role: config.role ?? 'dialog',
@@ -207,6 +229,8 @@ export class HyBottomSheet {
       panelClass: [
         'hy-drawer-pane',
         'hy-drawer--bottom',
+        'hy-bottom-sheet-pane',
+        'hy-mobile-insets',
         ...(typeof config.panelClass === 'string'
           ? [config.panelClass]
           : (config.panelClass ?? [])),
@@ -264,6 +288,7 @@ class HySheetComponent implements OnChanges {
 })
 export class HyBottomSheetPanel {
   protected readonly context = inject(HY_DIALOG_DATA) as SheetContext;
+  protected readonly messages = ɵinjectLocaleMessages(HY_BOTTOM_SHEET_MESSAGES);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly motion = inject(HyMotion);
   private readonly gestures = inject(HY_GESTURE_CONFIG);
@@ -278,13 +303,18 @@ export class HyBottomSheetPanel {
   });
   protected readonly templateContext = { $implicit: this.context.config.data };
   protected readonly bodyHeight = signal<number | null>(null);
+  protected readonly bodyDrag = (): boolean =>
+    this.context.config.scrollHandoff === true &&
+    this.context.config.draggable !== false &&
+    this.context.snap() < 1;
   private drag?: HyDragController;
 
   constructor() {
     afterNextRender(() => {
       const panel = this.element.closest<HTMLElement>('.cdk-dialog-container');
+      const pane = panel?.closest<HTMLElement>('.hy-bottom-sheet-pane');
       const body = this.element.querySelector<HTMLElement>('.body');
-      if (!panel || !body) return;
+      if (!panel || !pane || !body) return;
       panel.classList.add('hy-sheet-driven');
       panel.style.overflow = 'hidden';
       let entrance: Animation | undefined;
@@ -326,7 +356,17 @@ export class HyBottomSheetPanel {
         limits: () => [0, this.context.height()],
         enabled: () => this.context.config.draggable !== false,
         canStart: (event) => {
-          if (exiting || !(event.target as Element).closest('[data-hy-sheet-handle]')) return false;
+          const target = event.target as Element;
+          const fromHandle = !!target.closest('[data-hy-sheet-handle]');
+          const interactive = target.closest(
+            'button, a[href], input, textarea, select, [contenteditable], [tabindex]:not(.body)',
+          );
+          const fromBody =
+            event.pointerType === 'touch' &&
+            body.contains(target) &&
+            this.bodyDrag() &&
+            !body.contains(interactive);
+          if (exiting || (!fromHandle && !fromBody)) return false;
           interruptEntrance();
           return true;
         },
@@ -419,7 +459,43 @@ export class HyBottomSheetPanel {
       };
       const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
       observer?.observe(panel);
+      const minHeight = pane.style.minHeight;
+      const maxHeight = pane.style.maxHeight;
+      const view = pane.ownerDocument.defaultView;
+      const keyboardHeight = 'var(--_hy-keyboard-viewport)';
+      const cap = (property: string, value: string, fallback: string): string =>
+        value && view?.CSS?.supports(property, `min(${value}, 1px)`)
+          ? `min(${value}, ${keyboardHeight})`
+          : fallback;
+      const stopViewport = trackMobileViewport(pane, () => {
+        const keyboardVisible = !!pane.style.getPropertyValue('--_hy-keyboard-viewport');
+        pane.style.minHeight = minHeight;
+        pane.style.maxHeight = maxHeight;
+        if (keyboardVisible) {
+          // Resolve custom properties before testing min(). CSS.supports accepts var()
+          // syntactically even when the variable resolves to a keyword such as none.
+          const sizing = view?.getComputedStyle(pane);
+          const minimum = sizing?.minHeight ?? minHeight;
+          const maximum = sizing?.maxHeight ?? maxHeight;
+          pane.style.minHeight = cap('min-height', minimum, '0px');
+          pane.style.maxHeight = cap('max-height', maximum, keyboardHeight);
+        }
+        measure();
+        if (!keyboardVisible || exiting) return;
+        afterNextRender(
+          () => {
+            const active = focusedMobileEditor(body);
+            if (!active) return;
+            const bounds = body.getBoundingClientRect();
+            const field = active.getBoundingClientRect();
+            if (field.bottom > bounds.bottom) body.scrollTop += field.bottom - bounds.bottom;
+            else if (field.top < bounds.top) body.scrollTop += field.top - bounds.top;
+          },
+          { injector: this.injector },
+        );
+      });
       this.destroy.onDestroy(() => {
+        stopViewport();
         observer?.disconnect();
         clearTimeout(exitTimer);
         entrance?.cancel();

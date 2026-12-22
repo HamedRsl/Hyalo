@@ -1,0 +1,10 @@
+<button
+  type="button"
+  (click)="copy()"
+  [attr.aria-label]="effectiveLabel()"
+  [title]="copied() ? effectiveCopiedLabel() : effectiveLabel()"
+>
+  <hy-icon [name]="copied() ? 'check' : 'copy'" size="1.15rem" />
+</button>
+<span class="sr" role="status">{{ status() }}</span>
+<ng-content />

@@ -30,3 +30,9 @@ export { normalizeMeasurement as ɵnormalizeMeasurement } from './measurement';
 /** @internal */
 export type { HyMeasurement as ɵHyMeasurement } from './measurement';
 export * from './mobile';
+export * from './tabular';
+/** @internal */
+export {
+  focusedMobileEditor as ɵfocusedMobileEditor,
+  trackMobileViewport as ɵtrackMobileViewport,
+} from './lib/core/mobile-viewport';

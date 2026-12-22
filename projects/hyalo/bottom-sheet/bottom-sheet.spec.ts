@@ -1,14 +1,25 @@
-import { Component, inject, signal } from '@angular/core';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
+import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
 import { HyMotion } from '@hyalo/angular/motion';
-import { HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
+import { HY_BOTTOM_SHEET_MESSAGES, HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
+import { pointer } from '../src/testing/pointer';
 import { expectNoAxeViolations } from '../src/testing/axe';
+import { mockMobileViewport } from '../src/testing/mobile-viewport';
 @Component({ template: '<p>{{ data }}</p><button type="button">Content action</button>' })
 class Body {
   readonly data = inject(HY_DIALOG_DATA);
 }
+@Component({ template: '<label>Delivery note <input /></label>' })
+class EditorBody {}
+@Component({
+  selector: 'hy-test-shadow-editor',
+  encapsulation: ViewEncapsulation.ShadowDom,
+  template: '<label>Delivery note <input /></label>',
+})
+class ShadowEditorBody {}
 @Component({
   imports: [HyBottomSheetHost],
   template:
@@ -23,6 +34,100 @@ describe('HyBottomSheet', () => {
   afterEach(() => {
     TestBed.inject(Dialog).closeAll();
     TestBed.inject(HyMotion).setReduced(null);
+  });
+  it('keeps focus and the selected breakpoint when the keyboard covers the sheet', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      direction: 'rtl',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const editor = pane.querySelector('input')!;
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.marginBottom).toContain('--_hy-keyboard-overlap');
+      expect(pane.style.maxHeight).toContain('--_hy-keyboard-viewport');
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
+      expect(ref.breakpoint()).toBe(0.5);
+      expect(document.activeElement).toBe(editor);
+      ref.close();
+      await ref.closed;
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('');
+    } finally {
+      restore();
+    }
+  });
+  it('restores intrinsic and unbounded heights after dismissing the keyboard', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      minHeight: 'min-content',
+      maxHeight: 'none',
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      expect(pane.style.minHeight).toBe('min-content');
+      expect(pane.style.maxHeight).toBe('none');
+
+      const editor = pane.querySelector('input')!;
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.maxHeight).toContain('--_hy-keyboard-viewport');
+
+      viewport.height += 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(pane.style.minHeight).toBe('min-content');
+      expect(pane.style.maxHeight).toBe('none');
+      ref.close();
+      await ref.closed;
+    } finally {
+      restore();
+    }
+  });
+
+  it('scrolls a focused shadow-root input into the visible sheet body', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(ShadowEditorBody, {
+      label: 'Details',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const body = pane.querySelector<HTMLElement>('.body')!;
+      const host = pane.querySelector<HTMLElement>('hy-test-shadow-editor')!;
+      const editor = host.shadowRoot!.querySelector('input')!;
+      vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+      vi.spyOn(editor, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 110, 30, 25));
+      const setScrollTop = vi.fn();
+      Object.defineProperty(body, 'scrollTop', { get: () => 0, set: setScrollTop });
+
+      editor.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      TestBed.tick();
+      expect(document.activeElement).toBe(host);
+      expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
+      expect(setScrollTop).toHaveBeenCalledWith(35);
+      expect(ref.breakpoint()).toBe(0.5);
+      ref.close();
+      await ref.closed;
+    } finally {
+      restore();
+    }
   });
   it('passes data, exposes snap state, rejects invalid stops, and resolves its result', async () => {
     const ref = TestBed.inject(HyBottomSheet).open<string>(Body, {
@@ -61,6 +166,67 @@ describe('HyBottomSheet', () => {
     ref.close();
     await ref.closed;
   });
+  it.each([undefined, true])(
+    'hands touch from partial resize to native scrolling only when opted in (%s)',
+    async (scrollHandoff) => {
+      const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+      try {
+        const ref = TestBed.inject(HyBottomSheet).open(Body, { label: 'Details', scrollHandoff });
+        TestBed.tick();
+        await ref.opened;
+        const panel = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+        const body = panel.querySelector<HTMLElement>('.body')!;
+        expect(body.classList.contains('body-drag')).toBe(scrollHandoff === true);
+        pointer(body, 'pointerdown', 30, 200);
+        pointer(body, 'pointermove', 30, 30);
+        expect(panel.hasAttribute('data-dragging')).toBe(scrollHandoff === true);
+        pointer(body, 'pointercancel', 30, 30);
+        expect(panel.hasAttribute('data-dragging')).toBe(false);
+        expect(ref.breakpoint()).toBe(0.5);
+        pointer(body, 'pointerdown', 30, 200);
+        pointer(body, 'pointermove', 30, 30);
+        pointer(body, 'pointerup', 30, 30);
+        expect(ref.breakpoint()).toBe(scrollHandoff ? 1 : 0.5);
+        TestBed.tick();
+        expect(body.classList.contains('body-drag')).toBe(false);
+        pointer(body, 'pointerdown', 30, 30);
+        pointer(body, 'pointermove', 30, 200);
+        expect(panel.hasAttribute('data-dragging')).toBe(false);
+        pointer(body, 'pointercancel', 30, 200);
+        ref.close();
+        await ref.closed;
+      } finally {
+        height.mockRestore();
+      }
+    },
+  );
+
+  it('keeps a partial peek modal and returns focus on Escape', async () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+    try {
+      const ref = TestBed.inject(HyBottomSheet).open(Body, {
+        label: 'Details',
+        initialBreakpoint: 0.5,
+      });
+      TestBed.tick();
+      await ref.opened;
+      await new Promise((resolve) => setTimeout(resolve));
+      const panel = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+      expect(panel.getAttribute('aria-modal')).toBe('true');
+      expect(panel.getAttribute('aria-label')).toBe('Details');
+      expect(panel.contains(document.activeElement)).toBe(true);
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      expect((await ref.dismissed).reason).toBe('escape');
+      expect(document.activeElement).toBe(trigger);
+    } finally {
+      trigger.remove();
+    }
+  });
+
   it('reopens projected content and continues reporting breakpoints', async () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();
@@ -99,4 +265,38 @@ it('releases a sheet even when the animation finished promise is suspended', asy
     if (descriptor) Object.defineProperty(HTMLElement.prototype, 'animate', descriptor);
     else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
   }
+});
+
+it('localizes default sheet controls and preserves configured labels', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [
+          localeMessages('de', HY_BOTTOM_SHEET_MESSAGES, {
+            handle: 'Größe ändern',
+            close: 'Schließen',
+          }),
+        ],
+      }),
+    ],
+  });
+  TestBed.inject(HyMotion).setReduced(true);
+  const service = TestBed.inject(HyBottomSheet);
+  const ref = service.open(Body, { label: 'Delivery', closeLabel: 'Finish' });
+  TestBed.tick();
+  const handle = document.querySelector('[data-hy-sheet-handle]')!;
+  expect(handle.getAttribute('aria-label')).toBe('Größe ändern');
+  expect(
+    document.querySelector('.hy-sheet-panel .close')?.textContent?.trim() ??
+      document
+        .querySelector('[data-hy-sheet-handle]')!
+        .parentElement!.querySelector('.close')!
+        .textContent!.trim(),
+  ).toBe('Finish');
+  TestBed.inject(HyLocale).setLocale('fa');
+  TestBed.tick();
+  expect(handle.getAttribute('aria-label')).toBe('تغییر اندازه پنجره');
+  ref.close();
+  await ref.closed;
 });

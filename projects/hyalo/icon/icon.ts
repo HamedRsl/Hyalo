@@ -3,6 +3,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  Injector,
   Renderer2,
   PendingTasks,
   signal,
@@ -12,8 +13,9 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
+import type { Subscription } from 'rxjs';
 import type { HyIconDef, HyIconNode } from './icons';
-import { HY_REMOTE_ICONS, HyRemoteIconLoader } from './remote-icon';
+import { HY_REMOTE_ICONS } from './remote-icon';
 import { HY_ICONS, HyIconRegistry } from './registry';
 
 const SAFE_ATTRS = new Set([
@@ -95,14 +97,18 @@ export class HyIcon {
   private readonly sets = inject(HY_ICONS, { optional: true });
 
   private readonly remoteSets = inject(HY_REMOTE_ICONS, { optional: true }) ?? [];
-  private readonly loader = inject(HyRemoteIconLoader);
-  private readonly pending = inject(PendingTasks);
   private readonly remoteDef = signal<HyIconDef | undefined>(undefined);
   private readonly remoteError = signal<unknown>(undefined);
   private readonly attempt = signal(0);
+  private readonly localDef = computed<HyIconDef | undefined>(() => {
+    const icon = this.icon();
+    if (icon) return Array.isArray(icon) ? { node: icon as HyIconNode } : (icon as HyIconDef);
+    const name = this.name();
+    return name ? this.registry.lookup(name, this.sets) : undefined;
+  });
   private readonly remoteSource = computed(() => {
     const name = this.name();
-    if (!name || this.icon() || this.registry.lookup(name, this.sets)) return undefined;
+    if (!name || this.localDef()) return undefined;
     for (let index = this.remoteSets.length - 1; index >= 0; index--) {
       const set = this.remoteSets[index];
       if (set && Object.hasOwn(set, name)) return set[name];
@@ -115,25 +121,40 @@ export class HyIcon {
 
   constructor() {
     if (!this.remoteSets.length) return;
+    const injector = inject(Injector);
+    const pending = inject(PendingTasks);
     effect((onCleanup) => {
       const source = this.remoteSource();
       this.attempt();
       this.remoteDef.set(undefined);
       this.remoteError.set(undefined);
       if (!source) return;
-      const finished = this.pending.add();
-      const subscription = this.loader.load(source).subscribe({
-        next: (value) => this.remoteDef.set(value),
-        error: (error: unknown) => {
-          this.remoteError.set(error);
-          finished();
-        },
-        complete: finished,
-      });
+      const finished = pending.add();
+      let active = true;
+      let subscription: Subscription | undefined;
+      const fail = (error: unknown): void => {
+        if (!active) return;
+        this.remoteError.set(error);
+        finished();
+      };
       onCleanup(() => {
-        subscription.unsubscribe();
+        active = false;
+        subscription?.unsubscribe();
         finished();
       });
+      void import('./remote-loader')
+        .then(({ HyRemoteIconLoader }) => {
+          if (!active) return;
+          subscription = injector
+            .get(HyRemoteIconLoader)
+            .load(source)
+            .subscribe({
+              next: (value) => this.remoteDef.set(value),
+              error: fail,
+              complete: finished,
+            });
+        })
+        .catch(fail);
     });
   }
 
@@ -156,11 +177,9 @@ export class HyIcon {
   readonly strokeWidth = input(1.75);
 
   protected readonly def = computed<HyIconDef | undefined>(() => {
-    const icon = this.icon();
-    if (icon) return Array.isArray(icon) ? { node: icon as HyIconNode } : (icon as HyIconDef);
+    const found = this.localDef();
     const name = this.name();
-    const found = name ? this.registry.lookup(name, this.sets) : undefined;
-    if (name && !found && !this.remoteSets.some((set) => Object.hasOwn(set, name)) && isDevMode()) {
+    if (isDevMode() && name && !found && !this.remoteSource()) {
       console.warn(`[hyalo] Unknown icon "${name}". Register it with provideHyaloIcons().`); // eslint-disable-line no-console
     }
     return found ?? this.remoteDef();

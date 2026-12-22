@@ -1,11 +1,39 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationRef } from '@angular/core';
-import { HyLocale, provideHyalo } from '@hyalo/angular/core';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { firstValueFrom } from 'rxjs';
-import { HyCommand } from './command';
+import { HY_COMMAND_MESSAGES, HyCommand } from './command';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyCommand', () => {
   afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove()));
+  it('uses the app pack for the dialog name and result announcements', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({
+          locale: 'de-AT',
+          messages: [
+            localeMessages('de', HY_COMMAND_MESSAGES, {
+              palette: 'Befehlspalette',
+              results: (count, digits) => `${digits.format(count)} Treffer`,
+            }),
+          ],
+        }),
+      ],
+    });
+    const ref = TestBed.inject(HyCommand).open({
+      items: [{ id: 'one', label: 'Berichte', value: 1 }],
+      labels: { search: 'Berichte suchen' },
+    });
+    await TestBed.inject(ApplicationRef).whenStable();
+    const panel = document.querySelector('hy-command-panel')!;
+    expect(panel.closest('[role="dialog"]')?.getAttribute('aria-label')).toBe('Befehlspalette');
+    expect(panel.querySelector('input')?.getAttribute('aria-label')).toBe('Berichte suchen');
+    expect(panel.querySelector('[role="status"]')?.textContent?.trim()).toBe('1 Treffer');
+    TestBed.inject(HyLocale).setLocale('en');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(panel.closest('[role="dialog"]')?.getAttribute('aria-label')).toBe('Command palette');
+    ref.close();
+  });
   it('filters normalized text, skips disabled options, and returns typed values from the keyboard', async () => {
     const ref = TestBed.inject(HyCommand).open({
       label: 'Workspace commands',

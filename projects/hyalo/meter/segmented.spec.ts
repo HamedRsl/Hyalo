@@ -1,5 +1,6 @@
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyMeterGroup, HySegmentedProgress } from './segmented';
+import { HY_SEGMENTED_PROGRESS_MESSAGES, HyMeterGroup, HySegmentedProgress } from './segmented';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('segmented measurements', () => {
   it('allocates finite values within a shared range without mutating input', async () => {
@@ -41,4 +42,36 @@ describe('segmented measurements', () => {
     expect(f.nativeElement.querySelector('[aria-current=step]').textContent).toContain('Preparing');
     await expectNoAxeViolations(f.nativeElement);
   });
+});
+
+it('localizes progress states and preserves the supplied stateLabels', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHyalo({
+        locale: 'de',
+        messages: [localeMessages('de', HY_SEGMENTED_PROGRESS_MESSAGES, { active: 'Läuft' })],
+      }),
+    ],
+  });
+  const f = TestBed.createComponent(HySegmentedProgress);
+  f.componentRef.setInput('label', 'Delivery');
+  f.componentRef.setInput('steps', [
+    { id: 'a', label: 'Placed', state: 'complete' },
+    { id: 'b', label: 'Preparing', state: 'active' },
+  ]);
+  await f.whenStable();
+  expect(f.nativeElement.textContent).toContain('Läuft');
+  expect(f.nativeElement.textContent).toContain('Complete');
+  TestBed.inject(HyLocale).setLocale('fa');
+  await f.whenStable();
+  expect(f.nativeElement.textContent).toContain('در حال انجام');
+  f.componentRef.setInput('stateLabels', {
+    active: 'Custom',
+    complete: '',
+    error: '',
+    pending: '',
+  });
+  await f.whenStable();
+  expect(f.nativeElement.textContent).toContain('Custom');
+  expect(f.nativeElement.textContent).not.toContain('تکمیل شد');
 });

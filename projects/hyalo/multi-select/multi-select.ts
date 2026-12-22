@@ -31,7 +31,7 @@ import { HyOptionQuery } from '@hyalo/angular/combobox';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './multi-select.html',
-  styleUrl: './multi-select.css',
+  styleUrls: ['../internal/form-control-base.css', './multi-select.css'],
 })
 export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueControl<readonly T[]> {
   constructor() {
@@ -55,7 +55,9 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
   protected readonly selectAllText = computed(
     () => this.selectAllLabel() ?? this.text().selectAllLabel,
   );
-  protected readonly clearAllText = computed(() => this.clearAllLabel() ?? this.text().clearAllLabel);
+  protected readonly clearAllText = computed(
+    () => this.clearAllLabel() ?? this.text().clearAllLabel,
+  );
   readonly selectionChanged = output<readonly T[]>();
   readonly removed = output<T>();
   protected readonly positions = hyDropdownPositions();
@@ -76,7 +78,6 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
         },
     );
   });
-  protected readonly selectedLabel = computed(() => this.selected()[0]?.label ?? '');
   protected readonly visibleChips = computed(() => {
     const max = this.maxVisibleChips();
     return this.selected().slice(0, max === undefined ? undefined : Math.max(0, max));
@@ -91,7 +92,8 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
   }
   protected chooseFromList(chosen: readonly T[]): void {
     const visible = this.visibleResults();
-    const isVisible = (value: T): boolean => visible.some((item) => this.same(item.option.value, value));
+    const isVisible = (value: T): boolean =>
+      visible.some((item) => this.same(item.option.value, value));
     const nextVisible = chosen.filter(isVisible);
     const selectedVisible = this.selection();
     if (

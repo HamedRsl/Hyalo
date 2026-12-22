@@ -1,0 +1,37 @@
+.date-panel {
+  padding: 0.75rem;
+  inline-size: min(23rem, calc(100vw - 2rem));
+  border: 1px solid var(--hy-line-strong);
+  border-radius: var(--hy-radius-m);
+  background: var(--hy-surface-1);
+  color: var(--hy-ink);
+  box-shadow: var(--hy-shadow-m);
+}
+.date-panel[data-touch] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  block-size: max-content;
+  max-block-size: 90dvh;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.date-panel {
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.date-panel[data-touch] {
+  max-block-size: min(90dvh, calc(100dvh - 1.5rem));
+}
+.calendar-action {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.close-calendar {
+  margin-block-start: 0.625rem;
+}

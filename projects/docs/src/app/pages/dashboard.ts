@@ -22,16 +22,15 @@ import { HY_MENU } from '@hyalo/angular/menu';
 import { HyProgress } from '@hyalo/angular/progress';
 import { HyEmptyState } from '@hyalo/angular/empty-state';
 import { DocsPage } from '../shared/page';
+import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
 import {
   HyDateRangePicker,
   dateEpoch,
   type HyDateRange,
   HyGregorianDateAdapter,
-
   type HyDateAdapter,
   type HyDate,
-  HyJalaliDateAdapter,
-} from '@hyalo/angular/dates';
+} from '@hyalo/angular/dates-gregorian';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyField } from '@hyalo/angular/field';
@@ -71,7 +70,12 @@ type DashboardFilter = HyFilterClause<{
 })
 export default class DashboardPage {
   protected readonly demoLocale = inject(HyLocale).locale;
-  protected readonly demoCalendar = computed(() => pickLocaleMessages<HyDateAdapter<HyDate>>({ en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() }, this.demoLocale()));
+  protected readonly demoCalendar = computed(() =>
+    pickLocaleMessages<HyDateAdapter<HyDate>>(
+      { en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() },
+      this.demoLocale(),
+    ),
+  );
   protected readonly collapsed = signal(false);
   protected readonly selectedView = signal('Overview');
   protected selectView(event: MouseEvent, view: string): void {

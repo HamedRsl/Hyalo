@@ -1,4 +1,5 @@
 import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   Injector,
@@ -9,7 +10,6 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import type { DialogRef } from '@angular/cdk/dialog';
 import type { HyCommandItem } from '@hyalo/angular/command';
@@ -50,7 +50,10 @@ import { DocsSettings, type DirChoice, type MotionChoice, type ThemeChoice } fro
 })
 export class App {
   protected readonly settings = inject(DocsSettings);
-  protected readonly locales = [{ value: 'en', label: 'English' }, { value: 'fa', label: 'فارسی' }];
+  protected readonly locales = [
+    { value: 'en', label: 'English' },
+    { value: 'fa', label: 'فارسی' },
+  ];
   protected readonly materials = [
     { value: '', label: 'Component default' },
     { value: 'clear', label: 'Clear' },

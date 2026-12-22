@@ -9,7 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyCopy } from '@hyalo/angular/copy';
 export interface HyCodeSample {
   readonly code: string;
@@ -27,7 +27,7 @@ interface CodeBlockMessages extends HyCodeBlockLabels {
   readonly label: string;
 }
 
-const CODE_BLOCK_MESSAGES = {
+export const HY_CODE_BLOCK_MESSAGES = {
   en: {
     label: 'Code sample',
     languages: 'Code language',
@@ -57,10 +57,7 @@ export class HyCodeBlock {
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly labels = input<Partial<HyCodeBlockLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
-  private readonly messages = computed(() =>
-    pickLocaleMessages(CODE_BLOCK_MESSAGES, this.locale() || this.globalLocale.locale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(HY_CODE_BLOCK_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
   protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
   protected readonly selected = signal(0);

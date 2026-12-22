@@ -17,7 +17,7 @@ import {
 import { HyIcon } from '@hyalo/angular/icon';
 import { ɵinjectLocaleMessages, HyMaterialDirective, injectId } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_NAVBAR_MESSAGES = {
   en: {
     label: 'Main',
     menuLabel: 'Menu',
@@ -84,7 +84,7 @@ export type HyNavbarAppearance = 'floating' | 'full';
   styleUrl: './navbar.css',
 })
 export class HyNavbar {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_NAVBAR_MESSAGES);
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
   protected readonly linksId = injectId('navbar-links');
 
@@ -108,7 +108,8 @@ export class HyNavbar {
   readonly mobileBreakpoint = input<number>();
   private readonly containerWidth = signal<number | undefined>(undefined);
   protected readonly mobile = computed(() => {
-    const breakpoint = this.mobileBreakpoint(), width = this.containerWidth();
+    const breakpoint = this.mobileBreakpoint(),
+      width = this.containerWidth();
     return breakpoint !== undefined && width !== undefined && width <= Math.max(0, breakpoint);
   });
 
@@ -122,7 +123,7 @@ export class HyNavbar {
       const view = host.ownerDocument.defaultView;
       if (!view) return;
       if (typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(entries => {
+        const observer = new ResizeObserver((entries) => {
           this.containerWidth.set(entries[0]?.contentRect.width ?? host.clientWidth);
         });
         observer.observe(host);

@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, disabled, form, required } from '@angular/forms/signals';
 import { describe, expect, it } from 'vitest';
@@ -23,7 +23,12 @@ class FormHost {
 
 @Component({
   imports: [HyTimePicker],
-  template: `<hy-time-picker [(value)]="value" [confirmSelection]="true" [slots]="slots" [footerTemplate]="footer" />
+  template: `<hy-time-picker
+      [(value)]="value"
+      [confirmSelection]="true"
+      [slots]="slots"
+      [footerTemplate]="footer"
+    />
     <ng-template #footer let-picker let-draft="draft">
       <output>{{ draft }}</output>
       <button id="custom-confirm" type="button" (click)="picker.confirm()">Apply time</button>
@@ -38,7 +43,9 @@ it('renders a custom footer with the draft and live picker instance', async () =
   const fixture = TestBed.createComponent(FooterHost);
   await fixture.whenStable();
   const root: HTMLElement = fixture.nativeElement;
-  const slot = Array.from(root.querySelectorAll('button')).find((button) => button.textContent?.trim() === '11:00');
+  const slot = Array.from(root.querySelectorAll('button')).find(
+    (button) => button.textContent?.trim() === '11:00',
+  );
   slot!.click();
   await fixture.whenStable();
   expect(root.querySelector('output')?.textContent?.trim()).toBe('11:00');
@@ -358,7 +365,7 @@ it('localizes manual time, slots and confirmation labels while preserving overri
   expect(element.querySelector('select[aria-label="نیمهٔ روز"] option')?.textContent?.trim()).toBe(
     'قبل از ظهر',
   );
-  expect(Array.from(element.querySelectorAll('button'), (button) => button.textContent?.trim())).toContain(
-    'تأیید',
-  );
+  expect(
+    Array.from(element.querySelectorAll('button'), (button) => button.textContent?.trim()),
+  ).toContain('تأیید');
 });

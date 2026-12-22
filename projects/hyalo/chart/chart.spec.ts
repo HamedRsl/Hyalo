@@ -36,6 +36,14 @@ describe('HyChart', () => {
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
     expect(configs.length).toBeGreaterThan(0);
     await expectNoAxeViolations(fixture.nativeElement);
+    const originalConstructions = configs.length;
+    fixture.nativeElement.classList.add('unrelated-application-class');
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(configs.length - originalConstructions).toBe(0);
+    fixture.componentInstance.reinitialize();
+    await fixture.whenStable();
+    expect(configs.length - originalConstructions).toBe(1);
     fixture.componentRef.setInput('type', 'bar');
     await fixture.whenStable();
     expect(destroy).toHaveBeenCalled();

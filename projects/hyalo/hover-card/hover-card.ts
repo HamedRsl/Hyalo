@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
@@ -7,6 +6,7 @@ import {
 } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
+  DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
