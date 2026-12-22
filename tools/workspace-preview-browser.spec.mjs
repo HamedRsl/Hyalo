@@ -16,6 +16,10 @@ const url = base + '/blocks/workspace/';
 async function exerciseWorkspace(page, desktop = true) {
   await page.goto(url, { waitUntil: 'networkidle' });
   const workspace = page.getByRole('region', { name: 'Review workspace' });
+  await expect(workspace).toBeVisible();
+  // Prerendered controls may already be visible but still lack client handlers.
+  // Wait for hydration annotations to be consumed before keyboard interactions.
+  await expect(workspace.locator('[ngh]')).toHaveCount(0);
   const commands = workspace.getByRole('button', { name: 'Commands', exact: true });
   if (!desktop) await expect(workspace.locator('.workspace-narrow')).toBeVisible();
   const row = workspace.getByRole('button', { name: 'Retention policy', exact: true });
@@ -78,7 +82,9 @@ async function exerciseWorkspace(page, desktop = true) {
 }
 
 test('browser tab and narrow touch viewport use the same workspace', async () => {
-  const browser = await chromium.launch({ channel: 'chromium' });
+  const browser = await chromium.launch({
+    channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+  });
   try {
     const desktop = await browser.newPage({
       viewport: { width: 1440, height: 950 },
@@ -112,7 +118,9 @@ test('browser tab and narrow touch viewport use the same workspace', async () =>
 });
 
 test('emulated touch drags a partial sheet, recovers after cancel, then scrolls at full height', async () => {
-  const browser = await chromium.launch({ channel: 'chromium' });
+  const browser = await chromium.launch({
+    channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+  });
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 610 },
@@ -121,7 +129,10 @@ test('emulated touch drags a partial sheet, recovers after cancel, then scrolls 
       reducedMotion: 'reduce',
     });
     await page.goto(base + '/components/bottom-sheet/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Open sheet' }).tap();
+    const sheetButton = page.getByRole('button', { name: 'Open sheet' });
+    await expect(sheetButton).toBeVisible();
+    await expect(sheetButton).not.toHaveAttribute('ngh', /.+/);
+    await sheetButton.tap();
     const panel = page.locator('.cdk-dialog-container');
     const body = panel.locator('.body');
     const cdp = await page.context().newCDPSession(page);
