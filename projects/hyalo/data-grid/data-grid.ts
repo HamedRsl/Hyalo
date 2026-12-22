@@ -54,7 +54,7 @@ import {
   type HyGridState,
   type HyGridCsvOptions,
 } from './grid-model';
-import { GRID_MESSAGES } from './grid-labels';
+import { HY_DATA_GRID_MESSAGES, HY_DATA_GRID_STATUS_MESSAGES } from './grid-labels';
 
 export const HY_DATA_GRID_DEFAULT_CONFIG: Required<Omit<HyGridConfig, 'labels'>> = {
   pagination: true,
@@ -72,7 +72,7 @@ export const HY_DATA_GRID_DEFAULT_CONFIG: Required<Omit<HyGridConfig, 'labels'>>
   showFilters: false,
   showToolbar: true,
   editMode: 'cell',
-  ...GRID_MESSAGES.en.status,
+  ...HY_DATA_GRID_STATUS_MESSAGES.en,
 };
 export const HY_DATA_GRID_DEFAULTS = new InjectionToken<HyGridConfig>('HY_DATA_GRID_DEFAULTS', {
   providedIn: 'root',
@@ -212,7 +212,7 @@ export class HyDataGrid<T> {
     const defaults = this.defaults === HY_DATA_GRID_DEFAULT_CONFIG ? {} : this.defaults;
     const options = {
       ...HY_DATA_GRID_DEFAULT_CONFIG,
-      ...this.messages().status,
+      ...this.statusMessages(),
       ...defaults,
       ...this.config(),
     };
@@ -228,11 +228,15 @@ export class HyDataGrid<T> {
     return options;
   });
   protected readonly effectiveLocale = computed(() =>
-    resolveLocale(this.locale() ?? this.globalLocale.locale()),
+    resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = ɵinjectLocaleMessages(GRID_MESSAGES, this.effectiveLocale);
+  private readonly statusMessages = ɵinjectLocaleMessages(
+    HY_DATA_GRID_STATUS_MESSAGES,
+    this.effectiveLocale,
+  );
+  private readonly messages = ɵinjectLocaleMessages(HY_DATA_GRID_MESSAGES, this.effectiveLocale);
   protected readonly labels = computed(() => ({
-    ...this.messages().labels,
+    ...this.messages(),
     ...this.defaults.labels,
     ...this.config().labels,
   }));
@@ -912,7 +916,11 @@ export class HyDataGrid<T> {
       case 'selected': {
         const selected = new Set(this.selected());
         rows = this.filteredData().filter((row) => selected.has(this.rowKey()(row)));
-        if (this.lazy() && selected.size && (rows.length !== selected.size || this.loading() || this.error())) {
+        if (
+          this.lazy() &&
+          selected.size &&
+          (rows.length !== selected.size || this.loading() || this.error())
+        ) {
           throw new RangeError(
             "Some selected rows are not loaded or could not be refreshed. Use 'loaded-selection' or export all selected keys in your app.",
           );

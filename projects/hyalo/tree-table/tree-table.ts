@@ -41,7 +41,7 @@ export interface HyTreeTableLabels {
   readonly collapse: (label: string) => string;
 }
 
-const TREE_TABLE_LABELS = {
+export const HY_TREE_TABLE_MESSAGES = {
   en: {
     search: 'Search hierarchy',
     expandAll: 'Expand all',
@@ -104,9 +104,9 @@ export class HyTreeTable<T> {
     viewChild.required<TemplateRef<HyGridCellContext<HyTreeNode<T>>>>('hierarchy');
   readonly labels = input<Partial<HyTreeTableLabels>>({});
   private readonly effectiveLocale = computed(() =>
-    resolveLocale(this.locale() ?? this.globalLocale.locale()),
+    resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly messages = ɵinjectLocaleMessages(TREE_TABLE_LABELS, this.effectiveLocale);
+  private readonly messages = ɵinjectLocaleMessages(HY_TREE_TABLE_MESSAGES, this.effectiveLocale);
   protected readonly text = computed(() => ({
     ...this.messages(),
     ...this.labels(),

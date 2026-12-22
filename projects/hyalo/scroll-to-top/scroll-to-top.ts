@@ -13,7 +13,7 @@ import { ɵinjectLocaleMessages, ɵinjectIsBrowser } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HyMotion } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_SCROLL_TO_TOP_MESSAGES = {
   en: {
     label: 'Back to top',
   },
@@ -29,7 +29,7 @@ const LOCALE_MESSAGES = {
   styleUrl: './scroll-to-top.css',
 })
 export class HyScrollToTop {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_SCROLL_TO_TOP_MESSAGES);
   private readonly document = inject(DOCUMENT);
   private readonly motion = inject(HyMotion);
   private readonly browser = ɵinjectIsBrowser();

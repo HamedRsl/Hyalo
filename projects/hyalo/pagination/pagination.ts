@@ -5,7 +5,7 @@ import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 const positive = (value: number): number =>
   Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.floor(value))) : 1;
-const PAGINATION_MESSAGES = {
+export const HY_PAGINATION_MESSAGES = {
   en: {
     pageSizeLabel: 'Items per page',
     jumpLabel: 'Go to page',
@@ -55,7 +55,7 @@ export class HyPagination {
   readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => resolveLocale(this.locale() ?? this.globalLocale.locale()));
-  protected readonly messages = ɵinjectLocaleMessages(PAGINATION_MESSAGES, () => this.effectiveLocale());
+  protected readonly messages = ɵinjectLocaleMessages(HY_PAGINATION_MESSAGES, () => this.effectiveLocale());
   readonly label = input<string>();
   readonly previousLabel = input<string>();
   readonly nextLabel = input<string>();

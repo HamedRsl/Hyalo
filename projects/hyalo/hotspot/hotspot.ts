@@ -13,7 +13,7 @@ import { HyMotion } from '@hyalo/angular/motion';
 import { HyPopover } from '@hyalo/angular/popover';
 import type { HyPlacement } from '@hyalo/angular/overlay';
 
-const LOCALE_MESSAGES = {
+export const HY_HOTSPOT_MESSAGES = {
   en: {
     closeLabel: 'Close details',
   },
@@ -45,7 +45,7 @@ export interface HyHotspotPosition {
   styleUrl: './hotspot.css',
 })
 export class HyHotspot {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_HOTSPOT_MESSAGES);
   protected readonly motion = inject(HyMotion);
   readonly label = input.required<string>();
   readonly position = input.required<HyHotspotPosition>();

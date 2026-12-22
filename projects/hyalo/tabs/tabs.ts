@@ -28,7 +28,7 @@ import { HyIcon } from '@hyalo/angular/icon';
 
 import { ɵinjectLocaleMessages, ɵtrackIndicator as trackIndicator, isRtl } from '@hyalo/angular/core';
 
-const LOCALE_MESSAGES = {
+export const HY_TABS_MESSAGES = {
   en: {
     addLabel: 'Add tab',
     closeLabel: 'Close tab',
@@ -129,7 +129,7 @@ export class HyTab {
   styleUrl: './tabs.css',
 })
 export class HyTabs {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_TABS_MESSAGES);
   protected readonly tabs = contentChildren(HyTab);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly tabList = viewChild(TabList);

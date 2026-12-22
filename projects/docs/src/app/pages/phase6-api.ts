@@ -177,7 +177,7 @@ export const PHASE6_API: Readonly<Record<string, readonly ApiRow[]>> = {
     { name: 'HyDataGrid.saving', type: 'false', description: 'Read-only derived state.' },
     {
       name: 'HyDataGrid.options',
-      type: "()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.messages().status,...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
+      type: "()=>{const defaults=this.defaults===HY_DATA_GRID_DEFAULT_CONFIG?{}:this.defaults;const options={...HY_DATA_GRID_DEFAULT_CONFIG,...this.statusMessages(),...defaults,...this.config()};if(!Number.isFinite(options.rowHeight)||options.rowHeight<32||!Number.isFinite(options.height)||options.height<1||options.minBufferPx<0||options.maxBufferPx<options.minBufferPx)throw new RangeError('Invalid grid viewport geometry');return options;}",
       description: 'Read-only derived state.',
     },
     {

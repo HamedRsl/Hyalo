@@ -93,7 +93,7 @@ function rowAtOffset(offsets: readonly number[], offset: number): number {
   return first;
 }
 
-const TABLE_MESSAGES = {
+export const HY_TABLE_MESSAGES = {
   en: {
     emptyLabel: 'No results',
     loadingLabel: 'Loading',
@@ -127,9 +127,9 @@ export class HyTable<T> {
   readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() =>
-    resolveLocale(this.locale() ?? this.globalLocale.locale()),
+    resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = ɵinjectLocaleMessages(TABLE_MESSAGES, () => this.effectiveLocale());
+  protected readonly messages = ɵinjectLocaleMessages(HY_TABLE_MESSAGES, () => this.effectiveLocale());
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });

@@ -18,7 +18,7 @@ import {
 import { PlatformLocation } from '@angular/common';
 import { HyMotion } from '@hyalo/angular/motion';
 
-const LOCALE_MESSAGES = {
+export const HY_CHAPTER_NAV_MESSAGES = {
   en: {
     label: 'On this page',
   },
@@ -55,7 +55,7 @@ interface ChapterScroll {
   },
 })
 export class HyChapterNav {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_CHAPTER_NAV_MESSAGES);
   private readonly document = inject(DOCUMENT);
   private readonly location = inject(PlatformLocation);
   private readonly motion = inject(HyMotion);

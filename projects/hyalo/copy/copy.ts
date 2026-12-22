@@ -18,7 +18,7 @@ interface CopyMessages {
   readonly failedLabel: string;
 }
 
-const COPY_MESSAGES = {
+export const HY_COPY_MESSAGES = {
   en: {
     label: 'Copy',
     copiedLabel: 'Copied',
@@ -35,7 +35,12 @@ const COPY_MESSAGES = {
   selector: 'hy-copy',
   imports: [HyIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button type="button" (click)="copy()" [attr.aria-label]="effectiveLabel()" [title]="copied() ? effectiveCopiedLabel() : effectiveLabel()">
+  template: `<button
+      type="button"
+      (click)="copy()"
+      [attr.aria-label]="effectiveLabel()"
+      [title]="copied() ? effectiveCopiedLabel() : effectiveLabel()"
+    >
       <hy-icon [name]="copied() ? 'check' : 'copy'" size="1.15rem" /></button
     ><span class="sr" role="status">{{ status() }}</span
     ><ng-content />`,
@@ -50,7 +55,7 @@ export class HyCopy {
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly completed = output<boolean>();
-  private readonly messages = ɵinjectLocaleMessages(COPY_MESSAGES, () => this.locale());
+  private readonly messages = ɵinjectLocaleMessages(HY_COPY_MESSAGES, () => this.locale());
   protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
   protected readonly effectiveCopiedLabel = computed(
     () => this.copiedLabel() ?? this.messages().copiedLabel,

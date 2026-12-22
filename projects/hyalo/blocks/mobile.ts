@@ -35,7 +35,7 @@ interface MobileMessages {
 }
 
 /** Default text of the mobile blocks, picked by locale. Every value can be replaced by its input. */
-const MOBILE_MESSAGES = {
+export const HY_MOBILE_BLOCKS_MESSAGES = {
   en: {
     walletHeading: 'Wallet',
     accounts: 'Accounts',
@@ -111,7 +111,9 @@ export class HyWalletBlock {
   private readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  private readonly localized = ɵinjectLocaleMessages(MOBILE_MESSAGES, () => this.effectiveLocale());
+  private readonly localized = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.localized();
     return {
@@ -179,7 +181,9 @@ export class HyTransferBlock {
   readonly successLabel = input<string>();
   /** Defaults to the localized "Sending transfer". */
   readonly loadingLabel = input<string>();
-  private readonly localized = ɵinjectLocaleMessages(MOBILE_MESSAGES, () => this.locale());
+  private readonly localized = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () =>
+    this.locale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.localized();
     return {
@@ -237,7 +241,9 @@ export class HyOrderTrackerBlock {
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly action = input<HyAction>();
-  private readonly localized = ɵinjectLocaleMessages(MOBILE_MESSAGES, () => this.locale());
+  private readonly localized = ɵinjectLocaleMessages(HY_MOBILE_BLOCKS_MESSAGES, () =>
+    this.locale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.localized();
     return {

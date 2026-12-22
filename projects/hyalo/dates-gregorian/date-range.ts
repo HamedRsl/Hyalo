@@ -14,13 +14,8 @@ import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/
 import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyDatePicker } from './date-picker';
 import { HyCalendar, type HyCalendarOptions, type HyRangeStrategy } from './calendar';
-import {
-  HY_DATE_ADAPTER,
-  type HyDate,
-  type HyDateAdapter,
-  type HyDateRange,
-} from './date-adapter';
-const DATE_RANGE_MESSAGES = {
+import { HY_DATE_ADAPTER, type HyDate, type HyDateAdapter, type HyDateRange } from './date-adapter';
+export const HY_DATE_RANGE_MESSAGES = {
   en: {
     startLabel: 'Start date',
     endLabel: 'End date',
@@ -56,7 +51,9 @@ export class HyDateRangePicker
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = ɵinjectLocaleMessages(DATE_RANGE_MESSAGES, () => this.effectiveLocale());
+  protected readonly messages = ɵinjectLocaleMessages(HY_DATE_RANGE_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   readonly minDate = input<HyDate>();
   readonly maxDate = input<HyDate>();
   readonly startLabel = input<string>();
@@ -101,8 +98,19 @@ export class HyDateRangePicker
     this.draftStart.set(start);
   }
   private validRange(range: HyDateRange): boolean {
-    return isDateRangeValid(range, this.adapter(), this.minRangeDays(), this.maxRangeDays(),
-      date => isDateAvailable(date, this.adapter(), this.minDate(), this.maxDate(), this.isDateDisabled()),
+    return isDateRangeValid(
+      range,
+      this.adapter(),
+      this.minRangeDays(),
+      this.maxRangeDays(),
+      (date) =>
+        isDateAvailable(
+          date,
+          this.adapter(),
+          this.minDate(),
+          this.maxDate(),
+          this.isDateDisabled(),
+        ),
     );
   }
   protected changeRange(range: HyDateRange | null): void {

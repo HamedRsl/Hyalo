@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, type Params, type UrlCreationOptions } from '@angular/router';
 
-const LOCALE_MESSAGES = {
+export const HY_BREADCRUMB_MESSAGES = {
   en: {
     label: 'Breadcrumb',
   },
@@ -22,7 +22,7 @@ export interface HyBreadcrumbItem {
 export interface HyBreadcrumbContext { readonly $implicit: HyBreadcrumbItem; readonly index: number; readonly last: boolean; }
 @Component({ selector: 'hy-breadcrumb', imports: [NgTemplateOutlet], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './breadcrumb.html', styleUrl: './breadcrumb.css' })
 export class HyBreadcrumb {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_BREADCRUMB_MESSAGES);
   readonly items = input<readonly HyBreadcrumbItem[]>([]);
   readonly label = input<string>();
   readonly fromRouter = input(false);

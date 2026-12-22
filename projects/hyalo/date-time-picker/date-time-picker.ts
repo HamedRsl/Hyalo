@@ -22,7 +22,7 @@ import { HyField, HyValueControl } from '@hyalo/angular/field';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { possibleInstants, zonedDateTime } from './time-zone';
 
-const DATE_TIME_PICKER_MESSAGES = {
+export const HY_DATE_TIME_PICKER_MESSAGES = {
   en: {
     dateLabel: 'Date',
     calendarLabel: 'Calendar',
@@ -65,7 +65,9 @@ export class HyDateTimePicker extends HyValueControl implements FormValueControl
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = ɵinjectLocaleMessages(DATE_TIME_PICKER_MESSAGES, () => this.effectiveLocale());
+  protected readonly messages = ɵinjectLocaleMessages(HY_DATE_TIME_PICKER_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   /** UTC is deterministic during SSR; supply the reader's IANA zone explicitly. */
   readonly timeZone = input('UTC');
   readonly disambiguation = input<HyDateTimeDisambiguation>('earlier');

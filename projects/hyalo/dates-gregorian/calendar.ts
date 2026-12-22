@@ -30,7 +30,7 @@ import {
   type HyDateAdapter,
   type HyDateRange,
 } from './date-adapter';
-const CALENDAR_MESSAGES = {
+export const HY_CALENDAR_MESSAGES = {
   en: {
     previous: 'Previous month',
     next: 'Next month',
@@ -116,7 +116,9 @@ export class HyCalendar {
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = ɵinjectLocaleMessages(CALENDAR_MESSAGES, () => this.effectiveLocale());
+  protected readonly messages = ɵinjectLocaleMessages(HY_CALENDAR_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   readonly value = model<HyDate | undefined>(undefined);
   /** Supply a deterministic reference date from the host for SSR and hydration. */
   readonly referenceDate = input<HyDate>('2026-01-01');
@@ -296,7 +298,8 @@ export class HyCalendar {
   );
   protected unavailable(date: HyDate): boolean {
     return (
-      this.disabled() || !isDateAvailable(date, this.adapter(), this.min(), this.max(), this.isDateDisabled())
+      this.disabled() ||
+      !isDateAvailable(date, this.adapter(), this.min(), this.max(), this.isDateDisabled())
     );
   }
   protected pick(date: HyDate): void {
@@ -339,8 +342,12 @@ export class HyCalendar {
     this.selected.emit(date);
   }
   private validRange(range: HyDateRange): boolean {
-    return isDateRangeValid(range, this.adapter(), this.minRangeDays(), this.maxRangeDays(),
-      date => !this.unavailable(date),
+    return isDateRangeValid(
+      range,
+      this.adapter(),
+      this.minRangeDays(),
+      this.maxRangeDays(),
+      (date) => !this.unavailable(date),
     );
   }
   protected previewDate(date: HyDate): void {

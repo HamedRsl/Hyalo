@@ -18,8 +18,8 @@ import {
 } from '@angular/core';
 import {
   definedLabels,
-  ɵinjectLocaleMessages,
   ɵinjectIsBrowser as injectIsBrowser,
+  ɵinjectLocaleMessages,
 } from '@hyalo/angular/core';
 import { MOTION } from '@hyalo/angular/motion';
 import { HyToastStack } from './toast-stack';
@@ -84,7 +84,7 @@ export interface HyToastLabels {
   readonly dismiss: string;
 }
 
-const TOAST_MESSAGES = {
+export const HY_TOAST_MESSAGES = {
   en: { region: 'Notifications', dismiss: 'Dismiss' },
   fa: { region: 'اعلان‌ها', dismiss: 'بستن' },
 } satisfies Record<string, HyToastLabels>;
@@ -126,7 +126,7 @@ export class HyToaster {
   }
   private readonly config = inject(CHANNEL_CONFIG, { optional: true }) ?? {};
   /** @internal Text of the stack, from the channel config and the Hyalo locale. */
-  private readonly localized = ɵinjectLocaleMessages(TOAST_MESSAGES, () => this.config.locale);
+  private readonly localized = ɵinjectLocaleMessages(HY_TOAST_MESSAGES, () => this.config.locale);
   readonly text = computed(() => ({
     ...this.localized(),
     ...definedLabels(this.config.labels ?? {}),

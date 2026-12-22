@@ -22,7 +22,8 @@ import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 
-const PASSWORD_MESSAGES = {
+/** @deprecated Use hyInput with hyPassword and a field action instead. */
+export const HY_PASSWORD_MESSAGES = {
   en: {
     showLabel: 'Show password',
     hideLabel: 'Hide password',
@@ -60,7 +61,7 @@ const PASSWORD_MESSAGES = {
   styleUrl: '../internal/form-control-base.css',
 })
 export class HyPassword extends HyValueControl implements FormValueControl<string> {
-  protected readonly messages = ɵinjectLocaleMessages(PASSWORD_MESSAGES);
+  protected readonly messages = ɵinjectLocaleMessages(HY_PASSWORD_MESSAGES);
   readonly value = model('');
   readonly autocomplete = input('new-password');
   readonly minLength = input<number | undefined>(12);
@@ -85,7 +86,9 @@ export class HyPassword extends HyValueControl implements FormValueControl<strin
     ).length;
     return groups >= 3 ? 'stronger' : 'variety';
   });
-  protected readonly strength = computed(() => this.strengthMessages()?.[this.strengthLevel()] ?? this.messages()[this.strengthLevel()]);
+  protected readonly strength = computed(
+    () => this.strengthMessages()?.[this.strengthLevel()] ?? this.messages()[this.strengthLevel()],
+  );
   protected readonly strengthContext = computed<HyPasswordStrengthContext>(() => ({
     $implicit: this.strength(),
     value: this.value(),

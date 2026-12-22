@@ -25,7 +25,7 @@ import { ɵinjectLocaleMessages, HyMaterialDirective } from '@hyalo/angular/core
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 
-const LOCALE_MESSAGES = {
+export const HY_MENU_MESSAGES = {
   en: {
     menuLabel: 'More actions',
   },
@@ -187,7 +187,7 @@ export class HyMenuRadio {}
     ':host{display:inline-flex;gap:1px}button:first-child{border-start-end-radius:0;border-end-end-radius:0}button:last-child{border-start-start-radius:0;border-end-start-radius:0;min-inline-size:44px}.chevron{transition:rotate var(--hy-dur-quick) var(--hy-ease-out)}button[aria-expanded=true] .chevron{rotate:180deg}@media(prefers-reduced-motion:reduce){.chevron{transition:none}}',
 })
 export class HySplitButton {
-  protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
+  protected readonly localeMessages = ɵinjectLocaleMessages(HY_MENU_MESSAGES);
   readonly label = input.required<string>();
   readonly menu = input.required<TemplateRef<unknown>>();
   readonly menuLabel = input<string>();

@@ -39,7 +39,7 @@ export interface HyAuthBlockLabels {
   readonly required: string;
   readonly invalidEmail: string;
 }
-const AUTH_MESSAGES = {
+export const HY_AUTH_BLOCK_MESSAGES = {
   en: {
     heading: 'Welcome back',
     email: 'Email',
@@ -82,7 +82,7 @@ export interface HyBookingBlockLabels {
   readonly chooseDate: string;
   readonly chooseTime: string;
 }
-const BOOKING_MESSAGES = {
+export const HY_BOOKING_BLOCK_MESSAGES = {
   en: {
     heading: 'Reserve a consultation',
     summary: 'The application confirms availability and final pricing.',
@@ -130,7 +130,7 @@ export interface HySettingsBlockLabels {
   readonly save: string;
   readonly required: string;
 }
-const SETTINGS_MESSAGES = {
+export const HY_SETTINGS_BLOCK_MESSAGES = {
   en: {
     heading: 'Workspace settings',
     name: 'Workspace name',
@@ -173,7 +173,7 @@ export class HyAuthBlock {
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HyAuthBlockLabels>>({});
-  private readonly localized = ɵinjectLocaleMessages(AUTH_MESSAGES, () => this.locale());
+  private readonly localized = ɵinjectLocaleMessages(HY_AUTH_BLOCK_MESSAGES, () => this.locale());
   protected readonly text = computed(() => {
     const messages = this.localized();
     return { ...messages, ...this.labels(), heading: this.heading() ?? messages.heading };
@@ -230,7 +230,9 @@ export class HyBookingBlock {
   readonly error = input('');
   readonly requested = output<HyBookingValue & { readonly timeZone: string }>();
   protected readonly attempted = signal(false);
-  private readonly localized = ɵinjectLocaleMessages(BOOKING_MESSAGES, () => this.locale());
+  private readonly localized = ɵinjectLocaleMessages(HY_BOOKING_BLOCK_MESSAGES, () =>
+    this.locale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.localized();
     return {
@@ -298,7 +300,9 @@ export class HySettingsBlock {
   readonly locale = input<string>();
   /** Replaces the built-in text that has no input of its own. */
   readonly labels = input<Partial<HySettingsBlockLabels>>({});
-  private readonly localized = ɵinjectLocaleMessages(SETTINGS_MESSAGES, () => this.locale());
+  private readonly localized = ɵinjectLocaleMessages(HY_SETTINGS_BLOCK_MESSAGES, () =>
+    this.locale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.localized();
     return { ...messages, ...this.labels(), heading: this.heading() ?? messages.heading };

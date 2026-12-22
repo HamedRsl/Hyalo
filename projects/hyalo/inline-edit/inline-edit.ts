@@ -42,7 +42,7 @@ interface InlineEditMessages extends HyInlineEditLabels {
   readonly field: string;
 }
 
-const INLINE_EDIT_MESSAGES = {
+export const HY_INLINE_EDIT_MESSAGES = {
   en: {
     placeholder: 'Add text',
     field: 'text',
@@ -90,7 +90,7 @@ export class HyInlineEdit extends HyValueControl implements FormValueControl<str
   /** Defaults to the Hyalo locale. */
   readonly locale = input<string>();
   readonly labels = input<Partial<HyInlineEditLabels>>({});
-  private readonly messages = ɵinjectLocaleMessages(INLINE_EDIT_MESSAGES, () => this.locale());
+  private readonly messages = ɵinjectLocaleMessages(HY_INLINE_EDIT_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({ ...this.messages(), ...this.labels() }));
   protected readonly effectivePlaceholder = computed(
     () => this.placeholder() ?? this.messages().placeholder,

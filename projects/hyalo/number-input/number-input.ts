@@ -31,7 +31,7 @@ interface NumberInputMessages extends HyNumberInputLabels {
   readonly validationMessage: string;
 }
 
-const NUMBER_INPUT_MESSAGES = {
+export const HY_NUMBER_INPUT_MESSAGES = {
   en: {
     decrease: 'Decrease value',
     increase: 'Increase value',
@@ -61,7 +61,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   readonly labels = input<Partial<HyNumberInputLabels>>({});
   /** Numbers keep the English format when the locale is not set, blank or invalid. */
   private readonly numberLocale = computed(() => resolveLocale(this.locale()));
-  private readonly messages = ɵinjectLocaleMessages(NUMBER_INPUT_MESSAGES, () => this.locale());
+  private readonly messages = ɵinjectLocaleMessages(HY_NUMBER_INPUT_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({
     ...this.messages(),
     ...definedLabels(this.labels()),

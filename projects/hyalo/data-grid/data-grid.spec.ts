@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HyDataGrid } from './data-grid';
-import { HyLocale } from '@hyalo/angular/core';
+import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
+import { HY_DATA_GRID_MESSAGES, HY_DATA_GRID_STATUS_MESSAGES } from './grid-labels';
 import { encodeHyGridState } from './grid-model';
 import { createHyGridView, decodeHyGridView, encodeHyGridView } from './grid-views';
 interface Row {
@@ -55,6 +56,50 @@ describe('HyDataGrid', () => {
     expect(el.querySelector('[data-row-key="number:0"]')?.textContent).toContain('ROW 0');
   });
 
+  it('resolves app status and control labels before applying instance config', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({
+          locale: 'de-AT',
+          messages: [
+            localeMessages('de', HY_DATA_GRID_MESSAGES, { reset: 'Zurücksetzen' }),
+            localeMessages('de', HY_DATA_GRID_STATUS_MESSAGES, {
+              loadingLabel: 'Zeilen werden geladen',
+            }),
+          ],
+        }),
+      ],
+    });
+    const f = fixture();
+    f.componentRef.setInput('loading', true);
+    await f.whenStable();
+    const root = f.nativeElement as HTMLElement;
+    expect(root.querySelector('[aria-label="Zurücksetzen"]')).not.toBeNull();
+    expect(root.textContent).toContain('Zeilen werden geladen');
+    f.componentRef.setInput('config', {
+      loadingLabel: 'Projekte werden geladen',
+      labels: { reset: 'Meine Ansicht zurücksetzen' },
+    });
+    await f.whenStable();
+    expect(root.querySelector('[aria-label="Meine Ansicht zurücksetzen"]')).not.toBeNull();
+    expect(root.textContent).toContain('Projekte werden geladen');
+  });
+  it('treats a blank locale input as no locale and keeps the app pack', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHyalo({
+          locale: 'de',
+          messages: [localeMessages('de', HY_DATA_GRID_MESSAGES, { reset: 'Zurücksetzen' })],
+        }),
+      ],
+    });
+    const f = fixture();
+    f.componentRef.setInput('locale', '');
+    await f.whenStable();
+    expect(
+      (f.nativeElement as HTMLElement).querySelector('[aria-label="Zurücksetzen"]'),
+    ).not.toBeNull();
+  });
   it('sorts, selects, edits, and preserves caller-owned row objects', async () => {
     const f = fixture();
     f.componentRef.setInput('config', { selectionMode: 'multiple' });
@@ -281,7 +326,9 @@ describe('HyDataGrid', () => {
     await f.whenStable();
     const grid = f.componentInstance;
     expect(() => grid.exportCsv({ scope: 'filtered' })).toThrow(RangeError);
-    expect(grid.exportCsv({ scope: 'filtered', completeResult: true })).toBe('"Name"\r\n"B"\r\n"A"');
+    expect(grid.exportCsv({ scope: 'filtered', completeResult: true })).toBe(
+      '"Name"\r\n"B"\r\n"A"',
+    );
 
     f.componentRef.setInput('loading', true);
     expect(() => grid.exportCsv({ scope: 'filtered', completeResult: true })).toThrow(RangeError);
