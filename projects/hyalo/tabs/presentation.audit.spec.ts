@@ -23,8 +23,19 @@ class Host {
   readonly overflow = signal<'dropdown' | 'paginator'>('dropdown');
 }
 describe('API-298/299/300/302/303/305/306/307 tab presentation', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.documentElement.removeAttribute('data-hy-motion');
+    vi.unstubAllGlobals();
+  });
   it('renders custom headers badges and vertical semantics; routes approved dropdown selection and emits edit/focus events', async () => {
+    document.documentElement.removeAttribute('data-hy-motion');
     const navigate = vi.fn().mockResolvedValue(true);
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     TestBed.configureTestingModule({
       providers: [{ provide: Router, useValue: { navigateByUrl: navigate } }],
     });
