@@ -3,12 +3,11 @@ import {
   Component,
   TemplateRef,
   computed,
-  inject,
   input,
   model,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages } from '@hyalo/angular/core';
 import { HyField, HyInput } from '@hyalo/angular/field';
 import { HySelect } from '@hyalo/angular/select';
 import { type HySelectOption } from '@hyalo/angular/select';
@@ -50,8 +49,7 @@ export interface HyFilterField<C extends HyFilterToken> {
   styleUrl: './filter-bar.css',
 })
 export class HyFilterBar<C extends HyFilterToken> {
-  private readonly globalLocale = inject(HyLocale);
-  protected readonly messages = computed(() => pickLocaleMessages(FILTER_MESSAGES, this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(FILTER_MESSAGES);
   readonly fields = input.required<readonly HyFilterField<C>[]>();
   readonly clauses = model<readonly C[]>([]);
   readonly label = input<string>();

@@ -13,7 +13,7 @@ import {
 import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expectNoAxeViolations } from '../src/testing/axe';
-import { HyMotion } from '@hyalo/angular';
+import { HyMotion } from '@hyalo/angular/motion';
 
 import { HY_DIALOG_DATA, HyDialogRef } from './dialog-ref';
 import { HY_DIALOG_PARTS } from './dialog-parts';

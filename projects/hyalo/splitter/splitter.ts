@@ -17,7 +17,7 @@ export interface HySplitterPane<T=unknown>{readonly id:string;readonly label:str
 export interface HySplitterContext<T>{readonly $implicit:HySplitterPane<T>;readonly index:number;readonly collapsed:boolean;}
 export interface HySplitterResizeEvent{readonly index:number;readonly sizes:readonly number[];readonly source:'pointer'|'keyboard'|'api';}
 interface SplitGesture{readonly pointer:number;readonly index:number;readonly coordinate:number;readonly dimension:number;readonly direction:number;readonly sizes:readonly number[];readonly target:HTMLElement;}
-@Component({selector:'hy-splitter',imports:[NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancel()'},templateUrl:'./splitter.html',styleUrl:'./splitter.css'})
+@Component({selector:'hy-splitter',imports:[NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancel()'},templateUrl:'./splitter.html',styleUrls: ['../internal/compact-base.css', './splitter.css']})
 export class HySplitter<T>{
   protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
  readonly panes=input.required<readonly HySplitterPane<T>[]>();

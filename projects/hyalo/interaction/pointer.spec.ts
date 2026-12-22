@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { gsap } from 'gsap';
 import { cssVarSetter } from './pointer';
 import { HyTilt } from './tilt';

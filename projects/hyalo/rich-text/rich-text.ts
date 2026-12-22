@@ -173,7 +173,7 @@ export const HY_RICH_TEXT_LOADER = new InjectionToken<() => Promise<typeof impor
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './rich-text.html',
-  styleUrl: './rich-text.css',
+  styleUrls: ['../internal/compact-base.css', './rich-text.css'],
 })
 export class HyRichText extends HyValueControl implements FormValueControl<JSONContent | null> {
   override readonly labelable = false;

@@ -1,5 +1,5 @@
 import type {TemplateRef} from '@angular/core';
-import { normalizeSearch } from '@hyalo/angular/core';
+import { ɵcompareTabularValues, ɵmatchesRowSearch, ɵrowComparator, normalizeSearch } from '@hyalo/angular/core';
 export type HyGridKey=string|number;
 export type HyGridValue=string|number|boolean|Date|null;
 export type HyGridPrimitive=string|number|boolean|null;
@@ -84,10 +84,26 @@ export interface HyGridServerExportRequest {
  readonly columns: readonly string[];
 }
 export function compareHyGridValues(a:HyGridValue,b:HyGridValue,collator:Intl.Collator):number{
- if(a===null)return b===null?0:1;if(b===null)return -1;
- const first=a instanceof Date?a.getTime():a,second=b instanceof Date?b.getTime():b;
- if(typeof first==='number'&&typeof second==='number')return first-second;
- return collator.compare(String(first),String(second));
+ return ɵcompareTabularValues(a,b,collator,'last');
+}
+
+/** @internal */
+export function ɵgridQuery<T>(columns: readonly HyGridColumn<T>[], filters: readonly HyGridFilter[], sorts: readonly HyGridSort[], search: string, locale: string): {
+  filtering: boolean;
+  matches: (row: T) => boolean;
+  compare: (a: T, b: T) => number;
+} {
+  const byId = new Map(columns.map(column => [column.id, column]));
+  const query = normalizeSearch(search, locale);
+  return {
+    filtering: !!query || !!filters.length,
+    matches: (row: T): boolean =>
+      filters.every(filter => {
+        const column = byId.get(filter.column);
+        return !!column && filterHyGridValue(column.cell(row), filter, locale);
+      }) && ɵmatchesRowSearch(row, columns, query, locale),
+    compare: ɵrowComparator<T>(byId, sorts, locale, 'last'),
+  };
 }
 export function filterHyGridValue(value:HyGridValue,filter:HyGridFilter,locale:string):boolean{
  const normalize = (text: string): string => normalizeSearch(text, locale);

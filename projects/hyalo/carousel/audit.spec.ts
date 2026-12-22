@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { HY_CAROUSEL, HyCarousel } from './carousel';
 
 @Component({

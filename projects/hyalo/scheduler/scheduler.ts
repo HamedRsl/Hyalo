@@ -156,7 +156,7 @@ export const HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof impor
   imports: [HySelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scheduler.html',
-  styleUrl: './scheduler.css',
+  styleUrls: ['../internal/compact-base.css', './scheduler.css'],
 })
 export class HyScheduler {
   readonly label = input.required<string>();

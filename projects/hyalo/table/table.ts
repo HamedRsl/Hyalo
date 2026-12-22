@@ -1,4 +1,4 @@
-import { pickLocaleMessages, HyLocale, injectId, normalizeSearch } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, injectId, ɵmatchesRowSearch, ɵrowComparator, resolveLocale, normalizeSearch } from '@hyalo/angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, input, inject, model, output, signal, untracked, viewChild, ElementRef, DestroyRef } from '@angular/core';
 export type HyRowKey = string | number;
@@ -56,8 +56,8 @@ const TABLE_MESSAGES = {
 export class HyTable<T> {
   readonly data = input.required<readonly T[]>(); readonly columns = input.required<readonly HyTableColumn<T>[]>();
   readonly rowKey = input.required<(row: T) => HyRowKey>(); readonly caption = input.required<string>(); readonly locale = input<string>();
-  private readonly globalLocale = inject(HyLocale); private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
-  protected readonly messages = computed(() => pickLocaleMessages(TABLE_MESSAGES, this.effectiveLocale()));
+  private readonly globalLocale = inject(HyLocale); private readonly effectiveLocale = computed(() => resolveLocale(this.locale() ?? this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(TABLE_MESSAGES, () => this.effectiveLocale());
   readonly selectable = input(false, { transform: booleanAttribute }); readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute }); readonly emptyLabel = input<string>(); readonly loadingLabel = input<string>();
   readonly selectionLabel = input<string>(); readonly rowLabel = input<(row: T) => string>();
@@ -163,6 +163,7 @@ export class HyTable<T> {
     return sort ? [sort] : [];
   });
   readonly query = computed<HyTableQuery>(() => ({ page: Math.max(1, Math.trunc(this.page()) || 1), pageSize: Math.max(0, Math.trunc(this.pageSize()) || 0), sorts: this.activeSorts(), filters: this.filters(), search: this.search() }));
+  private readonly columnsById = computed(() => new Map(this.columns().map(column => [column.id, column])));
   readonly filtered = computed(() => {
     if (this.mode() === 'server') return [...this.data()];
     const locale = this.effectiveLocale();
@@ -170,9 +171,9 @@ export class HyTable<T> {
     const columns = this.columns();
     const filters = Object.entries(this.filters());
     return this.data().filter(row =>
-      (!search || columns.some(col => normalizeSearch(String(col.cell(row) ?? ''), locale).includes(search))) &&
+      ɵmatchesRowSearch(row, columns, search, locale) &&
       filters.every(([id, value]) => {
-        const col = columns.find(col => col.id === id);
+        const col = this.columnsById().get(id);
         if (!col || value === '' || value === undefined || value === null) return true;
         return col.filter
           ? col.filter(value, row)
@@ -182,13 +183,7 @@ export class HyTable<T> {
   });
   private readonly sorted = computed(() => {
     const rows = [...this.filtered()]; if (this.mode() === 'server') return rows;
-    const collator = new Intl.Collator(this.effectiveLocale(), { numeric: true, sensitivity: 'base' });
-    const sorts = this.activeSorts(); return rows.sort((a,b) => {
-      for (const sort of sorts) { const col = this.columns().find(c => c.id === sort.column); if (!col?.sortable) continue;
-        const av = col.cell(a), bv = col.cell(b); const result = col.compare ? col.compare(a,b) : av == null ? bv == null ? 0 : -1 : bv == null ? 1 : typeof av === 'number' && typeof bv === 'number' ? av-bv : collator.compare(String(av),String(bv));
-        if (Number.isFinite(result) && result) return result * (sort.direction === 'asc' ? 1 : -1);
-      } return 0;
-    });
+    return rows.sort(ɵrowComparator<T>(this.columnsById(), this.activeSorts(), this.effectiveLocale(), 'first'));
   });
   readonly pageRows = computed(() => { const rows = this.sorted(), query = this.query(); return this.mode() === 'server' || !query.pageSize ? rows : rows.slice((query.page-1)*query.pageSize, query.page*query.pageSize); });
   readonly resultCount = computed(() => this.mode() === 'server' ? this.total() ?? this.data().length : this.filtered().length);

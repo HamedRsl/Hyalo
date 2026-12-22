@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HyAspectRatio } from '@hyalo/angular/aspect-ratio';
 import { HY_AVATAR } from '@hyalo/angular/avatar';
 import { HyBadge } from '@hyalo/angular/badge';

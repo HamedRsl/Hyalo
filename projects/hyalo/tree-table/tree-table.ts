@@ -1,8 +1,8 @@
 
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy,Component,ElementRef,TemplateRef,computed,inject,input,model,output,viewChild } from '@angular/core';
-import { HyLocale,inlineArrowStep,normalizeSearch } from '@hyalo/angular/core';
-import { HyDataGrid,decodeHyGridState,compareHyGridValues,filterHyGridValue,type HyGridColumn,type HyGridConfig,type HyGridSort,type HyGridFilter,type HyGridEdit,type HyGridCsvOptions,type HyGridCellContext,type HyGridRowMetadata } from '@hyalo/angular/data-grid';
+import { HyLocale,resolveLocale,ɵinjectLocaleMessages,inlineArrowStep } from '@hyalo/angular/core';
+import { HyDataGrid,decodeHyGridState,ɵgridQuery,type HyGridColumn,type HyGridConfig,type HyGridSort,type HyGridFilter,type HyGridEdit,type HyGridCsvOptions,type HyGridCellContext,type HyGridRowMetadata } from '@hyalo/angular/data-grid';
 import { flattenHyTree,type HyTreeNode,type HyTreeKey } from '@hyalo/angular/tree';
 export interface HyTreeTableLabels {
   readonly search: string;
@@ -36,7 +36,7 @@ const TREE_TABLE_LABELS = {
 } satisfies Record<string, HyTreeTableLabels>;
 
 export interface HyTreeTableExpand<T>{readonly node:HyTreeNode<T>;readonly expanded:boolean;}
-@Component({selector:'hy-tree-table',imports:[HyDataGrid,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./tree-table.html',styleUrl:'./tree-table.css'})
+@Component({selector:'hy-tree-table',imports:[HyDataGrid,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./tree-table.html',styleUrls: ['../internal/compact-base.css', './tree-table.css']})
 export class HyTreeTable<T>{
  readonly nodes=model.required<readonly HyTreeNode<T>[]>();
  readonly columns=input.required<readonly HyGridColumn<HyTreeNode<T>>[]>();readonly caption=input.required<string>();
@@ -49,16 +49,23 @@ export class HyTreeTable<T>{
  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
  private readonly globalLocale=inject(HyLocale);readonly grid=viewChild(HyDataGrid<HyTreeNode<T>>);protected readonly hierarchy=viewChild.required<TemplateRef<HyGridCellContext<HyTreeNode<T>>>>('hierarchy');
  readonly labels = input<Partial<HyTreeTableLabels>>({});
- private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+ private readonly effectiveLocale = computed(() => resolveLocale(this.locale() ?? this.globalLocale.locale()));
+ private readonly messages = ɵinjectLocaleMessages(TREE_TABLE_LABELS, this.effectiveLocale);
  protected readonly text = computed(() => ({
-  ...TREE_TABLE_LABELS[new Intl.Locale(this.effectiveLocale()).language === 'fa' ? 'fa' : 'en'],
+  ...this.messages(),
   ...this.labels(),
  }));
  protected readonly options=computed(()=>({...this.config(),pagination:false,showToolbar:false}));
  protected readonly records=computed(()=>{
-  flattenHyTree(this.nodes());const locale=this.effectiveLocale(),query=normalizeSearch(this.search(),locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'}),columns=this.columns(),expanded=new Set(this.expandedKeys()),filtering=!!query||!!this.filters().length;
-  const visit=(nodes:readonly HyTreeNode<T>[]):readonly HyTreeNode<T>[]=>nodes.filter(node=>!node.hidden).map(node=>({...node,children:node.children?visit(node.children):undefined})).filter(node=>!filtering||!!node.children?.length||(this.filters().every(filter=>{const column=columns.find(item=>item.id===filter.column);return !!column&&filterHyGridValue(column.cell(node),filter,locale);})&&(!query||columns.some(column=>normalizeSearch(String(column.cell(node)??''),locale).includes(query))))).sort((a,b)=>{for(const sort of this.sorts()){const column=columns.find(item=>item.id===sort.column);if(!column?.sortable)continue;const compared=column.compare?.(a,b)??compareHyGridValues(column.cell(a),column.cell(b),collator);if(compared)return compared*(sort.direction==='asc'?1:-1);}return 0;});
-  const roots=visit(this.nodes());return flattenHyTree(roots,filtering?undefined:expanded);
+  flattenHyTree(this.nodes());
+  const query = ɵgridQuery(this.columns(), this.filters(), this.sorts(), this.search(), this.effectiveLocale());
+  const expanded = new Set(this.expandedKeys());
+  const visit = (nodes: readonly HyTreeNode<T>[]): readonly HyTreeNode<T>[] =>
+    nodes.filter(node => !node.hidden)
+      .map(node => ({ ...node, children: node.children ? visit(node.children) : undefined }))
+      .filter(node => !query.filtering || !!node.children?.length || query.matches(node))
+      .sort(query.compare);
+  return flattenHyTree(visit(this.nodes()), query.filtering ? undefined : expanded);
  });
  protected readonly rows=computed(()=>this.records().map(item=>item.node));
  protected readonly metadataMap=computed(()=>new Map(this.records().map(item=>[item.node.key,{level:item.level,position:item.position,siblingCount:item.siblingCount,expanded:this.expandable(item.node)?(!!this.search()||!!this.filters().length||this.expandedKeys().includes(item.node.key)):undefined}])));

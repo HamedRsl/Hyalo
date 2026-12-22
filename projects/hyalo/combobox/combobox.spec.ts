@@ -5,6 +5,20 @@ import { HyCombobox } from './combobox';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 
 describe('async selection', () => {
+  it('renders explicit keys alongside matching implicit values', async () => {
+    const fixture = TestBed.createComponent(HyCombobox<string | number>);
+    fixture.componentRef.setInput('options', [
+      { key: 1, value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+      { key: '1', value: '2', label: 'String two' },
+      { value: '1', label: 'String one' },
+    ]);
+    await fixture.whenStable();
+    fixture.componentInstance.show();
+    await fixture.whenStable();
+    expect(document.querySelectorAll('[ngOption]')).toHaveLength(4);
+  });
+
   it('renders bounded virtual suggestions with comparator display and keyboard navigation', async () => {
     const fixture = TestBed.createComponent(HyCombobox<{ id: number }>);
     fixture.componentRef.setInput(

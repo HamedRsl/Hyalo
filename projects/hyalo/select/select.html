@@ -25,7 +25,7 @@
       <optgroup [label]="group.label">
         @for (item of group.options; track item.key) {
           <option
-            [value]="item.key"
+            [value]="item.nativeKey"
             [selected]="isSelected(item.option.value)"
             [attr.selected]="isSelected(item.option.value) ? '' : null"
             [disabled]="item.disabled"
@@ -37,7 +37,7 @@
     } @else {
       @for (item of group.options; track item.key) {
         <option
-          [value]="item.key"
+          [value]="item.nativeKey"
           [selected]="isSelected(item.option.value)"
           [attr.selected]="isSelected(item.option.value) ? '' : null"
           [disabled]="item.disabled"

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_CARD } from './card';
 

@@ -4,7 +4,6 @@ import {
   computed,
   afterRenderEffect,
   effect,
-  inject,
   input,
   model,
   output,
@@ -15,9 +14,8 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { ɵHY_FORMS_CONTROL, HyValueControl } from '@hyalo/angular/field';
 import {
   definedLabels,
-  HyLocale,
   parseLocaleNumber,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
   resolveLocale,
 } from '@hyalo/angular/core';
 
@@ -52,7 +50,7 @@ const NUMBER_INPUT_MESSAGES = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)', '[attr.data-buttons]': 'buttonLayout()' },
   templateUrl: './number-input.html',
-  styleUrl: './number-input.css',
+  styleUrls: ['../internal/form-control-base.css', './number-input.css'],
 })
 export class HyNumberInput extends HyValueControl implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
@@ -61,12 +59,9 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
   readonly locale = input<string>();
   /** Replaces the accessible names of the decrease and increase buttons. */
   readonly labels = input<Partial<HyNumberInputLabels>>({});
-  private readonly globalLocale = inject(HyLocale);
   /** Numbers keep the English format when the locale is not set, blank or invalid. */
   private readonly numberLocale = computed(() => resolveLocale(this.locale()));
-  private readonly messages = computed(() =>
-    pickLocaleMessages(NUMBER_INPUT_MESSAGES, this.locale() || this.globalLocale.locale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(NUMBER_INPUT_MESSAGES, () => this.locale());
   protected readonly text = computed(() => ({
     ...this.messages(),
     ...definedLabels(this.labels()),

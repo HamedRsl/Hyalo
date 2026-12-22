@@ -1,4 +1,5 @@
-import { HyLocale, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { isDateAvailable } from './date-validation';
+import { HyLocale, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import {
   ChangeDetectionStrategy,
@@ -49,7 +50,7 @@ const DATE_PICKER_MESSAGES = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './date-picker.html',
-  styleUrl: './date-picker.css',
+  styleUrls: ['../internal/form-control-base.css', './date-picker.css'],
 })
 export class HyDatePicker extends HyValueControl implements FormValueControl<HyDate | null> {
   readonly value = model<HyDate | null>(null);
@@ -61,9 +62,7 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(DATE_PICKER_MESSAGES, this.effectiveLocale()),
-  );
+  protected readonly messages = ɵinjectLocaleMessages(DATE_PICKER_MESSAGES, () => this.effectiveLocale());
   readonly calendarLabel = input<string>();
   readonly min = input<HyDate>();
   readonly max = input<HyDate>();
@@ -85,9 +84,7 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
     return (
       !!date &&
       !this.blocked() &&
-      date >= (this.min() ?? this.adapter().min) &&
-      date <= (this.max() ?? this.adapter().max) &&
-      !this.isDateDisabled()(date)
+      isDateAvailable(date, this.adapter(), this.min(), this.max(), this.isDateDisabled())
     );
   });
   apply(): void {
@@ -158,9 +155,7 @@ export class HyDatePicker extends HyValueControl implements FormValueControl<HyD
     const date = this.adapter().parse(text);
     if (
       date &&
-      date >= (this.min() ?? this.adapter().min) &&
-      date <= (this.max() ?? this.adapter().max) &&
-      !this.isDateDisabled()(date)
+      isDateAvailable(date, this.adapter(), this.min(), this.max(), this.isDateDisabled())
     ) {
       this.value.set(date);
       this.error.set('');

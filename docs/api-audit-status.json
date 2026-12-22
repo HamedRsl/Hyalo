@@ -2078,7 +2078,7 @@
       },
       {
         "kind": "test",
-        "path": "projects/hyalo/src/lib/core/config.spec.ts",
+        "path": "projects/hyalo/core/lib/core/config.spec.ts",
         "detail": "Capability association is bounded by the cited snapshot or explicit remaining work; this consolidation does not rerun component tests."
       },
       {

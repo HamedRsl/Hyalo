@@ -123,6 +123,23 @@ describe('HySelect native baseline contract', () => {
     }
   });
 
+  it('selects both options when an explicit key matches another value', async () => {
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput('native', true);
+    fixture.componentRef.setInput('options', [
+      { key: 1, value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+    ]);
+    await fixture.whenStable();
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    for (const [index, value] of [[1, 2], [2, 1]] as const) {
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.value()).toBe(value);
+    }
+  });
+
   async function setup() {
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);

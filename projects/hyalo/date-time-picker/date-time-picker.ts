@@ -10,7 +10,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { HyLocale, injectId, pickLocaleMessages, resolveLocale } from '@hyalo/angular/core';
+import { HyLocale, injectId, ɵinjectLocaleMessages, resolveLocale } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import {
   HY_DATE_ADAPTER,
@@ -65,9 +65,7 @@ export class HyDateTimePicker extends HyValueControl implements FormValueControl
   protected readonly effectiveLocale = computed(() =>
     resolveLocale(this.locale() || this.globalLocale.locale()),
   );
-  protected readonly messages = computed(() =>
-    pickLocaleMessages(DATE_TIME_PICKER_MESSAGES, this.effectiveLocale()),
-  );
+  protected readonly messages = ɵinjectLocaleMessages(DATE_TIME_PICKER_MESSAGES, () => this.effectiveLocale());
   /** UTC is deterministic during SSR; supply the reader's IANA zone explicitly. */
   readonly timeZone = input('UTC');
   readonly disambiguation = input<HyDateTimeDisambiguation>('earlier');

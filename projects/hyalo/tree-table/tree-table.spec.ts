@@ -101,3 +101,13 @@ describe('HyTreeTable',()=>{
   expect(button.textContent).toBe('در حال بارگیری');
  });
 });
+
+it.each(['', 'bad_tag'])('renders with an invalid locale %s', async (locale) => {
+  const view = TestBed.createComponent(HyTreeTable);
+  view.componentRef.setInput('caption', 'Files');
+  view.componentRef.setInput('nodes', [{ key: 'root', label: 'Workspace' }]);
+  view.componentRef.setInput('columns', [{ id: 'name', header: 'Name', cell: (node: HyTreeNode) => node.label }]);
+  view.componentRef.setInput('locale', locale);
+  await view.whenStable();
+  expect(view.nativeElement.textContent).toContain('Name');
+});

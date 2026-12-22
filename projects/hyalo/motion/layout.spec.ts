@@ -1,6 +1,7 @@
 import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyMotion, provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from './runtime/motion';
 import { HyFlip, HyStagger } from './layout';
 
 @Component({

@@ -3,7 +3,8 @@ import { PlatformLocation } from '@angular/common';
 import { MockPlatformLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { HyMotion, HyFidelity } from '@hyalo/angular';
+import { HyFidelity } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HyChapterNav } from './chapter-nav';
 import { expectNoAxeViolations } from '../src/testing/axe';
 

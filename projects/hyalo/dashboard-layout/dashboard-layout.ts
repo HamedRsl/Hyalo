@@ -36,7 +36,7 @@ export interface HyDashboardTile<T=unknown> extends HyTileRect{readonly label:st
 export interface HyDashboardTileContext<T>{readonly $implicit:HyDashboardTile<T>;readonly resize:(width:number,height:number)=>boolean;readonly move:(x:number,y:number)=>boolean;}
 export interface HyDashboardChange{readonly id:string;readonly previous:HyTileRect;readonly next:HyTileRect;readonly source:'pointer'|'keyboard'|'api';}
 interface ResizeGesture{readonly pointer:number;readonly x:number;readonly y:number;readonly direction:number;readonly width:number;readonly tile:HyTileRect;readonly target:HTMLElement;}
-@Component({selector:'hy-dashboard-layout',imports:[HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()','[class.narrow]':'narrow()'},templateUrl:'./dashboard-layout.html',styleUrl:'./dashboard-layout.css'})
+@Component({selector:'hy-dashboard-layout',imports:[HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelInteractions()','[class.narrow]':'narrow()'},templateUrl:'./dashboard-layout.html',styleUrls: ['../internal/compact-base.css', './dashboard-layout.css']})
 export class HyDashboardLayout<T>{
   protected readonly localeMessages = ɵinjectLocaleMessages(LOCALE_MESSAGES);
  readonly tiles=model.required<readonly HyDashboardTile<T>[]>();readonly columns=input(12);readonly rowHeight=input(80);readonly gap=input(16);readonly maxRows=input(100);readonly label = input<string>();readonly disabled=input(false);readonly readonly=input(false);readonly draggable=input(true);readonly resizable=input(true);readonly mobileBreakpoint=input(640);

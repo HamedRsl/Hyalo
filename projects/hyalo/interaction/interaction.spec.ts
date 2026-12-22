@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HyInteractive, HyMotion } from '@hyalo/angular';
+import { HyInteractive } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 
 import { HyReveal } from './reveal';
 import { HyRipple } from './ripple';

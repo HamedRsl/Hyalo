@@ -175,3 +175,10 @@ describe('HyDataGrid',()=>{
   expect(grid.exportCsv({ scope: 'selected' })).toBe(`"Name"\r\n"'=Formula"`);
  });
 });
+
+it.each(['', 'bad_tag'])('renders with an invalid locale %s', async (locale) => {
+  const view = fixture();
+  view.componentRef.setInput('locale', locale);
+  await view.whenStable();
+  expect(view.nativeElement.textContent).toContain('Name');
+});

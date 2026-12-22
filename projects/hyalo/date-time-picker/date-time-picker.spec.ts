@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Component, signal } from '@angular/core';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { form, FormField } from '@angular/forms/signals';

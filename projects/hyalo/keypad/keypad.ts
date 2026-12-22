@@ -8,7 +8,7 @@ import {
   output,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { pickLocaleMessages, HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
 import { HyValueControl } from '@hyalo/angular/field';
 
 const KEYPAD_MESSAGES = {
@@ -41,7 +41,7 @@ export class HyNumericKeypad extends HyValueControl implements FormValueControl<
   private readonly globalLocale = inject(HyLocale);
   readonly value = model('');
   readonly locale = input<string>();
-  protected readonly messages = computed(() => pickLocaleMessages(KEYPAD_MESSAGES, this.locale() || this.globalLocale.locale()));
+  protected readonly messages = ɵinjectLocaleMessages(KEYPAD_MESSAGES, () => this.locale());
   readonly decimal = input(false);
   readonly allowNegative = input(false);
   readonly masked = input(false);

@@ -76,7 +76,7 @@ const KANBAN_MESSAGES={
   moved:(card,column,position)=>`${card} به ${column} رفت، جایگاه ${digits.format(position)}`,
  }),
 } satisfies Record<'en'|'fa',(digits:Intl.NumberFormat)=>KanbanMessages>;
-@Component({selector:'hy-kanban',imports:[HySelect,HyButtonGroup,HyButton,HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle,CdkDropList,CdkDropListGroup],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelDrag()'},templateUrl:'./kanban.html',styleUrl:'./kanban.css'})
+@Component({selector:'hy-kanban',imports:[HySelect,HyButtonGroup,HyButton,HyIcon,NgTemplateOutlet,CdkDrag,CdkDragHandle,CdkDropList,CdkDropListGroup],changeDetection:ChangeDetectionStrategy.OnPush,host:{'(keydown.escape)':'cancelDrag()'},templateUrl:'./kanban.html',styleUrls: ['../internal/compact-base.css', './kanban.css']})
 export class HyKanban<T>{
  readonly columns=model.required<readonly HyKanbanColumn<T>[]>();readonly lanes=input<readonly HyKanbanLane[]>([]);
  /** Accessible name of the board. Defaults to the localized "Kanban board". */

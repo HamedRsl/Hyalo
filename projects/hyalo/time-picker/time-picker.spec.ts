@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { provideHyalo } from '@hyalo/angular';
+import { provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, disabled, form, required } from '@angular/forms/signals';
 import { describe, expect, it } from 'vitest';

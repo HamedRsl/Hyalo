@@ -31,7 +31,7 @@ import { HyOptionQuery } from '@hyalo/angular/combobox';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(focusout)': 'leave($event)' },
   templateUrl: './multi-select.html',
-  styleUrl: './multi-select.css',
+  styleUrls: ['../internal/form-control-base.css', './multi-select.css'],
 })
 export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueControl<readonly T[]> {
   constructor() {
@@ -76,7 +76,6 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
         },
     );
   });
-  protected readonly selectedLabel = computed(() => this.selected()[0]?.label ?? '');
   protected readonly visibleChips = computed(() => {
     const max = this.maxVisibleChips();
     return this.selected().slice(0, max === undefined ? undefined : Math.max(0, max));

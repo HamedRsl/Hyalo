@@ -48,12 +48,13 @@ module.exports = defineConfig([
     // Each folder next to src/ is its own entry point. A relative import into
     // another one would compile a second copy of it, with its own tokens and
     // services, so dependency injection would quietly stop matching.
-    files: ['projects/hyalo/*/*.ts'],
+    files: ['projects/hyalo/*/*.ts', 'projects/hyalo/**/*.spec.ts'],
     ignores: ['projects/hyalo/src/**'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
+          paths: [{ name: '@hyalo/angular', message: 'Import from the owning entry point.' }],
           patterns: [
             {
               group: ['../*', '!../src', '!../src/testing/*'],

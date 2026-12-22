@@ -2,6 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { HyPagination } from './pagination';
 import { expectNoAxeViolations } from '../src/testing/axe';
 describe('HyPagination', () => {
+  it.each(['', 'bad_tag'])('falls back to English for invalid locale "%s"', async (locale) => {
+    const fixture = TestBed.createComponent(HyPagination);
+    fixture.componentRef.setInput('total', 100);
+    fixture.componentRef.setInput('pageSizes', [10, 20]);
+    fixture.componentRef.setInput('locale', locale);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[aria-current]')?.textContent?.trim()).toBe('1');
+    expect(element.querySelector('hy-select option:checked')?.textContent?.trim()).toBe('10');
+  });
+
   it('accepts localized page jumps, keeps page bounds, and ignores invalid text', async () => {
     const fixture = TestBed.createComponent(HyPagination);
     fixture.componentRef.setInput('total', 250);

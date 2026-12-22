@@ -1,3 +1,4 @@
+import { ɵoptionKey, ɵoptionRange, ɵnearOptionEnd, ɵoptionOffset } from './option-list';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -38,7 +39,7 @@ import {
   HyLocale,
   injectId,
   normalizeSearch,
-  pickLocaleMessages,
+  ɵinjectLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import { ɵHY_CLASSIC_FORM_STATE, HY_FIELD, ɵHY_FORMS_CONTROL, type HyFieldControl } from '@hyalo/angular/field';
@@ -205,9 +206,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() || this.globalLocale.locale());
-  private readonly messages = computed(() =>
-    pickLocaleMessages(SELECT_MESSAGES, this.effectiveLocale()),
-  );
+  private readonly messages = ɵinjectLocaleMessages(SELECT_MESSAGES, () => this.effectiveLocale());
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
@@ -312,17 +311,22 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected readonly useNative = signal(true);
   protected readonly keyedOptions = computed(() => {
     const keys = new Set<string>();
-    return [...this.options(), ...this.remoteOptions()].map((option, index) => {
+    const options = [...this.options(), ...this.remoteOptions()];
+    const implicitValues = new Set<unknown>();
+    for (const option of options) {
+      if (option.key === undefined) implicitValues.add(option.value);
+    }
+    return options.map((option, index) => {
       const value = option.value;
-      if (option.key === undefined && (typeof value === 'object' && value !== null || typeof value === 'function'))
-        throw new Error('HySelect: object values require a stable option key');
-      const key =
-        option.key === undefined
-          ? `${typeof value}:${String(value)}`
-          : `${typeof option.key}:${option.key}`;
+      const key = ɵoptionKey(option);
       if (keys.has(key)) throw new Error('HySelect: duplicate option key ' + key);
       keys.add(key);
+      // Preserve submitted values unless an implicit value already occupies the same native key.
+      const nativeKey = option.key === undefined || implicitValues.has(option.key)
+        ? key
+        : ɵoptionKey({ value: option.key });
       return {
+        nativeKey,
         index,
         option,
         key,
@@ -335,20 +339,9 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       };
     });
   });
-  protected readonly virtualRange = computed(() => {
-    const total = this.keyedOptions().length,
-      height = Math.max(1, this.itemHeight());
-    const start = this.virtualized()
-      ? Math.min(Math.max(0, total - 1), Math.max(0, Math.floor(this.virtualOffset() / height) - 2))
-      : 0;
-    return {
-      start,
-      end: this.virtualized()
-        ? Math.min(total, start + Math.ceil(Math.max(1, this.viewportHeight()) / height) + 4)
-        : total,
-      total,
-    };
-  });
+  protected readonly virtualRange = computed(() =>
+    ɵoptionRange(this.keyedOptions().length, this.virtualized(), this.virtualOffset(), this.itemHeight(), this.viewportHeight()),
+  );
   protected readonly visibleOptions = computed(() =>
     this.keyedOptions().slice(this.virtualRange().start, this.virtualRange().end),
   );
@@ -361,6 +354,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
         options: {
           option: HySelectOption<T>;
           key: string;
+          nativeKey: string;
           disabled: boolean;
           context: HySelectOptionContext<T>;
         }[];
@@ -585,11 +579,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected scrollOptions(event: Event): void {
     const panel = event.target as HTMLElement;
     this.virtualOffset.set(panel.scrollTop);
-    if (
-      panel.scrollTop + panel.clientHeight >=
-      panel.scrollHeight - Math.max(1, this.itemHeight()) * 2
-    )
-      this.loadMore();
+    if (ɵnearOptionEnd(panel, this.itemHeight())) this.loadMore();
   }
   protected optionLabel(option: HySelectOption<T>): string {
     return this.displayWith()?.(option.value) ?? option.label;
@@ -724,7 +714,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private focusVirtual(index: number): void {
     this.virtualIndex.set(index);
     this.virtualOffset.set(
-      Math.max(0, index * Math.max(1, this.itemHeight()) - Math.max(1, this.viewportHeight()) / 2),
+      ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()),
     );
     queueMicrotask(() => {
       const panel = this.panelElement();
@@ -755,7 +745,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
       this.clear();
       return;
     }
-    const choice = this.keyedOptions().find((item) => item.key === key);
+    const choice = this.keyedOptions().find((item) => item.nativeKey === key);
     if (choice && !choice.disabled) {
       if (choice.option.value == null) this.clear();
       else this.value.set(choice.option.value);

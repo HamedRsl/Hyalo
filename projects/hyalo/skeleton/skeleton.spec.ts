@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { HyFidelity, HyMotion, provideHyalo } from '@hyalo/angular';
+import { HyFidelity, provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HySkeleton } from './skeleton';
 
 describe('HySkeleton animation modes', () => {

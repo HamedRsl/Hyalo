@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
-import { HyMotion } from '@hyalo/angular';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HyStat } from './stat';
 import { expectNoAxeViolations } from '../src/testing/axe';
 @Component({
