@@ -95,6 +95,47 @@ describe('layout motion lifecycle', () => {
     expect(animations[1]!.cancel).toHaveBeenCalled();
   });
 
+  it('FLIP compensates for an authored non-top-left origin without animating it', async () => {
+    const fixture = TestBed.createComponent(LayoutHost);
+    await fixture.whenStable();
+    const element = fixture.nativeElement.querySelector('[hyFlip]') as HTMLElement;
+    element.style.transformOrigin = '25% 80%';
+    let rect = new DOMRect(10, 20, 200, 80);
+    vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => rect);
+    const flip = fixture.componentInstance.flip();
+    flip.run(() => (rect = new DOMRect(40, 50, 100, 160)));
+    await fixture.whenStable();
+    const [frames, options] = animate.mock.calls[0]!;
+    expect(frames).toEqual([
+      { transform: 'translate(-5px, -94px) scale(2, 0.5)' },
+      { transform: 'none' },
+    ]);
+    expect(options).toMatchObject({ composite: 'add' });
+    expect(element.style.transformOrigin).toBe('25% 80%');
+  });
+
+  it('FLIP preserves an authored 2D transform and compensates its scale', async () => {
+    const fixture = TestBed.createComponent(LayoutHost);
+    await fixture.whenStable();
+    const element = fixture.nativeElement.querySelector('[hyFlip]') as HTMLElement;
+    element.style.transformOrigin = '50px 40px';
+    element.style.transform = 'matrix(2, 0, 0, 3, 10, 20)';
+    vi.spyOn(element, 'offsetWidth', 'get').mockReturnValue(100);
+    vi.spyOn(element, 'offsetHeight', 'get').mockReturnValue(80);
+    let rect = new DOMRect(20, 40, 100, 120);
+    vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => rect);
+    fixture.componentInstance.flip().run(() => (rect = new DOMRect(40, 80, 200, 240)));
+    await fixture.whenStable();
+    const [frames, options] = animate.mock.calls[0]!;
+    expect(frames).toEqual([
+      { transform: 'matrix(0.5, 0, 0, 0.5, -35, -33.333333333333336)' },
+      { transform: 'none' },
+    ]);
+    expect(options).toMatchObject({ composite: 'add' });
+    expect(element.style.transformOrigin).toBe('50px 40px');
+    expect(element.style.transform).toBe('matrix(2, 0, 0, 3, 10, 20)');
+  });
+
   it('FLIP never animates pending work after destroy or reduction and always runs state changes', async () => {
     const fixture = TestBed.createComponent(LayoutHost);
     await fixture.whenStable();

@@ -34,6 +34,10 @@ export class HyMagnetic {
           mx.destroy();
           my.destroy();
         },
+        enter: () => {
+          mx.refresh();
+          my.refresh();
+        },
         move: (event, rect) => {
           const strength = this.magneticStrength();
           mx(clamp((event.clientX - rect.left - rect.width / 2) * strength));

@@ -45,6 +45,8 @@ export class HyTilt {
           ry.destroy();
         },
         enter: () => {
+          rx.refresh();
+          ry.refresh();
           if (this.tiltGlow()) this.el.style.setProperty('--hy-glow', '0.32');
         },
         move: (event, rect) => {
