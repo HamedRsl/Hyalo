@@ -21,11 +21,13 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Sort Date-valued Table cells by timestamp with safe locale fallback; validate date-range endpoints and inclusive length without rejecting a disabled interior day alone.
 - Reduce repeated grid, tree, virtual table, Select, calendar, rich-text, chart, icon and refraction work without adding mandatory dependencies.
 - Keep motion settings synchronized between injectors, retry optional motion engines, and retain authored transforms during FLIP.
+- Preserve one rounded keyboard focus indicator in native fields and Select, keep glass panels readable at every fidelity, and preserve the accessible name of busy buttons.
 - Improve CI/release checks, verify packed API compatibility and validate the exact archive published to npm.
 
 ### Migration
 
 - Use `HyVirtualScrollerItemContext` for the fixed-size virtual scroller in new code; the old name is retained.
+- Gauge/Meter `emptyLabel`, Meter `qualityLabels`, Segmented Progress `stateLabels`, and Rating `locale` are optional overrides. Their input signals return `undefined` when unbound; rendered values resolve from the effective locale and app messages. Existing string/object bindings remain valid, including explicit English/empty overrides. Rating follows the app locale by default.
 - The Gregorian entry points and the 0.8.0 nullable Select reset contract are unchanged.
 - Preview examples remain app-owned and do not require a native runtime. Actual physical-device, WebView and accessibility checks are tracked separately in the verification ledger.
 
