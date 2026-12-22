@@ -8,7 +8,12 @@
         #sheet
         label="Delivery details"
         [(open)]="open"
-        [options]="{ breakpoints: [0.35, 0.65, 1], initialBreakpoint: 0.35, scrollHandoff: true }"
+        [options]="{
+          breakpoints: [0.35, 0.65, 1],
+          initialBreakpoint: 0.35,
+          scrollHandoff: true,
+          maxHeight: 'var(--delivery-sheet-max-height, 85dvh)',
+        }"
         (breakpointChange)="point.set($event)"
         ><h2>Delivery details</h2>
         <p>Current breakpoint: {{ point() }}</p>
@@ -16,6 +21,36 @@
           The resize handle cycles through configured heights. Arrow keys resize without dragging.
         </p>
         <button hyButton type="button" (click)="sheet.snapTo(1)">Expand fully</button>
+        <label>Delivery note <input autocomplete="off" /></label>
+        <hy-number-input label="Number of packages" />
+        <hy-password label="Delivery password" />
+        <hy-date-picker label="Delivery date" />
+        <hy-time-picker label="Delivery time" />
+        <hy-search-field label="Search delivery updates" />
+        <hy-phone-input label="Delivery phone" />
+        <hy-masked-input label="Parcel code" />
+        <hy-otp label="Verification code" inputMode="per-character" />
+        <hy-combobox label="Delivery service" />
+        <hy-multi-select label="Delivery options" />
+        <hy-inline-edit label="Delivery contact" />
+        <hy-inline-edit label="Delivery instructions" [multiline]="true" />
+        <ng-template #customEditor>
+          <input class="app-custom-editor" aria-label="Custom delivery editor" />
+        </ng-template>
+        <hy-inline-edit label="Delivery reference" [editorTemplate]="customEditor" />
+        <details>
+          <summary>Delivery fee example</summary>
+          <hy-transfer-block
+            heading="Delivery fee preview"
+            confirmLabel="Preview transfer"
+            successLabel="Preview complete. No payment was made."
+            [state]="previewed() ? 'success' : 'idle'"
+            (submitted)="previewed.set(true)"
+          />
+          @if (previewed()) {
+            <button hyButton type="button" (click)="previewed.set(false)">Reset preview</button>
+          }
+        </details>
         @for (row of rowsOfContent; track row) {
           <p>Delivery update {{ row }}</p>
         }
@@ -44,11 +79,28 @@
     name, Escape behavior and trigger focus return work the same at every stop. Use a separate
     non-modal disclosure when people need to interact with the page behind it.
   </p>
+  <h2>Mobile keyboard and safe area</h2>
+  <p>
+    Set <code>viewport-fit=cover</code> in the app's viewport meta tag to use the device's safe-area
+    insets. The sheet fits above the software keyboard when the browser reports a smaller visual
+    viewport. The current breakpoint and focus stay in the sheet, and the content can scroll. Set
+    <code>maxHeight: 'none'</code> to remove the maximum when the keyboard is closed; the visible
+    viewport still caps the sheet while the keyboard overlaps it. Editors inside open shadow roots
+    are supported; closed roots hide their focused element. Keep touch editors at least 16 CSS
+    pixels to avoid focus zoom in iOS Safari, including editors styled inside a shadow root. Leave
+    pinch zoom available.
+  </p>
   <h2>Design tokens</h2>
   <p>
     Uses shared surface, ink, spacing, radius, focus, semantic tone and motion tokens. Override
     local component variables on the host; reduced motion, forced colors and fidelity retain
     functional controls.
+  </p>
+  <p>
+    On touch devices, the sheet's editor font size defaults to <code>max(1em, 16px)</code>. If your
+    app uses cascade layers, set <code>--hy-sheet-editor-font-size</code> on the editor or an
+    ancestor. For example, apply <code>--hy-sheet-editor-font-size: 18px</code> to the pane class
+    you pass in <code>panelClass</code> to size every editor in that sheet.
   </p>
   <h2>API</h2>
   <docs-api-table [rows]="apiRows" />

@@ -90,3 +90,8 @@ body {
   gap: var(--hy-space-4);
   inline-size: 100%;
 }
+
+/* The fixed tab demo needs the real viewport, not the glass containing block. */
+docs-root > .layout.hy-glass-scope:has(docs-tab-bar-page hy-tab-bar[data-fixed='true']) {
+  filter: none;
+}
