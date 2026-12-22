@@ -45,7 +45,16 @@
 }
 
 @container hy-navbar (max-width: 48rem) {
+  .hy-navbar__brand {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .hy-navbar__actions {
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    justify-content: end;
     margin-inline-start: auto;
   }
 

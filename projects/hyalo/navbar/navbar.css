@@ -92,6 +92,7 @@
 
 .hy-navbar__toggle {
   display: none;
+  flex: 0 0 2.5rem;
   place-items: center;
   inline-size: 2.5rem;
   block-size: 2.5rem;
@@ -107,16 +108,44 @@
   box-shadow: var(--hy-focus-ring);
 }
 
-:host([data-custom-breakpoint][data-mobile]) .hy-navbar__toggle { display: grid; margin-inline-start: auto; }
-:host([data-custom-breakpoint][data-mobile]) .hy-navbar__links { position: absolute; inset-block-start: 100%; inset-inline: 0; flex-direction: column; padding: var(--hy-space-2); background: var(--hy-surface-1); visibility: hidden; }
-:host([data-custom-breakpoint][data-mobile][data-menu-open]) .hy-navbar__links { visibility: visible; }
+:host([data-custom-breakpoint][data-mobile]) .hy-navbar__toggle {
+  display: grid;
+  margin-inline-start: auto;
+}
+:host([data-custom-breakpoint][data-mobile]) .hy-navbar__links {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  flex-direction: column;
+  padding: var(--hy-space-2);
+  background: var(--hy-surface-1);
+  visibility: hidden;
+}
+:host([data-custom-breakpoint][data-mobile][data-menu-open]) .hy-navbar__links {
+  visibility: visible;
+}
+/* At narrow widths the projected actions may use multiple rows. Never shrink or push
+ * the menu toggle beyond the bar to accommodate their intrinsic content widths. */
+@container hy-navbar (max-width: 30rem) {
+  .hy-navbar__bar {
+    gap: var(--hy-space-2);
+    padding-inline: var(--hy-space-2);
+  }
+
+  :host([data-appearance='full']) .hy-navbar__bar {
+    padding-inline: var(--hy-space-2);
+  }
+}
+
 @container hy-navbar (max-width: 48rem) {
   :host(:not([data-custom-breakpoint])) .hy-navbar__toggle {
     display: grid;
     margin-inline-start: auto;
   }
 
-  :host(:not([data-custom-breakpoint])) .hy-navbar__bar:has(.hy-navbar__actions) .hy-navbar__toggle {
+  :host(:not([data-custom-breakpoint]))
+    .hy-navbar__bar:has(.hy-navbar__actions)
+    .hy-navbar__toggle {
     margin-inline-start: 0;
   }
 
