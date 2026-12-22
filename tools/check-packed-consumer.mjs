@@ -1,5 +1,12 @@
 // Fresh consumer smoke test. No project node_modules or lockfile is modified.
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -12,6 +19,7 @@ assert.ok(
   existsSync(npmCli),
   'Run this check with npm run check:consumer so npm_execpath is known',
 );
+const archive = process.argv[2] ? resolve(process.argv[2]) : undefined;
 const dir = mkdtempSync(join(tmpdir(), 'hyalo-consumer-'));
 const run = (command, args) => {
   const result = spawnSync(process.execPath, command === 'npm' ? [npmCli, ...args] : args, {
@@ -23,9 +31,15 @@ const run = (command, args) => {
   return result.stdout;
 };
 try {
-  const packed = JSON.parse(
-    run('npm', ['pack', resolve('dist/hyalo'), '--json', '--pack-destination', dir]),
-  );
+  let filename;
+  if (archive) {
+    filename = 'hyalo-under-test.tgz';
+    copyFileSync(archive, join(dir, filename));
+  } else {
+    [{ filename }] = JSON.parse(
+      run('npm', ['pack', resolve('dist/hyalo'), '--json', '--pack-destination', dir]),
+    );
+  }
   const dependencies = {};
   for (const name of [
     '@angular/core',
@@ -43,7 +57,7 @@ try {
       readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'),
     ).version;
   }
-  dependencies['@hyalo/angular'] = `file:./${packed[0].filename}`;
+  dependencies['@hyalo/angular'] = `file:./${filename}`;
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({ private: true, type: 'module', dependencies }),

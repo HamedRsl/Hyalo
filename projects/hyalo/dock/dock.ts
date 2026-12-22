@@ -55,7 +55,7 @@ export class HyDock {
     const destroy = inject(DestroyRef);
     afterRenderEffect((cleanup) => {
       const width = Number.isFinite(this.breakpoint()) ? Math.max(0, this.breakpoint()) : 640;
-      const query = this.element.ownerDocument.defaultView?.matchMedia(
+      const query = this.element.ownerDocument.defaultView?.matchMedia?.(
         '(max-width: ' + width + 'px)',
       );
       if (!query) return;
@@ -89,7 +89,9 @@ export class HyDock {
             !this.magnify() ||
             !this.motion.enabled() ||
             event.pointerType === 'touch' ||
-            !matchMedia('(hover:hover) and (pointer:fine)').matches
+            !this.element.ownerDocument.defaultView?.matchMedia?.(
+              '(hover:hover) and (pointer:fine)',
+            ).matches
           )
             return;
           icons = [...this.element.querySelectorAll<HTMLElement>('.icon')].map((icon) => {

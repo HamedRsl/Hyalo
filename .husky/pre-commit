@@ -1,1 +1,2 @@
+npm run format:check -- --staged
 npm run lint
