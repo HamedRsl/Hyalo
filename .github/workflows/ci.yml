@@ -118,8 +118,20 @@ jobs:
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ env.PLAYWRIGHT_VERSION }}
       - if: steps.browser-cache.outputs.cache-hit != 'true'
         run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
-      # System libraries live outside the browser cache on each hosted runner.
-      - run: node "$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
+      # Standard hosted runners usually have Chromium's system libraries already.
+      # Probe the actual browser; only install OS dependencies when needed, with a bound.
+      - name: Install and verify Chromium
+        timeout-minutes: 8
+        run: |
+          cli="$RUNNER_TEMP/browser-tools/node_modules/playwright/cli.js"
+          timeout 240 node "$cli" install chromium
+          probe() {
+            node -e 'const {chromium}=require(process.env.RUNNER_TEMP + "/browser-tools/node_modules/playwright"); (async()=>{const browser=await chromium.launch(); await browser.close()})().catch(error=>{console.error(error);process.exit(1)})'
+          }
+          if ! probe; then
+            timeout 180 node "$cli" install-deps chromium
+            probe
+          fi
       - run: npm run check:docs-routes
         env:
           HYALO_BROWSER_TOOLS: ${{ runner.temp }}/browser-tools
