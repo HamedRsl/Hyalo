@@ -4,7 +4,7 @@
       @if (field.options; as options) {
         <hy-select
           [options]="options"
-          [value]="raw(field.field)"
+          [value]="raw(field.field) || null"
           (valueChange)="change(field, $event ?? '')"
           [placeholder]="(anyLabel() ?? messages().anyLabel)"
         />

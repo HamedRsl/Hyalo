@@ -89,6 +89,7 @@ jobs:
       - run: npm run check:package
       - run: npm run check:consumer
       - run: npm run size
+      - run: npm run test:packed
 
   browser:
     needs: build
