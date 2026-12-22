@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { ɵoptionKey, ɵoptionRange, ɵnearOptionEnd, ɵoptionOffset } from './option-list';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -30,6 +31,7 @@ import {
   CdkOverlayOrigin,
   Overlay,
   type ConnectedPosition,
+  type ConnectedOverlayPositionChange,
   type FlexibleOverlayPopoverLocation,
   type ScrollStrategy,
 } from '@angular/cdk/overlay';
@@ -49,7 +51,11 @@ import {
   ɵHY_FORMS_CONTROL,
   type HyFieldControl,
 } from '@hyalo/angular/field';
-import { hyDropdownPositions, ɵHyPresence as HyPresence } from '@hyalo/angular/overlay';
+import {
+  hyDropdownPositions,
+  ɵsetAnchoredMotion,
+  ɵHyPresence as HyPresence,
+} from '@hyalo/angular/overlay';
 
 /** One choice in a select. */
 export interface HySelectOption<T> {
@@ -178,6 +184,8 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   readonly filled = computed(() => this.value() != null);
   private readonly overlayDefaults = inject(OVERLAY_DEFAULT_CONFIG, { optional: true });
   private readonly presence = new HyPresence();
+  private readonly direction = inject(Directionality);
+  private lastPlacement?: ConnectedPosition;
 
   /** The choices. */
   readonly options = input.required<readonly HySelectOption<T>[]>();
@@ -232,7 +240,9 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   readonly labels = input<Partial<HySelectLabels>>({});
   private readonly globalLocale = inject(HyLocale);
   private readonly effectiveLocale = computed(() => this.locale() || this.globalLocale.locale());
-  private readonly messages = ɵinjectLocaleMessages(HY_SELECT_MESSAGES, () => this.effectiveLocale());
+  private readonly messages = ɵinjectLocaleMessages(HY_SELECT_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   protected readonly text = computed(() => {
     const messages = this.messages();
     return {
@@ -339,7 +349,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     const byKey = new Map<string, KeyedSelectOption<T>>();
     const byNativeKey = new Map<string, KeyedSelectOption<T>>();
     const options = [...this.options(), ...this.remoteOptions()];
-    const implicitValues = new Set(
+    const implicitValues = new Set<unknown>(
       options.filter((option) => option.key === undefined).map((option) => option.value),
     );
     const items = options.map((option, index) => {
@@ -465,6 +475,17 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   );
 
   constructor() {
+    effect(() => {
+      const direction = this.direction.valueSignal();
+      untracked(() => {
+        const ref = this.overlay()?.overlayRef;
+        const panel = this.panelElement();
+        if (!ref?.hasAttached() || !panel) return;
+        ref.setDirection(direction);
+        ref.updatePosition();
+        if (this.lastPlacement) ɵsetAnchoredMotion(panel, this.lastPlacement, direction);
+      });
+    });
     afterNextRender(() => {
       const trigger = this.trigger()?.nativeElement;
       if (!trigger) return;
@@ -484,7 +505,10 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
         onCleanup(() => resize.disconnect());
       }
     });
-    this.destroy.onDestroy(() => this.pageController?.abort());
+    this.destroy.onDestroy(() => {
+      this.pageController?.abort();
+      this.presence.cancelExit();
+    });
     effect(() => {
       if (!this.opened()) this.pageController?.abort();
     });
@@ -577,7 +601,25 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   /** Runs when the overlay attaches a fresh panel. */
   protected onAttach(): void {
     const panel = this.panelElement();
-    if (panel) this.presence.enter(panel);
+    if (panel) {
+      const ref = this.overlay()?.overlayRef;
+      if (ref && this.lastPlacement)
+        ɵsetAnchoredMotion(panel, this.lastPlacement, ref.getDirection());
+      this.presence.enter(panel);
+    }
+  }
+
+  /** CDK reports the actual pair after collision fitting, not the preferred side. */
+  protected onPositionChange(event: ConnectedOverlayPositionChange): void {
+    const panel = this.panelElement();
+    const ref = this.overlay()?.overlayRef;
+    this.lastPlacement = event.connectionPair;
+    if (panel && ref) ɵsetAnchoredMotion(panel, event.connectionPair, ref.getDirection());
+  }
+
+  protected onDetach(): void {
+    this.lastPlacement = undefined;
+    this.presence.cancelExit();
   }
 
   private panelElement(): HTMLElement | null {
