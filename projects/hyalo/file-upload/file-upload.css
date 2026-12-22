@@ -1,4 +1,7 @@
 .dropzone {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   border: 1px dashed var(--hy-line-strong);
   border-radius: var(--hy-radius-m);
   padding: 1rem;
@@ -31,6 +34,8 @@
   align-items: center;
   gap: var(--hy-space-2);
   margin-inline-start: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .hy-upload-name {
   flex: 1 1 8rem;
@@ -65,13 +70,20 @@
  */
 .hy-upload-result {
   display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .hy-upload-result > * {
   grid-area: 1 / 1;
   justify-self: end;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
   align-items: center;
   gap: var(--hy-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -89,6 +101,7 @@
 }
 .hy-upload-result progress {
   inline-size: 4rem;
+  max-inline-size: 100%;
 }
 .done {
   color: var(--hy-success);
@@ -104,6 +117,16 @@
   border: 0;
 }
 
+input[type='file'] {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+.hy-upload-actions button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 input[type='file']::file-selector-button {
   margin-inline-end: 0.65rem;
   padding: 0.4rem 0.75rem;
