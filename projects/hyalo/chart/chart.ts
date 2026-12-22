@@ -5,7 +5,8 @@ import {
   type ConnectedPosition,
 } from '@angular/cdk/overlay';
 import { HyFidelity } from '@hyalo/angular/core';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,

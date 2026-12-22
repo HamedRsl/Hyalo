@@ -95,7 +95,9 @@ describe('HySelect serialized native baseline', () => {
     );
     expect(grouped!.value).toBe('string:medium');
     expect(
-      [...parsedDocument.querySelectorAll('hy-select')].map((host) => host.getAttribute('data-empty')),
+      [...parsedDocument.querySelectorAll('hy-select')].map((host) =>
+        host.getAttribute('data-empty'),
+      ),
     ).toEqual([null, 'true', null]);
     expect(
       [...parsedDocument.querySelectorAll('hy-select')].every(

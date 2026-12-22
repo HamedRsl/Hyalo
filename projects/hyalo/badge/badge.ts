@@ -8,7 +8,13 @@ import {
   model,
   output,
 } from '@angular/core';
-import { ɵinjectLocaleMessages, HY_CONFIG, HyMaterialDirective, type HySize, type HyTone } from '@hyalo/angular/core';
+import {
+  ɵinjectLocaleMessages,
+  HY_CONFIG,
+  HyMaterialDirective,
+  type HySize,
+  type HyTone,
+} from '@hyalo/angular/core';
 
 export const HY_BADGE_MESSAGES = {
   en: {

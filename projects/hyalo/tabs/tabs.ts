@@ -26,7 +26,11 @@ import { Router } from '@angular/router';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { HyIcon } from '@hyalo/angular/icon';
 
-import { ɵinjectLocaleMessages, ɵtrackIndicator as trackIndicator, isRtl } from '@hyalo/angular/core';
+import {
+  ɵinjectLocaleMessages,
+  ɵtrackIndicator as trackIndicator,
+  isRtl,
+} from '@hyalo/angular/core';
 
 export const HY_TABS_MESSAGES = {
   en: {

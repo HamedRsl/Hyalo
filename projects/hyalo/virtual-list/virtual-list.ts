@@ -1,5 +1,6 @@
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   PLATFORM_ID,
   ChangeDetectionStrategy,
   Component,

@@ -56,7 +56,9 @@
   transition: rotate var(--hy-dur-quick) var(--hy-ease-out);
 }
 
-.hy-select__native { padding-inline-end: 1.25rem; }
+.hy-select__native {
+  padding-inline-end: 1.25rem;
+}
 :host > .hy-select__chevron {
   position: absolute;
   inset-inline-end: 0;
@@ -88,9 +90,17 @@
   }
 }
 
-:host(.hy-select--standalone) > .hy-select__chevron { inset-inline-end: 0.625rem; }
-:host([data-compact]) { display: inline-flex; flex: none; max-inline-size: 100%; }
-:host([data-compact]) .hy-select__value { flex: 0 1 auto; }
+:host(.hy-select--standalone) > .hy-select__chevron {
+  inset-inline-end: 0.625rem;
+}
+:host([data-compact]) {
+  display: inline-flex;
+  flex: none;
+  max-inline-size: 100%;
+}
+:host([data-compact]) .hy-select__value {
+  flex: 0 1 auto;
+}
 
 .hy-select__trigger[aria-expanded='true'] .hy-select__chevron {
   rotate: 180deg;

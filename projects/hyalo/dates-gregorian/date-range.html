@@ -45,7 +45,7 @@
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="showsError() || null"
   >
-    <hy-field [label]="(startLabel() ?? messages().startLabel)"
+    <hy-field [label]="startLabel() ?? messages().startLabel"
       ><hy-date-picker
         [touchUi]="touchUi()"
         [value]="start()"
@@ -60,7 +60,7 @@
         [referenceDate]="referenceDate()"
         [isDateDisabled]="isDateDisabled()"
     /></hy-field>
-    <hy-field [label]="(endLabel() ?? messages().endLabel)"
+    <hy-field [label]="endLabel() ?? messages().endLabel"
       ><hy-date-picker
         [touchUi]="touchUi()"
         [value]="value()?.end ?? null"

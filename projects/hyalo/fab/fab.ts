@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   type TemplateRef,
   Component,
@@ -15,7 +16,8 @@ import { DOCUMENT,
   signal,
   viewChild,
 } from '@angular/core';
-import { ɵinjectLocaleMessages,
+import {
+  ɵinjectLocaleMessages,
   HY_CONFIG,
   type HyAction,
   type HySize,

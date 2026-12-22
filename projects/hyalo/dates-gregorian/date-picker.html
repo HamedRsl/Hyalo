@@ -18,7 +18,9 @@
   />
   <button
     type="button"
-    class="calendar-action" [attr.aria-label]="(calendarLabel() ?? messages().calendarLabel)" [title]="(calendarLabel() ?? messages().calendarLabel)"
+    class="calendar-action"
+    [attr.aria-label]="calendarLabel() ?? messages().calendarLabel"
+    [title]="calendarLabel() ?? messages().calendarLabel"
     aria-haspopup="dialog"
     [attr.aria-expanded]="open()"
     [disabled]="blocked()"
@@ -83,11 +85,21 @@
     />
     @if (confirmation()) {
       <button type="button" data-date-apply [disabled]="!canApply()" (click)="apply()">
-        {{ (applyLabel() ?? messages().applyLabel) }}
+        {{ applyLabel() ?? messages().applyLabel }}
       </button>
-      <button type="button" data-date-cancel (click)="cancel()">{{ (cancelLabel() ?? messages().cancelLabel) }}</button>
+      <button type="button" data-date-cancel (click)="cancel()">
+        {{ cancelLabel() ?? messages().cancelLabel }}
+      </button>
     } @else {
-      <button class="calendar-action close-calendar" type="button" [attr.aria-label]="(closeLabel() ?? messages().closeLabel)" [title]="(closeLabel() ?? messages().closeLabel)" (click)="close()"><hy-icon name="x" size="1.15rem" /></button>
+      <button
+        class="calendar-action close-calendar"
+        type="button"
+        [attr.aria-label]="closeLabel() ?? messages().closeLabel"
+        [title]="closeLabel() ?? messages().closeLabel"
+        (click)="close()"
+      >
+        <hy-icon name="x" size="1.15rem" />
+      </button>
     }
   </div>
 </ng-template>

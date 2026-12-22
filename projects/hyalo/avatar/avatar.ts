@@ -15,7 +15,12 @@ export const HY_AVATAR_MESSAGES = {
   selector: 'hy-avatar',
   imports: [HyIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'img', '[attr.aria-label]': 'name()', '[attr.data-size]': 'size()', '[style.border-radius]': 'shape() === "circle" ? "50%" : "var(--hy-radius-m)"' },
+  host: {
+    role: 'img',
+    '[attr.aria-label]': 'name()',
+    '[attr.data-size]': 'size()',
+    '[style.border-radius]': 'shape() === "circle" ? "50%" : "var(--hy-radius-m)"',
+  },
   templateUrl: './avatar.html',
   styleUrl: './avatar.css',
 })

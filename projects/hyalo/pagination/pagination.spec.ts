@@ -24,7 +24,9 @@ describe('HyPagination', () => {
     fixture.componentRef.setInput('showJump', true);
     await fixture.whenStable();
 
-    const field = fixture.nativeElement.querySelector('input[inputmode="numeric"]') as HTMLInputElement;
+    const field = fixture.nativeElement.querySelector(
+      'input[inputmode="numeric"]',
+    ) as HTMLInputElement;
     const jump = (value: string) => {
       field.value = value;
       field.dispatchEvent(new Event('change', { bubbles: true }));

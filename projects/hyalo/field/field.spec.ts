@@ -1,7 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, email, form, required } from '@angular/forms/signals';
-import { FormControl, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
+import {
+  FormControl,
+  ReactiveFormsModule,
+  Validators,
+  type ValidationErrors,
+} from '@angular/forms';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { HY_TEXT_FIELD } from './field';
 

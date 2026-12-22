@@ -102,7 +102,7 @@ export const HY_RICH_TEXT_MESSAGES: HyLocaleMessages<RichTextPack> = {
     loadFailed: 'Editor could not load.',
     retry: 'Retry',
     characters: (count, limit) => `${count} characters${limit !== null ? ' / ' + limit : ''}`,
-    },
+  },
   fa: {
     placeholder: 'چیزی بنویسید',
     name: 'ویرایشگر متن',
@@ -140,17 +140,17 @@ export const HY_RICH_TEXT_COMMAND_MESSAGES: HyLocaleMessages<
     heading2: 'Heading',
   },
   fa: {
-      bold: 'پررنگ',
-      italic: 'کج',
-      underline: 'زیرخط',
-      strike: 'خط‌خورده',
-      bulletList: 'فهرست نقطه‌ای',
-      orderedList: 'فهرست شماره‌دار',
-      blockquote: 'نقل قول',
-      undo: 'برگرداندن',
-      redo: 'انجام دوباره',
-      heading2: 'عنوان',
-    },
+    bold: 'پررنگ',
+    italic: 'کج',
+    underline: 'زیرخط',
+    strike: 'خط‌خورده',
+    bulletList: 'فهرست نقطه‌ای',
+    orderedList: 'فهرست شماره‌دار',
+    blockquote: 'نقل قول',
+    undo: 'برگرداندن',
+    redo: 'انجام دوباره',
+    heading2: 'عنوان',
+  },
 };
 export function getHyRichTextText(value: JSONContent | null): string {
   const visit = (node: JSONContent, depth: number): string =>

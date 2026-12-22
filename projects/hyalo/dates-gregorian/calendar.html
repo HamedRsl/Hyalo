@@ -17,7 +17,8 @@
       <strong aria-live="polite">{{ heading() }}</strong>
       <button
         type="button"
-        [attr.aria-label]="localizedLabels().chooseMonth" [title]="localizedLabels().chooseMonth"
+        [attr.aria-label]="localizedLabels().chooseMonth"
+        [title]="localizedLabels().chooseMonth"
         [disabled]="disabled()"
         (click)="showView('year')"
       >
@@ -25,7 +26,8 @@
       </button>
       <button
         type="button"
-        [attr.aria-label]="localizedLabels().chooseYear" [title]="localizedLabels().chooseYear"
+        [attr.aria-label]="localizedLabels().chooseYear"
+        [title]="localizedLabels().chooseYear"
         [disabled]="disabled()"
         (click)="showView('multi-year')"
       >

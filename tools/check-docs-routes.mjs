@@ -150,7 +150,9 @@ async function checkVirtualScroller(page, direction, problems) {
     await page.getByRole('button', { name: 'Horizontal', exact: true }).click({ timeout: 5000 });
     const viewport = page.getByRole('list', { name: 'Workspace activity' });
     await viewport.locator('[aria-posinset="1"]').waitFor({ timeout: 5000 });
-    await page.getByRole('button', { name: 'Go to row 5001', exact: true }).click({ timeout: 5000 });
+    await page
+      .getByRole('button', { name: 'Go to row 5001', exact: true })
+      .click({ timeout: 5000 });
     const target = viewport.locator('[aria-posinset="5001"]');
     await target.waitFor({ timeout: 5000 });
     const geometry = await target.evaluate((row) => {
@@ -198,7 +200,9 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const onlyMotion = process.argv.includes('--motion');
 const executablePath = process.env.HYALO_CHROMIUM_EXECUTABLE;
 const channel = process.env.HYALO_CHROMIUM_CHANNEL;
-const browser = await chromium.launch(executablePath ? { executablePath } : channel ? { channel } : {});
+const browser = await chromium.launch(
+  executablePath ? { executablePath } : channel ? { channel } : {},
+);
 const problems = [];
 let current = '';
 const opened = { ltr: 0, rtl: 0 };

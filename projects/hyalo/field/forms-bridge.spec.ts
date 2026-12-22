@@ -1,7 +1,13 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidationErrors } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  type ValidationErrors,
+} from '@angular/forms';
 import { HyNumberInput } from '@hyalo/angular/number-input';
 import { HyPassword } from '@hyalo/angular/password';
 import { HySelect } from '@hyalo/angular/select';
@@ -44,7 +50,13 @@ class SelectHost {
         <hy-number-input hyForms formControlName="amount" [errors]="amountErrors" />
       </hy-field>
       <hy-field label="Size">
-        <hy-select native hyForms formControlName="size" [options]="options" [errors]="sizeErrors" />
+        <hy-select
+          native
+          hyForms
+          formControlName="size"
+          [options]="options"
+          [errors]="sizeErrors"
+        />
       </hy-field>
       <hy-field label="Password">
         <hy-password hyForms formControlName="password" />
@@ -74,7 +86,9 @@ describe('HyForms', () => {
     await fixture.whenStable();
     expect(() => fixture.checkNoChanges()).not.toThrow();
 
-    const [amount, size, password] = Array.from(fixture.nativeElement.querySelectorAll('hy-field')) as HTMLElement[];
+    const [amount, size, password] = Array.from(
+      fixture.nativeElement.querySelectorAll('hy-field'),
+    ) as HTMLElement[];
     expect(amount?.querySelector('.hy-field__error')?.textContent?.trim()).toBe('Enter the amount');
     expect(amount?.querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
     expect(amount?.querySelector('input')?.required).toBe(true);
@@ -130,7 +144,7 @@ describe('HyForms', () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input.value).toBe('12');
     const values: (number | null)[] = [];
-    fixture.componentInstance.control.valueChanges.subscribe(value => values.push(value));
+    fixture.componentInstance.control.valueChanges.subscribe((value) => values.push(value));
     fixture.componentInstance.control.setValue(25);
     await fixture.whenStable();
     expect(input.value).toBe('25');
@@ -138,7 +152,9 @@ describe('HyForms', () => {
     input.value = '30';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    const numberInput = fixture.debugElement.query(By.directive(HyNumberInput)).injector.get(HyNumberInput);
+    const numberInput = fixture.debugElement
+      .query(By.directive(HyNumberInput))
+      .injector.get(HyNumberInput);
     expect(fixture.componentInstance.control.value).toBe(30);
     expect(numberInput.value()).toBe(30);
     expect(input.value).toBe('30');
@@ -166,7 +182,7 @@ describe('HyForms', () => {
     expect(input.getAttribute('aria-describedby')).toBe(hint.id);
 
     let finish!: (errors: ValidationErrors | null) => void;
-    control.setAsyncValidators(() => new Promise(resolve => (finish = resolve)));
+    control.setAsyncValidators(() => new Promise((resolve) => (finish = resolve)));
     control.setValue(20);
     await fixture.whenStable();
     expect(field.dataset['status']).toBe('pending');

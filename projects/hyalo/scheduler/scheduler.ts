@@ -81,18 +81,18 @@ interface SchedulerMessages extends HySchedulerLabels {
 }
 
 type CalendarText = Pick<
-    CalendarOptions,
-    | 'allDayText'
-    | 'noEventsText'
-    | 'moreLinkText'
-    | 'moreLinkHint'
-    | 'timeHint'
-    | 'eventHint'
-    | 'closeHint'
-    | 'navLinkHint'
-    | 'weekText'
-    | 'weekTextLong'
-  >;
+  CalendarOptions,
+  | 'allDayText'
+  | 'noEventsText'
+  | 'moreLinkText'
+  | 'moreLinkHint'
+  | 'timeHint'
+  | 'eventHint'
+  | 'closeHint'
+  | 'navLinkHint'
+  | 'weekText'
+  | 'weekTextLong'
+>;
 
 type CalendarPack = Omit<CalendarText, 'moreLinkText' | 'moreLinkHint'> & {
   readonly moreLinkText?: string | ((count: number, digits: Intl.NumberFormat) => string);
@@ -149,17 +149,17 @@ export const HY_SCHEDULER_VIEW_MESSAGES: HyLocaleMessages<Record<HySchedulerView
 export const HY_SCHEDULER_CALENDAR_MESSAGES: HyLocaleMessages<CalendarPack> = {
   en: {},
   fa: {
-      allDayText: 'تمام روز',
-      noEventsText: 'رویدادی برای نمایش وجود ندارد',
+    allDayText: 'تمام روز',
+    noEventsText: 'رویدادی برای نمایش وجود ندارد',
     moreLinkText: (count, digits) => `${digits.format(count)} مورد دیگر`,
     moreLinkHint: (count, digits) => `نمایش ${digits.format(count)} رویداد دیگر`,
-      timeHint: 'زمان',
-      eventHint: 'رویداد',
-      closeHint: 'بستن',
-      navLinkHint: 'رفتن به $0',
-      weekText: 'هفته',
-      weekTextLong: 'هفته',
-    },
+    timeHint: 'زمان',
+    eventHint: 'رویداد',
+    closeHint: 'بستن',
+    navLinkHint: 'رفتن به $0',
+    weekText: 'هفته',
+    weekTextLong: 'هفته',
+  },
 };
 let engine: Promise<typeof import('./engine')> | undefined;
 const loadEngine = (): Promise<typeof import('./engine')> =>
@@ -334,7 +334,8 @@ export class HyScheduler {
           previous.startStr !== arg.startStr ||
           previous.endStr !== arg.endStr ||
           previous.view.type !== arg.view.type
-        ) this.rangeRevision++;
+        )
+          this.rangeRevision++;
         this.range.set(arg);
         this.title.set(arg.view.title);
         this.view.set(arg.view.type);
@@ -580,11 +581,17 @@ export class HyScheduler {
         return (
           overlappingOccurrencesChanged(
             occurrences.filter((event) => event.id === id),
-            latest, one, range, currentRange,
+            latest,
+            one,
+            range,
+            currentRange,
           ) &&
           overlappingOccurrencesChanged(
             authoritativeOccurrences.filter((event) => event.id === id),
-            latest, one, range, currentRange,
+            latest,
+            one,
+            range,
+            currentRange,
           )
         );
       });

@@ -58,7 +58,8 @@ export default class Page {
     const source = ts.createSourceFile('generated.ts', generated, ts.ScriptTarget.Latest, true);
     const declaration = source.statements[0].declarationList.declarations[0];
     const snippets = declaration.initializer.expression.elements;
-    const typescript = (snippet) => snippet.properties.find((item) => item.name.text === 'ts').initializer.text;
+    const typescript = (snippet) =>
+      snippet.properties.find((item) => item.name.text === 'ts').initializer.text;
     const [withoutRouterLink, withRouterLink] = snippets.map(typescript);
     assert.doesNotMatch(withoutRouterLink, /RouterLink/u);
     assert.match(withRouterLink, /imports: \[RouterLink\]/u);

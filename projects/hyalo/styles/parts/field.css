@@ -28,31 +28,26 @@
   box-shadow: none;
 }
 
-.hy-field:not([data-composite]) .hy-field__box:has(
-  :is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible
-) {
+.hy-field:not([data-composite])
+  .hy-field__box:has(:is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible) {
   outline: 2px solid var(--hy-primary);
   outline-offset: 2px;
 }
 
-.hy-field[data-invalid]:not([data-composite]) .hy-field__box:has(
-  :is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible
-) {
+.hy-field[data-invalid]:not([data-composite])
+  .hy-field__box:has(:is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible) {
   outline-color: var(--hy-danger);
 }
 
 @media (forced-colors: active) {
   .hy-input:focus-visible,
-  .hy-field:not([data-composite]) .hy-field__box:has(
-    :is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible
-  ),
-  .hy-field[data-invalid]:not([data-composite]) .hy-field__box:has(
-    :is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible
-  ) {
+  .hy-field:not([data-composite])
+    .hy-field__box:has(:is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible),
+  .hy-field[data-invalid]:not([data-composite])
+    .hy-field__box:has(:is(.hy-input, .hy-select__native, .hy-select__trigger):focus-visible) {
     outline-color: Highlight;
   }
 }
-
 
 .hy-input::placeholder {
   color: var(--hy-ink-3);

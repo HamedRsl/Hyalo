@@ -27,7 +27,9 @@ export abstract class HyValueControl {
   protected readonly effectiveDisabled = computed(() => this.disabled() || this.formDisabled());
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
-  protected readonly effectiveRequired = computed(() => this.required() || !!this.classic?.()?.required);
+  protected readonly effectiveRequired = computed(
+    () => this.required() || !!this.classic?.()?.required,
+  );
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touched = input(false, { transform: booleanAttribute });
   readonly dirty = input(false, { transform: booleanAttribute });

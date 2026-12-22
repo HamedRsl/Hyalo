@@ -66,7 +66,12 @@ export class HyMenu {
       const parent = overlay.parentElement;
       const backdrop = this.renderer.createElement('div') as HTMLElement;
       this.renderer.setAttribute(backdrop, 'aria-hidden', 'true');
-      for (const name of new Set(['cdk-overlay-backdrop', 'cdk-overlay-backdrop-showing', 'cdk-overlay-transparent-backdrop', ...classes])) {
+      for (const name of new Set([
+        'cdk-overlay-backdrop',
+        'cdk-overlay-backdrop-showing',
+        'cdk-overlay-transparent-backdrop',
+        ...classes,
+      ])) {
         this.renderer.addClass(backdrop, name);
       }
       this.renderer.insertBefore(parent, backdrop, overlay);

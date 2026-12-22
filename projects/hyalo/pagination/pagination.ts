@@ -1,6 +1,18 @@
 import { HySelect } from '@hyalo/angular/select';
-import { ɵinjectLocaleMessages, HyLocale, normalizeDigits, resolveLocale } from '@hyalo/angular/core';
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, input, model } from '@angular/core';
+import {
+  ɵinjectLocaleMessages,
+  HyLocale,
+  normalizeDigits,
+  resolveLocale,
+} from '@hyalo/angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  computed,
+  input,
+  model,
+} from '@angular/core';
 import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 const positive = (value: number): number =>
@@ -35,7 +47,8 @@ export class HyPagination {
   readonly page = model(1);
   readonly total = input.required<number>();
   readonly pageSize = model(10);
-  readonly pageSizes = input<readonly number[]>([]); readonly disabled = input(false);
+  readonly pageSizes = input<readonly number[]>([]);
+  readonly disabled = input(false);
   protected readonly pageSizeOptions = computed(() => {
     const format = new Intl.NumberFormat(this.effectiveLocale());
     return this.pageSizes().map((value) => ({ value, label: format.format(value) }));
@@ -43,19 +56,39 @@ export class HyPagination {
   protected selectPageSize(value: number | null): void {
     if (value !== null) this.changePageSize(value);
   }
-  readonly showJump = input(false); readonly showFirstLast = input(true); readonly showLinks = input(true); readonly siblingCount = input(1);
-  readonly pageSizeLabel = input<string>(); readonly jumpLabel = input<string>();
+  readonly showJump = input(false);
+  readonly showFirstLast = input(true);
+  readonly showLinks = input(true);
+  readonly siblingCount = input(1);
+  readonly pageSizeLabel = input<string>();
+  readonly jumpLabel = input<string>();
   readonly pageLabel = input<(page: string) => string>();
   protected pageDescription(page: string): string {
     return this.pageLabel()?.(page) ?? this.messages().page + ' ' + page;
   }
   readonly reportTemplate = input<TemplateRef<HyPaginationReport>>();
-  readonly report = computed<HyPaginationReport>(() => ({ $implicit: this.current(), page: this.current(), pageCount: this.pageCount(), total: Math.max(0,this.total()), first: this.total() > 0 ? (this.current()-1)*positive(this.pageSize())+1 : 0, last: Math.min(Math.max(0,this.total()),this.current()*positive(this.pageSize())) }));
-  changePageSize(size: number): void { if (this.disabled() || !Number.isFinite(size) || size < 1) return; const first = (this.current()-1)*positive(this.pageSize()); this.pageSize.set(positive(size)); this.page.set(Math.floor(first/positive(size))+1); }
+  readonly report = computed<HyPaginationReport>(() => ({
+    $implicit: this.current(),
+    page: this.current(),
+    pageCount: this.pageCount(),
+    total: Math.max(0, this.total()),
+    first: this.total() > 0 ? (this.current() - 1) * positive(this.pageSize()) + 1 : 0,
+    last: Math.min(Math.max(0, this.total()), this.current() * positive(this.pageSize())),
+  }));
+  changePageSize(size: number): void {
+    if (this.disabled() || !Number.isFinite(size) || size < 1) return;
+    const first = (this.current() - 1) * positive(this.pageSize());
+    this.pageSize.set(positive(size));
+    this.page.set(Math.floor(first / positive(size)) + 1);
+  }
   readonly locale = input<string>();
   private readonly globalLocale = inject(HyLocale);
-  private readonly effectiveLocale = computed(() => resolveLocale(this.locale() ?? this.globalLocale.locale()));
-  protected readonly messages = ɵinjectLocaleMessages(HY_PAGINATION_MESSAGES, () => this.effectiveLocale());
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() ?? this.globalLocale.locale()),
+  );
+  protected readonly messages = ɵinjectLocaleMessages(HY_PAGINATION_MESSAGES, () =>
+    this.effectiveLocale(),
+  );
   readonly label = input<string>();
   readonly previousLabel = input<string>();
   readonly nextLabel = input<string>();
@@ -76,7 +109,12 @@ export class HyPagination {
     const current = this.current(),
       last = this.pageCount(),
       set = new Set<number>(this.showFirstLast() ? [1, last] : []);
-    for (let n = Math.max(1, current - Math.max(0,this.siblingCount())); n <= Math.min(last, current + Math.max(0,this.siblingCount())); n++) set.add(n);
+    for (
+      let n = Math.max(1, current - Math.max(0, this.siblingCount()));
+      n <= Math.min(last, current + Math.max(0, this.siblingCount()));
+      n++
+    )
+      set.add(n);
     const nums = [...set].sort((a, b) => a - b),
       result: ({ value: number; label: string } | null)[] = [];
     const fmt = new Intl.NumberFormat(this.effectiveLocale());
@@ -101,4 +139,11 @@ export class HyPagination {
   }
 }
 
-export interface HyPaginationReport { readonly $implicit: number; readonly page: number; readonly pageCount: number; readonly first: number; readonly last: number; readonly total: number; }
+export interface HyPaginationReport {
+  readonly $implicit: number;
+  readonly page: number;
+  readonly pageCount: number;
+  readonly first: number;
+  readonly last: number;
+  readonly total: number;
+}

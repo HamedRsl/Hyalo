@@ -55,7 +55,9 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
   protected readonly selectAllText = computed(
     () => this.selectAllLabel() ?? this.text().selectAllLabel,
   );
-  protected readonly clearAllText = computed(() => this.clearAllLabel() ?? this.text().clearAllLabel);
+  protected readonly clearAllText = computed(
+    () => this.clearAllLabel() ?? this.text().clearAllLabel,
+  );
   readonly selectionChanged = output<readonly T[]>();
   readonly removed = output<T>();
   protected readonly positions = hyDropdownPositions();
@@ -90,7 +92,8 @@ export class HyMultiSelect<T> extends HyOptionQuery<T> implements FormValueContr
   }
   protected chooseFromList(chosen: readonly T[]): void {
     const visible = this.visibleResults();
-    const isVisible = (value: T): boolean => visible.some((item) => this.same(item.option.value, value));
+    const isVisible = (value: T): boolean =>
+      visible.some((item) => this.same(item.option.value, value));
     const nextVisible = chosen.filter(isVisible);
     const selectedVisible = this.selection();
     if (

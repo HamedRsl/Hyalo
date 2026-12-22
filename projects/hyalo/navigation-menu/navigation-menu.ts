@@ -1,6 +1,7 @@
 import { RouterLink, type Params, type UrlTree } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -85,8 +86,14 @@ export class HyNavigationMenu {
     effect(() => {
       const open = this.open();
       if (open === null) return;
-      const item = this.items().find(item => item.id === open);
-      if (!item || item.disabled || item.visible === false || (!item.children?.length && !item.sections?.length)) this.close();
+      const item = this.items().find((item) => item.id === open);
+      if (
+        !item ||
+        item.disabled ||
+        item.visible === false ||
+        (!item.children?.length && !item.sections?.length)
+      )
+        this.close();
     });
   }
   protected readonly positions: ConnectedPosition[] = [

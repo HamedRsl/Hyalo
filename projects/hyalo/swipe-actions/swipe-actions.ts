@@ -1,4 +1,5 @@
-import { DOCUMENT,
+import {
+  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,

@@ -22,7 +22,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ɵinjectLocaleMessages, inlineArrowStep, isRtl, ɵinjectIsBrowser } from '@hyalo/angular/core';
+import {
+  ɵinjectLocaleMessages,
+  inlineArrowStep,
+  isRtl,
+  ɵinjectIsBrowser,
+} from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -117,7 +122,9 @@ export class HyCarousel {
   readonly label = input<string>();
   readonly previousLabel = input<string>();
   /** Accessible name resolved using the current locale. */
-  readonly previousDescription = computed(() => this.previousLabel() ?? this.localeMessages().previousLabel);
+  readonly previousDescription = computed(
+    () => this.previousLabel() ?? this.localeMessages().previousLabel,
+  );
   readonly nextLabel = input<string>();
   /** Accessible name resolved using the current locale. */
   readonly nextDescription = computed(() => this.nextLabel() ?? this.localeMessages().nextLabel);

@@ -23,7 +23,9 @@ const legacyLength = new Set([
   '6d921b150ff1a579c8c69491ec12de4aaf5d39f8',
   'f969f4947c98049d5a05dd3fdd945ea9fec84acd',
 ]);
-const commits = git('rev-list', head, '^' + base, '^' + publishedBaseline).split(/\s+/).filter(Boolean);
+const commits = git('rev-list', head, '^' + base, '^' + publishedBaseline)
+  .split(/\s+/)
+  .filter(Boolean);
 const config = await load({}, { cwd: process.cwd() });
 let errors = 0;
 for (const sha of commits) {
@@ -35,7 +37,11 @@ for (const sha of commits) {
     defaultIgnores: config.defaultIgnores,
   });
   const findings = result.errors.filter(
-    (finding) => !(legacyLength.has(sha) && ['header-max-length', 'body-max-line-length'].includes(finding.name)),
+    (finding) =>
+      !(
+        legacyLength.has(sha) &&
+        ['header-max-length', 'body-max-line-length'].includes(finding.name)
+      ),
   );
   for (const finding of findings) {
     console.error(sha.slice(0, 7) + ': ' + finding.name + ': ' + finding.message);

@@ -322,41 +322,44 @@ describe('HyDialog', () => {
     await expectNoAxeViolations(container);
   });
 
-  it.each([false, true])('applies deferred autofocus while respecting a user-moved focus target (%s)', async (moveFocus) => {
-    TestBed.inject(HyMotion).setReduced(false);
-    const opener = document.createElement('button');
-    const returnTarget = document.createElement('button');
-    document.body.append(opener, returnTarget);
-    opener.focus();
-    try {
-      const ref = TestBed.inject(HyDialog).open(EditAddress, {
-        data: { street: '' },
-        autoFocus: 'input',
-        autoFocusTiming: 'opened',
-        restoreFocus: returnTarget,
-      });
-      TestBed.tick();
-      const container = ref.containerElement!;
-      const input = container.querySelector('input')!;
-      const cancel = container.querySelector('button')!;
-      expect(document.activeElement).toBe(container);
-      if (moveFocus) cancel.focus();
-      input.dispatchEvent(new Event('animationend', { bubbles: true }));
-      TestBed.tick();
-      expect(document.activeElement).toBe(moveFocus ? cancel : container);
-      container.dispatchEvent(new Event('animationend', { bubbles: true }));
-      TestBed.tick();
-      expect(document.activeElement).toBe(moveFocus ? cancel : input);
-      ref.close();
-      expect(document.activeElement).toBe(moveFocus ? cancel : input);
-      container.dispatchEvent(new Event('animationend', { bubbles: true }));
-      await ref.closed;
-      expect(document.activeElement).toBe(returnTarget);
-    } finally {
-      opener.remove();
-      returnTarget.remove();
-    }
-  });
+  it.each([false, true])(
+    'applies deferred autofocus while respecting a user-moved focus target (%s)',
+    async (moveFocus) => {
+      TestBed.inject(HyMotion).setReduced(false);
+      const opener = document.createElement('button');
+      const returnTarget = document.createElement('button');
+      document.body.append(opener, returnTarget);
+      opener.focus();
+      try {
+        const ref = TestBed.inject(HyDialog).open(EditAddress, {
+          data: { street: '' },
+          autoFocus: 'input',
+          autoFocusTiming: 'opened',
+          restoreFocus: returnTarget,
+        });
+        TestBed.tick();
+        const container = ref.containerElement!;
+        const input = container.querySelector('input')!;
+        const cancel = container.querySelector('button')!;
+        expect(document.activeElement).toBe(container);
+        if (moveFocus) cancel.focus();
+        input.dispatchEvent(new Event('animationend', { bubbles: true }));
+        TestBed.tick();
+        expect(document.activeElement).toBe(moveFocus ? cancel : container);
+        container.dispatchEvent(new Event('animationend', { bubbles: true }));
+        TestBed.tick();
+        expect(document.activeElement).toBe(moveFocus ? cancel : input);
+        ref.close();
+        expect(document.activeElement).toBe(moveFocus ? cancel : input);
+        container.dispatchEvent(new Event('animationend', { bubbles: true }));
+        await ref.closed;
+        expect(document.activeElement).toBe(returnTarget);
+      } finally {
+        opener.remove();
+        returnTarget.remove();
+      }
+    },
+  );
 
   it('sets the size as an inline max width', () => {
     TestBed.inject(HyDialog).open(EditAddress, { data: { street: '' }, size: 'sm' });

@@ -2,7 +2,11 @@ import { EXAMPLE } from './examples/date-time-picker';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyJalaliDateAdapter } from '@hyalo/angular/dates-jalali';
-import { type HyDateAdapter, type HyDate, HyGregorianDateAdapter } from '@hyalo/angular/dates-gregorian';
+import {
+  type HyDateAdapter,
+  type HyDate,
+  HyGregorianDateAdapter,
+} from '@hyalo/angular/dates-gregorian';
 import { HyDateTimePicker } from '@hyalo/angular/date-time-picker';
 import { HyField } from '@hyalo/angular/field';
 import { DocsPage } from '../shared/page';
@@ -19,7 +23,12 @@ import { DocsTokens } from '../shared/tokens-table';
 })
 export default class DateTimePickerPage {
   protected readonly demoLocale = inject(HyLocale).locale;
-  protected readonly demoCalendar = computed(() => pickLocaleMessages<HyDateAdapter<HyDate>>({ en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() }, this.demoLocale()));
+  protected readonly demoCalendar = computed(() =>
+    pickLocaleMessages<HyDateAdapter<HyDate>>(
+      { en: new HyGregorianDateAdapter(), fa: new HyJalaliDateAdapter() },
+      this.demoLocale(),
+    ),
+  );
   protected readonly example = EXAMPLE;
   protected readonly rows: ApiRow[] = [
     {

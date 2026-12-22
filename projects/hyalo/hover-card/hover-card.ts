@@ -5,7 +5,8 @@ import {
   type OverlayRef,
 } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { DOCUMENT,
+import {
+  DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
