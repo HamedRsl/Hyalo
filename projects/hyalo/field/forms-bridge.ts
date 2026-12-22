@@ -121,7 +121,8 @@ export class HyForms<T> implements ControlValueAccessor, DoCheck {
     const errorMessage =
       typeof detail === 'object' && detail !== null &&
       'message' in detail && typeof detail.message === 'string' ? detail.message : first;
-    const required = control.hasValidator(Validators.required);
+    const required =
+      control.hasValidator(Validators.required) || control.hasValidator(Validators.requiredTrue);
     const current = untracked(this.formState);
     if (
       current &&
