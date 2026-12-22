@@ -46,11 +46,32 @@ describe('shared scene light lifecycle', () => {
     frames.clear();
     pending.forEach((callback) => callback(0));
   };
+  // Angular's own zoneless scheduler can enqueue an initial frame during injection.
+  // Stabilize it before driving the sampler's manually controlled frame queue.
+  const createScene = (): HySceneLight => {
+    const scene = TestBed.inject(HySceneLight);
+    expect(TestBed.inject(HyMotion).enabled()).toBe(true);
+    TestBed.tick();
+    flush();
+    return scene;
+  };
   beforeEach(() => {
+    document.documentElement.removeAttribute('data-hy-motion');
+    // Visibility is an input to the sampler, not a property of the CI runner.
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     Observer.all = [];
     frames = new Map();
     serial = 0;
     vi.stubGlobal('IntersectionObserver', Observer);
+    // No browser-native resize delivery is allowed to race the fake RAF queue.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('hover: hover'),
       addEventListener: vi.fn(),
@@ -72,7 +93,7 @@ describe('shared scene light lifecycle', () => {
   });
 
   it('isolates the same host registered under nested roots', () => {
-    const scene = TestBed.inject(HySceneLight),
+    const scene = createScene(),
       element = host(),
       outer = host(),
       inner = host();
@@ -84,13 +105,14 @@ describe('shared scene light lifecycle', () => {
     scene.register(element, { move: innerMove }, false, inner);
     Observer.all[0]!.emit(element, true);
     move();
+    expect(frames.size).toBe(1);
     flush();
     expect(outerMove).toHaveBeenCalledOnce();
     expect(innerMove).not.toHaveBeenCalled();
   });
 
   it('shares one observer per root and keeps observing until its last registration leaves', () => {
-    const scene = TestBed.inject(HySceneLight),
+    const scene = createScene(),
       element = host();
     const first = scene.register(element, { move: vi.fn() });
     const second = scene.register(element, { move: vi.fn() });
@@ -102,7 +124,7 @@ describe('shared scene light lifecycle', () => {
   });
 
   it('unobserves a removed root registration while retaining the other root', () => {
-    const scene = TestBed.inject(HySceneLight),
+    const scene = createScene(),
       element = host(),
       root = host();
     const remove = scene.register(element, { move: vi.fn() }, false, root);
@@ -113,7 +135,7 @@ describe('shared scene light lifecycle', () => {
   });
 
   it('batches all reads before writes and caches geometry until scroll', () => {
-    const scene = TestBed.inject(HySceneLight),
+    const scene = createScene(),
       order: string[] = [];
     flush();
     const elements = [host(), host()];
@@ -141,7 +163,7 @@ describe('shared scene light lifecycle', () => {
   });
 
   it('resets offscreen, removed, cancelled, hidden and reduced-motion participants', () => {
-    const scene = TestBed.inject(HySceneLight),
+    const scene = createScene(),
       element = host();
     const leave = vi.fn(),
       moved = vi.fn();
@@ -164,7 +186,7 @@ describe('shared scene light lifecycle', () => {
     document.dispatchEvent(new Event('pointercancel'));
     expect(leave).toHaveBeenCalledTimes(3);
     enter();
-    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    vi.mocked(Object.getOwnPropertyDescriptor(document, 'hidden')!.get!).mockReturnValue(true);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(leave).toHaveBeenCalledTimes(4);
     move();
@@ -188,7 +210,7 @@ describe('shared scene light lifecycle', () => {
       }));
     const moved = vi.fn(),
       destroy = vi.fn();
-    const unregister = TestBed.inject(HySceneLight).register(host(), { move: moved, destroy });
+    const unregister = createScene().register(host(), { move: moved, destroy });
     move();
     flush();
     unregister();
@@ -201,7 +223,7 @@ describe('shared scene light lifecycle', () => {
     const moved = vi.fn(),
       destroy = vi.fn(),
       element = host();
-    const unregister = TestBed.inject(HySceneLight).register(element, { move: moved, destroy });
+    const unregister = createScene().register(element, { move: moved, destroy });
     flush();
     Observer.all[0]!.emit(element, true);
     move('touch');

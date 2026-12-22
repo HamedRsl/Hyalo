@@ -13,14 +13,19 @@ export function previousVersion(before) {
     .version;
 }
 
-export async function inspectRelease(previous, manifest, request = fetch) {
+export async function inspectRelease(previous, manifest, request = fetch, retryVersion = null) {
   const { name, version } = manifest;
   if (name !== '@hyalo/angular' || typeof version !== 'string' || !version) {
     throw new Error('Expected a valid @hyalo/angular manifest with a version');
   }
-  if (previous === null) return { publish: false, reason: 'main has no prior commit' };
-  if (typeof previous !== 'string' || !previous) throw new Error('Missing previous package version');
-  if (version === previous) return { publish: false, reason: 'package version unchanged' };
+  if (retryVersion !== null) {
+    if (retryVersion !== version) throw new Error('Retry version must match the package manifest');
+  } else {
+    if (previous === null) return { publish: false, reason: 'main has no prior commit' };
+    if (typeof previous !== 'string' || !previous)
+      throw new Error('Missing previous package version');
+    if (version === previous) return { publish: false, reason: 'package version unchanged' };
+  }
 
   const url = `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version)}`;
   const response = await request(url, { signal: AbortSignal.timeout(15_000) });
@@ -39,7 +44,16 @@ export async function inspectRelease(previous, manifest, request = fetch) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const manifest = readJson(packagePath);
-  const result = await inspectRelease(previousVersion(process.argv[2] ?? ''), manifest);
+  const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  if (manual && process.env.GITHUB_REF !== 'refs/heads/main') {
+    throw new Error('A manual release retry must run on main');
+  }
+  const result = await inspectRelease(
+    manual ? null : previousVersion(process.argv[2] ?? ''),
+    manifest,
+    fetch,
+    manual ? (process.env.RETRY_VERSION ?? '') : null,
+  );
   if (!result.publish) {
     console.log(`Skipping release: ${result.reason}`);
     appendFileSync(process.env.GITHUB_OUTPUT, 'publish=false\n');
