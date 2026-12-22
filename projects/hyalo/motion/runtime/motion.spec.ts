@@ -1,3 +1,4 @@
+import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHyalo, type HyGsap, HyFidelity } from '@hyalo/angular/core';
 import { HyMotion } from './motion';
@@ -62,6 +63,38 @@ describe('HyMotion', () => {
     media.dispatchEvent(new Event('change'));
     expect(recreated.reduced()).toBe(false);
     expect(document.documentElement.hasAttribute('data-hy-motion')).toBe(false);
+  });
+
+  it('accepts a new app marker when the document was changed between injectors', () => {
+    const motion = TestBed.inject(HyMotion);
+    motion.setReduced(true);
+
+    TestBed.resetTestingModule();
+    document.documentElement.removeAttribute('data-hy-motion');
+    expect(TestBed.inject(HyMotion).reduced()).toBe(false);
+  });
+
+  it('shares app preference changes between live injectors for the same document', () => {
+    const media = new EventTarget() as MediaQueryList & { matches: boolean };
+    media.matches = false;
+    vi.stubGlobal('matchMedia', (query: string) =>
+      query.includes('prefers-reduced-motion') ? media : { matches: false },
+    );
+    const root = TestBed.inject(EnvironmentInjector);
+    const child = createEnvironmentInjector([HyMotion], root);
+    try {
+      const first = root.get(HyMotion);
+      const second = child.get(HyMotion);
+      first.setReduced(true);
+      expect(second.reduced()).toBe(true);
+      media.dispatchEvent(new Event('change'));
+      expect(document.documentElement.dataset['hyMotion']).toBe('reduced');
+      second.setReduced(null);
+      expect(first.reduced()).toBe(false);
+      expect(document.documentElement.hasAttribute('data-hy-motion')).toBe(false);
+    } finally {
+      child.destroy();
+    }
   });
 
   it('disables effects on the low tier', () => {
