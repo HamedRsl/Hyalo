@@ -35,15 +35,7 @@ export const HY_COPY_MESSAGES = {
   selector: 'hy-copy',
   imports: [HyIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button
-      type="button"
-      (click)="copy()"
-      [attr.aria-label]="effectiveLabel()"
-      [title]="copied() ? effectiveCopiedLabel() : effectiveLabel()"
-    >
-      <hy-icon [name]="copied() ? 'check' : 'copy'" size="1.15rem" /></button
-    ><span class="sr" role="status">{{ status() }}</span
-    ><ng-content />`,
+  templateUrl: './copy.html',
   styleUrl: './copy.css',
 })
 export class HyCopy {
