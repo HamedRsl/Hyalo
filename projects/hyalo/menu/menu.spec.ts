@@ -24,9 +24,10 @@ describe('HyMenu', () => {
     overlay = TestBed.inject(OverlayContainer).getContainerElement();
   });
   it('opens, closes, and toggles imperatively without stealing focus on close', async () => {
-    const controller = fixture.debugElement
-      .query(By.directive(HyMenuTrigger))
-      .injector.get(HyMenuTrigger);
+    const trigger = fixture.debugElement.query(By.directive(HyMenuTrigger));
+    const controller = trigger.injector.get(HyMenuTrigger);
+    // Keep focus on the trigger when exercising the imperative controls.
+    (trigger.nativeElement as HTMLButtonElement).focus();
     controller.open();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -35,6 +36,7 @@ describe('HyMenu', () => {
     controller.close();
     await fixture.whenStable();
     expect(controller.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(trigger.nativeElement);
     controller.toggle();
     await fixture.whenStable();
     expect(controller.isOpen()).toBe(true);
@@ -44,9 +46,10 @@ describe('HyMenu', () => {
     expect(overlay.querySelector('hy-menu')).toBeNull();
   });
   it('updates the backdrop independently of the panel and removes it on close', async () => {
-    const controller = fixture.debugElement
-      .query(By.directive(HyMenuTrigger))
-      .injector.get(HyMenuTrigger);
+    const trigger = fixture.debugElement.query(By.directive(HyMenuTrigger));
+    const controller = trigger.injector.get(HyMenuTrigger);
+    // Keep focus on the trigger when exercising the imperative controls.
+    (trigger.nativeElement as HTMLButtonElement).focus();
     controller.open();
     fixture.detectChanges();
     await fixture.whenStable();

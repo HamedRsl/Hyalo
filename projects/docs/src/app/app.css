@@ -95,20 +95,27 @@
   outline-offset: 5px;
 }
 
+hy-navbar {
+  padding-block-start: env(safe-area-inset-top, 0px);
+  padding-inline: var(--_hy-safe-area-start, 0px) var(--_hy-safe-area-end, 0px);
+}
+
 .layout {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
   gap: var(--hy-space-10);
   max-inline-size: 80rem;
   margin-inline: auto;
-  padding: var(--hy-space-8) var(--hy-gutter) var(--hy-space-12);
+  padding-block: var(--hy-space-8) max(var(--hy-space-12), env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--hy-gutter), var(--_hy-safe-area-start, 0px))
+    max(var(--hy-gutter), var(--_hy-safe-area-end, 0px));
 }
 
 .sidebar {
   position: sticky;
-  inset-block-start: 5rem;
+  inset-block-start: calc(5rem + env(safe-area-inset-top, 0px));
   align-self: start;
-  max-block-size: calc(100dvh - 6rem);
+  max-block-size: calc(100dvh - 6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
 

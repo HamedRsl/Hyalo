@@ -4,10 +4,15 @@
   color: var(--hy-ink);
 }
 button,
+select,
+input:not(:where(.hy-bottom-sheet-pane *)),
+textarea:not(:where(.hy-bottom-sheet-pane *)) {
+  font: inherit;
+}
+button,
 input,
 select,
 textarea {
-  font: inherit;
   color: inherit;
 }
 button,

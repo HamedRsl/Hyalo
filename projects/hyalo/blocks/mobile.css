@@ -35,6 +35,9 @@ p {
   display: grid;
   gap: var(--hy-space-2);
 }
+.recipient input:not(:where(.hy-bottom-sheet-pane *)) {
+  font: inherit;
+}
 .recipient input {
   border: 1px solid var(--hy-line-strong);
   border-radius: var(--hy-radius-m);
@@ -42,7 +45,6 @@ p {
   min-block-size: 44px;
   background: var(--hy-surface-1);
   color: var(--hy-ink);
-  font: inherit;
   inline-size: 100%;
   box-sizing: border-box;
 }

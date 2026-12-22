@@ -52,6 +52,21 @@
   touch-action: pan-x pan-y;
 }
 
+.hy-bottom-sheet-pane > .cdk-dialog-container {
+  padding-inline-start: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-start, 0px)
+  );
+  padding-inline-end: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-end, 0px)
+  );
+  padding-block-end: max(
+    var(--hy-drawer-padding, var(--hy-space-7)),
+    var(--_hy-safe-area-bottom, 0px)
+  );
+}
+
 /* The handle that says "this can be pulled down". */
 .hy-drawer__grabber {
   position: absolute;
