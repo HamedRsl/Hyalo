@@ -134,7 +134,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/hyalo/tsconfig.spec.json"
+            "tsConfig": "projects/hyalo/tsconfig.spec.json",
+            "setupFiles": ["projects/hyalo/src/testing/environment.ts"]
           }
         },
         "lint": {

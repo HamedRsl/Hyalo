@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { inspectRelease, previousVersion } from './npm-release.mjs';
 
@@ -54,4 +55,58 @@ test('fails closed on registry and unexpected metadata errors', async () => {
     inspectRelease('0.6.0', manifest, async () => ({ status: 200, json: async () => ({}) })),
     /unexpected metadata/,
   );
+});
+
+test('explicitly retries an unpublished matching version without a version bump', async () => {
+  const result = await inspectRelease(null, manifest, missing, manifest.version);
+  assert.deepEqual(result, { publish: true, tag: 'latest' });
+});
+
+test('manual retry requires an exact manifest version before querying npm', async () => {
+  const unexpected = () => assert.fail('Registry lookup was not needed');
+  for (const version of ['', '0.6.0', '0.7.1']) {
+    await assert.rejects(
+      inspectRelease(null, manifest, unexpected, version),
+      /match the package manifest/,
+    );
+  }
+});
+
+test('manual retry cannot republish an existing version or bypass a registry failure', async () => {
+  const known = async () => ({ status: 200, json: async () => manifest });
+  const result = await inspectRelease(null, manifest, known, manifest.version);
+  assert.equal(result.publish, false);
+  assert.match(result.reason, /already published/);
+  await assert.rejects(
+    inspectRelease(null, manifest, async () => ({ status: 503 }), manifest.version),
+    /HTTP 503/,
+  );
+});
+
+test('manual release CLI refuses non-main refs before any registry request', () => {
+  const result = spawnSync(process.execPath, ['tools/npm-release.mjs'], {
+    env: {
+      ...process.env,
+      GITHUB_EVENT_NAME: 'workflow_dispatch',
+      GITHUB_REF: 'refs/heads/develop',
+      RETRY_VERSION: '0.9.0',
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /manual release retry must run on main/);
+});
+
+test('manual release CLI refuses missing or stale requested versions on main', () => {
+  const result = spawnSync(process.execPath, ['tools/npm-release.mjs'], {
+    env: {
+      ...process.env,
+      GITHUB_EVENT_NAME: 'workflow_dispatch',
+      GITHUB_REF: 'refs/heads/main',
+      RETRY_VERSION: 'not-the-manifest',
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Retry version must match the package manifest/);
 });
