@@ -3,8 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HyField, HyForms } from '@hyalo/angular/field';
-import { HyDatePicker } from './date-picker';
-import type { HyDate } from './date-adapter';
+import { HyDatePicker, type HyDate } from '@hyalo/angular/dates-gregorian';
 
 @Component({
   imports: [HyDatePicker, HyField, HyForms, ReactiveFormsModule],
