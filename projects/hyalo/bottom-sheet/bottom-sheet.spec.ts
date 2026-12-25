@@ -63,6 +63,49 @@ describe('HyBottomSheet', () => {
       restore();
     }
   });
+  it('lets a partially open handoff sheet scroll while a software keyboard is visible', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      direction: 'rtl',
+      initialBreakpoint: 0.5,
+      scrollHandoff: true,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const body = pane.querySelector<HTMLElement>('.body')!;
+      const editor = body.querySelector('input')!;
+      expect(body.classList.contains('body-drag')).toBe(true);
+      editor.focus();
+      viewport.height -= 220;
+      viewport.offsetTop = 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      TestBed.tick();
+      expect(body.classList.contains('body-drag')).toBe(false);
+      expect(ref.breakpoint()).toBe(0.5);
+      expect(document.activeElement).toBe(editor);
+      pointer(body, 'pointerdown', 30, 200);
+      pointer(body, 'pointermove', 30, 30);
+      expect(pane.querySelector('.cdk-dialog-container')!.hasAttribute('data-dragging')).toBe(
+        false,
+      );
+      pointer(body, 'pointercancel', 30, 30);
+      viewport.height += 220;
+      viewport.offsetTop = 0;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      TestBed.tick();
+      expect(body.classList.contains('body-drag')).toBe(true);
+      expect(ref.breakpoint()).toBe(0.5);
+    } finally {
+      ref.close();
+      await ref.closed;
+      restore();
+    }
+  });
   it('restores intrinsic and unbounded heights after dismissing the keyboard', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {

@@ -303,9 +303,11 @@ export class HyBottomSheetPanel {
   });
   protected readonly templateContext = { $implicit: this.context.config.data };
   protected readonly bodyHeight = signal<number | null>(null);
+  private readonly keyboardOpen = signal(false);
   protected readonly bodyDrag = (): boolean =>
     this.context.config.scrollHandoff === true &&
     this.context.config.draggable !== false &&
+    !this.keyboardOpen() &&
     this.context.snap() < 1;
   private drag?: HyDragController;
 
@@ -469,6 +471,10 @@ export class HyBottomSheetPanel {
           : fallback;
       const stopViewport = trackMobileViewport(pane, () => {
         const keyboardVisible = !!pane.style.getPropertyValue('--_hy-keyboard-viewport');
+        // A focused editor needs native body panning even at a partial snap. Avoid
+        // turning a form scroll into a sheet resize when the visible viewport shrinks.
+        if (keyboardVisible && !this.keyboardOpen()) this.drag?.cancel();
+        this.keyboardOpen.set(keyboardVisible);
         pane.style.minHeight = minHeight;
         pane.style.maxHeight = maxHeight;
         if (keyboardVisible) {
