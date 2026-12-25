@@ -12,6 +12,25 @@ The same Angular route, `/blocks/workspace/`, runs in all three desktop hosts. T
 
 The docs browser matrix passed 84 cases across Chromium, Firefox, and WebKit, including the workspace and upload previews in dark, light, RTL with reduced motion, and forced colors modes.
 
+## v1 candidate verification (2026-12-25)
+
+The production docs build at `2ad5bd4ab2b626fb066ccb2fda2d1fb882f26a5c` was rechecked on Windows:
+
+- Chromium browser tab and 390 CSS pixel touch emulation: workspace list/detail, keyboard tabs,
+  RTL separator, focus return, and saved draft reopening passed.
+- Physical host's installed Chrome 159 desktop PWA: the same workspace interaction passed in
+  standalone display mode using a disposable profile; the temporary installation was removed.
+- Real Tauri 2.12.1 with installed WebView2 Edge 159: the same workspace interaction passed in a
+  disposable offline-built host serving the production docs through loopback CDP. No host plugins,
+  native permissions or permanent app installation were used.
+- Separate touch-emulated Bottom Sheet cancellation, expansion and native scrolling passed.
+
+The initial installed-PWA launch can still be navigating when the browser test starts. The harness
+waits for the initial load to settle before auditing a fresh load, so a deliberate navigation
+cannot abort the initial lazy chunk and create a false asset failure. Actual asset failures remain
+asserted. These results do not replace physical iOS/Android, native screen-reader or mobile WebView
+acceptance; the remaining device checks are tracked in [v1 device acceptance](v1-device-acceptance.json).
+
 ## Reproduce the desktop checks
 
 Build and serve the same Angular output on loopback.

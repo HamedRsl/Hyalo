@@ -13,6 +13,10 @@ const { expect } = require('playwright/test');
 const base = process.env.HYALO_BASE_URL ?? 'http://127.0.0.1:4271';
 
 async function navigate(page, url) {
+  // PWA and WebView2 windows may already be navigating to this URL. Let the
+  // initial load finish before measuring a fresh navigation: otherwise the
+  // second navigation can abort a legitimate in-flight chunk from the first.
+  if (page.url() === url) await page.waitForLoadState('networkidle');
   const failed = [];
   const onFailed = (request) => {
     if (['script', 'stylesheet'].includes(request.resourceType()))
