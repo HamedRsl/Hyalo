@@ -174,6 +174,7 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     this.stepped.emit({ value: next, direction });
   }
   protected arrows(event: KeyboardEvent): void {
+    if (event.isComposing || event.defaultPrevented || this.blocked()) return;
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     this.spin(event.key === 'ArrowUp' ? 1 : -1);

@@ -158,6 +158,7 @@ export class HyVirtualList<T> {
   private readonly viewport = signal(0);
   private readonly focusedKey = signal<HyVirtualKey | null>(null);
   private readonly pendingKey = signal<HyVirtualKey | null>(null);
+  private pendingElement?: HTMLElement;
   private rowHasFocus = false;
   protected readonly safeRowHeight = computed(() =>
     Number.isFinite(this.rowHeight()) && this.rowHeight() > 0 ? this.rowHeight() : 0,
@@ -249,7 +250,7 @@ export class HyVirtualList<T> {
       if (!this.rowHasFocus || focused === null) return;
       const index = items.findIndex((item) => key(item) === focused);
       if (index < 0) this.parkFocus();
-      else this.focusIndex(index);
+      else this.restoreFocus(index);
     });
     afterRenderEffect(() => {
       const key = this.pendingKey(),
@@ -257,9 +258,14 @@ export class HyVirtualList<T> {
       if (key === null) return;
       const row = rows.find((row) => row.key === key);
       if (row) {
-        this.element
-          .querySelector<HTMLElement>('[data-hy-virtual-index="' + row.index + '"]')
-          ?.focus({ preventScroll: true });
+        const targetRow = this.element.querySelector<HTMLElement>(
+          '[data-hy-virtual-index="' + row.index + '"]',
+        );
+        const target = targetRow?.contains(this.pendingElement ?? null)
+          ? this.pendingElement
+          : targetRow;
+        if (target && this.document.activeElement !== target) target.focus({ preventScroll: true });
+        this.pendingElement = undefined;
         this.pendingKey.set(null);
       }
     });
@@ -269,12 +275,12 @@ export class HyVirtualList<T> {
         const focused = this.focusedKey();
         if (this.rowHasFocus && focused !== null) {
           const index = this.items().findIndex((item) => this.itemKey()(item) === focused);
-          if (index >= 0) this.focusIndex(index);
+          if (index >= 0) this.restoreFocus(index);
         }
       };
       const measure = (): void => {
-        measureHeight(this.element.clientHeight);
         this.viewportWidth.set(this.element.clientWidth);
+        measureHeight(this.element.clientHeight);
       };
       const scroll = (): void => {
         this.offset.set(this.element.scrollTop);
@@ -299,8 +305,8 @@ export class HyVirtualList<T> {
           : new ResizeObserver((entries) => {
               const entry = entries[0];
               if (entry) {
-                measureHeight(entry.contentRect.height);
                 this.viewportWidth.set(entry.contentRect.width);
+                measureHeight(entry.contentRect.height);
               }
             });
       resize?.observe(this.element);
@@ -315,6 +321,7 @@ export class HyVirtualList<T> {
   private parkFocus(): void {
     this.rowHasFocus = false;
     this.focusedKey.set(null);
+    this.pendingElement = undefined;
     this.pendingKey.set(null);
     this.element.focus({ preventScroll: true });
   }
@@ -323,12 +330,21 @@ export class HyVirtualList<T> {
     const index = row && this.element.contains(row) ? Number(row.dataset['hyVirtualIndex']) : -1;
     const item = this.items()[index];
     this.rowHasFocus = index >= 0 && index < this.items().length;
-    this.focusedKey.set(this.rowHasFocus ? this.itemKey()(item as T) : null);
+    const key = this.rowHasFocus ? this.itemKey()(item as T) : null;
+    this.focusedKey.set(key);
+    if (this.pendingKey() !== null && this.pendingKey() !== key) {
+      this.pendingElement = undefined;
+      this.pendingKey.set(null);
+    }
   }
   protected focusOut(event: FocusEvent): void {
     if (!this.element.contains(event.relatedTarget as Node | null)) {
       this.rowHasFocus = false;
       this.focusedKey.set(null);
+      if (event.relatedTarget) {
+        this.pendingElement = undefined;
+        this.pendingKey.set(null);
+      }
     }
   }
   protected keys(event: KeyboardEvent): void {
@@ -472,7 +488,20 @@ export class HyVirtualList<T> {
         },
       );
   }
+  /** Keep nested interactive controls focused on refresh; recover the wrapper only when their row leaves the window. */
+  private restoreFocus(index: number): void {
+    const active = this.document.activeElement as HTMLElement | null;
+    const row = active?.closest<HTMLElement>('[data-hy-virtual-index]');
+    if (row && this.element.contains(row) && Number(row.dataset['hyVirtualIndex']) === index) {
+      this.scrollToIndex(index);
+      return;
+    }
+    this.queueFocus(index, row && this.element.contains(row) ? (active ?? undefined) : undefined);
+  }
   focusIndex(index: number): void {
+    this.queueFocus(index);
+  }
+  private queueFocus(index: number, element?: HTMLElement): void {
     if (
       !Number.isInteger(index) ||
       index < 0 ||
@@ -480,6 +509,7 @@ export class HyVirtualList<T> {
       this.safeRowHeight() === 0
     )
       return;
+    this.pendingElement = element;
     this.scrollToIndex(index);
     this.pendingKey.set(this.itemKey()(this.items()[index] as T));
   }

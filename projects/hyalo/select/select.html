@@ -14,7 +14,7 @@
 >
   <option
     value=""
-    [disabled]="effectiveRequired()"
+    [disabled]="effectiveRequired() || !canSelectNullable()"
     [selected]="!selectedOption()"
     [attr.selected]="!selectedOption() ? '' : null"
   >

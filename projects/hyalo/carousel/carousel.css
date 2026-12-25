@@ -89,6 +89,9 @@
   scroll-snap-type: none;
   touch-action: pan-y;
 }
+:host([data-mode='fade'][data-orientation='vertical']) .viewport {
+  touch-action: pan-x;
+}
 .dots {
   display: flex;
   flex-wrap: wrap;
