@@ -29,7 +29,13 @@
       "HyMaterial",
       "HyMaterialDirective",
       "HyMotion",
+      "HyMotionDirective",
+      "HyMotionKitConfig",
+      "HyMotionKitHandle",
+      "HyMotionKitOptions",
+      "HyMotionKitRuntime",
       "HyMotionPreset",
+      "HyMotionTrigger",
       "HyNavigationItem",
       "HyPointerHandlers",
       "HySceneLight",
@@ -59,6 +65,7 @@
       "project",
       "provideHyGestures",
       "provideHyalo",
+      "provideHyaloMotion",
       "resolveLocale",
       "rubberband"
     ],
@@ -1651,7 +1658,13 @@
       "HyFlip",
       "HyGestureConfig",
       "HyMotion",
+      "HyMotionDirective",
+      "HyMotionKitConfig",
+      "HyMotionKitHandle",
+      "HyMotionKitOptions",
+      "HyMotionKitRuntime",
       "HyMotionPreset",
+      "HyMotionTrigger",
       "HyPointerHandlers",
       "HySceneLight",
       "HySceneLightDirective",
@@ -1665,6 +1678,7 @@
       "injectHyVisibility",
       "project",
       "provideHyGestures",
+      "provideHyaloMotion",
       "rubberband"
     ],
     "declarations": {
@@ -1690,7 +1704,14 @@
       "provideHyGestures": "319b81f3d1353d77515f15134bd9976f76822a699379b60ce7075ef3d3f10c09",
       "HyDragEnd": "d754e9ceb8f0dbb6efad0252f3859dadf44960eb8a0f5a2d4e94c321c274e50b",
       "HyDragOptions": "a2dc536425c8559cbd531ad949dae3ea7ad881dc709aff5ff0261a94ee72fe26",
-      "HyDragController": "8ba0051a2be596018bc14fc45860c1a38fc06e3fbe1091308560bc6b6735567c"
+      "HyDragController": "8ba0051a2be596018bc14fc45860c1a38fc06e3fbe1091308560bc6b6735567c",
+      "HyMotionTrigger": "f9ca0e1e08519d6cb1ffd273141f3a4ba55173115ce213adc5e147028b551459",
+      "HyMotionKitOptions": "1c3bc4b25b4cf040be5dd926e88e15fb6e6ec37b00234b9556ea938b4ead4120",
+      "HyMotionKitHandle": "f3cdfbb9c449301006288dbb97a09139cb41e91e1ac9e2930316305b0e626dd9",
+      "HyMotionKitRuntime": "37f2171616d0eb16fb8bba151ccaf70e12dcda042920a55381c3846e40bda309",
+      "HyMotionKitConfig": "2b22cdcc4461f2e34fd1c677f002a4594cc1038161382179c6183fcadd16d2e4",
+      "provideHyaloMotion": "6fa08c88b669b3ea1f5c7992e5c664e320de41d755428abffe233ad9a990a6c8",
+      "HyMotionDirective": "dea875b63a43d5532be6ea70fce2080a818c252bb44e524f71f72177e9e66e5e"
     }
   },
   "./multi-select": {
