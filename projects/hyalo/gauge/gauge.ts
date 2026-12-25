@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
@@ -44,6 +47,7 @@ export interface HyGaugeBand {
     '[attr.aria-valuetext]': 'reading().value === null ? null : valueText() || formatted()',
     '[attr.data-tone]': 'effectiveTone()',
     '[attr.data-variant]': 'variant()',
+    '[style.--_start.deg]': 'angles().start',
   },
 })
 export class HyGauge {
@@ -66,6 +70,27 @@ export class HyGauge {
   readonly emptyLabel = input<string>();
   private readonly text = ɵinjectLocaleMessages(HY_GAUGE_MESSAGES, () => this.locale());
   private readonly missingReading = computed(() => this.emptyLabel() ?? this.text().emptyLabel);
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // data-view drives the fill from zero: 'waiting' holds the dial empty until it is first seen.
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      const box = host.getBoundingClientRect();
+      if (box.height && box.bottom > 0 && box.top < innerHeight) {
+        host.dataset['view'] = 'entered';
+        return;
+      }
+      host.dataset['view'] = 'waiting';
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        host.dataset['view'] = 'entered';
+        observer.disconnect();
+      });
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   protected readonly reading = computed<ɵHyMeasurement>(() =>
     ɵnormalizeMeasurement(this.value(), this.min(), this.max()),
   );
@@ -99,11 +124,8 @@ export class HyGauge {
     this.variant() === 'semicircle' ? { start: -90, sweep: 180 } : { start: -135, sweep: 270 },
   );
   protected readonly track = computed(() => gaugeArc(this.angles().start, this.angles().sweep));
-  protected readonly fill = computed(() =>
-    gaugeArc(this.angles().start, this.angles().sweep * this.reading().fraction),
-  );
-  protected readonly tip = computed(() =>
-    pointOnGauge(this.angles().start + this.angles().sweep * this.reading().fraction, 32),
+  protected readonly turn = computed(
+    () => this.angles().start + this.angles().sweep * this.reading().fraction,
   );
   protected readonly marks = computed(() => {
     const count = Number.isFinite(this.ticks())

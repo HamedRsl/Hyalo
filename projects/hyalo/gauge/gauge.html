@@ -1,6 +1,12 @@
 <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <path class="track" [attr.d]="track()" />
-  <path class="fill" [attr.d]="fill()" />
+  <path
+    class="fill"
+    [class.empty]="!reading().fraction"
+    [attr.d]="track()"
+    pathLength="100"
+    [style.--_offset]="100 - reading().fraction * 100"
+  />
   @for (mark of marks(); track $index) {
     <line
       class="tick"
@@ -11,7 +17,7 @@
     />
   }
   @if (needle() && reading().value !== null) {
-    <line class="needle" x1="50" y1="50" [attr.x2]="tip().x" [attr.y2]="tip().y" />
+    <line class="needle" x1="50" y1="50" x2="50" y2="18" [style.--_turn.deg]="turn()" />
     <circle class="hub" cx="50" cy="50" r="3" />
   }
 </svg>

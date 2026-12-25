@@ -43,8 +43,25 @@ path {
   stroke: var(--hy-line-strong);
   stroke-width: 1;
 }
+.fill {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: var(--_offset);
+  transition:
+    stroke-dashoffset var(--hy-dur-settle) var(--hy-ease-out),
+    stroke var(--hy-dur-settle) var(--hy-ease-out),
+    visibility var(--hy-dur-settle);
+}
+/* A zero-length dash still draws its round cap. */
+.fill.empty {
+  visibility: hidden;
+}
 .needle {
   stroke-width: 1.5;
+  transform-origin: 50px 50px;
+  transform: rotate(var(--_turn));
+  transition:
+    transform var(--hy-dur-settle) var(--hy-ease-out),
+    stroke var(--hy-dur-settle) var(--hy-ease-out);
 }
 .hub {
   fill: var(--hy-gauge-fill, var(--_tone));
@@ -82,6 +99,31 @@ strong {
 }
 :host([data-variant='semicircle']) .reading {
   padding-block-end: 0;
+}
+:host([data-view='entered']) .fill {
+  animation: fill-from-zero var(--hy-dur-scene) var(--hy-ease-out);
+}
+:host([data-view='entered']) .needle {
+  animation: turn-from-start var(--hy-dur-scene) var(--hy-ease-out);
+}
+@keyframes fill-from-zero {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes turn-from-start {
+  from {
+    transform: rotate(var(--_start));
+  }
+}
+/* A gauge that was never scrolled into view still prints its reading. */
+@media screen {
+  :host([data-view='waiting']) .fill {
+    stroke-dashoffset: 100;
+  }
+  :host([data-view='waiting']) .needle {
+    transform: rotate(var(--_start));
+  }
 }
 @media (forced-colors: active) {
   .track,

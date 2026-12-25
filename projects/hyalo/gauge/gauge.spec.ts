@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HY_GAUGE_MESSAGES, HyGauge } from './gauge';
@@ -28,7 +29,11 @@ describe('HyGauge', () => {
     await f.whenStable();
     expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('100');
     expect(f.nativeElement.getAttribute('data-tone')).toBe('danger');
-    expect(f.nativeElement.querySelector('.fill').getAttribute('d')).toBe(gaugeArc(-90, 180));
+    const fill = f.nativeElement.querySelector('.fill') as SVGPathElement;
+    expect(fill.getAttribute('d')).toBe(gaugeArc(-90, 180));
+    expect(fill.style.getPropertyValue('--_offset')).toBe('0');
+    const needle = f.nativeElement.querySelector('.needle') as SVGLineElement;
+    expect(needle.style.getPropertyValue('--_turn')).toBe('90deg');
   });
   it('keeps unknown readings distinct and bounds unsafe geometry inputs', async () => {
     const f = TestBed.createComponent(HyGauge);
@@ -44,7 +49,7 @@ describe('HyGauge', () => {
     expect(f.nativeElement.hasAttribute('aria-valuenow')).toBe(false);
     expect(f.nativeElement.querySelector('.needle')).toBeNull();
     expect(f.nativeElement.querySelectorAll('.tick')).toHaveLength(0);
-    expect(f.nativeElement.querySelector('.fill').getAttribute('d')).toBe('');
+    expect(f.nativeElement.querySelector('.fill').classList).toContain('empty');
     await expectNoAxeViolations(f.nativeElement);
   });
 });
@@ -77,4 +82,34 @@ it('localizes a missing gauge reading while keeping explicit emptyLabel override
   f.componentRef.setInput('value', 12);
   await f.whenStable();
   expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('12');
+});
+
+it('holds an off-screen gauge at zero and fills it when it is first seen', async () => {
+  let seen!: (entries: Partial<IntersectionObserverEntry>[]) => void;
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: typeof seen) {
+        seen = callback;
+      }
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+  try {
+    const f = TestBed.createComponent(HyGauge);
+    f.componentRef.setInput('label', 'Load');
+    f.componentRef.setInput('value', 40);
+    await f.whenStable();
+    expect(f.nativeElement.getAttribute('data-view')).toBe('waiting');
+    expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('40');
+    seen([{ isIntersecting: false }]);
+    expect(f.nativeElement.getAttribute('data-view')).toBe('waiting');
+    seen([{ isIntersecting: true }]);
+    expect(f.nativeElement.getAttribute('data-view')).toBe('entered');
+    expect(disconnect).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
