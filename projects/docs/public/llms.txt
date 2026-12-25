@@ -232,7 +232,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 - `@hyalo/angular/swipe-deck`: HY_SWIPE_DECK, HY_SWIPE_DECK_IMPORTS, HY_SWIPE_DECK_MESSAGES, HySwipeDeck, HySwipeItem
 - `@hyalo/angular/tab-bar`: HyTabBar
 - `@hyalo/angular/table`: HY_TABLE_MESSAGES, HyTable
-- `@hyalo/angular/tabs`: HY_TABS, HY_TABS_IMPORTS, HY_TABS_MESSAGES, HyTab, HyTabContent, HyTabHeader, HyTabs
+- `@hyalo/angular/tabs`: HY_PLAIN_TABS, HY_TABS, HY_TABS_IMPORTS, HY_TABS_MESSAGES, HyPlainTabs, HyTab, HyTabContent, HyTabHeader, HyTabs
 - `@hyalo/angular/theme`: HyPalette, defaultPaletteHref
 - `@hyalo/angular/time-picker`: HY_TIME_PICKER_MESSAGES, HyTimePicker
 - `@hyalo/angular/timeline`: HY_TIMELINE, HY_TIMELINE_IMPORTS, HY_TIMELINE_MESSAGES, HyTimeline, HyTimelineItem
