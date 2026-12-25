@@ -403,16 +403,16 @@
     },
     "tabs": {
       "initial": {
-        "raw": 653207,
-        "gzip": 192878,
-        "brotli": 164160,
+        "raw": 653274,
+        "gzip": 192885,
+        "brotli": 164190,
         "files": ["chunk-YYXR27LF.js", "stdin.js"],
         "packages": {
           "@angular/platform-browser": 14727,
           "@angular/router": 74443,
           "@angular/cdk": 40878,
           "@angular/aria": 19306,
-          "@hyalo/angular": 55875,
+          "@hyalo/angular": 55942,
           "<fixture>": 25,
           "tslib": 4002,
           "rxjs": 25881,
@@ -439,16 +439,16 @@
     },
     "plain-tabs": {
       "initial": {
-        "raw": 653228,
-        "gzip": 192907,
-        "brotli": 164218,
+        "raw": 653295,
+        "gzip": 192913,
+        "brotli": 164200,
         "files": ["chunk-YYXR27LF.js", "stdin.js"],
         "packages": {
           "@angular/platform-browser": 14727,
           "@angular/router": 74443,
           "@angular/cdk": 40878,
           "@angular/aria": 19306,
-          "@hyalo/angular": 55896,
+          "@hyalo/angular": 55963,
           "<fixture>": 25,
           "tslib": 4002,
           "rxjs": 25881,
@@ -611,12 +611,12 @@
     },
     "code-block": {
       "initial": {
-        "raw": 419393,
-        "gzip": 135757,
-        "brotli": 115870,
+        "raw": 419505,
+        "gzip": 135789,
+        "brotli": 115891,
         "files": ["chunk-2TIHKIUX.js", "chunk-OOJM4CTU.js", "stdin.js"],
         "packages": {
-          "@hyalo/angular": 29341,
+          "@hyalo/angular": 29453,
           "@angular/cdk": 2936,
           "<fixture>": 25,
           "tslib": 4002,
