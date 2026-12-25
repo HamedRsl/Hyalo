@@ -97,8 +97,8 @@ it('reports rejected Router navigation through the existing error output without
     ><hy-tab value="one" label="One"><ng-template ngTabContent>First</ng-template></hy-tab
     ><hy-tab value="two" label="Two" route="/second"
       ><ng-template ngTabContent>Second</ng-template></hy-tab
-    ><hy-tab value="disabled" label="Disabled" disabled></hy-tab
-  ></hy-tabs>`,
+    ><hy-tab value="disabled" label="Disabled" disabled
+  /></hy-tabs>`,
 })
 class PlainHost {
   readonly selected = signal<string | undefined>('one');
