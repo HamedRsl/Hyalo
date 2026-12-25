@@ -4,3 +4,4 @@ export * from './visibility';
 export * from './scene';
 export * from './layout';
 export * from './drag';
+export * from './motion-kit';
