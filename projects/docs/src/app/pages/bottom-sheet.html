@@ -72,7 +72,9 @@
     With <code>scrollHandoff: true</code>, a vertical touch drag on the body moves a partial sheet.
     Once the sheet settles at full height, the next touch gesture scrolls the body natively. Use the
     handle to resize from full height. Keyboard and wheel scrolling still work at each stop. Without
-    this option, the body scrolls and only the handle responds to drag.
+    this option, the body scrolls and only the handle responds to drag. While a software keyboard
+    reduces the visual viewport, body touch scrolling is restored at every breakpoint so an editor
+    can reach other fields without resizing the sheet. The handle can still resize it.
   </p>
   <p>
     A small initial breakpoint creates a modal peek. The backdrop, focus trap, accessible dialog
