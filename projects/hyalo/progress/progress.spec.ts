@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HyLocale, provideHyalo } from '@hyalo/angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
@@ -63,41 +64,72 @@ describe('HyProgress', () => {
     await fixture.whenStable();
     expect(Number.isFinite(fixture.componentInstance.amount())).toBe(true);
   });
-  it('pauses outside the viewport and in background tabs, then disconnects', async () => {
-    let callback: IntersectionObserverCallback | undefined;
+  it('shares one visibility observer and listener, pauses independently, and tears down', async () => {
+    @Component({
+      imports: [HyProgress],
+      template: '<hy-progress label="First"/><hy-progress label="Second"/>',
+    })
+    class Host {}
+    const instances: IntersectionObserverCallback[] = [];
     const disconnect = vi.fn();
+    const observe = vi.fn();
+    const unobserve = vi.fn();
     vi.stubGlobal(
       'IntersectionObserver',
       class {
         constructor(cb: IntersectionObserverCallback) {
-          callback = cb;
+          instances.push(cb);
         }
-        observe(): void {}
+        observe = observe;
+        unobserve = unobserve;
         disconnect = disconnect;
+        takeRecords = () => [];
       },
     );
-    const fixture = TestBed.createComponent(HyProgress);
-    fixture.componentRef.setInput('label', 'Preparing report');
-    await fixture.whenStable();
-    callback?.(
-      [{ isIntersecting: false }] as IntersectionObserverEntry[],
-      {} as IntersectionObserver,
-    );
-    await fixture.whenStable();
-    expect(fixture.nativeElement.classList.contains('moving')).toBe(false);
-    callback?.(
-      [{ isIntersecting: true }] as IntersectionObserverEntry[],
-      {} as IntersectionObserver,
-    );
-    await fixture.whenStable();
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    await fixture.whenStable();
-    expect(fixture.nativeElement.classList.contains('moving')).toBe(false);
-    fixture.destroy();
-    expect(disconnect).toHaveBeenCalledOnce();
-    hidden.mockRestore();
-    vi.unstubAllGlobals();
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+    try {
+      const fixture = TestBed.createComponent(Host);
+      await fixture.whenStable();
+      const [first, second] = [
+        ...fixture.nativeElement.querySelectorAll('hy-progress'),
+      ] as HTMLElement[];
+      expect(instances).toHaveLength(1);
+      expect(observe).toHaveBeenCalledTimes(2);
+      expect(add.mock.calls.filter(([name]) => name === 'visibilitychange')).toHaveLength(1);
+      instances[0]!(
+        [
+          { target: first!, isIntersecting: true } as unknown as IntersectionObserverEntry,
+          { target: second!, isIntersecting: false } as unknown as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver,
+      );
+      await fixture.whenStable();
+      expect(first!.classList.contains('moving')).toBe(true);
+      expect(second!.classList.contains('moving')).toBe(false);
+      hidden.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(first!.classList.contains('moving')).toBe(false);
+      hidden.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(first!.classList.contains('moving')).toBe(true);
+      TestBed.inject(HyMotion).setReduced(true);
+      await fixture.whenStable();
+      expect(first!.classList.contains('moving')).toBe(false);
+      TestBed.inject(HyMotion).setReduced(null);
+      fixture.destroy();
+      expect(disconnect).toHaveBeenCalledOnce();
+      expect(unobserve).toHaveBeenCalledOnce();
+      expect(remove.mock.calls.filter(([name]) => name === 'visibilitychange')).toHaveLength(1);
+    } finally {
+      hidden.mockRestore();
+      add.mockRestore();
+      remove.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
   it('clamps values and omits aria-valuenow for indeterminate progress', async () => {
     const fixture = TestBed.createComponent(HyProgress);
