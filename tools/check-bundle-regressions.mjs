@@ -53,6 +53,9 @@ export const fixtures = {
   'date-time-picker': use('date-time-picker', 'HyDateTimePicker'),
   'data-grid': use('data-grid', 'HyDataGrid'),
   tabs: { ...use('tabs', 'HyTabs'), router: true },
+  // Partial Ivy (before the Angular linker) can retain compatibility metadata.
+  // The actual Angular CLI plain-tabs-size fixture enforces zero emitted Router.
+  'plain-tabs': { ...use('tabs', 'HY_PLAIN_TABS'), router: true },
   breadcrumb: { ...use('breadcrumb', 'HyBreadcrumb'), router: true },
   'navigation-menu': { ...use('navigation-menu', 'HyNavigationMenu'), router: true },
   sidebar: { ...use('sidebar', 'HySidebarGroups'), router: true },

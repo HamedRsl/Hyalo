@@ -2544,9 +2544,11 @@
       "default": "./fesm2022/hyalo-angular-tabs.mjs"
     },
     "symbols": [
+      "HY_PLAIN_TABS",
       "HY_TABS",
       "HY_TABS_IMPORTS",
       "HY_TABS_MESSAGES",
+      "HyPlainTabs",
       "HyTab",
       "HyTabContent",
       "HyTabHeader",
@@ -2560,7 +2562,10 @@
       "HyTabHeader": "2dfd649944b6acf9a2f632aa9eb6d80e71e9523780ffd5a960d7f718758a3ff2",
       "HyTabTransition": "0e511742b1f1c0585726dcc83b3d2eb71f2b76874f3bd932b113340ee943f937",
       "HyTab": "3f3004adf862f9ae63f7135dc66b0f61fc08ab093bc512b8bcca6ae9e7b9daef",
-      "HyTabs": "536b26542818e400ddcd69b450289075e87da8bc3d5d7d651ee3468d5ee871d3",
+      "HyTabsBase": "12ec13801cbc009f1de65cbc78bd22136e17d63287146b7948de9b77f19e8341",
+      "HyTabs": "cf35d265f4c8968fb71c85159c2d0cb8669d5d56167595743bc00c2c610b40e7",
+      "HyPlainTabs": "66a9651e84e2e15e72882f8ef3155a79a8ce293db517d190b81d3e8cd014c4c6",
+      "HY_PLAIN_TABS": "9b3ebf46c50a617b4a8cd783e1d27a14b33d8b1ffda1a8f043e582e4d8f97d1d",
       "HY_TABS": "3dc4b5b4fde28459edd7e55b623761f9896556ee4195d39606f7202788028d9e",
       "export HY_TABS_IMPORTS": "c5b6762e27d619e0950d6feef1b44f3dc5b3daa0f0358c437f26f8507b688e80"
     }
