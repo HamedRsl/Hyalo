@@ -86,7 +86,56 @@ async function itemAfterArrow(
   return index;
 }
 
+@Component({
+  imports: [HY_VIRTUAL_LIST],
+  template: `<hy-virtual-list
+      #list
+      label="Editable items"
+      [items]="items()"
+      [itemKey]="key"
+      [rowHeight]="32"
+      ><ng-template [hyVirtualItem]="list" let-item
+        ><input aria-label="Edit item" [value]="item.name" /></ng-template></hy-virtual-list
+    ><button type="button">Outside</button>`,
+})
+class EditableHost {
+  readonly items = signal([
+    { id: 1, name: 'First' },
+    { id: 2, name: 'Second' },
+  ]);
+  readonly key = (item: { id: number }): number => item.id;
+}
+
 describe('HyVirtualList', () => {
+  it('preserves actual nested input focus through immutable item refreshes', async () => {
+    const fixture = TestBed.createComponent(EditableHost);
+    await fixture.whenStable();
+    const field = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    field.focus();
+    field.setSelectionRange(1, 3);
+    expect(document.activeElement).toBe(field);
+    fixture.componentInstance.items.update((items) => items.map((item) => ({ ...item })));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(field);
+    expect(field.selectionStart).toBe(1);
+    expect(field.selectionEnd).toBe(3);
+    fixture.destroy();
+  });
+
+  it('cancels a pending keyboard focus jump when the user has left the list', async () => {
+    const fixture = TestBed.createComponent(EditableHost);
+    await fixture.whenStable();
+    const list = fixture.nativeElement.querySelector('hy-virtual-list') as HTMLElement;
+    const outside = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    list.focus();
+    list.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }),
+    );
+    outside.focus();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(outside);
+    fixture.destroy();
+  });
   it('renders a bounded slice with item positions and disconnects observers', async () => {
     let resize: ResizeObserverCallback | undefined;
     const disconnect = vi.fn();

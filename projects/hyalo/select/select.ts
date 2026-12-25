@@ -271,11 +271,19 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private readonly hasMore = signal(false);
   private pageController: AbortController | undefined;
   protected readonly virtualOffset = signal(0);
-  protected readonly virtualIndex = signal(-1);
+  private readonly virtualKey = signal<string | null>(null);
+  protected readonly virtualIndex = computed(() => {
+    const key = this.virtualKey();
+    const item = key === null ? undefined : this.optionIndex().byKey.get(key);
+    return item && !item.disabled ? item.index : -1;
+  });
   private searchPrefix = '';
   private lastType = -Infinity;
   protected readonly virtualActiveId = computed(() =>
-    this.virtualIndex() < 0 ? undefined : this.triggerId + '-option-' + this.virtualIndex(),
+    this.virtualIndex() < this.virtualRange().start ||
+    this.virtualIndex() >= this.virtualRange().end
+      ? undefined
+      : this.triggerId + '-option-' + this.virtualIndex(),
   );
   private readonly page = resource({
     params: () => {
@@ -549,6 +557,20 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
     });
     effect(() => this.renderedRangeChange.emit(this.virtualRange()));
     effect(() => {
+      const index = this.virtualIndex();
+      untracked(() => {
+        if (index < 0) {
+          this.virtualKey.set(null);
+          return;
+        }
+        if (
+          this.expanded() &&
+          (index < this.virtualRange().start || index >= this.virtualRange().end)
+        )
+          this.scrollVirtual(index);
+      });
+    });
+    effect(() => {
       this.ready();
       this.native();
       this.nativeOnLowFidelity();
@@ -692,6 +714,9 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected scrollOptions(event: Event): void {
     const panel = event.target as HTMLElement;
     this.virtualOffset.set(panel.scrollTop);
+    const active = this.virtualIndex();
+    if (active >= 0 && (active < this.virtualRange().start || active >= this.virtualRange().end))
+      this.virtualKey.set(null);
     if (ɵnearOptionEnd(panel, this.itemHeight())) this.loadMore();
   }
   protected optionLabel(option: HySelectOption<T>): string {
@@ -843,7 +868,12 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   }
 
   private focusVirtual(index: number): void {
-    this.virtualIndex.set(index);
+    const option = this.keyedOptions()[index];
+    if (!option || option.disabled) return;
+    this.virtualKey.set(option.key);
+    this.scrollVirtual(index);
+  }
+  private scrollVirtual(index: number): void {
     this.virtualOffset.set(ɵoptionOffset(index, this.itemHeight(), this.viewportHeight()));
     queueMicrotask(() => {
       const panel = this.panelElement();
@@ -879,7 +909,10 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   private commitNativeKey(key: string): void {
     if (this.effectiveDisabled()) return;
     if (!key) {
-      this.clear();
+      if (this.effectiveRequired() || !this.canSelectNullable()) {
+        const select = this.nativeSelect()?.nativeElement;
+        if (select) select.value = this.selection().first?.nativeKey ?? '';
+      } else this.clear();
       return;
     }
     const choice = this.optionIndex().byNativeKey.get(key);

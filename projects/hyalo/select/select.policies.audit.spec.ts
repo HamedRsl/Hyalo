@@ -43,6 +43,77 @@ describe('select policy audit regressions', () => {
       true,
     );
   });
+  it('cannot bypass canSelectNullable through the native placeholder or a replayed change', async () => {
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput('options', [
+      { value: 1, label: 'One' },
+      { value: 2, label: 'Two' },
+    ]);
+    fixture.componentRef.setInput('native', true);
+    fixture.componentRef.setInput('canSelectNullable', false);
+    fixture.componentRef.setInput('value', 1);
+    await fixture.whenStable();
+    const native = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    const selected = native.value;
+    expect(native.options[0]?.disabled).toBe(true);
+    native.value = '';
+    native.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.value()).toBe(1);
+    expect(native.value).toBe(selected);
+  });
+  it('keeps the active virtual option keyed across live reorder and prevents a different choice on Enter', async () => {
+    TestBed.inject(HyFidelity).setTier('high');
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput('options', [
+      { value: 1, label: 'One' },
+      { value: 2, label: 'Two' },
+    ]);
+    fixture.componentRef.setInput('virtualized', true);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('[role=combobox]') as HTMLButtonElement;
+    const press = async (key: string) => {
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+    };
+    await press('ArrowDown');
+    const active = () =>
+      document
+        .getElementById(trigger.getAttribute('aria-activedescendant') ?? '')
+        ?.textContent?.trim();
+    expect(active()).toBe('One');
+    fixture.componentRef.setInput('options', [
+      { value: 2, label: 'Two' },
+      { value: 1, label: 'One' },
+    ]);
+    await fixture.whenStable();
+    expect(active()).toBe('One');
+    await press('Enter');
+    expect(fixture.componentInstance.value()).toBe(1);
+  });
+  it('drops a removed virtual active key without selecting another option', async () => {
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput('options', [
+      { value: 1, label: 'One' },
+      { value: 2, label: 'Two' },
+    ]);
+    fixture.componentRef.setInput('virtualized', true);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('[role=combobox]') as HTMLButtonElement;
+    trigger.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-activedescendant')).not.toBeNull();
+    fixture.componentRef.setInput('options', [{ value: 2, label: 'Two' }]);
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-activedescendant')).toBeNull();
+    trigger.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    await fixture.whenStable();
+    expect(fixture.componentInstance.value()).toBeNull();
+  });
   it('inherits scoped component policy defaults while explicit inputs win', async () => {
     TestBed.configureTestingModule({
       providers: [

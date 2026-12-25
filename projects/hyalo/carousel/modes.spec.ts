@@ -8,13 +8,19 @@ import { expectNoAxeViolations } from '../src/testing/axe';
 
 @Component({
   imports: [HY_CAROUSEL],
-  template: ` <hy-carousel [mode]="mode()" [loop]="loop()" [(index)]="index">
+  template: ` <hy-carousel
+    [mode]="mode()"
+    [orientation]="orientation()"
+    [loop]="loop()"
+    [(index)]="index"
+  >
     <hy-slide label="Steel"><a href="#steel">Steel details</a></hy-slide>
     <hy-slide label="Gold"><a href="#gold">Gold details</a></hy-slide>
   </hy-carousel>`,
 })
 class Host {
   readonly mode = signal<HyCarouselMode>('fade');
+  readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
   readonly loop = signal(true);
   readonly index = signal(0);
 }
@@ -94,6 +100,13 @@ describe('HyCarousel modes', () => {
     expect(fixture.componentInstance.index()).toBe(1);
   });
 
+  it('reserves the active axis for vertical fade gestures and permits perpendicular page panning', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.orientation.set('vertical');
+    await fixture.whenStable();
+    const viewport = fixture.nativeElement.querySelector('.viewport') as HTMLElement;
+    expect(getComputedStyle(viewport).getPropertyValue('touch-action')).toBe('pan-x');
+  });
   it('supports horizontal touch gestures in fade mode', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
