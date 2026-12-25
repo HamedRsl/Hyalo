@@ -91,13 +91,28 @@
   box-sizing: border-box;
 }
 .select-cell {
-  padding-inline: var(--hy-density-space-3, 0.75rem);
+  padding: 0;
   justify-content: center;
+}
+.selection-control {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: pointer;
+}
+.selection-control:has(input:disabled) {
+  cursor: default;
+}
+.selection-control:has(input:focus-visible) {
+  outline: 2px solid var(--hy-primary);
+  outline-offset: -2px;
 }
 .select-cell input {
   inline-size: 1.125rem;
   min-block-size: 1.125rem;
   accent-color: var(--hy-primary);
+  margin: 0;
 }
 .cell [data-grid-editor] {
   inline-size: 100%;
