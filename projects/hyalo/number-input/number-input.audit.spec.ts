@@ -2,6 +2,31 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { HyNumberInput } from './number-input';
 describe('number input audit contracts', () => {
+  it('keeps a cleared field null even when its custom parser coerces blanks to zero', async () => {
+    const f = TestBed.createComponent(HyNumberInput);
+    f.componentRef.setInput('parser', Number);
+    f.componentInstance.value.set(12);
+    await f.whenStable();
+    const input: HTMLInputElement = f.nativeElement.querySelector('input');
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    expect(f.componentInstance.value()).toBeNull();
+    expect(input.validity.customError).toBe(false);
+  });
+
+  it('does not publish an infinite value from a finite step overflow', async () => {
+    const f = TestBed.createComponent(HyNumberInput);
+    f.componentRef.setInput('step', Number.MAX_VALUE);
+    f.componentInstance.value.set(Number.MAX_VALUE);
+    await f.whenStable();
+    const stepped = vi.fn();
+    f.componentInstance.stepped.subscribe(stepped);
+    f.nativeElement
+      .querySelector('input')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(f.componentInstance.value()).toBe(Number.MAX_VALUE);
+    expect(stepped).not.toHaveBeenCalled();
+  });
   it('does not spin or intercept candidate-navigation keys during IME composition', async () => {
     const fixture = TestBed.createComponent(HyNumberInput);
     fixture.componentRef.setInput('locale', 'fa-IR');

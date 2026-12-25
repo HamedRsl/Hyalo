@@ -92,6 +92,48 @@ describe('HyTimePicker', () => {
     }
   });
 
+  it('accepts the final second by default and respects a native overnight range', async () => {
+    const { fixture, input, edit } = setup();
+    await fixture.whenStable();
+    const picker = fixture.componentInstance;
+    expect(picker.available('23:59:59')).toBe(true);
+    fixture.componentRef.setInput('min', '21:00');
+    fixture.componentRef.setInput('max', '06:00');
+    await fixture.whenStable();
+    for (const time of ['21:00', '23:59:59', '00:00', '06:00']) {
+      expect(picker.available(time), time).toBe(true);
+    }
+    for (const time of ['06:00:01', '12:00', '20:59:59']) {
+      expect(picker.available(time), time).toBe(false);
+    }
+    edit(input(), '23:30');
+    expect(picker.value()).toBe('23:30');
+    edit(input(), '12:00');
+    expect(picker.value()).toBe('23:30');
+  });
+
+  it('serializes the committed time in native FormData until an explicit confirmation', async () => {
+    const { fixture, element, input, edit } = setup();
+    fixture.componentRef.setInput('name', 'appointment');
+    fixture.componentRef.setInput('value', '09:00');
+    fixture.componentRef.setInput('confirmSelection', true);
+    await fixture.whenStable();
+    const form = document.createElement('form');
+    form.append(element);
+    try {
+      edit(input(), '10:30');
+      await fixture.whenStable();
+      expect(new FormData(form).getAll('appointment')).toEqual(['09:00']);
+      fixture.componentInstance.confirm();
+      await fixture.whenStable();
+      expect(new FormData(form).getAll('appointment')).toEqual(['10:30']);
+      fixture.componentRef.setInput('disabled', true);
+      await fixture.whenStable();
+      expect(new FormData(form).has('appointment')).toBe(false);
+    } finally {
+      element.remove();
+    }
+  });
   it('checks inclusive bounds and every disabled predicate including seconds', async () => {
     const { fixture } = setup();
     fixture.componentRef.setInput('min', '09:30:15');

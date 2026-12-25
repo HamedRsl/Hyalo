@@ -124,7 +124,11 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
     if (this.blocked() || ('isComposing' in event && event.isComposing)) return;
     const text = (event.target as HTMLInputElement).value;
     const parser = this.parser();
-    const number = parser ? parser(text) : parseLocaleNumber(text, this.numberLocale());
+    const number = !text.trim()
+      ? undefined
+      : parser
+        ? parser(text)
+        : parseLocaleNumber(text, this.numberLocale());
     const bad =
       !!text.trim() &&
       (number === undefined ||
@@ -167,7 +171,8 @@ export class HyNumberInput extends HyValueControl implements FormValueControl<nu
         Number(stepped.toFixed(Math.min(20, Math.max(0, this.precision() ?? 12)))),
       ),
     );
-    if (next === this.value()) return;
+    // A finite step can still overflow when added to a large finite number.
+    if (!Number.isFinite(next) || next === this.value()) return;
     this.value.set(next);
     this.draft.set(this.formatted());
     this.parseError.set(false);
