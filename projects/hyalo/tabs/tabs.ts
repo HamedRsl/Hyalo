@@ -11,6 +11,7 @@ import {
   viewChild,
   viewChildren,
   Directive,
+  forwardRef,
   TemplateRef,
   contentChild,
   DestroyRef,
@@ -79,7 +80,7 @@ export interface HyTabTransition {
   styleUrl: './tab.css',
 })
 export class HyTab {
-  private readonly parent = inject(HyTabs);
+  private readonly parent = inject(HyTabsBase);
   readonly panel = inject(TabPanel);
   /** Text of the tab button. */
   readonly label = input.required<string>();
@@ -118,21 +119,8 @@ export class HyTab {
  * focused. Use `explicit` when panels are expensive, so users press Enter or
  * Space to open one.
  */
-@Component({
-  selector: 'hy-tabs',
-  imports: [TabList, Tab, HyIcon, NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [Tabs],
-  host: {
-    class: 'hy-tabs',
-    '[attr.data-stretch]': 'stretch() || null',
-    '[attr.data-placement]': 'placement()',
-    '[attr.aria-busy]': 'pending() || null',
-  },
-  templateUrl: './tabs.html',
-  styleUrl: './tabs.css',
-})
-export class HyTabs {
+@Directive()
+abstract class HyTabsBase {
   protected readonly localeMessages = ɵinjectLocaleMessages(HY_TABS_MESSAGES);
   protected readonly tabs = contentChildren(HyTab);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
@@ -144,7 +132,6 @@ export class HyTabs {
   private heightObserver: ResizeObserver | undefined;
   private heightAnimation: Animation | undefined;
   private acceptedTransition: { value: string; generation: number } | undefined;
-  private readonly router = inject(Router, { optional: true });
   private generation = 0;
   private destroyed = false;
   private readonly tabEls = viewChildren('tabEl', { read: ElementRef<HTMLElement> });
@@ -319,7 +306,7 @@ export class HyTabs {
       const route = this.tabs()
         .find((tab) => tab.panel.value() === next)
         ?.route();
-      if (route) void this.router?.navigateByUrl(route);
+      if (route) this.navigateRoute(route);
     };
     try {
       const result = this.beforeChange()?.(transition) ?? true;
@@ -340,6 +327,10 @@ export class HyTabs {
       this.transitionError.emit(error);
     }
   }
+  protected navigateRoute(_route: string): void {
+    /* Plain tabs have no navigation side effect. */
+  }
+
   protected scroll(direction: number): void {
     const list = this.list()?.nativeElement;
     if (!list) return;
@@ -370,6 +361,51 @@ export class HyTabs {
     return this.tabEls()[index]?.nativeElement ?? null;
   });
 }
+
+@Component({
+  selector: 'hy-tabs',
+  imports: [TabList, Tab, HyIcon, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [Tabs],
+  providers: [{ provide: HyTabsBase, useExisting: forwardRef(() => HyTabs) }],
+  host: {
+    class: 'hy-tabs',
+    '[attr.data-stretch]': 'stretch() || null',
+    '[attr.data-placement]': 'placement()',
+    '[attr.aria-busy]': 'pending() || null',
+  },
+  templateUrl: './tabs.html',
+  styleUrl: './tabs.css',
+})
+export class HyTabs extends HyTabsBase {
+  private readonly router = inject(Router, { optional: true });
+  protected override navigateRoute(route: string): void {
+    void this.router
+      ?.navigateByUrl(route)
+      ?.catch((error: unknown) => this.transitionError.emit(error));
+  }
+}
+
+/** Router-free tabs for applications that handle navigation independently. */
+@Component({
+  selector: 'hy-tabs',
+  imports: [TabList, Tab, HyIcon, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [Tabs],
+  providers: [{ provide: HyTabsBase, useExisting: forwardRef(() => HyPlainTabs) }],
+  host: {
+    class: 'hy-tabs',
+    '[attr.data-stretch]': 'stretch() || null',
+    '[attr.data-placement]': 'placement()',
+    '[attr.aria-busy]': 'pending() || null',
+  },
+  templateUrl: './tabs.html',
+  styleUrl: './tabs.css',
+})
+export class HyPlainTabs extends HyTabsBase {}
+
+/** Plain tab imports with no Router navigation. Do not mix with HY_TABS. */
+export const HY_PLAIN_TABS = [HyPlainTabs, HyTab, HyTabContent, HyTabHeader] as const;
 
 /** Everything needed to build tabs. */
 export const HY_TABS = [HyTabs, HyTab, HyTabContent, HyTabHeader] as const;

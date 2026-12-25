@@ -193,6 +193,26 @@
           }
         }
       }
+    },
+    "plain-tabs-size": {
+      "projectType": "application",
+      "root": "projects/size-check",
+      "sourceRoot": "projects/size-check/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/size-check/src/plain-tabs-main.ts",
+            "tsConfig": "projects/size-check/tsconfig.plain-tabs.json",
+            "index": "projects/size-check/src/index.html",
+            "outputPath": "dist/plain-tabs-size",
+            "styles": ["node_modules/@hyalo/angular/styles/hyalo-core.css"],
+            "statsJson": true,
+            "optimization": true
+          }
+        }
+      }
     }
   }
 }
