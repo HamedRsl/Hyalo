@@ -134,6 +134,27 @@ describe('shared scene light lifecycle', () => {
     expect(Observer.all[1]!.unobserve).not.toHaveBeenCalled();
   });
 
+  it('releases transient scroll-root observers while a persistent scene remains mounted', () => {
+    const scene = createScene();
+    const persistent = host();
+    const cleanupPersistent = scene.register(persistent, { move: vi.fn() });
+    for (let i = 0; i < 30; i++) {
+      const root = host(),
+        child = host();
+      root.append(child);
+      const destroy = vi.fn();
+      const cleanup = scene.register(child, { move: vi.fn(), destroy }, true, root);
+      cleanup();
+      cleanup();
+      root.remove();
+      expect(destroy).toHaveBeenCalledOnce();
+      expect(Observer.all.at(-1)!.disconnect).toHaveBeenCalledOnce();
+    }
+    expect(Observer.all[0]!.disconnect).not.toHaveBeenCalled();
+    cleanupPersistent();
+    expect(Observer.all[0]!.disconnect).toHaveBeenCalledOnce();
+  });
+
   it('batches all reads before writes and caches geometry until scroll', () => {
     const scene = createScene(),
       order: string[] = [];

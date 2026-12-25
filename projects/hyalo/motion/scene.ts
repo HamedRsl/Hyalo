@@ -33,6 +33,7 @@ export class HySceneLight {
   private readonly motion = inject(HyMotion);
   private readonly entries = new Map<HTMLElement, Participant[]>();
   private readonly observers = new Map<Element | null, IntersectionObserver>();
+  private readonly rootCounts = new Map<Element | null, number>();
   private resize?: ResizeObserver;
   private abort?: AbortController;
   private event?: PointerEvent;
@@ -57,7 +58,7 @@ export class HySceneLight {
   ): () => void {
     if (
       typeof IntersectionObserver !== 'function' ||
-      !this.document.defaultView?.matchMedia('(hover: hover) and (pointer: fine)').matches
+      !this.document.defaultView?.matchMedia?.('(hover: hover) and (pointer: fine)').matches
     )
       return () => handlers.destroy?.();
     this.start();
@@ -82,9 +83,13 @@ export class HySceneLight {
       );
       this.observers.set(root, observer);
     }
+    this.rootCounts.set(root, (this.rootCounts.get(root) ?? 0) + 1);
     observer.observe(host);
     this.resize?.observe(host);
+    let released = false;
     return () => {
+      if (released) return;
+      released = true;
       this.leave(entry);
       handlers.destroy?.();
       const remaining = (this.entries.get(host) ?? []).filter((item) => item !== entry);
@@ -93,6 +98,13 @@ export class HySceneLight {
       else {
         this.entries.delete(host);
         this.resize?.unobserve(host);
+      }
+      const count = (this.rootCounts.get(root) ?? 1) - 1;
+      if (count > 0) this.rootCounts.set(root, count);
+      else {
+        this.rootCounts.delete(root);
+        observer.disconnect();
+        this.observers.delete(root);
       }
       if (!this.entries.size) {
         this.reset();
