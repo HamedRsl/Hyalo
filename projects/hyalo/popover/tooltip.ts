@@ -53,10 +53,10 @@ export class HyTooltipPanel {
   selector: '[hyTooltip]',
   host: {
     '(pointerenter)': 'onPointerEnter($event)',
-    '(pointerleave)': 'scheduleHide()',
-    '(focusin)': 'show(0)',
-    '(focusout)': 'hide()',
-    '(keydown.escape)': 'hide()',
+    '(pointerleave)': 'onPointerLeave()',
+    '(focusin)': 'onFocusIn()',
+    '(focusout)': 'onFocusOut($event)',
+    '(keydown.escape)': 'onEscape($event)',
   },
 })
 export class HyTooltip {
@@ -74,6 +74,9 @@ export class HyTooltip {
   /** True from show() until hide(), so a late overlay load knows to stop. */
   private wanted = false;
   private destroyed = false;
+  private triggerHovered = false;
+  private panelHovered = false;
+  private focused = false;
 
   /** The tooltip text. */
   readonly message = input('', { alias: 'hyTooltip' });
@@ -82,7 +85,7 @@ export class HyTooltip {
   readonly tooltipOrigin = input<FlexibleConnectedPositionStrategyOrigin>();
   /** Hover delay in milliseconds. Focus shows it right away. */
   readonly tooltipDelay = input(this.policy?.showDelay ?? 400, { transform: numberAttribute });
-  /** Pointer-leave delay; focusout and Escape dismiss immediately. */
+  /** Pointer-leave delay; focusout dismisses when no hover remains, and Escape dismisses immediately. */
   readonly tooltipHideDelay = input(this.policy?.hideDelay ?? 120, { transform: numberAttribute });
   readonly tooltipTouch = input<'ignore' | 'show'>(this.policy?.touch ?? 'ignore');
   readonly tooltipPanelClass = input<string | string[]>('');
@@ -91,29 +94,55 @@ export class HyTooltip {
   constructor() {
     let described = '';
     effect(() => {
-      const message = this.message();
+      const message = this.tooltipDisabled() ? '' : this.message();
       if (described) this.describer.removeDescription(this.host.nativeElement, described);
       if (message) this.describer.describe(this.host.nativeElement, message);
       described = message;
-      if (this.panel) this.panel.message.set(message);
+      if (!message) this.hide();
+      else this.panel?.message.set(message);
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.showTimer);
       clearTimeout(this.hideTimer);
       if (described) this.describer.removeDescription(this.host.nativeElement, described);
+      this.presence.cancelExit();
       this.overlayRef?.dispose();
     });
   }
 
   protected onPointerEnter(event: PointerEvent): void {
-    if (event.pointerType !== 'touch' || this.tooltipTouch() === 'show')
-      this.show(this.tooltipDelay());
+    if (event.pointerType === 'touch' && this.tooltipTouch() !== 'show') return;
+    this.triggerHovered = true;
+    this.show(this.tooltipDelay());
+  }
+
+  protected onPointerLeave(): void {
+    this.triggerHovered = false;
+    this.scheduleHide();
+  }
+
+  protected onFocusIn(): void {
+    this.focused = true;
+    this.show(0);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    if (this.host.nativeElement.contains(event.relatedTarget as Node | null)) return;
+    this.focused = false;
+    if (!this.triggerHovered && !this.panelHovered) this.hide();
+  }
+
+  protected onEscape(event: Event): void {
+    // A visible/pending tooltip is dismissed before the surrounding dialog.
+    if (!this.wanted) return;
+    event.preventDefault();
+    this.hide();
   }
 
   /** Shows the tooltip after the given delay. */
   show(delay = this.tooltipDelay()): void {
-    if (this.tooltipDisabled() || !this.message()) return;
+    if (this.destroyed || this.tooltipDisabled() || !this.message()) return;
     clearTimeout(this.hideTimer);
     clearTimeout(this.showTimer);
     this.wanted = true;
@@ -125,6 +154,7 @@ export class HyTooltip {
   /** Starts hiding the tooltip now. It fades out quickly. */
   hide(): void {
     this.wanted = false;
+    this.panelHovered = false;
     clearTimeout(this.showTimer);
     clearTimeout(this.hideTimer);
     const ref = this.overlayRef;
@@ -133,13 +163,15 @@ export class HyTooltip {
   }
 
   protected scheduleHide(): void {
+    clearTimeout(this.hideTimer);
+    if (this.focused || this.triggerHovered || this.panelHovered || !this.wanted) return;
     clearTimeout(this.showTimer);
     this.hideTimer = setTimeout(() => this.hide(), Math.max(0, this.tooltipHideDelay()));
   }
 
   private async attach(): Promise<void> {
     const kit = await loadOverlay().catch(() => null);
-    if (!kit || !this.wanted || this.destroyed) return;
+    if (!kit || !this.wanted || this.destroyed || this.tooltipDisabled() || !this.message()) return;
     const {
       ComponentPortal,
       createFlexibleConnectedPositionStrategy,
@@ -157,10 +189,14 @@ export class HyTooltip {
         panelClass: ['hy-tooltip-pane', ...[this.tooltipPanelClass()].flat().filter(Boolean)],
       });
       // Hovering the tooltip itself keeps it open.
-      this.overlayRef.overlayElement.addEventListener('pointerenter', () =>
-        clearTimeout(this.hideTimer),
-      );
-      this.overlayRef.overlayElement.addEventListener('pointerleave', () => this.scheduleHide());
+      this.overlayRef.overlayElement.addEventListener('pointerenter', () => {
+        this.panelHovered = true;
+        clearTimeout(this.hideTimer);
+      });
+      this.overlayRef.overlayElement.addEventListener('pointerleave', () => {
+        this.panelHovered = false;
+        this.scheduleHide();
+      });
     }
     if (this.overlayRef.hasAttached()) {
       if (this.presence.leaving && this.panelEl) this.presence.enter(this.panelEl);

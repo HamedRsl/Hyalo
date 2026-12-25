@@ -39,6 +39,40 @@ describe('action sheet async handlers', () => {
     expect(selected).toHaveBeenCalledWith(action);
     expect(f.componentInstance.open()).toBe(false);
   });
+  it('does not emit or write closure state after a selected subscriber destroys the sheet', async () => {
+    const action = { id: 'save', label: 'Save' };
+    const f = await setup(action);
+    const component = f.componentInstance;
+    const openChanged = vi.fn();
+    component.open.subscribe(openChanged);
+    component.selected.subscribe(() => f.destroy());
+    await component.choose(action);
+    expect(component.open()).toBe(true);
+    expect(openChanged).not.toHaveBeenCalled();
+  });
+  it('ignores a stale async result after synchronous close and reopen', async () => {
+    let finish!: (value: boolean) => void;
+    const action = {
+      id: 'save',
+      label: 'Save',
+      handler: () =>
+        new Promise<boolean>((resolve) => {
+          finish = resolve;
+        }),
+    };
+    const f = await setup(action);
+    const component = f.componentInstance;
+    const selected = vi.fn();
+    component.selected.subscribe(selected);
+    const first = component.choose(action);
+    component.open.set(false);
+    component.open.set(true);
+    finish(true);
+    await first;
+    expect(component.open()).toBe(true);
+    expect(component.pending()).toBeNull();
+    expect(selected).not.toHaveBeenCalled();
+  });
   it('reports handler rejection and ignores a result after the sheet closes', async () => {
     const failure = new Error('offline');
     const action = { id: 'save', label: 'Save', handler: vi.fn().mockRejectedValue(failure) };

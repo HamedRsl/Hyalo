@@ -46,11 +46,17 @@ export class HyActionSheet {
   private generation = 0;
   private destroyed = false;
   constructor() {
+    const invalidate = (): void => {
+      this.generation++;
+      this.pending.set(null);
+    };
+    // A close and reopen in the same render turn can coalesce in an effect.
+    // Model writes emit synchronously, so invalidate the closed action then.
+    this.open.subscribe((open) => {
+      if (!open) invalidate();
+    });
     effect(() => {
-      if (!this.open()) {
-        this.generation++;
-        this.pending.set(null);
-      }
+      if (!this.open()) invalidate();
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
@@ -73,6 +79,8 @@ export class HyActionSheet {
       if (this.destroyed || generation !== this.generation || !this.open() || result === false)
         return;
       if (action.role !== 'cancel') this.selected.emit(action);
+      // Output consumers may synchronously destroy or close this sheet.
+      if (this.destroyed || generation !== this.generation || !this.open()) return;
       if (this.closeOnSelect() || action.role === 'cancel') this.open.set(false);
     } catch (error: unknown) {
       if (!this.destroyed && generation === this.generation)
