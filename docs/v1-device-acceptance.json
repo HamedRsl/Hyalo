@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "id": "ios-voiceover",
+      "issue": 75,
+      "scenario": "Physical iOS Safari and VoiceOver: Select, popup/sheet focus, Jalali and Persian input",
+      "status": "pending"
+    },
+    {
+      "id": "android-talkback",
+      "issue": 75,
+      "scenario": "Physical Android Chrome and TalkBack: form controls, virtual-list focus, notification announcements",
+      "status": "pending"
+    },
+    {
+      "id": "desktop-screen-reader",
+      "issue": 75,
+      "scenario": "Desktop screen reader and keyboard-only smoke flow, including forced colors where supported",
+      "status": "pending"
+    },
+    {
+      "id": "physical-ime",
+      "issue": 75,
+      "scenario": "Physical Persian IME, Jalali date boundaries and canonical numeric/date values",
+      "status": "pending"
+    },
+    {
+      "id": "mobile-performance",
+      "issue": 75,
+      "scenario": "Mid-tier physical phone interaction/refraction trace, with device and thermal context",
+      "status": "pending"
+    },
+    {
+      "id": "ios-keyboard-overlays",
+      "issue": 77,
+      "scenario": "Physical iOS Safari keyboard, focused input and sheet scroll; portrait/landscape, RTL, reduced motion",
+      "status": "pending"
+    },
+    {
+      "id": "android-keyboard-overlays",
+      "issue": 77,
+      "scenario": "Physical Android Chrome keyboard, focused input and sheet scroll; portrait/landscape, RTL, reduced motion",
+      "status": "pending"
+    },
+    {
+      "id": "physical-sheet-gestures",
+      "issue": 78,
+      "scenario": "Physical touch expansion, native scrolling, interrupted drag and keyboard navigation at each sheet stop",
+      "status": "pending"
+    },
+    {
+      "id": "physical-workspace",
+      "issue": 85,
+      "scenario": "Same list/detail flow on a physical narrow mobile host, identifying actual PWA or WebView and limits",
+      "status": "pending"
+    }
+  ]
+}

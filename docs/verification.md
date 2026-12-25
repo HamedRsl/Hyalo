@@ -95,3 +95,19 @@ These items stay open when that environment is unavailable, even when automated
 checks pass.
 
 See [Review workspace host verification](workspace-preview.md) for the installed PWA and Tauri checks.
+
+## v1 device acceptance gate
+
+The [v1 device acceptance ledger](v1-device-acceptance.json) tracks the remaining physical
+checks from issues [#75](https://github.com/HamedRsl/Hyalo/issues/75), [#77](https://github.com/HamedRsl/Hyalo/issues/77), [#78](https://github.com/HamedRsl/Hyalo/issues/78), and [#85](https://github.com/HamedRsl/Hyalo/issues/85).
+Existing desktop browser, installed PWA and Tauri evidence is in the host verification guide;
+browser emulation does not prove a physical mobile host, screen reader or IME.
+
+Run `npm run check:v1-readiness` to list pending checks; use
+`npm run check:v1-readiness -- --strict` before the stable v1 go/no-go. The latter fails
+while any required physical check is pending or failed. A completed entry needs evidence
+with `kind: "physical"`, `device`, `os`, `browser` (and assistive technology where relevant),
+`build` (tested SHA), `testDate` (YYYY-MM-DD), `actual` (observed result) and `artifact`
+(link or path to reproducible proof). The script validates records, not the authenticity of
+external artifacts; a release reviewer still checks evidence. Do not mark checks passed
+from synthetic events or headless tests.
