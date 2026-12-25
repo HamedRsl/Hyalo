@@ -327,8 +327,9 @@ abstract class HyTabsBase {
       this.transitionError.emit(error);
     }
   }
-  protected navigateRoute(_route: string): void {
-    /* Plain tabs have no navigation side effect. */
+  protected navigateRoute(route: string): void {
+    // Plain tabs have no navigation side effect.
+    void route;
   }
 
   protected scroll(direction: number): void {
