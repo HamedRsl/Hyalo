@@ -19,6 +19,24 @@
   scale: 0.96;
 }
 
+/* Keyboard focus must never wait for the reveal delay or viewport threshold. */
+[data-hy-reveal]:focus-within,
+:root[data-hy-motion='reduced'] [data-hy-reveal] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-hy-reveal] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+}
+
 @media print {
   [data-hy-reveal] {
     opacity: 1 !important;

@@ -1,19 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   inject,
   input,
-  signal,
   type TemplateRef,
   booleanAttribute,
 } from '@angular/core';
-import { HyMotion } from '@hyalo/angular/motion';
+import { HyMotion, injectHyVisibility } from '@hyalo/angular/motion';
 import {
   ɵinjectLocaleMessages,
   HyLocale,
@@ -59,35 +54,8 @@ export class HyProgress {
     return `${step - gap} ${gap}`;
   });
   protected readonly motion = inject(HyMotion);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly document = inject(DOCUMENT);
-  private readonly visible = signal(true);
-  private readonly foreground = signal(true);
-  protected readonly moving = computed(
-    () => this.motion.enabled() && this.visible() && this.foreground(),
-  );
-  constructor() {
-    let observer: IntersectionObserver | undefined;
-    const abort = new AbortController();
-    afterNextRender(() => {
-      this.foreground.set(!this.document.hidden);
-      this.document.addEventListener(
-        'visibilitychange',
-        () => this.foreground.set(!this.document.hidden),
-        { signal: abort.signal },
-      );
-      if (typeof IntersectionObserver !== 'undefined') {
-        observer = new IntersectionObserver((entries) =>
-          this.visible.set(entries.some((entry) => entry.isIntersecting)),
-        );
-        observer.observe(this.host.nativeElement);
-      }
-    });
-    inject(DestroyRef).onDestroy(() => {
-      observer?.disconnect();
-      abort.abort();
-    });
-  }
+  private readonly visible = injectHyVisibility();
+  protected readonly moving = computed(() => this.motion.enabled() && this.visible());
   readonly value = input<number | null>(null);
   readonly label = input.required<string>();
   readonly variant = input<'bar' | 'circle'>('bar');

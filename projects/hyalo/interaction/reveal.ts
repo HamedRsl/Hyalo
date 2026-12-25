@@ -1,5 +1,5 @@
 import {
-  DestroyRef,
+  effect,
   Directive,
   ElementRef,
   afterNextRender,
@@ -7,6 +7,7 @@ import {
   inject,
   input,
   numberAttribute,
+  signal,
 } from '@angular/core';
 import { HyMotion } from '@hyalo/angular/motion';
 
@@ -34,7 +35,10 @@ export type HyRevealFrom = 'up' | 'fade' | 'scale';
  */
 @Directive({
   selector: '[hyReveal]',
-  host: { '[style.--hy-reveal-delay.ms]': 'revealDelay()' },
+  host: {
+    '[style.--hy-reveal-delay.ms]': 'revealDelay()',
+    '(focusin)': 'showFocused()',
+  },
 })
 export class HyReveal {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -47,17 +51,44 @@ export class HyReveal {
   /** Reveal again each time the element re-enters the viewport. */
   readonly revealRepeat = input(false, { transform: booleanAttribute });
 
+  private revealed = false;
+  private readonly ready = signal(false);
+
+  protected showFocused(): void {
+    this.revealed = true;
+    if (this.el.hasAttribute('data-hy-reveal')) this.el.setAttribute('data-hy-reveal', 'shown');
+  }
+
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      if (this.motion.reduced() || typeof IntersectionObserver !== 'function') return;
+    afterNextRender(() => this.ready.set(true));
+    effect((onCleanup) => {
+      if (!this.ready()) return;
+      if (this.motion.reduced()) {
+        // Never leave content invisible after a motion preference changes.
+        if (this.el.hasAttribute('data-hy-reveal')) this.showFocused();
+        return;
+      }
+      if (this.revealed && !this.revealRepeat()) return;
+      if (typeof IntersectionObserver !== 'function') return;
       let first = true;
+      let active = true;
       const observer = new IntersectionObserver(
         ([entry]) => {
-          if (!entry) return;
+          if (!active || !entry || this.motion.reduced()) return;
+          if (this.el.contains(this.el.ownerDocument.activeElement)) {
+            this.showFocused();
+            if (!this.revealRepeat()) observer.disconnect();
+            first = false;
+            return;
+          }
+          if (this.revealed && !this.revealRepeat()) {
+            observer.disconnect();
+            return;
+          }
           if (first) {
             first = false;
             if (entry.isIntersecting) {
+              this.revealed = true;
               if (!this.revealRepeat()) observer.disconnect();
               return;
             }
@@ -66,16 +97,21 @@ export class HyReveal {
             return;
           }
           if (entry.isIntersecting) {
+            this.revealed = true;
             this.el.setAttribute('data-hy-reveal', 'shown');
             if (!this.revealRepeat()) observer.disconnect();
           } else if (this.revealRepeat()) {
+            this.el.setAttribute('data-hy-reveal-from', this.revealFrom());
             this.el.setAttribute('data-hy-reveal', 'hidden');
           }
         },
         { rootMargin: '0px 0px -8% 0px' },
       );
       observer.observe(this.el);
-      destroyRef.onDestroy(() => observer.disconnect());
+      onCleanup(() => {
+        active = false;
+        observer.disconnect();
+      });
     });
   }
 }
