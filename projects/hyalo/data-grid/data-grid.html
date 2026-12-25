@@ -160,16 +160,18 @@
         @if (selectionEnabled()) {
           <div ngGridCell role="columnheader" class="cell select-cell">
             @if (options().selectionMode === 'multiple') {
-              <input
-                ngGridCellWidget
-                widgetType="simple"
-                type="checkbox"
-                [attr.aria-label]="options().selectionLabel"
-                [checked]="allSelected()"
-                [indeterminate]="someSelected()"
-                [disabled]="disabled()"
-                (change)="toggleAll()"
-              />
+              <label class="selection-control">
+                <input
+                  ngGridCellWidget
+                  widgetType="simple"
+                  type="checkbox"
+                  [attr.aria-label]="options().selectionLabel"
+                  [checked]="allSelected()"
+                  [indeterminate]="someSelected()"
+                  [disabled]="disabled()"
+                  (change)="toggleAll()"
+                />
+              </label>
             }
           </div>
         }
@@ -335,15 +337,17 @@
         } @else {
           @if (selectionEnabled()) {
             <div ngGridCell class="cell select-cell">
-              <input
-                ngGridCellWidget
-                widgetType="simple"
-                type="checkbox"
-                [checked]="row.kind === 'row' && selectedKeys().has(row.rowKey)"
-                [disabled]="disabled() || row.disabled"
-                [attr.aria-label]="labels().select(row.label)"
-                (change)="toggleRow(row.rowKey)"
-              />
+              <label class="selection-control">
+                <input
+                  ngGridCellWidget
+                  widgetType="simple"
+                  type="checkbox"
+                  [checked]="row.kind === 'row' && selectedKeys().has(row.rowKey)"
+                  [disabled]="disabled() || row.disabled"
+                  [attr.aria-label]="labels().select(row.label)"
+                  (change)="toggleRow(row.rowKey)"
+                />
+              </label>
             </div>
           }
           @for (cell of row.cells; track cell.column.id; let columnIndex = $index) {

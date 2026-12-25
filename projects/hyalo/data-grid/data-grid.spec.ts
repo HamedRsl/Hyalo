@@ -100,6 +100,22 @@ describe('HyDataGrid', () => {
       (f.nativeElement as HTMLElement).querySelector('[aria-label="Zurücksetzen"]'),
     ).not.toBeNull();
   });
+  it('expands selection via the native checkbox label without changing keyboard semantics', async () => {
+    const f = fixture();
+    f.componentRef.setInput('config', { selectionMode: 'multiple' });
+    await f.whenStable();
+    const root = f.nativeElement as HTMLElement;
+    const controls = root.querySelectorAll<HTMLLabelElement>('.selection-control');
+    expect(controls).toHaveLength(3);
+    const row = controls[1]!;
+    expect(row.control?.getAttribute('aria-label')).toBeTruthy();
+    row.click();
+    await f.whenStable();
+    expect(f.componentInstance.selected()).toEqual([1]);
+    controls[0]!.click();
+    await f.whenStable();
+    expect(f.componentInstance.selected()).toEqual([1, 2]);
+  });
   it('sorts, selects, edits, and preserves caller-owned row objects', async () => {
     const f = fixture();
     f.componentRef.setInput('config', { selectionMode: 'multiple' });
