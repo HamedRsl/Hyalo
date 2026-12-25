@@ -332,13 +332,13 @@
     },
     "date-time-picker": {
       "initial": {
-        "raw": 858685,
-        "gzip": 227485,
-        "brotli": 190727,
+        "raw": 858877,
+        "gzip": 227533,
+        "brotli": 190808,
         "files": ["chunk-IRDNT222.js", "stdin.js"],
         "packages": {
           "@angular/cdk": 131362,
-          "@hyalo/angular": 167217,
+          "@hyalo/angular": 167409,
           "@angular/platform-browser": 14730,
           "@angular/forms": 93859,
           "<fixture>": 25,
@@ -576,9 +576,9 @@
     },
     "chart": {
       "initial": {
-        "raw": 514713,
-        "gzip": 156078,
-        "brotli": 132301,
+        "raw": 515053,
+        "gzip": 156258,
+        "brotli": 132506,
         "files": ["chunk-WOT6VMZA.js", "stdin.js"],
         "packages": {
           "@angular/core": 339630,
@@ -586,7 +586,7 @@
           "rxjs": 27463,
           "@angular/common": 23379,
           "@angular/cdk": 95846,
-          "@hyalo/angular": 23340,
+          "@hyalo/angular": 23680,
           "<fixture>": 25
         }
       },
