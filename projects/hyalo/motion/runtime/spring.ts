@@ -55,6 +55,7 @@ export class HySpring {
   private config: HySpringConfig = SPRINGS.settle;
   private onRest: (() => void) | null = null;
   private frame = 0;
+  private runVersion = 0;
   private last = 0;
 
   constructor(
@@ -102,6 +103,7 @@ export class HySpring {
 
   /** Stops where it is. A pending `onRest` is dropped. */
   stop(): void {
+    this.runVersion++;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.onRest = null;
@@ -141,8 +143,11 @@ export class HySpring {
       done?.();
       return;
     }
+    const version = this.runVersion;
     this.onUpdate(this.value);
-    this.frame = requestAnimationFrame(this.tick);
+    // onUpdate is public user code. A stop/set or stop-then-restart must not
+    // resurrect this frame chain or overwrite a newly scheduled frame id.
+    if (version === this.runVersion) this.frame = requestAnimationFrame(this.tick);
   };
 }
 

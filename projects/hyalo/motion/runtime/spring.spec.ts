@@ -80,6 +80,36 @@ describe('HySpring', () => {
     expect(used).toBeLessThan(60);
   });
 
+  it('does not requeue a frame when the update callback synchronously stops the spring', () => {
+    const frames = manualFrames();
+    const onRest = vi.fn();
+    const spring = new HySpring(0, () => spring.stop());
+    spring.to(100, { onRest });
+    frames.run(0, 1);
+    expect(spring.running).toBe(false);
+    expect(frames.pending()).toBe(0);
+    expect(onRest).not.toHaveBeenCalled();
+  });
+
+  it('does not duplicate RAF when an update callback stops and restarts the spring', () => {
+    const frames = manualFrames();
+    let restarted = false;
+    const onRest = vi.fn();
+    const spring = new HySpring(0, () => {
+      if (!restarted) {
+        restarted = true;
+        spring.stop();
+        spring.to(200, { onRest });
+      }
+    });
+    spring.to(100);
+    frames.run(0, 1);
+    expect(frames.pending()).toBe(1);
+    frames.run(16);
+    expect(spring.value).toBe(200);
+    expect(onRest).toHaveBeenCalledOnce();
+  });
+
   it('stops where it is and drops the pending callback', () => {
     const frames = manualFrames();
     const onRest = vi.fn();
