@@ -121,3 +121,29 @@ it('the explicitly plain component uses the same model, skips disabled tabs and 
   expect(navigate).not.toHaveBeenCalled();
   expect(fixture.nativeElement.textContent).toContain('Second');
 });
+
+it('ignores a late route rejection after a newer local selection or fixture destruction', async () => {
+  let reject!: (error: unknown) => void;
+  const navigate = vi.fn(
+    () =>
+      new Promise<boolean>((_, fail) => {
+        reject = fail;
+      }),
+  );
+  TestBed.configureTestingModule({
+    providers: [{ provide: Router, useValue: { navigateByUrl: navigate } }],
+  });
+  const { fixture, tabs } = await host();
+  const errors: unknown[] = [];
+  tabs.transitionError.subscribe((error) => errors.push(error));
+  tabs.select('two');
+  tabs.select('local');
+  reject(new Error('stale'));
+  await Promise.resolve();
+  expect(errors).toEqual([]);
+  tabs.select('three');
+  fixture.destroy();
+  reject(new Error('destroyed'));
+  await Promise.resolve();
+  expect(errors).toEqual([]);
+});
