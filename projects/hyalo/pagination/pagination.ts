@@ -17,6 +17,10 @@ import { inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 const positive = (value: number): number =>
   Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.floor(value))) : 1;
+// Keep visible page links bounded even when remote configuration is malformed.
+const MAX_SIBLINGS = 100;
+const nonnegativeCount = (value: number): number =>
+  Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value))) : 0;
 export const HY_PAGINATION_MESSAGES = {
   en: {
     pageSizeLabel: 'Items per page',
@@ -59,7 +63,12 @@ export class HyPagination {
   readonly showJump = input(false);
   readonly showFirstLast = input(true);
   readonly showLinks = input(true);
+  /** Number of neighboring links on either side, rounded down and capped at 100. */
   readonly siblingCount = input(1);
+  private readonly siblings = computed(() =>
+    Math.min(MAX_SIBLINGS, nonnegativeCount(this.siblingCount())),
+  );
+  private readonly totalCount = computed(() => nonnegativeCount(this.total()));
   readonly pageSizeLabel = input<string>();
   readonly jumpLabel = input<string>();
   readonly pageLabel = input<(page: string) => string>();
@@ -71,9 +80,9 @@ export class HyPagination {
     $implicit: this.current(),
     page: this.current(),
     pageCount: this.pageCount(),
-    total: Math.max(0, this.total()),
-    first: this.total() > 0 ? (this.current() - 1) * positive(this.pageSize()) + 1 : 0,
-    last: Math.min(Math.max(0, this.total()), this.current() * positive(this.pageSize())),
+    total: this.totalCount(),
+    first: this.totalCount() > 0 ? (this.current() - 1) * positive(this.pageSize()) + 1 : 0,
+    last: Math.min(this.totalCount(), this.current() * positive(this.pageSize())),
   }));
   changePageSize(size: number): void {
     if (this.disabled() || !Number.isFinite(size) || size < 1) return;
@@ -95,13 +104,7 @@ export class HyPagination {
   readonly pageCount = computed(() =>
     Math.max(
       1,
-      Math.min(
-        Number.MAX_SAFE_INTEGER,
-        Math.ceil(
-          (Number.isFinite(this.total()) ? Math.max(0, this.total()) : 0) /
-            positive(this.pageSize()),
-        ),
-      ),
+      Math.min(Number.MAX_SAFE_INTEGER, Math.ceil(this.totalCount() / positive(this.pageSize()))),
     ),
   );
   readonly current = computed(() => Math.min(this.pageCount(), positive(this.page())));
@@ -110,8 +113,8 @@ export class HyPagination {
       last = this.pageCount(),
       set = new Set<number>(this.showFirstLast() ? [1, last] : []);
     for (
-      let n = Math.max(1, current - Math.max(0, this.siblingCount()));
-      n <= Math.min(last, current + Math.max(0, this.siblingCount()));
+      let n = Math.max(1, current - this.siblings());
+      n <= Math.min(last, current + this.siblings());
       n++
     )
       set.add(n);

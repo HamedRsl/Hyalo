@@ -51,6 +51,43 @@ describe('HyPagination', () => {
     expect(fixture.componentInstance.current()).toBe(Number.MAX_SAFE_INTEGER);
     expect(fixture.componentInstance.pages().length).toBeLessThanOrEqual(7);
   });
+  it('normalizes fractional and invalid sibling windows, keeping the active integer page', async () => {
+    const f = TestBed.createComponent(HyPagination);
+    f.componentRef.setInput('total', 1000);
+    f.componentRef.setInput('page', 10);
+    f.componentRef.setInput('siblingCount', 1.5);
+    await f.whenStable();
+    const pages = () =>
+      f.componentInstance
+        .pages()
+        .filter((page) => page !== null)
+        .map((page) => page.value);
+    expect(pages()).toEqual([1, 9, 10, 11, 100]);
+    expect(f.nativeElement.querySelector('[aria-current]')?.textContent?.trim()).toBe('10');
+    f.componentRef.setInput('siblingCount', NaN);
+    await f.whenStable();
+    expect(pages()).toEqual([1, 10, 100]);
+    f.componentRef.setInput('total', Number.MAX_VALUE);
+    f.componentRef.setInput('siblingCount', Number.MAX_VALUE);
+    await f.whenStable();
+    expect(pages().length).toBeLessThanOrEqual(203);
+    expect(pages()).toContain(10);
+  });
+
+  it('reports an empty finite range when remote totals are invalid', async () => {
+    const f = TestBed.createComponent(HyPagination);
+    f.componentRef.setInput('total', Infinity);
+    await f.whenStable();
+    expect(f.componentInstance.report()).toMatchObject({
+      total: 0,
+      first: 0,
+      last: 0,
+      pageCount: 1,
+    });
+    f.componentRef.setInput('total', NaN);
+    await f.whenStable();
+    expect(f.componentInstance.report()).toMatchObject({ total: 0, first: 0, last: 0 });
+  });
   it('bounds navigation and publishes the active page', async () => {
     const fixture = TestBed.createComponent(HyPagination);
     fixture.componentRef.setInput('total', 248);

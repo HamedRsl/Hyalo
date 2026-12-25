@@ -60,7 +60,8 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
     this.effectiveLocale(),
   );
   readonly min = input<string | undefined>('00:00');
-  readonly max = input<string | undefined>('23:59');
+  /** Inclusive upper bound; the default includes every second before midnight. */
+  readonly max = input<string | undefined>('23:59:59');
   readonly step = input(900);
   readonly slots = input<readonly HyTimeSlot[]>([]);
   readonly hourFormat = input<'auto' | '12' | '24'>('auto');
@@ -123,9 +124,13 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
     const seconds = p[0] * 3600 + p[1] * 60 + p[2],
       min = this.secondsOf(this.min() ?? '00:00'),
       max = this.secondsOf(this.max() ?? '23:59:59');
+    // Native time inputs have a periodic domain: a reversed range spans midnight.
+    const inRange =
+      min !== null && max !== null && max < min
+        ? seconds >= min || seconds <= max
+        : (min === null || seconds >= min) && (max === null || seconds <= max);
     return (
-      (min === null || seconds >= min) &&
-      (max === null || seconds <= max) &&
+      inRange &&
       !this.isHourDisabled()(p[0]) &&
       !this.isMinuteDisabled()(p[0], p[1]) &&
       !this.isSecondDisabled()(p[0], p[1], p[2])
