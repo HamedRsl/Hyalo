@@ -306,7 +306,12 @@ abstract class HyTabsBase {
       const route = this.tabs()
         .find((tab) => tab.panel.value() === next)
         ?.route();
-      if (route) this.navigateRoute(route);
+      if (route) {
+        void this.navigateRoute(route)?.catch((error: unknown) => {
+          if (!this.destroyed && generation === this.generation && this.current() === next)
+            this.transitionError.emit(error);
+        });
+      }
     };
     try {
       const result = this.beforeChange()?.(transition) ?? true;
@@ -327,9 +332,10 @@ abstract class HyTabsBase {
       this.transitionError.emit(error);
     }
   }
-  protected navigateRoute(route: string): void {
+  protected navigateRoute(route: string): Promise<boolean> | undefined {
     // Plain tabs have no navigation side effect.
     void route;
+    return undefined;
   }
 
   protected scroll(direction: number): void {
@@ -380,10 +386,8 @@ abstract class HyTabsBase {
 })
 export class HyTabs extends HyTabsBase {
   private readonly router = inject(Router, { optional: true });
-  protected override navigateRoute(route: string): void {
-    void this.router
-      ?.navigateByUrl(route)
-      ?.catch((error: unknown) => this.transitionError.emit(error));
+  protected override navigateRoute(route: string): Promise<boolean> | undefined {
+    return this.router?.navigateByUrl(route);
   }
 }
 
