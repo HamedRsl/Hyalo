@@ -97,6 +97,47 @@ export const HY_CHART_LOADER = new InjectionToken<() => Promise<typeof import('.
   'HY_CHART_LOADER',
   { providedIn: 'root', factory: () => loadEngine },
 );
+// A chart is prewarmed 150px outside the viewport, unlike ordinary motion visibility.
+// Share the observer only with charts in the same document, retaining that exact margin.
+interface ChartVisibilityPool {
+  readonly observer: IntersectionObserver;
+  readonly targets: Map<Element, (visible: boolean) => void>;
+  deliver(entries: readonly IntersectionObserverEntry[]): void;
+}
+const chartVisibility = new WeakMap<Document, ChartVisibilityPool>();
+function observeChartVisibility(
+  host: HTMLElement,
+  changed: (visible: boolean) => void,
+): (() => void) | undefined {
+  const doc = host.ownerDocument;
+  const Observer = doc.defaultView?.IntersectionObserver;
+  if (!Observer) {
+    changed(true);
+    return undefined;
+  }
+  let pool = chartVisibility.get(doc);
+  if (!pool) {
+    const targets = new Map<Element, (visible: boolean) => void>();
+    const deliver = (entries: readonly IntersectionObserverEntry[]): void => {
+      for (const entry of entries) targets.get(entry.target)?.(entry.isIntersecting);
+    };
+    pool = { targets, deliver, observer: new Observer(deliver, { rootMargin: '150px' }) };
+    chartVisibility.set(doc, pool);
+  }
+  const state = pool;
+  state.targets.set(host, changed);
+  state.observer.observe(host);
+  return () => {
+    if (!state.targets.delete(host)) return;
+    // Preserve queued records for other charts before removing the departed target.
+    state.deliver(state.observer.takeRecords());
+    if (state.targets.size) state.observer.unobserve(host);
+    else {
+      state.observer.disconnect();
+      chartVisibility.delete(doc);
+    }
+  };
+}
 @Component({
   selector: 'hy-chart',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin],
@@ -152,18 +193,13 @@ export class HyChart {
     })),
   );
   constructor() {
-    let observer: IntersectionObserver | undefined, mutation: MutationObserver | undefined;
+    let releaseVisibility: (() => void) | undefined, mutation: MutationObserver | undefined;
     let media: MediaQueryList | undefined;
     const changed = (): void => this.theme.update((value) => value + 1);
     afterNextRender(() => {
-      if (typeof IntersectionObserver === 'undefined') this.visible.set(true);
-      else {
-        observer = new IntersectionObserver(
-          (entries) => this.visible.set(entries.some((entry) => entry.isIntersecting)),
-          { rootMargin: '150px' },
-        );
-        observer.observe(this.host.nativeElement);
-      }
+      releaseVisibility = observeChartVisibility(this.host.nativeElement, (visible) =>
+        this.visible.set(visible),
+      );
       mutation = new MutationObserver(changed);
       for (
         let element: HTMLElement | null = this.host.nativeElement;
@@ -201,7 +237,7 @@ export class HyChart {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.generation++;
-      observer?.disconnect();
+      releaseVisibility?.();
       mutation?.disconnect();
       media?.removeEventListener('change', changed);
       this.tooltip.set(null);

@@ -1,3 +1,4 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HY_CHART_LOADER, HyChart } from './chart';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -84,6 +85,77 @@ describe('HyChart', () => {
     expect(config.options.scales.y.max).toBe(100);
     expect(config.options.scales.y.ticks.color).toBeTruthy();
     f.destroy();
+  });
+  it('prewarms 24 charts through one 150px observer, preserves individual visibility and releases all targets', async () => {
+    @Component({
+      imports: [HyChart],
+      template: `@for (item of items(); track item) {
+        <section><hy-chart [label]="'Series ' + item" [data]="chartData" /></section>
+      }`,
+    })
+    class Host {
+      readonly items = signal(Array.from({ length: 24 }, (_, i) => i));
+      readonly chartData = { labels: ['Jan'], series: [{ label: 'Volume', values: [20] }] };
+    }
+    class Observer {
+      static instances: Observer[] = [];
+      readonly observe = vi.fn();
+      readonly unobserve = vi.fn();
+      readonly disconnect = vi.fn();
+      queued: IntersectionObserverEntry[] = [];
+      takeRecords(): IntersectionObserverEntry[] {
+        return this.queued.splice(0);
+      }
+      constructor(
+        readonly callback: IntersectionObserverCallback,
+        readonly options: IntersectionObserverInit,
+      ) {
+        Observer.instances.push(this);
+      }
+      entry(target: Element, isIntersecting: boolean): IntersectionObserverEntry {
+        return { target, isIntersecting } as IntersectionObserverEntry;
+      }
+      emit(target: Element, visible: boolean): void {
+        this.callback([this.entry(target, visible)], this as unknown as IntersectionObserver);
+      }
+    }
+    const constructed: HTMLElement[] = [];
+    const destroy = vi.fn();
+    class Chart {
+      constructor(canvas: HTMLCanvasElement) {
+        constructed.push(canvas.closest('hy-chart')!);
+      }
+      destroy = destroy;
+    }
+    vi.stubGlobal('IntersectionObserver', Observer);
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_CHART_LOADER, useValue: async () => ({ Chart }) }],
+    });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const charts = [...fixture.nativeElement.querySelectorAll('hy-chart')] as HTMLElement[];
+    expect(charts).toHaveLength(24);
+    expect(Observer.instances).toHaveLength(1);
+    const observer = Observer.instances[0]!;
+    expect(observer.options.rootMargin).toBe('150px');
+    expect(observer.observe).toHaveBeenCalledTimes(24);
+    expect(constructed).toHaveLength(0);
+    observer.emit(charts[0]!, true);
+    await fixture.whenStable();
+    expect(constructed).toEqual([charts[0]]);
+    observer.queued.push(observer.entry(charts[1]!, true));
+    fixture.componentInstance.items.set([1]);
+    await fixture.whenStable();
+    expect(constructed).toEqual([charts[0], charts[1]]);
+    expect(observer.unobserve).toHaveBeenCalledTimes(23);
+    expect(observer.disconnect).not.toHaveBeenCalled();
+    expect(destroy).toHaveBeenCalledOnce();
+    observer.emit(charts[0]!, true);
+    await fixture.whenStable();
+    expect(constructed).toHaveLength(2);
+    fixture.destroy();
+    expect(observer.disconnect).toHaveBeenCalledOnce();
+    expect(destroy).toHaveBeenCalledTimes(2);
   });
   it('ignores a late engine load after destruction', async () => {
     let resolve: ((value: unknown) => void) | undefined;
