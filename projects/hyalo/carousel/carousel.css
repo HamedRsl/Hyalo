@@ -163,3 +163,14 @@
     justify-self: end;
   }
 }
+
+.rotation {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--hy-space-2);
+}
+@media (pointer: coarse) {
+  .rotation-toggle {
+    min-block-size: 44px;
+  }
+}

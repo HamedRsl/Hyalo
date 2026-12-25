@@ -1,10 +1,28 @@
+@if (autoplay() || rotationActivated()) {
+  <div class="rotation">
+    <button
+      hyButton
+      class="rotation-toggle"
+      type="button"
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="playing() ? localeMessages().stopRotation : localeMessages().startRotation"
+      [disabled]="!playing() && (!canNext() || !motion.enabled())"
+      (pointerdown)="captureRotationIntent()"
+      (pointercancel)="clearRotationIntent()"
+      (click)="toggleRotation($event)"
+    >
+      {{ playing() ? localeMessages().stopRotation : localeMessages().startRotation }}
+    </button>
+  </div>
+}
 <div class="frame">
   <div
     #viewport
     class="viewport"
     tabindex="0"
     role="group"
-    [attr.aria-label]="(label() ?? localeMessages().label)"
+    [attr.aria-label]="label() ?? localeMessages().label"
     (scroll)="onScroll()"
     (scrollend)="onScrollEnd()"
     (transitionend)="onFadeEnd($event)"
@@ -35,20 +53,24 @@
           type="button"
           [variant]="navPosition() === 'below' ? 'glass' : 'solid'"
           [iconOnly]="navigation() === 'icons'"
-          [attr.aria-label]="(previousLabel() ?? localeMessages().previousLabel)"
+          [attr.aria-label]="previousLabel() ?? localeMessages().previousLabel"
           [disabled]="!canPrevious()"
           (click)="movePage(-1)"
         >
           @if (navigation() === 'icons') {
             <hy-icon class="previous-icon" name="chevron-end" />
           } @else {
-            {{ (previousLabel() ?? localeMessages().previousLabel) }}
+            {{ previousLabel() ?? localeMessages().previousLabel }}
           }
         </button>
       }
     }
     @if (pagination() === 'dots') {
-      <div class="dots" role="group" [attr.aria-label]="(paginationLabel() ?? localeMessages().paginationLabel)">
+      <div
+        class="dots"
+        role="group"
+        [attr.aria-label]="paginationLabel() ?? localeMessages().paginationLabel"
+      >
         @for (slide of positions(); track slide; let i = $index) {
           <button
             type="button"
@@ -61,7 +83,10 @@
         }
       </div>
     }
-    <span [class.sr-only]="pagination() !== 'counter'" aria-live="polite" aria-atomic="true"
+    <span
+      [class.sr-only]="pagination() !== 'counter'"
+      [attr.aria-live]="playing() ? 'off' : 'polite'"
+      aria-atomic="true"
       >{{ positions().length ? current() + 1 : 0 }} / {{ positions().length }}</span
     >
     @if (navigation() !== 'none' && !customNavigation()) {
@@ -71,14 +96,14 @@
         type="button"
         [variant]="navPosition() === 'below' ? 'glass' : 'solid'"
         [iconOnly]="navigation() === 'icons'"
-        [attr.aria-label]="(nextLabel() ?? localeMessages().nextLabel)"
+        [attr.aria-label]="nextLabel() ?? localeMessages().nextLabel"
         [disabled]="!canNext()"
         (click)="movePage(1)"
       >
         @if (navigation() === 'icons') {
           <hy-icon name="chevron-end" />
         } @else {
-          {{ (nextLabel() ?? localeMessages().nextLabel) }}
+          {{ nextLabel() ?? localeMessages().nextLabel }}
         }
       </button>
     }

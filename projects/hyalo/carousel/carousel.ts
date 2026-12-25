@@ -28,7 +28,7 @@ import {
   isRtl,
   ɵinjectIsBrowser,
 } from '@hyalo/angular/core';
-import { HyMotion } from '@hyalo/angular/motion';
+import { HyMotion, injectHyVisibility } from '@hyalo/angular/motion';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
 
@@ -40,6 +40,8 @@ export const HY_CAROUSEL_MESSAGES = {
     paginationLabel: 'Choose slide',
     slide: 'slide',
     carousel: 'carousel',
+    startRotation: 'Start slide rotation',
+    stopRotation: 'Stop slide rotation',
   },
   fa: {
     label: 'گالری',
@@ -48,6 +50,8 @@ export const HY_CAROUSEL_MESSAGES = {
     paginationLabel: 'انتخاب اسلاید',
     slide: 'اسلاید',
     carousel: 'گردونه',
+    startRotation: 'شروع نمایش خودکار اسلایدها',
+    stopRotation: 'توقف نمایش خودکار اسلایدها',
   },
 };
 export interface HyCarouselBreakpoint {
@@ -103,7 +107,9 @@ export class HySlide {
     '[attr.data-mode]': 'mode()',
     '[attr.data-orientation]': 'orientation()',
     '(focusin)': 'pause()',
-    '(pointerenter)': 'pauseOnHover() && pause()',
+    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerdown)': 'onInteractionPointerDown($event)',
+    '(wheel)': 'pause()',
     '[attr.data-scrollbar]': 'scrollbar()',
     '[attr.data-navigation-position]': 'navPosition()',
     '[style.--hy-carousel-visible]': 'visibleCount()',
@@ -118,6 +124,8 @@ export class HyCarousel {
   protected readonly motion = inject(HyMotion);
   private readonly browser = ɵinjectIsBrowser();
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly visible = injectHyVisibility();
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   readonly label = input<string>();
   readonly previousLabel = input<string>();
@@ -144,25 +152,93 @@ export class HyCarousel {
   readonly autoplayInterval = input(3000, { transform: numberAttribute });
   readonly pauseOnHover = input(true, { transform: booleanAttribute });
   readonly playing = signal(false);
+  protected readonly rotationActivated = signal(false);
   private autoplayTimer?: ReturnType<typeof setInterval>;
+  private activeInterval = 0;
+  private pendingAutoStart = false;
+  private rotationPointerIntent: boolean | null = null;
 
-  /** Focus always stops autoplay; resumption is an explicit user action. */
+  /** Focus and interaction stop rotation; only explicit play or a new autoplay opt-in starts it. */
   play(): void {
-    if (!this.browser || this.destroyRef.destroyed || !this.canNext() || this.playing()) return;
+    if (!this.browser || this.destroyRef.destroyed) return;
+    if (!this.autoplay()) this.rotationActivated.set(true);
+    this.pendingAutoStart = false;
+    if (
+      !this.ready() ||
+      !this.visible() ||
+      !this.motion.enabled() ||
+      !this.canNext() ||
+      this.playing()
+    )
+      return;
     this.playing.set(true);
-    const interval = this.autoplayInterval();
-    this.autoplayTimer = setInterval(
-      () => {
-        this.movePage(1);
-        if (!this.canNext()) this.pause();
-      },
-      Number.isFinite(interval) ? Math.max(100, interval) : 3000,
-    );
+    this.scheduleRotation();
   }
+
   pause(): void {
+    this.pendingAutoStart = false;
     clearInterval(this.autoplayTimer);
+    this.autoplayTimer = undefined;
     this.playing.set(false);
   }
+
+  private scheduleRotation(): void {
+    clearInterval(this.autoplayTimer);
+    const interval = this.autoplayInterval();
+    this.activeInterval = Number.isFinite(interval) ? Math.max(100, interval) : 3000;
+    this.autoplayTimer = setInterval(() => {
+      if (
+        this.destroyRef.destroyed ||
+        !this.visible() ||
+        !this.motion.enabled() ||
+        !this.canNext()
+      ) {
+        this.pause();
+        return;
+      }
+      this.movePage(1);
+      if (!this.canNext()) this.pause();
+    }, this.activeInterval);
+  }
+
+  private tryInitialRotation(): void {
+    if (!this.pendingAutoStart || !this.ready()) return;
+    if (
+      !this.motion.enabled() ||
+      this.host.contains(this.host.ownerDocument.activeElement) ||
+      (this.pauseOnHover() && this.host.matches(':hover'))
+    ) {
+      this.pendingAutoStart = false;
+      return;
+    }
+    if (this.visible() && this.canNext()) this.play();
+  }
+
+  protected onPointerEnter(event: PointerEvent): void {
+    if (event.pointerType !== 'touch' && this.pauseOnHover()) this.pause();
+  }
+
+  protected onInteractionPointerDown(event: PointerEvent): void {
+    if (!(event.target as Element | null)?.closest('.rotation-toggle')) this.pause();
+  }
+
+  protected captureRotationIntent(): void {
+    this.rotationPointerIntent = this.playing();
+  }
+
+  protected clearRotationIntent(): void {
+    this.rotationPointerIntent = null;
+  }
+
+  protected toggleRotation(event: MouseEvent): void {
+    // Pointer focus may already have stopped rotation between pointerdown and click.
+    const wasPlaying =
+      event.detail > 0 ? (this.rotationPointerIntent ?? this.playing()) : this.playing();
+    this.clearRotationIntent();
+    if (wasPlaying) this.pause();
+    else this.play();
+  }
+
   readonly navigation = input<HyCarouselNavigationMode>('text');
   readonly navPosition = input<HyCarouselNavigationPosition>('below');
   protected readonly customNavigation = contentChild(HyCarouselNavigation);
@@ -215,11 +291,25 @@ export class HyCarousel {
     this.destroyRef.onDestroy(() => this.pause());
     effect(() => {
       const autoplay = this.autoplay();
-      this.autoplayInterval();
       if (!this.ready()) return;
       untracked(() => {
         this.pause();
-        if (autoplay) this.play();
+        this.pendingAutoStart = autoplay;
+        this.tryInitialRotation();
+      });
+    });
+    effect(() => {
+      const visible = this.visible();
+      const allowed = this.motion.enabled();
+      const canNext = this.canNext();
+      const interval = this.autoplayInterval();
+      if (!this.ready()) return;
+      untracked(() => {
+        if (!allowed || (this.playing() && (!visible || !canNext))) this.pause();
+        else if (this.playing()) {
+          const delay = Number.isFinite(interval) ? Math.max(100, interval) : 3000;
+          if (delay !== this.activeInterval) this.scheduleRotation();
+        } else this.tryInitialRotation();
       });
     });
     effect(() => {
