@@ -82,6 +82,7 @@ export class HyPopover {
   private mount: HTMLElement | undefined;
   private entrySequence = 0;
   private preserveFocus = false;
+  private focusOrigin: Element | null | undefined;
   private hoverDismissal: AbortController | undefined;
   private resizeObserver: ResizeObserver | null = null;
   private positionFrame = 0;
@@ -146,6 +147,7 @@ export class HyPopover {
     if (this.popoverTrigger() === 'manual') return;
     if (this.open() && this.preserveFocus) {
       this.preserveFocus = false;
+      this.focusOrigin = this.activeElement();
       clearTimeout(this.timer);
       void this.attach(true);
     } else this.toggle();
@@ -192,6 +194,7 @@ export class HyPopover {
     clearTimeout(this.timer);
     if (this.destroyed) return;
     this.preserveFocus = preserveFocus;
+    this.focusOrigin = this.activeElement();
     const delay = Math.max(0, this.popoverShowDelay());
     if (!delay) this.open.set(true);
     else this.timer = setTimeout(() => this.open.set(true), delay);
@@ -210,8 +213,9 @@ export class HyPopover {
     clearTimeout(this.timer);
     if (!this.open()) return;
     if (restoreFocus && this.preserveFocus) this.waitForHoverExit();
+    this.focusOrigin = undefined;
     this.open.set(false);
-    if (restoreFocus) this.host.nativeElement.focus();
+    if (restoreFocus && !this.destroyed && !this.open()) this.host.nativeElement.focus();
   }
 
   private waitForHoverExit(): void {
@@ -241,7 +245,21 @@ export class HyPopover {
     loadOverlay().catch(() => undefined);
   }
 
+  private activeElement(): Element | null {
+    return (this.host.nativeElement.getRootNode() as Document | ShadowRoot).activeElement ?? null;
+  }
+
+  private focusStillIntended(pane?: HTMLElement): boolean {
+    const active = this.activeElement();
+    return (
+      active === this.focusOrigin ||
+      this.host.nativeElement.contains(active) ||
+      !!pane?.contains(active)
+    );
+  }
+
   private async attach(transferFocus = false): Promise<void> {
+    if (this.focusOrigin === undefined) this.focusOrigin = this.activeElement();
     const kit = await loadOverlay().catch(() => null);
     if (this.destroyed) return;
     if (!kit) {
@@ -251,6 +269,10 @@ export class HyPopover {
     }
     // It may have been closed again while the code loaded.
     if (!this.open()) return;
+    if (!this.preserveFocus && !this.focusStillIntended() && this.autoClose('focusOut')) {
+      this.close(false);
+      return;
+    }
     const focusTraps = this.injector.get(kit.FocusTrapFactory);
     const {
       TemplatePortal,
@@ -416,6 +438,10 @@ export class HyPopover {
   };
 
   private reveal(pane: HTMLElement, focusTraps: FocusTrapFactory): void {
+    if (!this.preserveFocus && !this.focusStillIntended(pane) && this.autoClose('focusOut')) {
+      this.close(false);
+      return;
+    }
     pane.style.removeProperty('visibility');
     pane.inert = false;
     pane.removeAttribute('aria-hidden');
@@ -444,7 +470,7 @@ export class HyPopover {
   }
 
   private focusInside(pane: HTMLElement, focusTraps: FocusTrapFactory): void {
-    if (!this.open() || this.destroyed) return;
+    if (!this.open() || this.destroyed || !this.focusStillIntended(pane)) return;
     // Visibility and position were committed before reveal. A delayed focus
     // promise could otherwise steal focus back after a rapid dismiss.
     const trap = focusTraps.create(pane);
@@ -463,6 +489,7 @@ export class HyPopover {
     this.stopPositionTracking();
     const ref = this.overlayRef;
     if (!ref?.hasAttached()) return;
+    this.focusOrigin = undefined;
     ref.overlayElement.removeEventListener('focusout', this.onFocusOut);
     ref.overlayElement.inert = true;
     ref.overlayElement.setAttribute('aria-hidden', 'true');

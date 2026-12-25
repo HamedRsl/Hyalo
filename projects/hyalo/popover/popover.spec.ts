@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HyPopover } from './popover';
@@ -13,6 +13,35 @@ import { HyTooltip } from './tooltip';
   `,
 })
 class Host {}
+@Component({
+  imports: [HyTooltip, HyPopover],
+  template: `
+    <button
+      type="button"
+      [hyTooltip]="message()"
+      [tooltipDisabled]="disabled()"
+      [tooltipDelay]="30"
+    >
+      Tip
+    </button>
+    <button
+      type="button"
+      [hyPopover]="content"
+      [popoverShowDelay]="30"
+      [popoverAutoClose]="autoClose()"
+      popoverLabel="Panel"
+    >
+      Popover
+    </button>
+    <button type="button" class="outside">Outside</button>
+    <ng-template #content><button type="button">Action</button></ng-template>
+  `,
+})
+class DynamicHost {
+  readonly message = signal('Dynamic hint');
+  readonly disabled = signal(false);
+  readonly autoClose = signal(true);
+}
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -39,6 +68,47 @@ describe('HyTooltip', () => {
     expect(document.querySelector('.hy-tooltip')).toBeNull();
   });
 
+  it('cancels a pending tooltip and removes its description when disabled', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const tooltip = fixture.debugElement.query(By.directive(HyTooltip)).injector.get(HyTooltip);
+    expect(trigger.hasAttribute('aria-describedby')).toBe(true);
+    tooltip.show(40);
+    fixture.componentInstance.disabled.set(true);
+    await fixture.whenStable();
+    await wait(100);
+    expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+    expect(document.querySelector('.hy-tooltip')).toBeNull();
+    fixture.componentInstance.disabled.set(false);
+    await fixture.whenStable();
+    tooltip.show(0);
+    const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
+    fixture.componentInstance.message.set('');
+    await fixture.whenStable();
+    expect(tip.dataset['state']).toBe('closing');
+    fixture.destroy();
+  });
+
+  it('keeps focus-triggered content across pointer exit and consumes the first Escape', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    trigger.focus();
+    const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
+    trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    await wait(180);
+    expect(tip.dataset['state']).not.toBe('closing');
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    trigger.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(tip.dataset['state']).toBe('closing');
+    const second = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    trigger.dispatchEvent(second);
+    expect(second.defaultPrevented).toBe(false);
+    fixture.destroy();
+  });
   it('shows on focus and hides on Escape', async () => {
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
@@ -78,7 +148,7 @@ describe('HyPopover', () => {
     expect(trigger.getAttribute('aria-controls')).toBe(pane.id);
     // jsdom has no layout, so CDK finds nothing tabbable and the panel itself
     // takes focus. In a browser the link would.
-    await waitFor(() => pane.contains(document.activeElement) ? pane : null);
+    await waitFor(() => (pane.contains(document.activeElement) ? pane : null));
   });
 
   it('stays closed when toggled shut before the overlay code arrives', async () => {
@@ -93,6 +163,37 @@ describe('HyPopover', () => {
     expect(document.querySelector('.hy-popover')).toBeNull();
   });
 
+  it('does not steal focus after the trigger is left during a delayed opening', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+    const outside = fixture.nativeElement.querySelector('.outside') as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    outside.focus();
+    await wait(150);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(outside);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    fixture.destroy();
+  });
+
+  it('keeps focus outside when focus-out dismissal is disabled', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.componentInstance.autoClose.set(false);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+    const outside = fixture.nativeElement.querySelector('.outside') as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    outside.focus();
+    await waitFor(() => document.querySelector<HTMLElement>('.hy-popover[data-state="open"]'));
+    expect(document.activeElement).toBe(outside);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    fixture.destroy();
+  });
   it('closes on Escape and returns focus to the trigger', async () => {
     const { fixture, trigger } = await setup();
     trigger.click();
