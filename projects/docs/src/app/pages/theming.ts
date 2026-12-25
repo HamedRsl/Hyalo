@@ -49,11 +49,40 @@ export default class ThemingPage {
   --hy-button-radius: var(--hy-radius-s);
 }`;
 
+  protected readonly monolith = signal(
+    this.document.documentElement.getAttribute('data-hy-mode') === 'monolith',
+  );
+
+  protected toggleMode(): void {
+    const root = this.document.documentElement;
+    if (this.monolith()) {
+      root.removeAttribute('data-hy-mode');
+      this.monolith.set(false);
+      return;
+    }
+    const apply = (): void => {
+      root.setAttribute('data-hy-mode', 'monolith');
+      this.monolith.set(true);
+    };
+    if (this.document.getElementById('hy-mode-monolith')) return apply();
+    const link = this.document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'mode-monolith.css';
+    // The id marks a loaded sheet; a failed one is removed so the next click retries.
+    link.onload = () => {
+      link.id = 'hy-mode-monolith';
+      apply();
+    };
+    link.onerror = () => link.remove();
+    this.document.head.append(link);
+  }
+
   constructor() {
     // Re-read the values whenever the theme or palette changes.
     afterRenderEffect(() => {
       this.settings.theme();
       this.palette.current();
+      this.monolith();
       const style = getComputedStyle(this.document.documentElement);
       const values: Record<string, string> = {};
       for (const group of SYSTEM_TOKENS) {

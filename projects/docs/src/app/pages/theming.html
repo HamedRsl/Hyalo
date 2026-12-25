@@ -47,6 +47,19 @@
     share the same presets.
   </p>
   <p><a routerLink="/blocks/workspace">Try both controls in the review workspace</a>.</p>
+  <h2>Visual modes</h2>
+  <p>
+    A mode changes the material and shape of the whole app, not only its colours. Monolith Layer
+    uses opaque surfaces in four tonal steps, hairline borders and tighter controls. Load
+    <code>&#64;hyalo/angular/styles/modes/monolith.css</code> after <code>hyalo.css</code> and set
+    <code>data-hy-mode="monolith"</code> on <code>&lt;html&gt;</code>. The default look stays the
+    same without it, and a palette keeps its own colours.
+  </p>
+  <p>
+    <button type="button" class="hy-glass" (click)="toggleMode()">
+      {{ monolith() ? 'Back to Liquid Glass' : 'Preview Monolith Layer' }}
+    </button>
+  </p>
   <h2>Overriding tokens</h2>
   <p>
     Set a token on <code>:root</code> for the whole app, or on any element for everything inside it.

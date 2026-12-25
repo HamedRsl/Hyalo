@@ -2419,6 +2419,15 @@
       "default": "./styles/hyalo.css"
     }
   },
+  "./styles/modes/*": {
+    "status": "stable",
+    "targets": {
+      "default": "./styles/modes/*"
+    },
+    "wildcardPaths": {
+      "default": ["styles/modes/monolith.css"]
+    }
+  },
   "./styles/overlays/*": {
     "status": "stable",
     "targets": {

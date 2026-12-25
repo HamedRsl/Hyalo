@@ -120,6 +120,9 @@
     "./styles/overlays/*": {
       "default": "./styles/overlays/*"
     },
+    "./styles/modes/*": {
+      "default": "./styles/modes/*"
+    },
     "./styles/palettes/*": {
       "default": "./styles/palettes/*"
     }
