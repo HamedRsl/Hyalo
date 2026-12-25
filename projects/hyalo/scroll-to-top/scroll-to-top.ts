@@ -40,8 +40,11 @@ export class HyScrollToTop {
   /** Focus this heading or landmark after scrolling, so keyboard users return too. */
   readonly targetId = input<string | null>(null);
   protected readonly visible = signal(false);
+  private temporaryTarget?: HTMLElement;
+  private releaseTemporaryFocus?: () => void;
   constructor() {
     const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => this.releaseTemporaryFocus?.());
     afterNextRender(() => {
       const window = this.document.defaultView;
       const update = (): void => this.visible.set((window?.scrollY ?? 0) > this.threshold());
@@ -56,17 +59,24 @@ export class HyScrollToTop {
       this.document.getElementById(this.targetId() ?? '') ??
       this.document.querySelector<HTMLElement>('h1, main');
     if (target) {
-      const previous = target.getAttribute('tabindex');
-      target.setAttribute('tabindex', '-1');
+      if (target !== this.temporaryTarget) {
+        this.releaseTemporaryFocus?.();
+        // Keep authored tabindex values and native focusable controls intact.
+        if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
+          target.setAttribute('tabindex', '-1');
+          this.temporaryTarget = target;
+          const release = (): void => {
+            target.removeEventListener('blur', release);
+            if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex');
+            this.temporaryTarget = undefined;
+            this.releaseTemporaryFocus = undefined;
+          };
+          this.releaseTemporaryFocus = release;
+          target.addEventListener('blur', release, { once: true });
+        }
+      }
       target.focus({ preventScroll: true });
-      target.addEventListener(
-        'blur',
-        () => {
-          if (previous === null) target.removeAttribute('tabindex');
-          else target.setAttribute('tabindex', previous);
-        },
-        { once: true },
-      );
+      if (this.document.activeElement !== target) this.releaseTemporaryFocus?.();
     }
     this.document.defaultView?.scrollTo({
       top: 0,

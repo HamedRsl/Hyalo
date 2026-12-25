@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideHyalo } from '@hyalo/angular/core';
+import { HyMotion } from '@hyalo/angular/motion';
 import { HY_CAROUSEL, HyCarousel } from './carousel';
 
 @Component({
@@ -14,6 +15,22 @@ import { HY_CAROUSEL, HyCarousel } from './carousel';
 class Host {
   readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
   readonly mode = signal<'slide' | 'fade'>('slide');
+}
+
+@Component({
+  imports: [HY_CAROUSEL],
+  template: `<hy-carousel
+    [autoplay]="auto()"
+    [autoplayInterval]="interval()"
+    loop
+    navigation="none"
+    pagination="none"
+    ><hy-slide label="One">One</hy-slide><hy-slide label="Two">Two</hy-slide></hy-carousel
+  >`,
+})
+class AutoplayHost {
+  readonly auto = signal(true);
+  readonly interval = signal(100);
 }
 
 @Component({
@@ -167,6 +184,121 @@ describe('carousel autoplay policy', () => {
     carousel.goTo(1);
     await fixture.whenStable();
     await vi.waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(1), { timeout: 1000 });
+  });
+  it('provides a persistent rotation toggle and never restarts after focus, touch, or hidden/reduced motion', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const { fixture, carousel, debug, viewport } = await setup();
+    vi.useFakeTimers();
+    try {
+      carousel.play();
+      fixture.detectChanges();
+      const button = debug.nativeElement.querySelector('.rotation-toggle') as HTMLButtonElement;
+      expect(button).not.toBeNull();
+      expect(button.getAttribute('aria-label')).toBe('Stop slide rotation');
+      expect(debug.nativeElement.querySelector('[aria-live="off"]')).not.toBeNull();
+      button.click();
+      fixture.detectChanges();
+      expect(carousel.playing()).toBe(false);
+      expect(button.getAttribute('aria-label')).toBe('Start slide rotation');
+      button.click();
+      expect(carousel.playing()).toBe(true);
+      viewport.dispatchEvent(
+        new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+      );
+      expect(carousel.playing()).toBe(false);
+      button.click();
+      TestBed.inject(HyMotion).setReduced(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(300);
+      expect(carousel.current()).toBe(0);
+      expect(carousel.playing()).toBe(false);
+      TestBed.inject(HyMotion).setReduced(null);
+      fixture.detectChanges();
+      expect(carousel.playing()).toBe(false);
+      button.click();
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      vi.advanceTimersByTime(300);
+      expect(carousel.current()).toBe(0);
+      expect(carousel.playing()).toBe(false);
+    } finally {
+      vi.restoreAllMocks();
+      TestBed.inject(HyMotion).setReduced(null);
+      vi.useRealTimers();
+      fixture.destroy();
+    }
+  });
+
+  it('only starts opt-in autoplay when it is visible; stopping is sticky across interval and intersection changes', async () => {
+    let report!: (visible: boolean) => void;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private readonly callback: IntersectionObserverCallback) {}
+        observe(target: Element): void {
+          report = (visible) =>
+            this.callback(
+              [{ target, isIntersecting: visible } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
+        unobserve(): void {}
+        disconnect(): void {}
+        takeRecords(): IntersectionObserverEntry[] {
+          return [];
+        }
+      },
+    );
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const fixture = TestBed.createComponent(AutoplayHost);
+    await fixture.whenStable();
+    const carousel = fixture.debugElement.query(By.directive(HyCarousel))
+      .componentInstance as HyCarousel;
+    vi.useFakeTimers();
+    try {
+      expect(carousel.playing()).toBe(false);
+      report(true);
+      fixture.detectChanges();
+      expect(carousel.playing()).toBe(true);
+      vi.advanceTimersByTime(100);
+      expect(carousel.current()).toBe(1);
+      report(false);
+      fixture.detectChanges();
+      expect(carousel.playing()).toBe(false);
+      report(true);
+      fixture.componentInstance.interval.set(200);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(500);
+      expect(carousel.current()).toBe(1);
+      expect(carousel.playing()).toBe(false);
+      fixture.componentInstance.auto.set(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.rotation-toggle')).toBeNull();
+      fixture.componentInstance.auto.set(true);
+      fixture.detectChanges();
+      expect(carousel.playing()).toBe(true);
+    } finally {
+      fixture.destroy();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('preserves a touch stop intent when focus stops rotation before the actual click', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const { fixture, carousel, debug } = await setup();
+    carousel.play();
+    fixture.detectChanges();
+    const button = debug.nativeElement.querySelector('.rotation-toggle') as HTMLButtonElement;
+    button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(carousel.playing()).toBe(false);
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(carousel.playing()).toBe(false);
+    button.click();
+    expect(carousel.playing()).toBe(true);
+    fixture.destroy();
   });
   it('plays, pauses for focus, resumes explicitly, stops at the edge and cleans up', async () => {
     const { fixture, carousel, viewport } = await setup();

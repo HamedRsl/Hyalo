@@ -83,6 +83,13 @@ export default class ShowcasePage {
       description: 'Wraps button and keyboard navigation at the boundaries.',
     },
     {
+      name: 'autoplay / autoplayInterval / pauseOnHover',
+      type: 'boolean / number / boolean',
+      default: 'false / 3000 / true',
+      description:
+        'Opt-in rotation with a persistent stop/start control. Focus, interaction, visibility and reduced motion stop it.',
+    },
+    {
       name: 'scrollbar',
       type: 'boolean',
       default: 'false',
@@ -123,6 +130,7 @@ export default class ShowcasePage {
   protected readonly settled = signal<number | null>(null);
   protected readonly mode = signal<HyCarouselMode | undefined>('slide');
   protected readonly loop = signal(false);
+  protected readonly autoplay = signal(false);
   protected readonly navigation = signal<HyCarouselNavigationMode | undefined>('icons');
   protected readonly navPosition = signal<HyCarouselNavigationPosition | undefined>('below');
   protected readonly pagination = signal<HyCarouselPagination | undefined>('dots');

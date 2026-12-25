@@ -64,16 +64,23 @@ export class HyCopy {
         : this.effectiveFailedLabel(),
   );
   private readonly clipboard = inject(Clipboard);
+  private readonly destroyRef = inject(DestroyRef);
   private timer?: ReturnType<typeof setTimeout>;
   protected readonly copied = computed(() => this.result() === true);
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    this.destroyRef.onDestroy(() => clearTimeout(this.timer));
   }
   copy(): void {
+    if (this.destroyRef.destroyed) return;
     clearTimeout(this.timer);
     const success = this.clipboard.copy(this.text());
+    if (this.destroyRef.destroyed) return;
     this.result.set(success);
+    // The consumer may destroy the control or copy again synchronously from this output.
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      this.result.set(null);
+    }, 2000);
     this.completed.emit(success);
-    this.timer = setTimeout(() => this.result.set(null), 2000);
   }
 }

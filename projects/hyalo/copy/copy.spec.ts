@@ -104,6 +104,48 @@ describe('HyCopy', () => {
     expect(clear).toHaveBeenCalledWith(feedbackTimer);
   });
 
+  it('clears feedback when a completion subscriber synchronously destroys the control', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: Clipboard, useValue: { copy: () => true } }],
+    });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'text');
+    await fixture.whenStable();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const start = vi.spyOn(globalThis, 'setTimeout');
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    fixture.componentInstance.completed.subscribe(() => fixture.destroy());
+    fixture.componentInstance.copy();
+    const timer = start.mock.results.find(
+      (_, index) => start.mock.calls[index]?.[1] === 2000,
+    )?.value;
+    if (timer !== undefined) expect(clear).toHaveBeenCalledWith(timer);
+  });
+
+  it('keeps only the latest feedback timer when completion reenters copy', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: Clipboard, useValue: { copy: () => true } }],
+    });
+    const fixture = TestBed.createComponent(HyCopy);
+    fixture.componentRef.setInput('text', 'text');
+    await fixture.whenStable();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const start = vi.spyOn(globalThis, 'setTimeout');
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    let reentered = false;
+    fixture.componentInstance.completed.subscribe(() => {
+      if (!reentered) {
+        reentered = true;
+        fixture.componentInstance.copy();
+      }
+    });
+    fixture.componentInstance.copy();
+    const timers = start.mock.results.flatMap((result, index) =>
+      start.mock.calls[index]?.[1] === 2000 ? [result.value] : [],
+    );
+    fixture.destroy();
+    for (const timer of timers) expect(clear).toHaveBeenCalledWith(timer);
+  });
   it('keeps successful feedback when its translated label changes', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: Clipboard, useValue: { copy: () => true } }],
