@@ -66,6 +66,7 @@ try {
     run('npm', ['install', '--omit=optional', '--ignore-scripts', '--no-audit', '--no-fund']),
   );
   for (const name of [
+    '@angular/router',
     'gsap',
     'chart.js',
     'highlight.js',
@@ -130,7 +131,66 @@ for(const entry of ['core','button','select','sparkline','dates','dates-gregoria
 `,
   );
   console.log(run('node', ['smoke.mjs']));
-  console.log('Fresh packed-consumer compile and imports passed without optional engines.');
+  console.log(
+    'Fresh packed-consumer compile and imports passed without Router or optional engines.',
+  );
+  const routerVersion = JSON.parse(
+    readFileSync(join(root, 'node_modules/@angular/router/package.json'), 'utf8'),
+  ).version;
+  console.log(
+    run('npm', [
+      'install',
+      '--save-exact',
+      '@angular/router@' + routerVersion,
+      '--omit=optional',
+      '--ignore-scripts',
+      '--no-audit',
+      '--no-fund',
+    ]),
+  );
+  writeFileSync(
+    join(dir, 'router-main.ts'),
+    `
+import { Component } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { HyBreadcrumb } from '@hyalo/angular/breadcrumb';
+import { HyNavigationMenu } from '@hyalo/angular/navigation-menu';
+import { HySidebarGroups } from '@hyalo/angular/sidebar';
+@Component({selector:'router-consumer',imports:[HyBreadcrumb,HyNavigationMenu,HySidebarGroups],template:'<hy-breadcrumb [items]="breadcrumbs"/><hy-navigation-menu [items]="navigation"/><hy-sidebar-groups [groups]="groups"/>'})
+export class RouterConsumer {
+  readonly breadcrumbs=[{label:'Home',commands:['/home']}];
+  readonly navigation=[{id:'home',label:'Home',routerLink:['/home']}];
+  readonly groups=[{id:'main',label:'Main',items:[{id:'home',label:'Home',routerLink:['/home']}]}];
+}
+export const providers=provideRouter([]);
+`,
+  );
+  const config = JSON.parse(readFileSync(join(dir, 'tsconfig.json'), 'utf8'));
+  config.files = ['router-main.ts'];
+  writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(config));
+  console.log(
+    run('node', [
+      'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js',
+      '-p',
+      'tsconfig.json',
+    ]),
+  );
+  writeFileSync(
+    join(dir, 'router-smoke.mjs'),
+    `
+import '@angular/compiler';
+import '@angular/router';
+for(const entry of ['breadcrumb','navigation-menu','sidebar','tabs']) {
+  const module=await import('@hyalo/angular/'+entry);
+  if(!Object.keys(module).length) throw new Error('Empty router-aware export '+entry);
+  console.log('Loaded router-capable packed entry: '+entry);
+}
+`,
+  );
+  console.log(run('node', ['router-smoke.mjs']));
+  console.log(
+    'Fresh packed Router consumer compile and imports passed with the explicit optional peer.',
+  );
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
