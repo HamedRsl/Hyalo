@@ -100,12 +100,20 @@ describe('HyCarousel modes', () => {
     expect(fixture.componentInstance.index()).toBe(1);
   });
 
-  it('reserves the active axis for vertical fade gestures and permits perpendicular page panning', async () => {
+  it('reserves the fade gesture axis while preserving page panning and pinch zoom', async () => {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.orientation.set('vertical');
     await fixture.whenStable();
     const viewport = fixture.nativeElement.querySelector('.viewport') as HTMLElement;
-    expect(getComputedStyle(viewport).getPropertyValue('touch-action')).toBe('pan-x');
+    const touchAction = () => getComputedStyle(viewport).getPropertyValue('touch-action');
+    expect(touchAction().split(/\s+/)).toEqual(expect.arrayContaining(['pan-y', 'pinch-zoom']));
+    fixture.componentInstance.orientation.set('vertical');
+    await fixture.whenStable();
+    expect(touchAction().split(/\s+/)).toEqual(expect.arrayContaining(['pan-x', 'pinch-zoom']));
+    fixture.componentInstance.mode.set('slide');
+    await fixture.whenStable();
+    expect(touchAction().split(/\s+/)).toEqual(
+      expect.arrayContaining(['pan-x', 'pan-y', 'pinch-zoom']),
+    );
   });
   it('supports horizontal touch gestures in fade mode', async () => {
     const fixture = TestBed.createComponent(Host);

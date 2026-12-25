@@ -65,7 +65,7 @@
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
   border-radius: var(--hy-radius-l);
-  touch-action: pan-x pan-y;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 :host([data-orientation='vertical'][data-mode='slide']) .viewport {
   flex-direction: column;
@@ -87,10 +87,10 @@
   display: grid;
   overflow: clip;
   scroll-snap-type: none;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 :host([data-mode='fade'][data-orientation='vertical']) .viewport {
-  touch-action: pan-x;
+  touch-action: pan-x pinch-zoom;
 }
 .dots {
   display: flex;
