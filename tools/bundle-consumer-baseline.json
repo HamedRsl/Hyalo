@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "esbuild": "0.28.2",
+  "angular": "22.2.3",
+  "fixtures": {
+    "empty": {
+      "initial": {
+        "gzip": 45,
+        "brotli": 29
+      }
+    },
+    "angular-only": {
+      "initial": {
+        "gzip": 90446,
+        "brotli": 77959
+      }
+    },
+    "unused-imports": {
+      "initial": {
+        "gzip": 45,
+        "brotli": 29
+      }
+    },
+    "core": {
+      "initial": {
+        "gzip": 125097,
+        "brotli": 106096
+      }
+    },
+    "button": {
+      "initial": {
+        "gzip": 127050,
+        "brotli": 107833
+      }
+    },
+    "icon": {
+      "initial": {
+        "gzip": 124422,
+        "brotli": 106106
+      }
+    },
+    "select": {
+      "initial": {
+        "gzip": 230045,
+        "brotli": 193277
+      }
+    },
+    "sparkline": {
+      "initial": {
+        "gzip": 118120,
+        "brotli": 100189
+      }
+    },
+    "gregorian": {
+      "initial": {
+        "gzip": 220079,
+        "brotli": 185725
+      }
+    },
+    "date-time-picker": {
+      "initial": {
+        "gzip": 227485,
+        "brotli": 190780
+      }
+    },
+    "data-grid": {
+      "initial": {
+        "gzip": 269057,
+        "brotli": 223691
+      }
+    },
+    "tabs": {
+      "initial": {
+        "gzip": 192587,
+        "brotli": 164030
+      }
+    },
+    "breadcrumb": {
+      "initial": {
+        "gzip": 168388,
+        "brotli": 141805
+      }
+    },
+    "navigation-menu": {
+      "initial": {
+        "gzip": 206674,
+        "brotli": 175544
+      }
+    },
+    "sidebar": {
+      "initial": {
+        "gzip": 184229,
+        "brotli": 156582
+      }
+    },
+    "chart": {
+      "initial": {
+        "gzip": 156080,
+        "brotli": 132451
+      }
+    },
+    "code-block": {
+      "initial": {
+        "gzip": 135759,
+        "brotli": 115888
+      }
+    },
+    "scheduler": {
+      "initial": {
+        "gzip": 237830,
+        "brotli": 199439
+      }
+    },
+    "rich-text": {
+      "initial": {
+        "gzip": 177645,
+        "brotli": 150526
+      }
+    },
+    "jalali": {
+      "initial": {
+        "gzip": 221839,
+        "brotli": 187032
+      }
+    }
+  }
+}

@@ -33,4 +33,6 @@ import { HY_CARD } from '@hyalo/angular/card';
 
 Use `provideHyalo()` from `@hyalo/angular/core` to set app-wide defaults for material, size, and locale. Components ship English and Persian text; add another language with `localeMessages()` in its `messages` option.
 
+Angular Router is an optional peer for core-only consumers. Install the matching Angular Router version when importing `breadcrumb`, `navigation-menu`, `sidebar`, or `tabs`, even for local navigation; standard controls do not require it.
+
 See the [component list](https://github.com/HamedRsl/Hyalo#components), [optional dependencies](https://github.com/HamedRsl/Hyalo#optional-dependencies), and [theming guide](https://github.com/HamedRsl/Hyalo#theming) in the repository README. See the [changelog](https://github.com/HamedRsl/Hyalo/blob/develop/projects/hyalo/CHANGELOG.md) for release notes.

@@ -86,7 +86,10 @@ Install the optional peers for the features you use. Hyalo loads the chart, sche
 | Rich text                      | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-placeholder`, `@tiptap/extension-character-count`        |
 | Code highlighting              | `highlight.js`                                                                                                                                              |
 | Jalali date adapter            | `jalaali-js`                                                                                                                                                |
+| Router-aware navigation        | `@angular/router`                                                                                                                                           |
 | GSAP pointer effects           | `gsap`                                                                                                                                                      |
+
+The `breadcrumb`, `navigation-menu`, `sidebar`, and `tabs` entry points use Angular Router. Install the optional `@angular/router` peer at the same Angular version used by your app when consuming any of those entry points, even when a particular instance uses local navigation. Standard controls such as buttons, icons, and Gregorian dates do not require Router.
 
 The Gregorian `@hyalo/angular/dates` and `@hyalo/angular/dates-gregorian` entry points do not require `jalaali-js`. If you previously imported `HyJalaliDateAdapter` from `@hyalo/angular/dates`, install the optional peer and move that import to `@hyalo/angular/dates-jalali`. For GSAP-driven pointer effects, pass a dynamic import to `provideHyalo({ gsap: () => import('gsap').then((m) => m.gsap) })`.
 
