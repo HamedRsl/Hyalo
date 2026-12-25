@@ -23,6 +23,30 @@ describe('pointer CSS setters with GSAP', () => {
     vi.restoreAllMocks();
   });
 
+  it('does not request the optional engine until a motion-enabled pointer enters', async () => {
+    TestBed.resetTestingModule();
+    const loader = vi.fn(async () => gsap);
+    TestBed.configureTestingModule({
+      providers: [provideHyalo({ gsap: loader, fidelity: 'high' })],
+    });
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    elements.push(element);
+    const motion = TestBed.inject(HyMotion);
+    const set = cssVarSetter(element, '--hy-rx', 'deg', motion, { duration: 0.1 });
+    await Promise.resolve();
+    expect(loader).not.toHaveBeenCalled();
+    motion.setReduced(true);
+    set.refresh();
+    await Promise.resolve();
+    expect(loader).not.toHaveBeenCalled();
+    motion.setReduced(false);
+    set.refresh();
+    expect(await motion.gsap()).toBe(gsap);
+    expect(loader).toHaveBeenCalledOnce();
+    set.destroy();
+  });
+
   it.each([
     ['--hy-rx', 'deg', 6],
     ['--hy-mx', 'px', 12],
@@ -33,6 +57,7 @@ describe('pointer CSS setters with GSAP', () => {
     const warning = vi.spyOn(console, 'warn');
     const motion = TestBed.inject(HyMotion);
     const set = cssVarSetter(element, name, unit, motion, { duration: 0.1 });
+    set.refresh();
     await motion.gsap();
     set(value);
     gsap.getTweensOf(element).forEach((tween) => tween.progress(1));
@@ -53,6 +78,7 @@ describe('pointer CSS setters with GSAP', () => {
     const motion = TestBed.inject(HyMotion);
     const set = cssVarSetter(element, '--hy-ry', 'deg', motion, { duration: 0.1 });
 
+    set.refresh();
     expect(await motion.gsap()).toBeNull();
     set(-4);
     expect(element.classList.contains('hy-gsap')).toBe(false);
@@ -75,6 +101,7 @@ describe('pointer CSS setters with GSAP', () => {
     elements.push(element);
     const motion = TestBed.inject(HyMotion);
     const set = cssVarSetter(element, '--hy-ry', 'deg', motion, { duration: 0.1 });
+    set.refresh();
     set(-4);
     await motion.gsap();
     expect(element.style.getPropertyValue('--hy-ry')).toBe('-4deg');

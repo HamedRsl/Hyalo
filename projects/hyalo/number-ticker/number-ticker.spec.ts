@@ -24,12 +24,16 @@ describe('HyNumberTicker', () => {
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        readonly observe = vi.fn();
+        private target!: Element;
+        readonly takeRecords = () => [];
+        observe(target: Element): void {
+          this.target = target;
+        }
         readonly disconnect = disconnect;
         constructor(callback: IntersectionObserverCallback) {
           intersect = (visible) =>
             callback(
-              [{ isIntersecting: visible } as IntersectionObserverEntry],
+              [{ target: this.target, isIntersecting: visible } as IntersectionObserverEntry],
               this as unknown as IntersectionObserver,
             );
         }

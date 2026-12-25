@@ -16,6 +16,7 @@ class LayoutHost {
 class VisibilityObserver {
   static current: VisibilityObserver;
   readonly disconnect = vi.fn();
+  readonly takeRecords = () => [];
   private target!: Element;
   constructor(private readonly callback: IntersectionObserverCallback) {
     VisibilityObserver.current = this;

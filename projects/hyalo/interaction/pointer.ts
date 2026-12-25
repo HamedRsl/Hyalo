@@ -29,11 +29,11 @@ export function cssVarSetter(
   let disposed = false;
   let loading = false;
   const refresh = (): void => {
-    if (disposed || loading || engine) return;
+    if (disposed || loading || engine || !motion.enabled()) return;
     loading = true;
     void motion.gsap().then((gsap) => {
       loading = false;
-      if (!gsap || disposed) return;
+      if (!gsap || disposed || !motion.enabled()) return;
       engine = gsap;
       el.classList.add('hy-gsap');
       // quickTo preserves a custom property's existing unit instead of appending one.
@@ -41,7 +41,8 @@ export function cssVarSetter(
       quick = gsap.quickTo(el, name, vars);
     });
   };
-  refresh();
+  // The participant calls refresh on pointer enter; static, offscreen, coarse
+  // and reduced-motion surfaces need no optional engine or tween allocations.
   const set = ((value: number): void => {
     if (disposed) return;
     if (quick && motion.enabled()) quick(value);

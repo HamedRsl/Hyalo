@@ -5,22 +5,27 @@ import { HyBorderBeam } from './border-beam';
 
 describe('HyBorderBeam', () => {
   let intersect: (visible: boolean) => void;
-  let observe: ReturnType<typeof vi.fn>;
+  let observe: ReturnType<typeof vi.fn<(target: Element) => void>>;
   let disconnect: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
-    observe = vi.fn();
+    observe = vi.fn<(target: Element) => void>();
     disconnect = vi.fn();
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        readonly observe = observe;
+        private target!: Element;
+        readonly takeRecords = () => [];
+        observe(target: Element): void {
+          this.target = target;
+          observe(target);
+        }
         readonly disconnect = disconnect;
         constructor(callback: IntersectionObserverCallback) {
           intersect = (visible) =>
             callback(
-              [{ isIntersecting: visible } as IntersectionObserverEntry],
+              [{ target: this.target, isIntersecting: visible } as IntersectionObserverEntry],
               this as unknown as IntersectionObserver,
             );
         }
