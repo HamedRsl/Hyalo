@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
+  DestroyRef,
   afterRenderEffect,
   inject,
   signal,
@@ -51,6 +52,8 @@ export default class ThemingPage {
 
   protected readonly mode = signal(this.document.documentElement.getAttribute('data-hy-mode'));
   private wantedMode = this.mode();
+  // A sheet that arrives after the page is gone must not switch the mode behind the next one.
+  private readonly forgetMode = inject(DestroyRef).onDestroy(() => (this.wantedMode = null));
 
   protected toggleMode(name: 'monolith' | 'pectin'): void {
     const root = this.document.documentElement;
