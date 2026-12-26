@@ -26,6 +26,7 @@ import { HySegmented } from '@hyalo/angular/segmented';
 import type { HyFidelityTier } from '@hyalo/angular/core';
 import type { HyPaletteName } from '@hyalo/angular/theme';
 import { NAV } from './nav';
+import { docsLandingPath } from './docs-hosting';
 import { DocsSettings, type DirChoice, type MotionChoice, type ThemeChoice } from './settings';
 
 @Component({
@@ -67,6 +68,9 @@ export class App {
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  protected readonly siteHomeHref = docsLandingPath(
+    this.document.querySelector('base')?.getAttribute('href'),
+  );
   private commandRef: DialogRef<HyCommandItem<string>> | null = null;
   private commandLoading = false;
   private destroyed = false;
