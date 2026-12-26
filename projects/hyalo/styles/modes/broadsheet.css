@@ -6,6 +6,8 @@
  * data-hy-mode="broadsheet" on <html>; remove the attribute to go back. A palette
  * or a generated theme keeps its own colours and takes only the shape and material.
  */
+@layer hy.reset, hy.tokens, hy.base, hy.utilities;
+
 @layer hy.tokens {
   html:root[data-hy-mode='broadsheet']:not([data-hy-palette], [data-hy-custom-theme]),
   [data-hy-mode='broadsheet']:not([data-hy-palette], [data-hy-custom-theme]) .hy-theme-dark {
@@ -222,7 +224,8 @@ html:root[data-hy-mode='broadsheet'] :is(.hy-card__header, .hy-dialog__title) {
 
 @media (forced-colors: active) {
   /* Forced colors paint a transparent border, so the reserved bar is blended into the page. */
-  html:root[data-hy-mode='broadsheet'] hy-table tr > :first-child,
+  html:root[data-hy-mode='broadsheet'] hy-table thead tr:last-child > :first-child,
+  html:root[data-hy-mode='broadsheet'] hy-table :is(tbody, tfoot) tr > td:first-child,
   html:root[data-hy-mode='broadsheet'] hy-data-grid .grid-row > .cell:first-child {
     border-inline-start-color: Canvas;
   }

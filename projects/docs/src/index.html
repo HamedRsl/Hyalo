@@ -29,7 +29,7 @@
         try {
           var root = document.documentElement;
           var name = localStorage.getItem('hy-mode');
-          if (!/^(monolith|pectin|inkplate)$/.test(name || '')) return;
+          if (!/^(monolith|pectin|inkplate|broadsheet)$/.test(name || '')) return;
           var link = document.createElement('link');
           link.rel = 'stylesheet';
           link.href = 'mode-' + name + '.css';
