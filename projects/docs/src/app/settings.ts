@@ -24,6 +24,7 @@ export type MotionChoice = 'system' | 'full' | 'reduced';
 /** An opt-in visual mode of the library; an empty string is the default Liquid Glass. */
 export type ModeChoice = '' | 'monolith' | 'pectin' | 'inkplate' | 'broadsheet';
 
+/** The key the pre-paint script in index.html reads. Keep the names in sync too. */
 const MODE_KEY = 'hy-mode';
 const MODES: readonly string[] = ['monolith', 'pectin', 'inkplate', 'broadsheet'];
 
@@ -60,6 +61,7 @@ export class DocsSettings {
 
   constructor() {
     afterNextRender(() => {
+      if (this.adoptMode()) return;
       try {
         const stored = localStorage.getItem(MODE_KEY);
         if (stored && MODES.includes(stored)) this.setMode(stored);
@@ -110,12 +112,6 @@ export class DocsSettings {
   setMode(value: string): void {
     const next = MODES.includes(value) ? (value as ModeChoice) : '';
     this.mode.set(next);
-    try {
-      if (next) localStorage.setItem(MODE_KEY, next);
-      else localStorage.removeItem(MODE_KEY);
-    } catch {
-      // Storage can be blocked. The mode still applies for this visit.
-    }
     if (!next) return this.applyMode(next);
     const id = `hy-mode-${next}`;
     if (this.document.getElementById(id)) return this.applyMode(next);
@@ -140,6 +136,27 @@ export class DocsSettings {
     if (mode) root.setAttribute('data-hy-mode', mode);
     else root.removeAttribute('data-hy-mode');
     this.appliedMode.set(mode);
+    // Saved only once it is on the page, so a failed pick keeps the previous choice.
+    try {
+      if (mode) localStorage.setItem(MODE_KEY, mode);
+      else localStorage.removeItem(MODE_KEY);
+    } catch {
+      // Storage can be blocked. The mode still applies for this visit.
+    }
+  }
+
+  /** Takes over a mode that the pre-paint script in index.html has already put on the page. */
+  private adoptMode(): boolean {
+    const name = this.document.documentElement.getAttribute('data-hy-mode');
+    if (!name || !MODES.includes(name)) return false;
+    this.mode.set(name as ModeChoice);
+    this.appliedMode.set(name as ModeChoice);
+    // The sheet can still be on its way. The script cleans the page up if it fails.
+    this.document.getElementById(`hy-mode-${name}`)?.addEventListener('error', () => {
+      if (this.appliedMode() === name) this.appliedMode.set('');
+      if (this.mode() === name) this.mode.set('');
+    });
+    return true;
   }
 
   setPalette(name: HyPaletteName | null): void {

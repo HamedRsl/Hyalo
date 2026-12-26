@@ -5,6 +5,8 @@
  * data-hy-mode="monolith" on <html>; remove the attribute to go back. A palette
  * or a generated theme keeps its own colours and takes only the shape and material.
  */
+@layer hy.reset, hy.tokens, hy.base, hy.utilities;
+
 @layer hy.tokens {
   html:root[data-hy-mode='monolith']:not([data-hy-palette], [data-hy-custom-theme]),
   [data-hy-mode='monolith']:not([data-hy-palette], [data-hy-custom-theme]) .hy-theme-dark {
