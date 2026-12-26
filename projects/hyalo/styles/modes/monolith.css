@@ -51,7 +51,7 @@
 
   /* A generated theme writes its own radii on the root and on dark islands; the mode's shape wins. */
   html:root[data-hy-mode='monolith'][data-hy-custom-theme],
-  [data-hy-mode='monolith'][data-hy-custom-theme] .hy-theme-dark {
+  html:root[data-hy-mode='monolith'][data-hy-custom-theme] .hy-theme-dark {
     --hy-radius-s: 4px;
     --hy-radius-m: 6px;
     --hy-radius-l: 8px;
