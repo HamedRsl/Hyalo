@@ -142,3 +142,44 @@ test('a saved visual mode on a slow network loads its stylesheet once', async ()
     await browser.close();
   }
 });
+
+test('the Broadsheet tab indicator slides, except with reduced motion', async () => {
+  const browser = await chromium.launch({
+    channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+  });
+  try {
+    for (const setting of ['full', 'system', 'data-hy-motion']) {
+      const page = await browser.newPage({
+        reducedMotion: setting === 'system' ? 'reduce' : 'no-preference',
+      });
+      await page.addInitScript(() => localStorage.setItem('hy-mode', 'broadsheet'));
+      await navigate(page, origin + '/components/tab-bar/');
+      const indicator = page.locator('hy-tab-bar .active-indicator:not([hidden])').first();
+      await expect(indicator).toBeVisible();
+      await expect(page.locator('docs-page [ngh]')).toHaveCount(0);
+      // The rule under the tab proves that the mode's stylesheet is on the page.
+      await expect(indicator).toHaveCSS('border-bottom-width', '2px');
+      if (setting === 'data-hy-motion')
+        await page.evaluate(() =>
+          document.documentElement.setAttribute('data-hy-motion', 'reduced'),
+        );
+      // The first placement never slides, so pick another tab before reading the transition.
+      await page.locator('hy-tab-bar').first().locator('a:not([aria-current])').first().click();
+      if (setting === 'full') {
+        await expect.poll(() => indicator.evaluate((element) => element.style.transition)).toBe('');
+        await expect(indicator).toHaveCSS('transition-property', 'translate');
+        await expect(indicator).not.toHaveCSS('transition-duration', '0s');
+      } else {
+        // The component also turns the slide off inline, and HyMotion mirrors the system setting
+        // to data-hy-motion. Each stylesheet rule has to work on its own, as it does before boot.
+        if (setting === 'system')
+          await page.evaluate(() => document.documentElement.removeAttribute('data-hy-motion'));
+        await indicator.evaluate((element) => element.style.removeProperty('transition'));
+        await expect(indicator).toHaveCSS('transition-property', 'none');
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
