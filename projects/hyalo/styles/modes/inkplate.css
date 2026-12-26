@@ -70,7 +70,7 @@
 
   /* A generated theme writes its own radii on the root and on dark islands; the mode's shape wins. */
   html:root[data-hy-mode='inkplate'][data-hy-custom-theme],
-  [data-hy-mode='inkplate'][data-hy-custom-theme] .hy-theme-dark {
+  html:root[data-hy-mode='inkplate'][data-hy-custom-theme] .hy-theme-dark {
     --hy-radius-s: 0px;
     --hy-radius-m: 2px;
     --hy-radius-l: 2px;
@@ -129,6 +129,7 @@
 
   :root[data-hy-mode='inkplate'] .hy-glass {
     border-width: 2.5px;
+    border-color: var(--hy-inkplate-edge);
   }
 
   @media (max-width: 40rem) {
@@ -142,21 +143,45 @@
 
 /* Buttons sit above their shadow and land on it when pressed. */
 html:root[data-hy-mode='inkplate']
-  .hy-button:not([data-variant='ghost'], :disabled, [aria-disabled='true']) {
+  .hy-button:not([data-variant='ghost'], :disabled, [aria-disabled='true']:not([data-loading])) {
   border: 2px solid var(--hy-inkplate-edge);
   box-shadow: calc(var(--hy-inkplate-offset) * var(--hy-inkplate-x)) var(--hy-inkplate-offset) 0
     var(--hy-inkplate-edge);
 }
 
 html:root[data-hy-mode='inkplate']
-  .hy-button[data-press]:not([data-variant='ghost'], :disabled, [aria-disabled='true']) {
+  .hy-button[data-press]:not(
+    [data-variant='ghost'],
+    :disabled,
+    [aria-disabled='true']:not([data-loading])
+  ) {
   translate: calc(var(--hy-inkplate-offset) * var(--hy-inkplate-x)) var(--hy-inkplate-offset);
   scale: 1;
   box-shadow: 0 0 #0000;
 }
 
+/* A ripple button clips its hit area, so it stays put and only loses the shadow. */
+html:root[data-hy-mode='inkplate'] .hy-button.hy-ripple-host[data-press] {
+  translate: none;
+}
+
+:where(html[data-hy-mode='inkplate'] .hy-button) {
+  position: relative;
+}
+
 html:root[data-hy-mode='inkplate']
-  .hy-button:focus-visible:not([data-variant='ghost'], :disabled, [aria-disabled='true']) {
+  .hy-button[data-press]:not(.hy-ripple-host, [data-variant='ghost'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(-2px - var(--hy-inkplate-offset));
+}
+
+html:root[data-hy-mode='inkplate']
+  .hy-button:focus-visible:not(
+    [data-variant='ghost'],
+    :disabled,
+    [aria-disabled='true']:not([data-loading])
+  ) {
   box-shadow:
     var(--hy-focus-ring),
     calc(9px * var(--hy-inkplate-x)) 9px 0 var(--hy-inkplate-focus, var(--hy-primary));
@@ -168,25 +193,50 @@ html:root[data-hy-mode='inkplate']
 }
 
 /* Fields lift towards the start corner on focus. */
-html:root[data-hy-mode='inkplate'] .hy-field .hy-field__box {
+html:root[data-hy-mode='inkplate'] .hy-field:not([data-composite]) .hy-field__box {
   border-width: 2px;
   border-color: var(--hy-inkplate-edge);
   box-shadow: none;
 }
 
-html:root[data-hy-mode='inkplate'] .hy-field .hy-field__box:focus-within {
-  outline-color: var(--hy-inkplate-focus, var(--hy-primary));
+html:root[data-hy-mode='inkplate'] .hy-field:not([data-composite]) .hy-field__box:focus-within {
   translate: calc(-2px * var(--hy-inkplate-x)) -2px;
   box-shadow: calc(3px * var(--hy-inkplate-x)) 3px 0 var(--hy-inkplate-focus, var(--hy-primary));
 }
 
-html:root[data-hy-mode='inkplate'] .hy-field[data-invalid] .hy-field__box {
+html:root[data-hy-mode='inkplate']
+  .hy-field:not([data-composite], [data-invalid])
+  .hy-field__box:focus-within {
+  outline-color: var(--hy-inkplate-focus, var(--hy-primary));
+}
+
+html:root[data-hy-mode='inkplate']
+  .hy-field[data-status='warning']:not([data-composite])
+  .hy-field__box {
+  border-color: var(--hy-warning);
+}
+
+html:root[data-hy-mode='inkplate']
+  .hy-field[data-status='success']:not([data-composite])
+  .hy-field__box {
+  border-color: var(--hy-success);
+}
+
+@media (forced-colors: active) {
+  html:root[data-hy-mode='inkplate']
+    .hy-field:not([data-composite], [data-invalid])
+    .hy-field__box:focus-within {
+    outline-color: Highlight;
+  }
+}
+
+html:root[data-hy-mode='inkplate'] .hy-field[data-invalid]:not([data-composite]) .hy-field__box {
   border-width: 2.5px;
   border-color: var(--hy-danger);
 }
 
-html:root[data-hy-mode='inkplate'] .hy-field .hy-field__box:has(> :disabled),
-html:root[data-hy-mode='inkplate'] .hy-field[data-disabled] .hy-field__box {
+html:root[data-hy-mode='inkplate'] .hy-field:not([data-composite]) .hy-field__box:has(> :disabled),
+html:root[data-hy-mode='inkplate'] .hy-field[data-disabled]:not([data-composite]) .hy-field__box {
   border-style: dashed;
   border-color: var(--hy-ink-3);
 }
@@ -214,6 +264,12 @@ html:root[data-hy-mode='inkplate']
 
 html:root[data-hy-mode='inkplate'] :is(hy-table thead, hy-data-grid .header-clip) button {
   color: inherit;
+}
+
+html:root[data-hy-mode='inkplate']
+  :is(hy-table thead, hy-data-grid .header-clip)
+  :is(:focus-visible, .cell:focus) {
+  outline-color: var(--hy-bg);
 }
 
 /* The selected row keeps a bar at its start edge as well as its tint. */
