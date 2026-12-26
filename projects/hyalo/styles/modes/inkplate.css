@@ -23,11 +23,12 @@
     --hy-ink-3-glass: light-dark(#524f47, #b5b1a6);
     --hy-line: light-dark(rgb(17 17 17 / 0.22), rgb(247 244 235 / 0.2));
     --hy-line-strong: light-dark(#111111, #f0ece1);
-    --hy-primary: light-dark(#b7211a, #ff6b5e);
-    --hy-primary-hover: light-dark(#981a12, #ff8a80);
+    /* Process blue, so the accent is never read as the red danger tone. */
+    --hy-primary: light-dark(#0047ab, #8ab4ff);
+    --hy-primary-hover: light-dark(#003684, #abcaff);
     --hy-primary-ink: light-dark(#ffffff, #121214);
-    --hy-primary-wash: light-dark(rgb(183 33 26 / 0.08), rgb(255 107 94 / 0.14));
-    --hy-inkplate-focus: light-dark(#0047ab, #ffe14d);
+    --hy-primary-wash: light-dark(rgb(0 71 171 / 0.08), rgb(138 180 255 / 0.14));
+    --hy-inkplate-focus: light-dark(#a0148c, #ffe14d);
   }
 
   @media (prefers-contrast: more) {

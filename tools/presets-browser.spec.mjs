@@ -118,3 +118,27 @@ test('solid surface and compact spacing are independent in the workspace and pre
     await browser.close();
   }
 });
+
+test('a saved visual mode on a slow network loads its stylesheet once', async () => {
+  const browser = await chromium.launch({
+    channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+  });
+  try {
+    const page = await browser.newPage();
+    await page.addInitScript(() => localStorage.setItem('hy-mode', 'inkplate'));
+    let requests = 0;
+    await page.route('**/mode-inkplate*.css', async (route) => {
+      requests++;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await navigate(page, origin + '/components/tab-bar/');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-hy-mode', 'inkplate');
+    await expect(page.locator('link[href*="mode-inkplate"]')).toHaveCount(1);
+    await expect(root).toHaveCSS('--hy-radius-m', '2px');
+    assert.equal(requests, 1);
+  } finally {
+    await browser.close();
+  }
+});

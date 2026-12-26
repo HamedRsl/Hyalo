@@ -58,6 +58,8 @@ export class DocsSettings {
   readonly mode = signal<ModeChoice>('');
   /** The mode that is on the page now. */
   readonly appliedMode = signal<ModeChoice>('');
+  /** One entry per mode stylesheet that is loading or loaded. A failed one is removed, so it can retry. */
+  private readonly modeSheets = new Map<ModeChoice, Promise<void>>();
 
   constructor() {
     afterNextRender(() => {
@@ -113,22 +115,46 @@ export class DocsSettings {
     const next = MODES.includes(value) ? (value as ModeChoice) : '';
     this.mode.set(next);
     if (!next) return this.applyMode(next);
-    const id = `hy-mode-${next}`;
-    if (this.document.getElementById(id)) return this.applyMode(next);
+    // A later pick may have chosen another mode by the time this sheet settles.
+    this.modeSheet(next).then(
+      () => {
+        if (this.mode() === next) this.applyMode(next);
+      },
+      () => {
+        if (this.mode() === next) this.mode.set(this.appliedMode());
+      },
+    );
+  }
+
+  /** The stylesheet of a mode: the one already loading or loaded, or a new request. */
+  private modeSheet(mode: ModeChoice): Promise<void> {
+    const known = this.modeSheets.get(mode);
+    if (known) return known;
     const link = this.document.createElement('link');
+    link.id = `hy-mode-${mode}`;
     link.rel = 'stylesheet';
-    link.href = `mode-${next}.css`;
-    // The id marks a loaded sheet; a failed one is removed so the next pick retries.
-    link.onload = () => {
-      link.id = id;
-      // A later pick may have chosen another mode while this sheet was loading.
-      if (this.mode() === next) this.applyMode(next);
-    };
-    link.onerror = () => {
-      link.remove();
-      if (this.mode() === next) this.mode.set(this.appliedMode());
-    };
+    link.href = `mode-${mode}.css`;
+    const sheet = this.trackModeSheet(mode, link);
     this.document.head.append(link);
+    return sheet;
+  }
+
+  private trackModeSheet(mode: ModeChoice, link: HTMLLinkElement): Promise<void> {
+    const sheet = new Promise<void>((resolve, reject) => {
+      if (link.sheet) return resolve();
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener(
+        'error',
+        () => {
+          this.modeSheets.delete(mode);
+          link.remove();
+          reject(new Error(`The ${mode} stylesheet did not load.`));
+        },
+        { once: true },
+      );
+    });
+    this.modeSheets.set(mode, sheet);
+    return sheet;
   }
 
   private applyMode(mode: ModeChoice): void {
@@ -149,12 +175,16 @@ export class DocsSettings {
   private adoptMode(): boolean {
     const name = this.document.documentElement.getAttribute('data-hy-mode');
     if (!name || !MODES.includes(name)) return false;
-    this.mode.set(name as ModeChoice);
-    this.appliedMode.set(name as ModeChoice);
-    // The sheet can still be on its way. The script cleans the page up if it fails.
-    this.document.getElementById(`hy-mode-${name}`)?.addEventListener('error', () => {
-      if (this.appliedMode() === name) this.appliedMode.set('');
-      if (this.mode() === name) this.mode.set('');
+    const link = this.document.getElementById(`hy-mode-${name}`) as HTMLLinkElement | null;
+    if (!link) return false;
+    const mode = name as ModeChoice;
+    this.mode.set(mode);
+    // The attribute is already on the page, even while the sheet is still on its way.
+    this.appliedMode.set(mode);
+    // If the sheet fails, the script in index.html takes the attribute off the page.
+    this.trackModeSheet(mode, link).catch(() => {
+      if (this.appliedMode() === mode) this.appliedMode.set('');
+      if (this.mode() === mode) this.mode.set('');
     });
     return true;
   }
