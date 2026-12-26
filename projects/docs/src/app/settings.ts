@@ -22,10 +22,10 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 export type DirChoice = 'ltr' | 'rtl';
 export type MotionChoice = 'system' | 'full' | 'reduced';
 /** An opt-in visual mode of the library; an empty string is the default Liquid Glass. */
-export type ModeChoice = '' | 'monolith' | 'pectin' | 'inkplate';
+export type ModeChoice = '' | 'monolith' | 'pectin' | 'inkplate' | 'broadsheet';
 
 const MODE_KEY = 'hy-mode';
-const MODES: readonly string[] = ['monolith', 'pectin', 'inkplate'];
+const MODES: readonly string[] = ['monolith', 'pectin', 'inkplate', 'broadsheet'];
 
 /** The key the pre-paint script in index.html reads. Keep the two in sync. */
 const PALETTE_KEY = 'hy-palette';

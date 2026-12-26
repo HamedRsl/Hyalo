@@ -2426,6 +2426,7 @@
     },
     "wildcardPaths": {
       "default": [
+        "styles/modes/broadsheet.css",
         "styles/modes/inkplate.css",
         "styles/modes/monolith.css",
         "styles/modes/pectin.css"

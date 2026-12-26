@@ -131,6 +131,7 @@ export class App {
     { value: 'monolith', label: 'Monolith' },
     { value: 'pectin', label: 'Pectin' },
     { value: 'inkplate', label: 'Inkplate' },
+    { value: 'broadsheet', label: 'Broadsheet' },
   ];
   protected readonly directions = [
     { value: 'ltr' as DirChoice, label: 'LTR' },
