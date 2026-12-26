@@ -126,6 +126,13 @@ export class App {
     { value: 'light' as ThemeChoice, label: 'Light' },
     { value: 'dark' as ThemeChoice, label: 'Dark' },
   ];
+  protected readonly modes = [
+    { value: '', label: 'Glass' },
+    { value: 'monolith', label: 'Monolith' },
+    { value: 'pectin', label: 'Pectin' },
+    { value: 'inkplate', label: 'Inkplate' },
+    { value: 'broadsheet', label: 'Broadsheet' },
+  ];
   protected readonly directions = [
     { value: 'ltr' as DirChoice, label: 'LTR' },
     { value: 'rtl' as DirChoice, label: 'RTL' },

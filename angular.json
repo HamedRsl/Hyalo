@@ -30,6 +30,26 @@
               "projects/hyalo/styles/hyalo.css",
               "projects/docs/src/styles.css",
               {
+                "input": "projects/hyalo/styles/modes/monolith.css",
+                "bundleName": "mode-monolith",
+                "inject": false
+              },
+              {
+                "input": "projects/hyalo/styles/modes/pectin.css",
+                "bundleName": "mode-pectin",
+                "inject": false
+              },
+              {
+                "input": "projects/hyalo/styles/modes/inkplate.css",
+                "bundleName": "mode-inkplate",
+                "inject": false
+              },
+              {
+                "input": "projects/hyalo/styles/modes/broadsheet.css",
+                "bundleName": "mode-broadsheet",
+                "inject": false
+              },
+              {
                 "input": "projects/hyalo/styles/palettes/aurora.css",
                 "bundleName": "palette-aurora",
                 "inject": false

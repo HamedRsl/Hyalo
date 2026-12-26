@@ -98,6 +98,17 @@
     />
     @defer (on immediate) {
       <div class="settings-choice">
+        <span>Style</span>
+        <hy-select
+          compact
+          label="Style"
+          [options]="modes"
+          [value]="settings.mode()"
+          [panelContainer]="settingsOverlayMount"
+          (valueChange)="settings.setMode($event ?? '')"
+        />
+      </div>
+      <div class="settings-choice">
         <span>Locale</span>
         <hy-select
           compact

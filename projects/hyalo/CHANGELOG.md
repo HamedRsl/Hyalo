@@ -2,6 +2,15 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Added
+
+- Opt-in Monolith Layer visual mode (`styles/modes/monolith.css` with `data-hy-mode="monolith"`): opaque tonal surfaces, hairline borders and tighter controls. The default look is unchanged.
+- Opt-in Pectin Press visual mode (`styles/modes/pectin.css` with `data-hy-mode="pectin"`): soft opaque surfaces, large corners, a tinted shadow and a springy button press that stays still with reduced motion.
+- Opt-in Inkplate Gutter visual mode (`styles/modes/inkplate.css` with `data-hy-mode="inkplate"`): comic-print paper and ink, sharp corners, flat offset shadows mirrored in right-to-left and a stamping button press.
+- Opt-in Broadsheet Folio visual mode (`styles/modes/broadsheet.css` with `data-hy-mode="broadsheet"`): warm paper, square corners, no shadows, double rules and ledger tables.
+
 ## 0.9.0
 
 ### Added

@@ -33,6 +33,11 @@
   gap: 0.5rem;
 }
 
+/* A list is as wide as its trigger at least, so a short value must not push it off a phone. */
+.settings-choice hy-select {
+  min-inline-size: 10rem;
+}
+
 .palette-picker[aria-busy] {
   cursor: progress;
 }
