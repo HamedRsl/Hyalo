@@ -179,6 +179,104 @@ describe('HyPopover', () => {
     fixture.destroy();
   });
 
+  it('opens when the opener is removed or disabled by the same click', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const popover = fixture.debugElement.query(By.directive(HyPopover)).injector.get(HyPopover);
+    const outside = fixture.nativeElement.querySelector('.outside') as HTMLButtonElement;
+    const opener = document.createElement('button');
+    fixture.nativeElement.append(opener);
+    // The way a menu item does it: the item goes away and focus returns to the menu's trigger.
+    opener.focus();
+    popover.show();
+    opener.remove();
+    outside.focus();
+    const pane = await waitFor(() =>
+      document.querySelector<HTMLElement>('.hy-popover[data-state="open"]'),
+    );
+    await waitFor(() => (pane.contains(document.activeElement) ? pane : null));
+    popover.close();
+    await waitFor(() => (document.querySelector('.hy-popover') ? null : outside));
+    outside.focus();
+    popover.show();
+    outside.blur();
+    await waitFor(() => document.querySelector<HTMLElement>('.hy-popover[data-state="open"]'));
+    fixture.destroy();
+  });
+
+  it('does not take focus once the user moves on after the opener went away', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const popover = fixture.debugElement.query(By.directive(HyPopover)).injector.get(HyPopover);
+    const outside = fixture.nativeElement.querySelector('.outside') as HTMLButtonElement;
+    const opener = document.createElement('button');
+    const field = document.createElement('input');
+    fixture.nativeElement.append(opener, field);
+    opener.focus();
+    popover.show();
+    opener.remove();
+    outside.focus();
+    field.focus();
+    await wait(150);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(field);
+    expect(document.querySelector('.hy-popover[data-state="open"]')).toBeNull();
+    fixture.destroy();
+  });
+
+  it('notices focus moving out of the shadow root that holds the trigger', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    const shell = document.createElement('div');
+    const field = document.createElement('input');
+    document.body.append(shell, field);
+    shell.attachShadow({ mode: 'open' }).append(fixture.nativeElement);
+    await fixture.whenStable();
+    const popover = fixture.debugElement.query(By.directive(HyPopover)).injector.get(HyPopover);
+    (fixture.nativeElement.querySelector('.outside') as HTMLButtonElement).focus();
+    popover.show();
+    field.focus();
+    await wait(150);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(field);
+    expect(document.querySelector('.hy-popover[data-state="open"]')).toBeNull();
+    fixture.destroy();
+    shell.remove();
+    field.remove();
+  });
+
+  it('closes the tooltip when a click moves focus, even while the mouse stays', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    trigger.focus();
+    const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
+    (fixture.nativeElement.querySelector('.outside') as HTMLButtonElement).focus();
+    expect(tip.dataset['state']).toBe('closing');
+    fixture.destroy();
+  });
+
+  it('closes the tooltip when the mouse leaves after a click', async () => {
+    const fixture = TestBed.createComponent(DynamicHost);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const matches = trigger.matches.bind(trigger);
+    vi.spyOn(trigger, 'matches').mockImplementation(
+      (selector) => selector !== ':focus-visible' && matches(selector),
+    );
+    trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    trigger.focus();
+    const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
+    trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    await wait(180);
+    expect(tip.dataset['state']).toBe('closing');
+    fixture.destroy();
+  });
+
   it('keeps focus outside when focus-out dismissal is disabled', async () => {
     const fixture = TestBed.createComponent(DynamicHost);
     document.body.appendChild(fixture.nativeElement);

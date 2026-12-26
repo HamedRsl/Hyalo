@@ -189,7 +189,7 @@ Docs for @hyalo/angular, generated from the source, so the newest exports may ne
 - `@hyalo/angular/menu`: HY_MENU, HY_MENU_IMPORTS, HY_MENU_MESSAGES, HyMenu, HyMenuCheckbox, HyMenuItem, HyMenuRadio, HyMenuTrigger, HySplitButton
 - `@hyalo/angular/mesh`: HY_MESH_MESSAGES, HyMesh
 - `@hyalo/angular/meter`: HY_METERS, HY_METER_IMPORTS, HY_METER_MESSAGES, HY_SEGMENTED_PROGRESS_MESSAGES, HyMeter, HyMeterGroup, HySegmentedProgress
-- `@hyalo/angular/motion`: HY_GESTURE_CONFIG, HyDragController, HyFlip, HyMotion, HySceneLight, HySceneLightDirective, HySpring, HyStagger, HyVelocityTracker, MOTION, SPRINGS, injectHyVisibility, project, provideHyGestures, rubberband
+- `@hyalo/angular/motion`: HY_GESTURE_CONFIG, HyDragController, HyFlip, HyMotion, HyMotionDirective, HySceneLight, HySceneLightDirective, HySpring, HyStagger, HyVelocityTracker, MOTION, SPRINGS, injectHyVisibility, project, provideHyGestures, provideHyaloMotion, rubberband
 - `@hyalo/angular/multi-select`: HyMultiSelect
 - `@hyalo/angular/navbar`: HY_NAVBAR, HY_NAVBAR_IMPORTS, HY_NAVBAR_MESSAGES, HyNavbar, HyNavbarActions, HyNavbarBrand
 - `@hyalo/angular/navigation-menu`: HY_NAVIGATION_MENU_MESSAGES, HyNavigationMenu

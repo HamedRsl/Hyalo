@@ -7,6 +7,7 @@ import {
   input,
   output,
   type Provider,
+  isDevMode,
 } from '@angular/core';
 
 export type HyMotionTrigger = 'manual' | 'enter' | 'hover' | 'press' | 'focus' | 'in-view';
@@ -68,20 +69,24 @@ export function provideHyaloMotion<Name extends string>(config: HyMotionKitConfi
 @Directive({ selector: '[hyMotion]', exportAs: 'hyMotion' })
 export class HyMotionDirective {
   readonly name = input.required<string>({ alias: 'hyMotion' });
-  readonly trigger = input<HyMotionTrigger>('enter', { alias: 'motionTrigger' });
-  readonly duration = input<number | undefined>(undefined, { alias: 'motionDuration' });
+  readonly motionTrigger = input<HyMotionTrigger>('enter');
+  readonly motionDuration = input<number>();
   readonly motionError = output<unknown>();
   private readonly host = inject<ElementRef<Element>>(ElementRef).nativeElement;
   private readonly kit = inject(HY_MOTION_KIT, { optional: true });
   private pending = 0;
   private running: HyMotionKitHandle | undefined;
   private playCurrent: (() => void) | undefined;
+  /** play() was called before the first render. */
+  private playRequested = false;
 
   constructor() {
+    if (!this.kit && isDevMode())
+      console.warn('[hyalo] hyMotion does nothing without provideHyaloMotion().'); // eslint-disable-line no-console
     afterRenderEffect((onCleanup) => {
       const name = this.name();
-      const trigger = this.trigger();
-      const duration = this.duration();
+      const trigger = this.motionTrigger();
+      const duration = this.motionDuration();
       const cleanups: (() => void)[] = [];
       let alive = true;
       const play = (): void => {
@@ -110,7 +115,8 @@ export class HyMotionDirective {
         cleanups.push(() => this.host.removeEventListener(event, handler));
       };
       if (this.kit) {
-        if (trigger === 'enter') play();
+        if (trigger === 'enter' || this.playRequested) play();
+        this.playRequested = false;
         if (trigger === 'press') on('click', play);
         if (trigger === 'focus') on('focusin', play);
         if (trigger === 'hover') {
@@ -142,11 +148,14 @@ export class HyMotionDirective {
     });
   }
 
+  /** Plays now, or right after the first render when called earlier. */
   play(): void {
-    this.playCurrent?.();
+    if (this.playCurrent) this.playCurrent();
+    else this.playRequested = true;
   }
 
   cancel(): void {
+    this.playRequested = false;
     ++this.pending;
     this.running?.cancel();
     this.running = undefined;

@@ -10,12 +10,13 @@ import {
 } from '@angular/core';
 
 interface VisibleTarget {
-  readonly intersects: WritableSignal<boolean>;
+  /** Null until the observer has reported. */
+  readonly intersects: WritableSignal<boolean | null>;
   subscriptions: number;
 }
 
 interface DocumentVisibility {
-  observe(host: Element): { visible: Signal<boolean>; release(): void };
+  observe(host: Element, initial: boolean): { visible: Signal<boolean>; release(): void };
 }
 
 const documents = new WeakMap<Document, DocumentVisibility>();
@@ -36,16 +37,16 @@ function visibilityForDocument(doc: Document): DocumentVisibility {
   doc.addEventListener('visibilitychange', updateDocument);
 
   const state: DocumentVisibility = {
-    observe(host) {
+    observe(host, initial) {
       let target = targets.get(host);
       if (!target) {
-        target = { intersects: signal(!observer), subscriptions: 0 };
+        target = { intersects: signal<boolean | null>(observer ? null : true), subscriptions: 0 };
         targets.set(host, target);
         observer?.observe(host);
       }
       target.subscriptions++;
       const entry = target;
-      const visible = computed(() => entry.intersects() && documentVisible());
+      const visible = computed(() => (entry.intersects() ?? initial) && documentVisible());
       let released = false;
       return {
         visible,
@@ -70,15 +71,18 @@ function visibilityForDocument(doc: Document): DocumentVisibility {
   return state;
 }
 
-/** A static SSR state keeps browser measurements out of the hydration structure. */
-export function injectHyVisibility(): Signal<boolean> {
+/**
+ * A static SSR state keeps browser measurements out of the hydration structure.
+ * `initial` is the value on the server and until the first measurement.
+ */
+export function injectHyVisibility(initial = false): Signal<boolean> {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const destroy = inject(DestroyRef);
   const observed = signal<Signal<boolean> | null>(null);
   afterNextRender(() => {
-    const subscription = visibilityForDocument(host.ownerDocument).observe(host);
+    const subscription = visibilityForDocument(host.ownerDocument).observe(host, initial);
     observed.set(subscription.visible);
     destroy.onDestroy(subscription.release);
   });
-  return computed(() => observed()?.() ?? false);
+  return computed(() => observed()?.() ?? initial);
 }

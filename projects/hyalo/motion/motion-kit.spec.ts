@@ -37,6 +37,25 @@ describe('HyMotionDirective', () => {
     expect(cancel).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps a play() that is called before the first render', async () => {
+    const animate = vi.fn(() => ({ ready: Promise.resolve(), cancel: vi.fn() }));
+    TestBed.configureTestingModule({
+      providers: [provideHyaloMotion({ load: async () => ({ animate }) })],
+    });
+    const fixture = TestBed.createComponent(Fixture);
+    const motion = fixture.debugElement.children[0]!.injector.get(HyMotionDirective);
+    motion.play();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(animate).toHaveBeenCalledOnce());
+  });
+
+  it('warns once per host when no motion provider is registered', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    TestBed.createComponent(Fixture);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('provideHyaloMotion()'));
+    warn.mockRestore();
+  });
+
   it('ignores a stale resolution after teardown', async () => {
     const animate = vi.fn(() => ({ ready: Promise.resolve(), cancel: vi.fn() }));
     let resolve!: (value: { animate: typeof animate }) => void;

@@ -1,22 +1,28 @@
-@if (autoplay() || rotationActivated()) {
-  <div class="rotation">
+<div class="frame">
+  @if (autoplay() || rotationActivated()) {
     <button
       hyButton
       class="rotation-toggle"
       type="button"
-      variant="ghost"
+      variant="glass"
       size="sm"
+      iconOnly
+      disabledFocusable
       [attr.aria-label]="playing() ? localeMessages().stopRotation : localeMessages().startRotation"
-      [disabled]="!playing() && (!canNext() || !motion.enabled())"
+      [disabled]="!playing() && (!canNext() || motion.reduced())"
       (pointerdown)="captureRotationIntent()"
       (pointercancel)="clearRotationIntent()"
       (click)="toggleRotation($event)"
     >
-      {{ playing() ? localeMessages().stopRotation : localeMessages().startRotation }}
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+        @if (playing()) {
+          <path d="M4 3h3v10H4zM9 3h3v10H9z" />
+        } @else {
+          <path d="M5 3l8 5-8 5z" />
+        }
+      </svg>
     </button>
-  </div>
-}
-<div class="frame">
+  }
   <div
     #viewport
     class="viewport"

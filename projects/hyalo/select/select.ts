@@ -714,9 +714,6 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected scrollOptions(event: Event): void {
     const panel = event.target as HTMLElement;
     this.virtualOffset.set(panel.scrollTop);
-    const active = this.virtualIndex();
-    if (active >= 0 && (active < this.virtualRange().start || active >= this.virtualRange().end))
-      this.virtualKey.set(null);
     if (ɵnearOptionEnd(panel, this.itemHeight())) this.loadMore();
   }
   protected optionLabel(option: HySelectOption<T>): string {

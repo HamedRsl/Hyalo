@@ -54,7 +54,7 @@ export class HyProgress {
     return `${step - gap} ${gap}`;
   });
   protected readonly motion = inject(HyMotion);
-  private readonly visible = injectHyVisibility();
+  private readonly visible = injectHyVisibility(true);
   protected readonly moving = computed(() => this.motion.enabled() && this.visible());
   readonly value = input<number | null>(null);
   readonly label = input.required<string>();

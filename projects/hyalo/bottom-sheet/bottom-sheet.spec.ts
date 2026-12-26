@@ -63,6 +63,38 @@ describe('HyBottomSheet', () => {
       restore();
     }
   });
+  it('finishes a snap that is still moving when the software keyboard opens', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+    TestBed.inject(HyMotion).setReduced(false);
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const panel = pane.querySelector<HTMLElement>('.cdk-dialog-container')!;
+      const offset = () => Number.parseFloat(panel.style.translate.split(' ')[1] ?? '0');
+      expect(offset()).toBe(200);
+      ref.snapTo(1);
+      pane.querySelector<HTMLInputElement>('.body input')!.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      expect(offset()).toBeGreaterThan(0);
+      await vi.waitFor(() => expect(offset()).toBe(0), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(1);
+    } finally {
+      TestBed.inject(HyMotion).setReduced(null);
+      height.mockRestore();
+      ref.close();
+      await ref.closed;
+      restore();
+    }
+  });
+
   it('lets a partially open handoff sheet scroll while a software keyboard is visible', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {

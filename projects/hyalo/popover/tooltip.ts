@@ -54,7 +54,7 @@ export class HyTooltipPanel {
   host: {
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave()',
-    '(focusin)': 'onFocusIn()',
+    '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
     '(keydown.escape)': 'onEscape($event)',
   },
@@ -85,7 +85,7 @@ export class HyTooltip {
   readonly tooltipOrigin = input<FlexibleConnectedPositionStrategyOrigin>();
   /** Hover delay in milliseconds. Focus shows it right away. */
   readonly tooltipDelay = input(this.policy?.showDelay ?? 400, { transform: numberAttribute });
-  /** Pointer-leave delay; focusout dismisses when no hover remains, and Escape dismisses immediately. */
+  /** Pointer-leave delay; focusout and Escape dismiss immediately. */
   readonly tooltipHideDelay = input(this.policy?.hideDelay ?? 120, { transform: numberAttribute });
   readonly tooltipTouch = input<'ignore' | 'show'>(this.policy?.touch ?? 'ignore');
   readonly tooltipPanelClass = input<string | string[]>('');
@@ -122,15 +122,16 @@ export class HyTooltip {
     this.scheduleHide();
   }
 
-  protected onFocusIn(): void {
-    this.focused = true;
+  protected onFocusIn(event: FocusEvent): void {
+    // A mouse click also focuses the trigger. Only visible focus holds the tooltip open.
+    this.focused = !!(event.target as Element | null)?.matches(':focus-visible');
     this.show(0);
   }
 
   protected onFocusOut(event: FocusEvent): void {
     if (this.host.nativeElement.contains(event.relatedTarget as Node | null)) return;
     this.focused = false;
-    if (!this.triggerHovered && !this.panelHovered) this.hide();
+    this.hide();
   }
 
   protected onEscape(event: Event): void {
