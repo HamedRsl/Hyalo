@@ -78,7 +78,7 @@
 
   /* A serif for Latin headlines only; Persian and Arabic keep their own face and lean on weight. */
   html:root[data-hy-mode='broadsheet']:not(:lang(fa), :lang(ar)) {
-    --hy-font-display: 'Charter', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    --hy-font-display: 'Charter', 'Iowan Old Style', Georgia, 'Vazirmatn', 'Times New Roman', serif;
   }
 }
 
@@ -149,6 +149,8 @@ html:root[data-hy-mode='broadsheet'] a[hySidebarItem][aria-current='page'] {
   border-inline-start: 3px solid var(--hy-primary);
   background: transparent;
   font-weight: 800;
+  /* The rule is 2px wider than the resting border; this keeps the label still. */
+  margin-inline-start: -2px;
 }
 
 html:root[data-hy-mode='broadsheet'] hy-tab-bar .active-indicator {
@@ -157,7 +159,10 @@ html:root[data-hy-mode='broadsheet'] hy-tab-bar .active-indicator {
   transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html:root[data-hy-mode='broadsheet'] hy-tab-bar:not(:has(.active-indicator)) a[aria-current] .icon {
+html:root[data-hy-mode='broadsheet']
+  hy-tab-bar:has(.active-indicator[hidden])
+  a[aria-current]
+  .icon {
   border-block-end: 2px solid var(--hy-primary);
   background: transparent;
 }
@@ -185,7 +190,8 @@ html:root[data-hy-mode='broadsheet'] hy-data-grid .grid-row > .cell {
 }
 
 /* The bar is reserved on every row, so selecting one does not move its text. */
-html:root[data-hy-mode='broadsheet'] hy-table tbody tr > td:first-child,
+html:root[data-hy-mode='broadsheet'] hy-table thead tr:last-child > :first-child,
+html:root[data-hy-mode='broadsheet'] hy-table :is(tbody, tfoot) tr > td:first-child,
 html:root[data-hy-mode='broadsheet'] hy-data-grid .grid-row > .cell:first-child {
   border-inline-start: 3px solid transparent;
 }
@@ -215,6 +221,17 @@ html:root[data-hy-mode='broadsheet'] :is(.hy-card__header, .hy-dialog__title) {
 }
 
 @media (forced-colors: active) {
+  /* Forced colors paint a transparent border, so the reserved bar is blended into the page. */
+  html:root[data-hy-mode='broadsheet'] hy-table tr > :first-child,
+  html:root[data-hy-mode='broadsheet'] hy-data-grid .grid-row > .cell:first-child {
+    border-inline-start-color: Canvas;
+  }
+
+  html:root[data-hy-mode='broadsheet'] hy-table tbody tr.selected > td:first-child,
+  html:root[data-hy-mode='broadsheet'] hy-data-grid .grid-row.selected > .cell:first-child {
+    border-inline-start-color: Highlight;
+  }
+
   html:root[data-hy-mode='broadsheet'] hy-tab-bar .active-indicator {
     border-block-end-color: Highlight;
   }
