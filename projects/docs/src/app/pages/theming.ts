@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
-  DestroyRef,
   afterRenderEffect,
   inject,
   signal,
@@ -50,46 +49,12 @@ export default class ThemingPage {
   --hy-button-radius: var(--hy-radius-s);
 }`;
 
-  protected readonly mode = signal(this.document.documentElement.getAttribute('data-hy-mode'));
-  private wantedMode = this.mode();
-  // A sheet that arrives after the page is gone must not switch the mode behind the next one.
-  private readonly forgetMode = inject(DestroyRef).onDestroy(() => (this.wantedMode = null));
-
-  protected toggleMode(name: 'monolith' | 'pectin' | 'inkplate'): void {
-    const root = this.document.documentElement;
-    const next = this.mode() === name ? null : name;
-    this.wantedMode = next;
-    if (!next) {
-      root.removeAttribute('data-hy-mode');
-      this.mode.set(null);
-      return;
-    }
-    const apply = (): void => {
-      // A later click may have chosen another mode while this sheet was loading.
-      if (this.wantedMode !== next) return;
-      root.setAttribute('data-hy-mode', next);
-      this.mode.set(next);
-    };
-    const id = `hy-mode-${next}`;
-    if (this.document.getElementById(id)) return apply();
-    const link = this.document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = `mode-${next}.css`;
-    // The id marks a loaded sheet; a failed one is removed so the next click retries.
-    link.onload = () => {
-      link.id = id;
-      apply();
-    };
-    link.onerror = () => link.remove();
-    this.document.head.append(link);
-  }
-
   constructor() {
     // Re-read the values whenever the theme or palette changes.
     afterRenderEffect(() => {
       this.settings.theme();
       this.palette.current();
-      this.mode();
+      this.settings.appliedMode();
       const style = getComputedStyle(this.document.documentElement);
       const values: Record<string, string> = {};
       for (const group of SYSTEM_TOKENS) {

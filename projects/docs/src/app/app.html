@@ -55,6 +55,13 @@
 <ng-template #settingsPanel>
   <div class="settings" #settingsOverlayMount>
     <hy-segmented label="Theme" size="sm" [options]="themes" [(value)]="settings.theme" />
+    <hy-segmented
+      label="Style"
+      size="sm"
+      [options]="modes"
+      [value]="settings.mode()"
+      (valueChange)="settings.setMode($event ?? '')"
+    />
     <div
       class="palette-picker"
       role="radiogroup"
