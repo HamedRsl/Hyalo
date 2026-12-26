@@ -97,9 +97,9 @@ describe('Kanban localization', () => {
       root.querySelector('hy-button-group')?.getAttribute('aria-label') ??
         root.querySelector('[role="group"]')?.getAttribute('aria-label'),
     ).toBe('Reorder card');
-    expect(root.querySelector('hy-select .hy-select__value')?.textContent?.trim()).toBe(
-      'Move to column',
-    );
+    // A board has many cards, so each one creates its Select only when used.
+    expect(root.querySelector('hy-select')).toBeNull();
+    expect(root.querySelector('hy-lazy-select .text')?.textContent?.trim()).toBe('Move to column');
     expect(root.querySelector('.message:not(header .message)')?.textContent).toBe('No cards');
     expect(await f.componentInstance.moveCard('a', 'done', 0, undefined, 'keyboard')).toBe(true);
     await f.whenStable();
@@ -123,9 +123,7 @@ describe('Kanban localization', () => {
     expect(
       [...root.querySelectorAll('[title]')].map((element) => element.getAttribute('title')),
     ).toEqual(['برای جابه‌جایی بکشید', 'انتقال به بالا', 'انتقال به پایین']);
-    expect(root.querySelector('hy-select .hy-select__value')?.textContent?.trim()).toBe(
-      'انتقال به ستون',
-    );
+    expect(root.querySelector('hy-lazy-select .text')?.textContent?.trim()).toBe('انتقال به ستون');
     f.componentRef.setInput('loading', false);
     f.componentRef.setInput('label', 'کارهای تیم');
     await f.componentInstance.moveCard('a', 'done', 0);

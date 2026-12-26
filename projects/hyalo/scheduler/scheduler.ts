@@ -22,7 +22,7 @@ import {
   ɵinjectLocaleMessages,
   type HyLocaleMessages,
 } from '@hyalo/angular/core';
-import { HySelect } from '@hyalo/angular/select';
+import { ɵHyLazySelect } from '@hyalo/angular/lazy-select';
 import type {
   CalendarApi,
   CalendarOptions,
@@ -173,7 +173,7 @@ export const HY_SCHEDULER_LOADER = new InjectionToken<() => Promise<typeof impor
 );
 @Component({
   selector: 'hy-scheduler',
-  imports: [HySelect],
+  imports: [ɵHyLazySelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scheduler.html',
   styleUrls: ['../internal/compact-base.css', './scheduler.css'],

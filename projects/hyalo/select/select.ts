@@ -42,6 +42,7 @@ import {
   HyLocale,
   injectId,
   normalizeSearch,
+  ɵHY_SELECT_MESSAGES,
   ɵinjectLocaleMessages,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -102,22 +103,7 @@ interface SelectMessages extends HySelectLabels {
   readonly emptyLabel: string;
 }
 
-export const HY_SELECT_MESSAGES = {
-  en: {
-    placeholder: 'Select',
-    customValueLabel: 'Add option',
-    emptyLabel: 'No options available',
-    loading: 'Loading',
-    retry: 'Retry',
-  },
-  fa: {
-    placeholder: 'انتخاب کنید',
-    customValueLabel: 'افزودن گزینه',
-    emptyLabel: 'گزینه‌ای وجود ندارد',
-    loading: 'در حال بارگیری',
-    retry: 'تلاش دوباره',
-  },
-} satisfies Record<string, SelectMessages>;
+export const HY_SELECT_MESSAGES = ɵHY_SELECT_MESSAGES satisfies Record<string, SelectMessages>;
 
 /**
  * A single-choice select with a glass dropdown, built on Angular Aria's
@@ -353,6 +339,8 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   protected readonly positions = hyDropdownPositions();
   protected readonly panelWidth = signal(0);
   protected readonly useNative = signal(true);
+  /** Internal: the native picker is still shown, so the dropdown cannot open yet. */
+  readonly ɵnative = this.useNative.asReadonly();
   private readonly optionIndex = computed(() => {
     const byKey = new Map<string, KeyedSelectOption<T>>();
     const byNativeKey = new Map<string, KeyedSelectOption<T>>();

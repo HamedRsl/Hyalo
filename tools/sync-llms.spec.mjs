@@ -199,3 +199,12 @@ test('only flags entry points whose runtime exports are all deprecated', () =>
     assert.ok(lines().includes('- `@hyalo/angular/old` (deprecated): HyOld'));
     assert.ok(lines().includes('- `@hyalo/angular/mixed`: HyNew, HyOld'));
   }));
+
+test('leaves out an entry point whose exports are all internal', () =>
+  withFixture(({ entry, run, lines }) => {
+    entry('chat', 'export declare class HyChat {}');
+    entry('lazy-select', 'export declare class ɵHyLazySelect {}');
+    const generate = run();
+    assert.equal(generate.status, 0, generate.stderr);
+    assert.ok(!lines().some((line) => line.includes('lazy-select')));
+  }));

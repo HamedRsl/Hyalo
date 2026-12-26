@@ -759,6 +759,7 @@
       "ɵrowComparator": "573826a816656806c4fbbff67f4ce56638fec9d106a9571ff892230b044c9a1f",
       "focusedMobileEditor": "fd95fb54390729366e02aa07c35a41fb1078f2a886f1df84799fb5f13be9e930",
       "trackMobileViewport": "fa64148715969a2c71dc8e6f3e7063eabe162e49f520ff5bd166ab040580532a",
+      "ɵHY_SELECT_MESSAGES": "66944d8513341f86437519defccaddea3fcef48a7e48bb6babe1e97ce5c33b2c",
       "export ɵHyMeasurement": "0ff6ff4e2cb61813f67aa7b740035ce90175efeb36e11bb8225efd1de64abe41",
       "export ɵfocusedMobileEditor": "65052c2254b106195302bb69722bc4021b783473907986f6af30bf27e4c0d2eb",
       "export ɵinjectIsBrowser": "ab1dbf7acc83334e235f1be0940b5a074f61d3a0c7083ee047027426a2cb4eb7",
@@ -1418,7 +1419,7 @@
       "moveHyKanbanCard"
     ],
     "declarations": {
-      "ImportDeclaration": "00541aac778ea47da6bd822768d3488f2315bd88cb3cf869d5ed78c0e12f42a0",
+      "ImportDeclaration": "a1f152c6e7256d55007bbf221b0f0e5c297cac4728bd1bd9fc7c57fc0dfc3f35",
       "HyKanbanCard": "6a4c17b98391e8c23c5be37b8634f6a3987ccf6a4ec3d362bc3c5550ce955bb7",
       "HyKanbanColumn": "2f471f5d3d66b13a9e3ee71f4209b89b6c633ce57076469fde37711aafed84da",
       "HyKanbanLane": "501fc9f9fc5ca995d9c497365b5bcb6dab2a94f1cbda592446188fe783f23b9d",
@@ -1456,6 +1457,19 @@
       "ImportDeclaration": "569cce0cd75631f4d50752eb424f28307f671d043ef9483bf0f97e59fdbb4213",
       "HY_KEYPAD_MESSAGES": "6414dbcffaca835f3762507a4b98e67979506eabffbb2314b1273d655dee9cf1",
       "HyNumericKeypad": "6615ba0b36af56f8a78190ff08bf17039ccda3518ef4ca7de576e82eb57446fd"
+    }
+  },
+  "./lazy-select": {
+    "status": "stable",
+    "targets": {
+      "types": "./types/hyalo-angular-lazy-select.d.ts",
+      "default": "./fesm2022/hyalo-angular-lazy-select.mjs"
+    },
+    "symbols": [],
+    "declarations": {
+      "ImportDeclaration": "0f79a871e6298119ee1701403d59e9f5753425cea6d6149d849dacf36af7e383",
+      "ɵHY_SELECT_LOADER": "1be9038541922473abb11f44d5181b07fcf40f9b22c7b352b3d45b2bb45ba40b",
+      "ɵHyLazySelect": "146f643c57989d56f73104fab40b75f574ce47bc4c75188af09daf708189d935"
     }
   },
   "./lightbox": {
@@ -2177,7 +2191,7 @@
       "HySelectLabels": "10b636793eabebc01f6127a5c45ad06eddb13af77cb3b28b8629f9e36da3c7e6",
       "KeyedSelectOption": "32ac8be79f126949c3879ea475b0d9833e6a7c946f53ce92dc68c08563756996",
       "HY_SELECT_MESSAGES": "ae018873fc20a79efa76278fb6c1c114040acd6735f1315760c277c9af23d40b",
-      "HySelect": "847c861350db84f64ef35b0efd47f444bc1bc6491bc7f710447b5887e6bf1681",
+      "HySelect": "0ff069a707aac9bea233278581571771872522f6e3f9b89e78f27c4ad15812dc",
       "ɵoptionKey": "fb887af2c7c6fec2d50cb2972c34504bad2964039afdd8fc94a4f696ae38a3de",
       "ɵoptionRange": "e5b060cab1814e7df06ebad639b68cce7896a04744d2668a37d49c5f780d0c98",
       "ɵnearOptionEnd": "2643ec22e3104a1cc2a0bc91ce3f055d42aaa5a3afdddefb74b80b6efd16a6c7",

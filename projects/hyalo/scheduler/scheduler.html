@@ -24,7 +24,7 @@
       <h3 aria-live="polite">{{ title() || label() }}</h3>
       <div class="view-control">
         <span>{{ text().viewLabel }}</span>
-        <hy-select class="view-select" compact [label]="text().viewLabel" [disabled]="disabled() || status() !== 'ready'"
+        <hy-lazy-select class="view-select" [label]="text().viewLabel" [disabled]="disabled() || status() !== 'ready'"
           [options]="viewOptions()" [value]="view()" popupWidth="8rem" (valueChange)="chooseView($event)" />
       </div>
     </div>

@@ -13,6 +13,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 
 ### Changed
 
+- Pagination, Data Grid, Scheduler and Kanban load Select separately, so it is no longer part of their first download. A native picker works until it arrives. Kanban creates it only when a card's "move to" control is used. Tests that look for `hy-select` inside these components must wait for it, or use the `combobox` role.
 - Time Picker: the default `max` is `23:59:59`, so the last minute of the day accepts seconds.
 - Number Input: clearing the field always sets `null`. A custom `parser` is no longer called for blank text.
 - Pagination: `siblingCount` is rounded down and capped at 100. `Infinity` means the cap.
