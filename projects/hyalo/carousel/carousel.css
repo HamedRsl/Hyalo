@@ -164,13 +164,16 @@
   }
 }
 
-.rotation {
-  display: flex;
-  justify-content: flex-end;
-  margin-block-end: var(--hy-space-2);
+/* Over the slides, so turning autoplay on does not move the page. */
+.rotation-toggle {
+  position: absolute;
+  inset-block-start: var(--hy-space-3);
+  inset-inline-end: var(--hy-space-3);
+  z-index: 1;
 }
 @media (pointer: coarse) {
   .rotation-toggle {
+    min-inline-size: 44px;
     min-block-size: 44px;
   }
 }

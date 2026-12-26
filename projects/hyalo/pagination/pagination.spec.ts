@@ -67,6 +67,9 @@ describe('HyPagination', () => {
     f.componentRef.setInput('siblingCount', NaN);
     await f.whenStable();
     expect(pages()).toEqual([1, 10, 100]);
+    f.componentRef.setInput('siblingCount', Infinity);
+    await f.whenStable();
+    expect(pages()).toHaveLength(100);
     f.componentRef.setInput('total', Number.MAX_VALUE);
     f.componentRef.setInput('siblingCount', Number.MAX_VALUE);
     await f.whenStable();

@@ -849,9 +849,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(tile).toContainText('5 × 3');
 
       await page.goto(base + '/components/data-grid', { waitUntil: 'networkidle' });
-      const grid = page.locator('hy-data-grid');
+      const grid = page.locator('hy-data-grid').first();
       await expect(grid.getByRole('button', { name: 'Export CSV' }).locator('svg')).toBeVisible();
-      const header = grid.locator('.header');
+      const header = grid.locator('.grid-row.header');
       await expect
         .poll(() =>
           header.evaluate((row) => {
@@ -2509,6 +2509,8 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       await expect(trigger).toContainText('France');
       const standard = page.getByRole('combobox', { name: /Standard country/ });
       await standard.press('ArrowDown');
+      // The list opens in the next frames. A key pressed before that has no active option to move.
+      await expect(standard).toHaveAttribute('aria-activedescendant', /./);
       await standard.press('End');
       const last = page.getByRole('listbox').getByRole('option', { name: 'Netherlands' });
       await expect(standard).toHaveAttribute(

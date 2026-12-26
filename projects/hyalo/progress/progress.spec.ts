@@ -96,6 +96,8 @@ describe('HyProgress', () => {
         ...fixture.nativeElement.querySelectorAll('hy-progress'),
       ] as HTMLElement[];
       expect(instances).toHaveLength(1);
+      // Indeterminate progress moves on the server and until the observer reports.
+      expect(first!.classList.contains('moving')).toBe(true);
       expect(observe).toHaveBeenCalledTimes(2);
       expect(add.mock.calls.filter(([name]) => name === 'visibilitychange')).toHaveLength(1);
       instances[0]!(

@@ -37,7 +37,7 @@ export type HyRevealFrom = 'up' | 'fade' | 'scale';
   selector: '[hyReveal]',
   host: {
     '[style.--hy-reveal-delay.ms]': 'revealDelay()',
-    '(focusin)': 'showFocused()',
+    '(focusin)': 'show()',
   },
 })
 export class HyReveal {
@@ -54,7 +54,7 @@ export class HyReveal {
   private revealed = false;
   private readonly ready = signal(false);
 
-  protected showFocused(): void {
+  protected show(): void {
     this.revealed = true;
     if (this.el.hasAttribute('data-hy-reveal')) this.el.setAttribute('data-hy-reveal', 'shown');
   }
@@ -65,10 +65,15 @@ export class HyReveal {
       if (!this.ready()) return;
       if (this.motion.reduced()) {
         // Never leave content invisible after a motion preference changes.
-        if (this.el.hasAttribute('data-hy-reveal')) this.showFocused();
+        if (this.el.hasAttribute('data-hy-reveal')) this.show();
         return;
       }
-      if (this.revealed && !this.revealRepeat()) return;
+      const repeat = this.revealRepeat();
+      if (this.revealed && !repeat) {
+        // Repeating can be turned off while the element is hidden again. It stays shown from here.
+        this.show();
+        return;
+      }
       if (typeof IntersectionObserver !== 'function') return;
       let first = true;
       let active = true;
@@ -76,7 +81,7 @@ export class HyReveal {
         ([entry]) => {
           if (!active || !entry || this.motion.reduced()) return;
           if (this.el.contains(this.el.ownerDocument.activeElement)) {
-            this.showFocused();
+            this.show();
             if (!this.revealRepeat()) observer.disconnect();
             first = false;
             return;
@@ -88,7 +93,7 @@ export class HyReveal {
           if (first) {
             first = false;
             if (entry.isIntersecting) {
-              this.revealed = true;
+              this.show();
               if (!this.revealRepeat()) observer.disconnect();
               return;
             }

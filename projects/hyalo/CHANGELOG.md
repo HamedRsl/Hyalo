@@ -2,6 +2,22 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Added
+
+- Time Picker: set `overnight` to let a `min` later than `max` span midnight, such as 21:00 to 06:00. Without it, a reversed range still accepts no time.
+- Carousel: autoplay shows a start/stop button over the slides. Autoplay waits while the carousel is off-screen or in a background tab, then carries on. With reduced motion it does not start.
+- `injectHyVisibility(initial)` takes the value to use on the server and before the first measurement.
+- `hyMotion` directive with `provideHyaloMotion()`, for the optional `@hyalo/motion` package. It warns in development when the provider is missing, and keeps a `play()` that is called before the first render.
+
+### Changed
+
+- Time Picker: the default `max` is `23:59:59`, so the last minute of the day accepts seconds.
+- Number Input: clearing the field always sets `null`. A custom `parser` is no longer called for blank text.
+- Pagination: `siblingCount` is rounded down and capped at 100. `Infinity` means the cap.
+- Tooltip: keyboard focus keeps the tooltip open when the pointer leaves. After a mouse click it still closes, and it always closes when focus moves elsewhere.
+
 ## 0.9.0
 
 ### Added

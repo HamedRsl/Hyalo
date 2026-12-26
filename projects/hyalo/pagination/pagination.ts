@@ -63,10 +63,12 @@ export class HyPagination {
   readonly showJump = input(false);
   readonly showFirstLast = input(true);
   readonly showLinks = input(true);
-  /** Number of neighboring links on either side, rounded down and capped at 100. */
+  /** Number of neighboring links on either side, rounded down and capped at 100. Infinity means the cap. */
   readonly siblingCount = input(1);
   private readonly siblings = computed(() =>
-    Math.min(MAX_SIBLINGS, nonnegativeCount(this.siblingCount())),
+    this.siblingCount() === Infinity
+      ? MAX_SIBLINGS
+      : Math.min(MAX_SIBLINGS, nonnegativeCount(this.siblingCount())),
   );
   private readonly totalCount = computed(() => nonnegativeCount(this.total()));
   readonly pageSizeLabel = input<string>();

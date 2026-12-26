@@ -123,6 +123,20 @@ describe('interaction directives', () => {
     await fixture.whenStable();
     expect(section.dataset['hyReveal']).toBe('shown');
   });
+  it('shows hidden content when repeating is turned off', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.repeat.set(true);
+    await fixture.whenStable();
+    const section: HTMLElement = fixture.nativeElement.querySelector('section');
+    const observer = FakeObserver.last;
+    observer.emit(true);
+    observer.emit(false);
+    expect(section.dataset['hyReveal']).toBe('hidden');
+    fixture.componentInstance.repeat.set(false);
+    await fixture.whenStable();
+    expect(section.dataset['hyReveal']).toBe('shown');
+  });
+
   it('responds to a live OS preference and resumes repeating only after motion is restored', async () => {
     const media = new EventTarget() as MediaQueryList & { matches: boolean };
     media.matches = false;

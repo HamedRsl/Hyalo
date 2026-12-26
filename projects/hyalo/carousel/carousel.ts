@@ -109,7 +109,7 @@ export class HySlide {
     '(focusin)': 'pause()',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerdown)': 'onInteractionPointerDown($event)',
-    '(wheel)': 'pause()',
+    '(wheel)': 'onWheel($event)',
     '[attr.data-scrollbar]': 'scrollbar()',
     '[attr.data-navigation-position]': 'navPosition()',
     '[style.--hy-carousel-visible]': 'visibleCount()',
@@ -151,6 +151,7 @@ export class HyCarousel {
   readonly autoplay = input(false, { transform: booleanAttribute });
   readonly autoplayInterval = input(3000, { transform: numberAttribute });
   readonly pauseOnHover = input(true, { transform: booleanAttribute });
+  /** Whether rotation is on. It waits while the carousel is off-screen or in a background tab. */
   readonly playing = signal(false);
   protected readonly rotationActivated = signal(false);
   private autoplayTimer?: ReturnType<typeof setInterval>;
@@ -163,36 +164,35 @@ export class HyCarousel {
     if (!this.browser || this.destroyRef.destroyed) return;
     if (!this.autoplay()) this.rotationActivated.set(true);
     this.pendingAutoStart = false;
-    if (
-      !this.ready() ||
-      !this.visible() ||
-      !this.motion.enabled() ||
-      !this.canNext() ||
-      this.playing()
-    )
-      return;
+    if (!this.ready() || this.motion.reduced() || !this.canNext() || this.playing()) return;
     this.playing.set(true);
     this.scheduleRotation();
   }
 
   pause(): void {
     this.pendingAutoStart = false;
-    clearInterval(this.autoplayTimer);
-    this.autoplayTimer = undefined;
+    this.stopTimer();
     this.playing.set(false);
   }
 
-  private scheduleRotation(): void {
+  private stopTimer(): void {
     clearInterval(this.autoplayTimer);
+    this.autoplayTimer = undefined;
+  }
+
+  /** Runs the timer only while the carousel can be seen, and restarts it when the interval changes. */
+  private scheduleRotation(): void {
+    if (!this.visible()) {
+      this.stopTimer();
+      return;
+    }
     const interval = this.autoplayInterval();
-    this.activeInterval = Number.isFinite(interval) ? Math.max(100, interval) : 3000;
+    const delay = Number.isFinite(interval) ? Math.max(100, interval) : 3000;
+    if (this.autoplayTimer !== undefined && delay === this.activeInterval) return;
+    this.stopTimer();
+    this.activeInterval = delay;
     this.autoplayTimer = setInterval(() => {
-      if (
-        this.destroyRef.destroyed ||
-        !this.visible() ||
-        !this.motion.enabled() ||
-        !this.canNext()
-      ) {
+      if (this.destroyRef.destroyed || this.motion.reduced() || !this.canNext()) {
         this.pause();
         return;
       }
@@ -204,7 +204,7 @@ export class HyCarousel {
   private tryInitialRotation(): void {
     if (!this.pendingAutoStart || !this.ready()) return;
     if (
-      !this.motion.enabled() ||
+      this.motion.reduced() ||
       this.host.contains(this.host.ownerDocument.activeElement) ||
       (this.pauseOnHover() && this.host.matches(':hover'))
     ) {
@@ -216,6 +216,12 @@ export class HyCarousel {
 
   protected onPointerEnter(event: PointerEvent): void {
     if (event.pointerType !== 'touch' && this.pauseOnHover()) this.pause();
+  }
+
+  /** Only a wheel along the slide axis moves the carousel; the other axis scrolls the page. */
+  protected onWheel(event: WheelEvent): void {
+    const horizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (horizontal === (this.orientation() === 'horizontal')) this.pause();
   }
 
   protected onInteractionPointerDown(event: PointerEvent): void {
@@ -299,17 +305,15 @@ export class HyCarousel {
       });
     });
     effect(() => {
-      const visible = this.visible();
-      const allowed = this.motion.enabled();
+      this.visible();
+      this.autoplayInterval();
+      const allowed = !this.motion.reduced();
       const canNext = this.canNext();
-      const interval = this.autoplayInterval();
       if (!this.ready()) return;
       untracked(() => {
-        if (!allowed || (this.playing() && (!visible || !canNext))) this.pause();
-        else if (this.playing()) {
-          const delay = Number.isFinite(interval) ? Math.max(100, interval) : 3000;
-          if (delay !== this.activeInterval) this.scheduleRotation();
-        } else this.tryInitialRotation();
+        if (!allowed || (this.playing() && !canNext)) this.pause();
+        else if (this.playing()) this.scheduleRotation();
+        else this.tryInitialRotation();
       });
     });
     effect(() => {

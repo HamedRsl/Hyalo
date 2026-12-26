@@ -473,7 +473,11 @@ export class HyBottomSheetPanel {
         const keyboardVisible = !!pane.style.getPropertyValue('--_hy-keyboard-viewport');
         // A focused editor needs native body panning even at a partial snap. Avoid
         // turning a form scroll into a sheet resize when the visible viewport shrinks.
-        if (keyboardVisible && !this.keyboardOpen()) this.drag?.cancel();
+        if (keyboardVisible && !this.keyboardOpen() && !exiting) {
+          this.drag?.cancel();
+          // Cancelling also stops a snap that is still settling, so send it on to its stop.
+          move(this.context.snap());
+        }
         this.keyboardOpen.set(keyboardVisible);
         pane.style.minHeight = minHeight;
         pane.style.maxHeight = maxHeight;

@@ -91,6 +91,34 @@ describe('select policy audit regressions', () => {
     await press('Enter');
     expect(fixture.componentInstance.value()).toBe(1);
   });
+  it('continues from the active virtual option after the list is scrolled away', async () => {
+    TestBed.inject(HyFidelity).setTier('high');
+    const fixture = TestBed.createComponent(HySelect<number>);
+    fixture.componentRef.setInput(
+      'options',
+      Array.from({ length: 500 }, (_, value) => ({ value, label: 'Option ' + value })),
+    );
+    fixture.componentRef.setInput('virtualized', true);
+    await fixture.whenStable();
+    const trigger = fixture.nativeElement.querySelector('[role=combobox]') as HTMLButtonElement;
+    const press = async (key: string) => {
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+    };
+    for (let i = 0; i < 4; i++) await press('ArrowDown');
+    expect(trigger.getAttribute('aria-activedescendant')).toMatch(/-option-3$/);
+    const panel = document.querySelector<HTMLElement>('.hy-select__panel [role=listbox]')!;
+    const scroller = panel.closest<HTMLElement>('.hy-select__panel')!;
+    for (const element of new Set([panel, scroller])) {
+      element.scrollTop = 9000;
+      element.dispatchEvent(new Event('scroll'));
+    }
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-activedescendant')).toBeNull();
+    await press('ArrowDown');
+    expect(trigger.getAttribute('aria-activedescendant')).toMatch(/-option-4$/);
+    fixture.destroy();
+  });
   it('drops a removed virtual active key without selecting another option', async () => {
     const fixture = TestBed.createComponent(HySelect<number>);
     fixture.componentRef.setInput('options', [

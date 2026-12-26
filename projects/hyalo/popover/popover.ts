@@ -83,6 +83,7 @@ export class HyPopover {
   private entrySequence = 0;
   private preserveFocus = false;
   private focusOrigin: Element | null | undefined;
+  private focusOriginWatch?: AbortController;
   private hoverDismissal: AbortController | undefined;
   private resizeObserver: ResizeObserver | null = null;
   private positionFrame = 0;
@@ -132,6 +133,7 @@ export class HyPopover {
       this.destroyed = true;
       clearTimeout(this.timer);
       this.hoverDismissal?.abort();
+      this.focusOriginWatch?.abort();
       this.stopPositionTracking();
       this.presence.cancelExit();
       this.overlayRef?.dispose();
@@ -147,7 +149,7 @@ export class HyPopover {
     if (this.popoverTrigger() === 'manual') return;
     if (this.open() && this.preserveFocus) {
       this.preserveFocus = false;
-      this.focusOrigin = this.activeElement();
+      this.watchFocusOrigin();
       clearTimeout(this.timer);
       void this.attach(true);
     } else this.toggle();
@@ -194,7 +196,7 @@ export class HyPopover {
     clearTimeout(this.timer);
     if (this.destroyed) return;
     this.preserveFocus = preserveFocus;
-    this.focusOrigin = this.activeElement();
+    this.watchFocusOrigin();
     const delay = Math.max(0, this.popoverShowDelay());
     if (!delay) this.open.set(true);
     else this.timer = setTimeout(() => this.open.set(true), delay);
@@ -213,7 +215,7 @@ export class HyPopover {
     clearTimeout(this.timer);
     if (!this.open()) return;
     if (restoreFocus && this.preserveFocus) this.waitForHoverExit();
-    this.focusOrigin = undefined;
+    this.forgetFocusOrigin();
     this.open.set(false);
     if (restoreFocus && !this.destroyed && !this.open()) this.host.nativeElement.focus();
   }
@@ -246,11 +248,51 @@ export class HyPopover {
   }
 
   private activeElement(): Element | null {
-    return (this.host.nativeElement.getRootNode() as Document | ShadowRoot).activeElement ?? null;
+    const host = this.host.nativeElement;
+    // A shadow root reports null while the focus is outside it.
+    return (
+      (host.getRootNode() as Document | ShadowRoot).activeElement ??
+      host.ownerDocument.activeElement
+    );
+  }
+
+  /**
+   * Remembers what had focus when opening was requested. If that element goes away, the next
+   * element to get focus replaces it: a closing menu hands focus back to its trigger this way.
+   * Any later move is the user's own.
+   */
+  private watchFocusOrigin(): void {
+    this.forgetFocusOrigin();
+    const watch = new AbortController();
+    this.focusOriginWatch = watch;
+    this.focusOrigin = this.activeElement();
+    const host = this.host.nativeElement;
+    // Focus moves inside one shadow root never reach the document.
+    for (const target of new Set([host.getRootNode(), host.ownerDocument]))
+      target.addEventListener(
+        'focusin',
+        () => {
+          if (this.focusOriginGone()) this.focusOrigin = this.activeElement();
+        },
+        { capture: true, signal: watch.signal },
+      );
+  }
+
+  private forgetFocusOrigin(): void {
+    this.focusOriginWatch?.abort();
+    this.focusOriginWatch = undefined;
+    this.focusOrigin = undefined;
+  }
+
+  private focusOriginGone(): boolean {
+    const origin = this.focusOrigin;
+    return !!origin && (!origin.isConnected || !!origin.closest('[inert]'));
   }
 
   private focusStillIntended(pane?: HTMLElement): boolean {
     const active = this.activeElement();
+    // Focus on nothing means nobody moved it: the opener was disabled or removed.
+    if (!active || active === active.ownerDocument.body) return true;
     return (
       active === this.focusOrigin ||
       this.host.nativeElement.contains(active) ||
@@ -259,7 +301,7 @@ export class HyPopover {
   }
 
   private async attach(transferFocus = false): Promise<void> {
-    if (this.focusOrigin === undefined) this.focusOrigin = this.activeElement();
+    if (this.focusOrigin === undefined) this.watchFocusOrigin();
     const kit = await loadOverlay().catch(() => null);
     if (this.destroyed) return;
     if (!kit) {
@@ -489,7 +531,7 @@ export class HyPopover {
     this.stopPositionTracking();
     const ref = this.overlayRef;
     if (!ref?.hasAttached()) return;
-    this.focusOrigin = undefined;
+    this.forgetFocusOrigin();
     ref.overlayElement.removeEventListener('focusout', this.onFocusOut);
     ref.overlayElement.inert = true;
     ref.overlayElement.setAttribute('aria-hidden', 'true');

@@ -104,7 +104,8 @@ test('solid surface and compact spacing are independent in the workspace and pre
     const grid = page.locator('hy-data-grid').first();
     await expect(grid).toBeVisible();
     await expect(grid.locator('[ngh]')).toHaveCount(0);
-    const cell = grid.getByRole('gridcell').first();
+    // The selection cell has no padding of its own; its whole area is the checkbox target.
+    const cell = grid.locator('.cell[role="gridcell"]:not(.select-cell)').first();
     const padding = await cell.evaluate((element) => getComputedStyle(element).paddingInlineStart);
     const height = await cell.evaluate((element) => element.getBoundingClientRect().height);
     await grid.evaluate((element) => {

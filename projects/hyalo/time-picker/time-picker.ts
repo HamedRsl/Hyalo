@@ -8,6 +8,7 @@ import {
   linkedSignal,
   model,
   output,
+  booleanAttribute,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -62,6 +63,8 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
   readonly min = input<string | undefined>('00:00');
   /** Inclusive upper bound; the default includes every second before midnight. */
   readonly max = input<string | undefined>('23:59:59');
+  /** Let a `min` later than `max` span midnight, such as 21:00 to 06:00. Otherwise no time fits. */
+  readonly overnight = input(false, { transform: booleanAttribute });
   readonly step = input(900);
   readonly slots = input<readonly HyTimeSlot[]>([]);
   readonly hourFormat = input<'auto' | '12' | '24'>('auto');
@@ -124,9 +127,8 @@ export class HyTimePicker extends HyValueControl implements FormValueControl<str
     const seconds = p[0] * 3600 + p[1] * 60 + p[2],
       min = this.secondsOf(this.min() ?? '00:00'),
       max = this.secondsOf(this.max() ?? '23:59:59');
-    // Native time inputs have a periodic domain: a reversed range spans midnight.
     const inRange =
-      min !== null && max !== null && max < min
+      this.overnight() && min !== null && max !== null && max < min
         ? seconds >= min || seconds <= max
         : (min === null || seconds >= min) && (max === null || seconds <= max);
     return (

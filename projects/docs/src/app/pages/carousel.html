@@ -117,11 +117,11 @@
     Touch uses browser scroll inertia. Mouse gestures project release velocity to a slide;
     interactive slide children keep their own pointer behavior. Slides may contain links and form
     controls. Automatic rotation is opt-in and has a persistent start/stop control. Focus,
-    interaction, hidden tabs, offscreen state, and reduced motion stop rotation; resumption is
-    explicit. The scrollbar is hidden by default; dot navigation provides a visible alternative.
-    Fade uses only opacity and keeps inactive slides inert. Low fidelity and reduced motion disable
-    transitions. The transitionCompleted output reports the latest settled slide after model
-    changes, native scrolling or a fade.
+    interaction and reduced motion stop rotation. It waits in hidden tabs and off-screen, then
+    carries on. After a stop, resumption is explicit. The scrollbar is hidden by default; dot
+    navigation provides a visible alternative. Fade uses only opacity and keeps inactive slides
+    inert. Low fidelity and reduced motion disable transitions. The transitionCompleted output
+    reports the latest settled slide after model changes, native scrolling or a fade.
   </p>
   <h2>API</h2>
   <docs-api-table [rows]="rows" />

@@ -185,7 +185,7 @@ describe('carousel autoplay policy', () => {
     await fixture.whenStable();
     await vi.waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(1), { timeout: 1000 });
   });
-  it('provides a persistent rotation toggle and never restarts after focus, touch, or hidden/reduced motion', async () => {
+  it('provides a persistent rotation toggle and never restarts after focus, touch or reduced motion', async () => {
     TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
     const { fixture, carousel, debug, viewport } = await setup();
     vi.useFakeTimers();
@@ -221,7 +221,11 @@ describe('carousel autoplay policy', () => {
       fixture.detectChanges();
       vi.advanceTimersByTime(300);
       expect(carousel.current()).toBe(0);
-      expect(carousel.playing()).toBe(false);
+      vi.restoreAllMocks();
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      vi.advanceTimersByTime(100);
+      expect(carousel.current()).toBe(1);
     } finally {
       vi.restoreAllMocks();
       TestBed.inject(HyMotion).setReduced(null);
@@ -230,7 +234,20 @@ describe('carousel autoplay policy', () => {
     }
   });
 
-  it('only starts opt-in autoplay when it is visible; stopping is sticky across interval and intersection changes', async () => {
+  it('rotates on low fidelity, where only the transitions are dropped', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'low' })] });
+    const { fixture, carousel } = await setup();
+    vi.useFakeTimers();
+    try {
+      carousel.play();
+      expect(carousel.playing()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      fixture.destroy();
+    }
+  });
+
+  it('starts autoplay when it is visible, waits off-screen and carries on when it is back', async () => {
     let report!: (visible: boolean) => void;
     vi.stubGlobal(
       'IntersectionObserver',
@@ -265,13 +282,33 @@ describe('carousel autoplay policy', () => {
       expect(carousel.current()).toBe(1);
       report(false);
       fixture.detectChanges();
-      expect(carousel.playing()).toBe(false);
+      vi.advanceTimersByTime(500);
+      expect(carousel.current()).toBe(1);
       report(true);
       fixture.componentInstance.interval.set(200);
       fixture.detectChanges();
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(100);
       expect(carousel.current()).toBe(1);
+      vi.advanceTimersByTime(100);
+      expect(carousel.current()).toBe(0);
+      // A pause by the user is kept across visibility changes.
+      carousel.pause();
+      report(false);
+      fixture.detectChanges();
+      report(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(500);
       expect(carousel.playing()).toBe(false);
+      // play() while off-screen starts once the carousel is seen.
+      report(false);
+      fixture.detectChanges();
+      carousel.play();
+      vi.advanceTimersByTime(500);
+      expect(carousel.current()).toBe(0);
+      report(true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(200);
+      expect(carousel.current()).toBe(1);
       fixture.componentInstance.auto.set(false);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.rotation-toggle')).toBeNull();
@@ -282,6 +319,38 @@ describe('carousel autoplay policy', () => {
       fixture.destroy();
       vi.useRealTimers();
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps rotating while the page scrolls past and pauses for a wheel along the slides', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const { fixture, carousel, viewport } = await setup();
+    carousel.play();
+    viewport.dispatchEvent(new WheelEvent('wheel', { deltaY: 80, bubbles: true }));
+    expect(carousel.playing()).toBe(true);
+    viewport.dispatchEvent(new WheelEvent('wheel', { deltaX: 80, bubbles: true }));
+    expect(carousel.playing()).toBe(false);
+    fixture.destroy();
+  });
+
+  it('keeps the rotation toggle focusable when the last slide stops rotation', async () => {
+    TestBed.configureTestingModule({ providers: [provideHyalo({ fidelity: 'high' })] });
+    const { fixture, carousel, debug } = await setup();
+    document.body.append(fixture.nativeElement);
+    try {
+      carousel.play();
+      fixture.detectChanges();
+      const button = debug.nativeElement.querySelector('.rotation-toggle') as HTMLButtonElement;
+      button.focus();
+      carousel.play();
+      carousel.goTo(2);
+      await fixture.whenStable();
+      expect(carousel.playing()).toBe(false);
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(button.disabled).toBe(false);
+      expect(document.activeElement).toBe(button);
+    } finally {
+      fixture.destroy();
     }
   });
 

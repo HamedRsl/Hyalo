@@ -10,6 +10,6 @@
   <p role="status">Confirmed time: {{ confirmedTime() }}</p>
 </docs-example>
 <h2>Behavior and accessibility</h2><p>The control stores a local wall time. Booking applications must resolve the date, IANA timezone, and ambiguous or nonexistent DST times on their server. Disabled slots remain visible.</p>
-<h2>API</h2><p>Use <code>confirmSelection</code> to hold changes until confirmation. <code>footerTemplate</code> receives the picker as its implicit context and the current draft as <code>draft</code>.</p><p><code>value: string (HH:mm), slots, min, max, step (seconds)</code></p>
+<h2>API</h2><p>Use <code>confirmSelection</code> to hold changes until confirmation. <code>footerTemplate</code> receives the picker as its implicit context and the current draft as <code>draft</code>.</p><p><code>value: string (HH:mm), slots, min, max, overnight, step (seconds)</code></p><p>Set <code>overnight</code> to let a <code>min</code> later than <code>max</code> span midnight, such as 21:00 to 06:00.</p>
 <p>All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch, and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use Angular Signal Forms. For typed Reactive Forms, wrap your FormControl in Angular's compatForm and bind its resulting field with FormField.</p>
 </docs-page>
