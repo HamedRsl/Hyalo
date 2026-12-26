@@ -40,6 +40,11 @@
                 "inject": false
               },
               {
+                "input": "projects/hyalo/styles/modes/inkplate.css",
+                "bundleName": "mode-inkplate",
+                "inject": false
+              },
+              {
                 "input": "projects/hyalo/styles/palettes/aurora.css",
                 "bundleName": "palette-aurora",
                 "inject": false

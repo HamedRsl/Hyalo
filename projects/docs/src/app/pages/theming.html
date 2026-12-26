@@ -71,6 +71,17 @@
       {{ mode() === 'pectin' ? 'Back to Liquid Glass' : 'Preview Pectin Press' }}
     </button>
   </p>
+  <p>
+    Inkplate Gutter is the comic-print mode: warm paper, thick ink lines, sharp corners, flat offset
+    shadows that mirror in right-to-left, and buttons that stamp onto their shadow. Load
+    <code>&#64;hyalo/angular/styles/modes/inkplate.css</code> and set
+    <code>data-hy-mode="inkplate"</code>.
+  </p>
+  <p>
+    <button type="button" class="hy-glass" (click)="toggleMode('inkplate')">
+      {{ mode() === 'inkplate' ? 'Back to Liquid Glass' : 'Preview Inkplate Gutter' }}
+    </button>
+  </p>
   <h2>Overriding tokens</h2>
   <p>
     Set a token on <code>:root</code> for the whole app, or on any element for everything inside it.

@@ -55,7 +55,7 @@ export default class ThemingPage {
   // A sheet that arrives after the page is gone must not switch the mode behind the next one.
   private readonly forgetMode = inject(DestroyRef).onDestroy(() => (this.wantedMode = null));
 
-  protected toggleMode(name: 'monolith' | 'pectin'): void {
+  protected toggleMode(name: 'monolith' | 'pectin' | 'inkplate'): void {
     const root = this.document.documentElement;
     const next = this.mode() === name ? null : name;
     this.wantedMode = next;
