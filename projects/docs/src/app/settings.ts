@@ -1,5 +1,13 @@
 import { Directionality } from '@angular/cdk/bidi';
-import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import {
+  DOCUMENT,
+  Injectable,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   HyAppearance,
   HyLocale,
@@ -13,6 +21,12 @@ import { HyPalette, type HyPaletteName } from '@hyalo/angular/theme';
 export type ThemeChoice = 'system' | 'light' | 'dark';
 export type DirChoice = 'ltr' | 'rtl';
 export type MotionChoice = 'system' | 'full' | 'reduced';
+/** An opt-in visual mode of the library; an empty string is the default Liquid Glass. */
+export type ModeChoice = '' | 'monolith' | 'pectin' | 'inkplate';
+
+/** The key the pre-paint script in index.html reads. Keep the names in sync too. */
+const MODE_KEY = 'hy-mode';
+const MODES: readonly string[] = ['monolith', 'pectin', 'inkplate'];
 
 /** The key the pre-paint script in index.html reads. Keep the two in sync. */
 const PALETTE_KEY = 'hy-palette';
@@ -40,7 +54,23 @@ export class DocsSettings {
   readonly direction = signal<DirChoice>('ltr');
   readonly motionChoice = signal<MotionChoice>('system');
 
+  /** The mode the picker shows as chosen, before its stylesheet arrives. */
+  readonly mode = signal<ModeChoice>('');
+  /** The mode that is on the page now. */
+  readonly appliedMode = signal<ModeChoice>('');
+  /** One entry per mode stylesheet that is loading or loaded. A failed one is removed, so it can retry. */
+  private readonly modeSheets = new Map<ModeChoice, Promise<void>>();
+
   constructor() {
+    afterNextRender(() => {
+      if (this.adoptMode()) return;
+      try {
+        const stored = localStorage.getItem(MODE_KEY);
+        if (stored && MODES.includes(stored)) this.setMode(stored);
+      } catch {
+        // Storage can be blocked. The default look stays.
+      }
+    });
     effect(() => {
       const root = this.document.documentElement;
       const theme = this.theme();
@@ -79,6 +109,84 @@ export class DocsSettings {
     this.appearance.material.set(
       ['clear', 'frosted', 'tinted', 'solid'].includes(value) ? (value as HyMaterial) : null,
     );
+  }
+
+  setMode(value: string): void {
+    const next = MODES.includes(value) ? (value as ModeChoice) : '';
+    this.mode.set(next);
+    if (!next) return this.applyMode(next);
+    // A later pick may have chosen another mode by the time this sheet settles.
+    this.modeSheet(next).then(
+      () => {
+        if (this.mode() === next) this.applyMode(next);
+      },
+      () => {
+        if (this.mode() === next) this.mode.set(this.appliedMode());
+      },
+    );
+  }
+
+  /** The stylesheet of a mode: the one already loading or loaded, or a new request. */
+  private modeSheet(mode: ModeChoice): Promise<void> {
+    const known = this.modeSheets.get(mode);
+    if (known) return known;
+    const link = this.document.createElement('link');
+    link.id = `hy-mode-${mode}`;
+    link.rel = 'stylesheet';
+    link.href = `mode-${mode}.css`;
+    const sheet = this.trackModeSheet(mode, link);
+    this.document.head.append(link);
+    return sheet;
+  }
+
+  private trackModeSheet(mode: ModeChoice, link: HTMLLinkElement): Promise<void> {
+    const sheet = new Promise<void>((resolve, reject) => {
+      if (link.sheet) return resolve();
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener(
+        'error',
+        () => {
+          this.modeSheets.delete(mode);
+          link.remove();
+          reject(new Error(`The ${mode} stylesheet did not load.`));
+        },
+        { once: true },
+      );
+    });
+    this.modeSheets.set(mode, sheet);
+    return sheet;
+  }
+
+  private applyMode(mode: ModeChoice): void {
+    const root = this.document.documentElement;
+    if (mode) root.setAttribute('data-hy-mode', mode);
+    else root.removeAttribute('data-hy-mode');
+    this.appliedMode.set(mode);
+    // Saved only once it is on the page, so a failed pick keeps the previous choice.
+    try {
+      if (mode) localStorage.setItem(MODE_KEY, mode);
+      else localStorage.removeItem(MODE_KEY);
+    } catch {
+      // Storage can be blocked. The mode still applies for this visit.
+    }
+  }
+
+  /** Takes over a mode that the pre-paint script in index.html has already put on the page. */
+  private adoptMode(): boolean {
+    const name = this.document.documentElement.getAttribute('data-hy-mode');
+    if (!name || !MODES.includes(name)) return false;
+    const link = this.document.getElementById(`hy-mode-${name}`) as HTMLLinkElement | null;
+    if (!link) return false;
+    const mode = name as ModeChoice;
+    this.mode.set(mode);
+    // The attribute is already on the page, even while the sheet is still on its way.
+    this.appliedMode.set(mode);
+    // If the sheet fails, the script in index.html takes the attribute off the page.
+    this.trackModeSheet(mode, link).catch(() => {
+      if (this.appliedMode() === mode) this.appliedMode.set('');
+      if (this.mode() === mode) this.mode.set('');
+    });
+    return true;
   }
 
   setPalette(name: HyPaletteName | null): void {

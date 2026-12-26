@@ -1,0 +1,139 @@
+/*
+ * Pectin Press mode: soft opaque surfaces, large corners, a tinted three-part
+ * shadow and a springy press.
+ *
+ * Opt-in, never part of hyalo.css. Load this file after hyalo.css and set
+ * data-hy-mode="pectin" on <html>; remove the attribute to go back. A palette
+ * or a generated theme keeps its own colours and takes only the shape and material.
+ */
+@layer hy.reset, hy.tokens, hy.base, hy.utilities;
+
+@layer hy.tokens {
+  html:root[data-hy-mode='pectin']:not([data-hy-palette], [data-hy-custom-theme]),
+  [data-hy-mode='pectin']:not([data-hy-palette], [data-hy-custom-theme]) .hy-theme-dark {
+    --hy-bg: light-dark(#f3eefa, #161122);
+    --hy-surface-1: light-dark(#faf7fe, #211a33);
+    --hy-surface-2: light-dark(#f5f0fc, #2a2240);
+    --hy-surface-3: light-dark(#e9e1f6, #342b4e);
+    --hy-surface-4: light-dark(#dcd1ee, #3f355c);
+    --hy-ink: light-dark(#231936, #f4eeff);
+    --hy-ink-2: light-dark(#44375a, #d3c9e8);
+    --hy-ink-3: light-dark(#5e5075, #ada1c8);
+    --hy-ink-2-glass: light-dark(#44375a, #d3c9e8);
+    --hy-ink-3-glass: light-dark(#5e5075, #ada1c8);
+    --hy-line: light-dark(rgb(35 25 54 / 0.1), rgb(244 238 255 / 0.12));
+    --hy-line-strong: light-dark(rgb(35 25 54 / 0.26), rgb(244 238 255 / 0.28));
+    --hy-primary: light-dark(#a81f64, #ff7dbe);
+    --hy-primary-hover: light-dark(#8c1853, #ff9ace);
+    --hy-primary-ink: light-dark(#ffffff, #1f0614);
+    --hy-primary-wash: light-dark(rgb(168 31 100 / 0.1), rgb(255 125 190 / 0.14));
+    --hy-focus-ring: 0 0 0 3px var(--hy-bg), 0 0 0 6px light-dark(#5b21b6, #e879f9);
+  }
+
+  @media (prefers-contrast: more) {
+    html:root[data-hy-mode='pectin']:not([data-hy-palette], [data-hy-custom-theme]),
+    [data-hy-mode='pectin']:not([data-hy-palette], [data-hy-custom-theme]) .hy-theme-dark {
+      --hy-line: var(--hy-line-strong);
+      --hy-ink-3: light-dark(#44375a, #d3c9e8);
+      --hy-ink-2-glass: light-dark(#231936, #f4eeff);
+      --hy-ink-3-glass: light-dark(#231936, #f4eeff);
+    }
+  }
+
+  /* The material is repeated on dark islands because the dark theme sets it there again. */
+  html:root[data-hy-mode='pectin'],
+  [data-hy-mode='pectin'] .hy-theme-dark {
+    --hy-glass-blur: 0px;
+    --hy-glass-saturate: 100%;
+    --hy-glass-edge: 0 0 #0000;
+    --hy-glass-border: var(--hy-line);
+    --hy-glass-reflection: linear-gradient(#0000, #0000);
+    --hy-pectin-press:
+      inset 2px 2px 3px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14)),
+      inset -2px -3px 6px light-dark(rgb(91 33 182 / 0.1), rgb(0 0 0 / 0.35));
+    --hy-glass-shadow:
+      var(--hy-pectin-press), 0 10px 22px -10px light-dark(rgb(91 33 182 / 0.34), rgb(0 0 0 / 0.6));
+    --hy-glass-shadow-thin:
+      var(--hy-pectin-press), 0 5px 12px -7px light-dark(rgb(91 33 182 / 0.3), rgb(0 0 0 / 0.55));
+    --hy-glass-shadow-thick:
+      var(--hy-pectin-press), 0 24px 48px -20px light-dark(rgb(91 33 182 / 0.42), rgb(0 0 0 / 0.7));
+  }
+
+  /* A generated theme writes its own radii on the root and on dark islands; the mode's shape wins. */
+  html:root[data-hy-mode='pectin'][data-hy-custom-theme],
+  html:root[data-hy-mode='pectin'][data-hy-custom-theme] .hy-theme-dark {
+    --hy-radius-s: 12px;
+    --hy-radius-m: 18px;
+    --hy-radius-l: 28px;
+  }
+
+  /* Shape and size live on the root only, so islands inherit an app's own values. */
+  html:root[data-hy-mode='pectin'] {
+    --hy-radius-s: 12px;
+    --hy-radius-m: 18px;
+    --hy-radius-l: 28px;
+    --hy-button-radius: var(--hy-radius-m);
+    --hy-button-font-weight: 700;
+    --hy-field-radius: 16px;
+    --hy-navbar-link-radius: var(--hy-radius-pill);
+    --hy-field-bg: var(--hy-surface-1);
+    --hy-control-sm: 2.25rem;
+    --hy-control-md: 2.75rem;
+    --hy-control-lg: 3.25rem;
+    --hy-ease-spring: linear(
+      0,
+      0.18,
+      0.54,
+      0.85,
+      1.04,
+      1.12,
+      1.11,
+      1.07,
+      1.03,
+      1,
+      0.987,
+      0.988,
+      0.994,
+      1
+    );
+  }
+}
+
+@layer hy.base {
+  /* Paint glass from the surface token, so it is opaque in every palette and scheme. */
+  :root[data-hy-mode='pectin'] .hy-glass:not([data-material='tinted']) {
+    --_fill: linear-gradient(var(--hy-surface-1), var(--hy-surface-1));
+  }
+}
+
+/* Component styles are unlayered, so the button rules have to be unlayered too. */
+html:root[data-hy-mode='pectin'] .hy-button[data-variant='solid']:not(:focus-visible) {
+  box-shadow:
+    inset 2px 2px 3px rgb(255 255 255 / 0.3),
+    inset -2px -3px 6px rgb(0 0 0 / 0.18),
+    0 8px 16px -8px color-mix(in srgb, var(--_c) 75%, transparent);
+}
+
+html:root[data-hy-mode='pectin'] .hy-button[data-variant='solid'][data-press]:not(:focus-visible) {
+  box-shadow:
+    inset 2px 3px 6px rgb(0 0 0 / 0.22),
+    0 4px 8px -5px color-mix(in srgb, var(--_c) 75%, transparent);
+}
+
+/* The squash springs back; reduced motion keeps the library's own timing and scale. */
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-hy-mode='pectin'] .hy-button:not([data-hy-motion='reduced'] *) {
+    transition:
+      background-color var(--hy-dur-quick) var(--hy-ease-out),
+      color var(--hy-dur-quick) var(--hy-ease-out),
+      box-shadow var(--hy-dur-quick) var(--hy-ease-out),
+      scale 0.54s var(--hy-ease-spring),
+      translate var(--hy-dur-settle) var(--hy-ease-out),
+      --hy-glow var(--hy-dur-settle) var(--hy-ease-out);
+  }
+
+  html:root[data-hy-mode='pectin'] .hy-button[data-press]:not([data-hy-motion='reduced'] *) {
+    scale: 0.96 0.94;
+    transition-duration: 0.1s;
+  }
+}

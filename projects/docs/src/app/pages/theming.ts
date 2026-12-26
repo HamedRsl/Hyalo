@@ -54,6 +54,7 @@ export default class ThemingPage {
     afterRenderEffect(() => {
       this.settings.theme();
       this.palette.current();
+      this.settings.appliedMode();
       const style = getComputedStyle(this.document.documentElement);
       const values: Record<string, string> = {};
       for (const group of SYSTEM_TOKENS) {
