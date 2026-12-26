@@ -2,6 +2,12 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Added
+
+- Opt-in Monolith Layer visual mode (`styles/modes/monolith.css` with `data-hy-mode="monolith"`): opaque tonal surfaces, hairline borders and tighter controls. The default look is unchanged.
+
 ## 0.9.0
 
 ### Added
