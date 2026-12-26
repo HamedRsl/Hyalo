@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { HyLocale, localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HY_GAUGE_MESSAGES, HyGauge } from './gauge';
@@ -28,7 +29,11 @@ describe('HyGauge', () => {
     await f.whenStable();
     expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('100');
     expect(f.nativeElement.getAttribute('data-tone')).toBe('danger');
-    expect(f.nativeElement.querySelector('.fill').getAttribute('d')).toBe(gaugeArc(-90, 180));
+    const fill = f.nativeElement.querySelector('.fill') as SVGPathElement;
+    expect(fill.getAttribute('d')).toBe(gaugeArc(-90, 180));
+    expect(fill.style.getPropertyValue('--_offset')).toBe('0');
+    const needle = f.nativeElement.querySelector('.needle') as SVGLineElement;
+    expect(needle.style.getPropertyValue('--_turn')).toBe('90deg');
   });
   it('keeps unknown readings distinct and bounds unsafe geometry inputs', async () => {
     const f = TestBed.createComponent(HyGauge);
@@ -44,7 +49,7 @@ describe('HyGauge', () => {
     expect(f.nativeElement.hasAttribute('aria-valuenow')).toBe(false);
     expect(f.nativeElement.querySelector('.needle')).toBeNull();
     expect(f.nativeElement.querySelectorAll('.tick')).toHaveLength(0);
-    expect(f.nativeElement.querySelector('.fill').getAttribute('d')).toBe('');
+    expect(f.nativeElement.querySelector('.fill').classList).toContain('empty');
     await expectNoAxeViolations(f.nativeElement);
   });
 });
@@ -77,4 +82,67 @@ it('localizes a missing gauge reading while keeping explicit emptyLabel override
   f.componentRef.setInput('value', 12);
   await f.whenStable();
   expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('12');
+});
+
+it('holds every gauge at zero until the observer reports a real intersection', async () => {
+  type Entry = Partial<IntersectionObserverEntry>;
+  let report!: (entries: Entry[]) => void;
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: typeof report) {
+        report = callback;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    },
+  );
+  // Inside the window, but clipped by a scroll container.
+  const rect = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 10, 100, 100));
+  try {
+    const f = TestBed.createComponent(HyGauge);
+    f.componentRef.setInput('label', 'Load');
+    f.componentRef.setInput('value', 40);
+    await f.whenStable();
+    const view = () => f.nativeElement.getAttribute('data-view');
+    expect(observe).toHaveBeenCalledWith(f.nativeElement);
+    expect(view()).toBe('waiting');
+    expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('40');
+    report([{ isIntersecting: false, intersectionRatio: 0, intersectionRect: new DOMRect() }]);
+    expect(view()).toBe('waiting');
+    // Touching the edge of the container counts as intersecting, but nothing is visible yet.
+    report([{ isIntersecting: true, intersectionRatio: 0, intersectionRect: new DOMRect() }]);
+    expect(view()).toBe('waiting');
+    // A collapsed parent: zero width, yet a full ratio.
+    report([
+      { isIntersecting: true, intersectionRatio: 1, intersectionRect: new DOMRect(0, 0, 0, 9) },
+    ]);
+    expect(view()).toBe('waiting');
+    expect(disconnect).not.toHaveBeenCalled();
+    report([
+      { isIntersecting: true, intersectionRatio: 0.4, intersectionRect: new DOMRect(0, 0, 40, 90) },
+    ]);
+    expect(view()).toBe('entered');
+    expect(disconnect).toHaveBeenCalledOnce();
+  } finally {
+    rect.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('shows the reading at once when IntersectionObserver is unavailable', async () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  try {
+    const f = TestBed.createComponent(HyGauge);
+    f.componentRef.setInput('label', 'Load');
+    f.componentRef.setInput('value', 40);
+    await f.whenStable();
+    expect(f.nativeElement.hasAttribute('data-view')).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

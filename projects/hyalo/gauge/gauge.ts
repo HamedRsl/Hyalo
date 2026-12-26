@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
@@ -25,6 +28,9 @@ export const HY_GAUGE_MESSAGES = {
   },
 };
 
+/** The visible share of a gauge that counts as its first view. */
+const FIRST_VIEW_RATIO = 0.01;
+
 export interface HyGaugeBand {
   /** Inclusive upper bound. Supply translated threshold wording through valueText. */
   readonly to: number;
@@ -44,6 +50,7 @@ export interface HyGaugeBand {
     '[attr.aria-valuetext]': 'reading().value === null ? null : valueText() || formatted()',
     '[attr.data-tone]': 'effectiveTone()',
     '[attr.data-variant]': 'variant()',
+    '[style.--_start.deg]': 'angles().start',
   },
 })
 export class HyGauge {
@@ -66,6 +73,32 @@ export class HyGauge {
   readonly emptyLabel = input<string>();
   private readonly text = ɵinjectLocaleMessages(HY_GAUGE_MESSAGES, () => this.locale());
   private readonly missingReading = computed(() => this.emptyLabel() ?? this.text().emptyLabel);
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // data-view drives the fill from zero: 'waiting' holds the dial empty until it is first seen.
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      host.dataset['view'] = 'waiting';
+      // The observer also sees clipping by a scroll container, which the window rectangle misses.
+      // The threshold keeps a gauge that only touches the edge of its container waiting.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          // A gauge collapsed to zero width reports a full ratio, so its width counts too.
+          const seen = entries.some(
+            ({ intersectionRatio, intersectionRect }) =>
+              intersectionRatio >= FIRST_VIEW_RATIO && intersectionRect.width > 0,
+          );
+          if (!seen) return;
+          host.dataset['view'] = 'entered';
+          observer.disconnect();
+        },
+        { threshold: FIRST_VIEW_RATIO },
+      );
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   protected readonly reading = computed<ɵHyMeasurement>(() =>
     ɵnormalizeMeasurement(this.value(), this.min(), this.max()),
   );
@@ -99,11 +132,8 @@ export class HyGauge {
     this.variant() === 'semicircle' ? { start: -90, sweep: 180 } : { start: -135, sweep: 270 },
   );
   protected readonly track = computed(() => gaugeArc(this.angles().start, this.angles().sweep));
-  protected readonly fill = computed(() =>
-    gaugeArc(this.angles().start, this.angles().sweep * this.reading().fraction),
-  );
-  protected readonly tip = computed(() =>
-    pointOnGauge(this.angles().start + this.angles().sweep * this.reading().fraction, 32),
+  protected readonly turn = computed(
+    () => this.angles().start + this.angles().sweep * this.reading().fraction,
   );
   protected readonly marks = computed(() => {
     const count = Number.isFinite(this.ticks())
