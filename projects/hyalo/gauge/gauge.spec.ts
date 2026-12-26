@@ -84,31 +84,57 @@ it('localizes a missing gauge reading while keeping explicit emptyLabel override
   expect(f.nativeElement.getAttribute('aria-valuetext')).toBe('12');
 });
 
-it('holds an off-screen gauge at zero and fills it when it is first seen', async () => {
-  let seen!: (entries: Partial<IntersectionObserverEntry>[]) => void;
+it('holds every gauge at zero until the observer reports a real intersection', async () => {
+  type Entry = Partial<IntersectionObserverEntry>;
+  let report!: (entries: Entry[]) => void;
+  const observe = vi.fn();
   const disconnect = vi.fn();
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(callback: typeof seen) {
-        seen = callback;
+      constructor(callback: typeof report) {
+        report = callback;
       }
-      observe() {}
+      observe = observe;
       disconnect = disconnect;
     },
   );
+  // Inside the window, but clipped by a scroll container.
+  const rect = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 10, 100, 100));
   try {
     const f = TestBed.createComponent(HyGauge);
     f.componentRef.setInput('label', 'Load');
     f.componentRef.setInput('value', 40);
     await f.whenStable();
-    expect(f.nativeElement.getAttribute('data-view')).toBe('waiting');
+    const view = () => f.nativeElement.getAttribute('data-view');
+    expect(observe).toHaveBeenCalledWith(f.nativeElement);
+    expect(view()).toBe('waiting');
     expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('40');
-    seen([{ isIntersecting: false }]);
-    expect(f.nativeElement.getAttribute('data-view')).toBe('waiting');
-    seen([{ isIntersecting: true }]);
-    expect(f.nativeElement.getAttribute('data-view')).toBe('entered');
-    expect(disconnect).toHaveBeenCalled();
+    report([{ isIntersecting: false, intersectionRatio: 0 }]);
+    expect(view()).toBe('waiting');
+    // Touching the edge of the container counts as intersecting, but nothing is visible yet.
+    report([{ isIntersecting: true, intersectionRatio: 0 }]);
+    expect(view()).toBe('waiting');
+    expect(disconnect).not.toHaveBeenCalled();
+    report([{ isIntersecting: true, intersectionRatio: 0.4 }]);
+    expect(view()).toBe('entered');
+    expect(disconnect).toHaveBeenCalledOnce();
+  } finally {
+    rect.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('shows the reading at once when IntersectionObserver is unavailable', async () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  try {
+    const f = TestBed.createComponent(HyGauge);
+    f.componentRef.setInput('label', 'Load');
+    f.componentRef.setInput('value', 40);
+    await f.whenStable();
+    expect(f.nativeElement.hasAttribute('data-view')).toBe(false);
   } finally {
     vi.unstubAllGlobals();
   }

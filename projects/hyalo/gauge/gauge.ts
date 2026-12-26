@@ -28,6 +28,9 @@ export const HY_GAUGE_MESSAGES = {
   },
 };
 
+/** The visible share of a gauge that counts as its first view. */
+const FIRST_VIEW_RATIO = 0.01;
+
 export interface HyGaugeBand {
   /** Inclusive upper bound. Supply translated threshold wording through valueText. */
   readonly to: number;
@@ -76,17 +79,17 @@ export class HyGauge {
     // data-view drives the fill from zero: 'waiting' holds the dial empty until it is first seen.
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
-      const box = host.getBoundingClientRect();
-      if (box.height && box.bottom > 0 && box.top < innerHeight) {
-        host.dataset['view'] = 'entered';
-        return;
-      }
       host.dataset['view'] = 'waiting';
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        host.dataset['view'] = 'entered';
-        observer.disconnect();
-      });
+      // The observer also sees clipping by a scroll container, which the window rectangle misses.
+      // The threshold keeps a gauge that only touches the edge of its container waiting.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.intersectionRatio >= FIRST_VIEW_RATIO)) return;
+          host.dataset['view'] = 'entered';
+          observer.disconnect();
+        },
+        { threshold: FIRST_VIEW_RATIO },
+      );
       observer.observe(host);
       destroyRef.onDestroy(() => observer.disconnect());
     });
