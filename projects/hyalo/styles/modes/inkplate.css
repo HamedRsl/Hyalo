@@ -6,6 +6,8 @@
  * data-hy-mode="inkplate" on <html>; remove the attribute to go back. A palette
  * or a generated theme keeps its own colours and takes only the shape and material.
  */
+@layer hy.reset, hy.tokens, hy.base, hy.utilities;
+
 @layer hy.tokens {
   html:root[data-hy-mode='inkplate']:not([data-hy-palette], [data-hy-custom-theme]),
   [data-hy-mode='inkplate']:not([data-hy-palette], [data-hy-custom-theme]) .hy-theme-dark {
@@ -160,8 +162,9 @@ html:root[data-hy-mode='inkplate']
   box-shadow: 0 0 #0000;
 }
 
-/* A ripple button clips its hit area, so it stays put and only loses the shadow. */
-html:root[data-hy-mode='inkplate'] .hy-button.hy-ripple-host[data-press] {
+/* A ripple button clips its hit area, so it stays put and only loses the shadow.
+   The class is doubled to outrank the press rule above. */
+html:root[data-hy-mode='inkplate'] .hy-button.hy-ripple-host.hy-ripple-host[data-press] {
   translate: none;
 }
 

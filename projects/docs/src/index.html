@@ -24,6 +24,25 @@
           document.documentElement.setAttribute('data-hy-palette', name);
         } catch (e) {}
       })();
+      // The same for the saved visual mode. DocsSettings adopts it once the app boots.
+      (function () {
+        try {
+          var root = document.documentElement;
+          var name = localStorage.getItem('hy-mode');
+          if (!/^(monolith|pectin|inkplate)$/.test(name || '')) return;
+          var link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = 'mode-' + name + '.css';
+          link.id = 'hy-mode-' + name;
+          link.setAttribute('blocking', 'render');
+          link.onerror = function () {
+            link.remove();
+            if (root.getAttribute('data-hy-mode') === name) root.removeAttribute('data-hy-mode');
+          };
+          document.head.appendChild(link);
+          root.setAttribute('data-hy-mode', name);
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body>
