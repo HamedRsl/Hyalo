@@ -56,8 +56,19 @@
     same without it, and a palette keeps its own colours.
   </p>
   <p>
-    <button type="button" class="hy-glass" (click)="toggleMode()">
-      {{ monolith() ? 'Back to Liquid Glass' : 'Preview Monolith Layer' }}
+    <button type="button" class="hy-glass" (click)="toggleMode('monolith')">
+      {{ mode() === 'monolith' ? 'Back to Liquid Glass' : 'Preview Monolith Layer' }}
+    </button>
+  </p>
+  <p>
+    Pectin Press is the soft, tactile mode: pastel opaque surfaces, very large corners, a tinted
+    shadow and buttons that squash and spring back. Load
+    <code>&#64;hyalo/angular/styles/modes/pectin.css</code> and set
+    <code>data-hy-mode="pectin"</code>.
+  </p>
+  <p>
+    <button type="button" class="hy-glass" (click)="toggleMode('pectin')">
+      {{ mode() === 'pectin' ? 'Back to Liquid Glass' : 'Preview Pectin Press' }}
     </button>
   </p>
   <h2>Overriding tokens</h2>

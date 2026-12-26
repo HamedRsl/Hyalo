@@ -35,6 +35,11 @@
                 "inject": false
               },
               {
+                "input": "projects/hyalo/styles/modes/pectin.css",
+                "bundleName": "mode-pectin",
+                "inject": false
+              },
+              {
                 "input": "projects/hyalo/styles/palettes/aurora.css",
                 "bundleName": "palette-aurora",
                 "inject": false

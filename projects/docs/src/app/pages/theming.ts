@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
+  DestroyRef,
   afterRenderEffect,
   inject,
   signal,
@@ -49,28 +50,34 @@ export default class ThemingPage {
   --hy-button-radius: var(--hy-radius-s);
 }`;
 
-  protected readonly monolith = signal(
-    this.document.documentElement.getAttribute('data-hy-mode') === 'monolith',
-  );
+  protected readonly mode = signal(this.document.documentElement.getAttribute('data-hy-mode'));
+  private wantedMode = this.mode();
+  // A sheet that arrives after the page is gone must not switch the mode behind the next one.
+  private readonly forgetMode = inject(DestroyRef).onDestroy(() => (this.wantedMode = null));
 
-  protected toggleMode(): void {
+  protected toggleMode(name: 'monolith' | 'pectin'): void {
     const root = this.document.documentElement;
-    if (this.monolith()) {
+    const next = this.mode() === name ? null : name;
+    this.wantedMode = next;
+    if (!next) {
       root.removeAttribute('data-hy-mode');
-      this.monolith.set(false);
+      this.mode.set(null);
       return;
     }
     const apply = (): void => {
-      root.setAttribute('data-hy-mode', 'monolith');
-      this.monolith.set(true);
+      // A later click may have chosen another mode while this sheet was loading.
+      if (this.wantedMode !== next) return;
+      root.setAttribute('data-hy-mode', next);
+      this.mode.set(next);
     };
-    if (this.document.getElementById('hy-mode-monolith')) return apply();
+    const id = `hy-mode-${next}`;
+    if (this.document.getElementById(id)) return apply();
     const link = this.document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'mode-monolith.css';
+    link.href = `mode-${next}.css`;
     // The id marks a loaded sheet; a failed one is removed so the next click retries.
     link.onload = () => {
-      link.id = 'hy-mode-monolith';
+      link.id = id;
       apply();
     };
     link.onerror = () => link.remove();
@@ -82,7 +89,7 @@ export default class ThemingPage {
     afterRenderEffect(() => {
       this.settings.theme();
       this.palette.current();
-      this.monolith();
+      this.mode();
       const style = getComputedStyle(this.document.documentElement);
       const values: Record<string, string> = {};
       for (const group of SYSTEM_TOKENS) {

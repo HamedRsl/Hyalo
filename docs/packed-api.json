@@ -2425,7 +2425,7 @@
       "default": "./styles/modes/*"
     },
     "wildcardPaths": {
-      "default": ["styles/modes/monolith.css"]
+      "default": ["styles/modes/monolith.css", "styles/modes/pectin.css"]
     }
   },
   "./styles/overlays/*": {
