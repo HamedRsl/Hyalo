@@ -28,8 +28,8 @@
     --hy-primary-hover: light-dark(#063330, #b3f1eb);
     --hy-primary-ink: light-dark(#ffffff, #09211f);
     --hy-primary-wash: light-dark(rgb(10 71 68 / 0.08), rgb(140 232 223 / 0.12));
-    --hy-success: light-dark(#0f7a52, #3fae7c);
-    --hy-success-wash: light-dark(rgb(15 122 82 / 0.12), rgb(63 174 124 / 0.14));
+    --hy-success: light-dark(#12735a, #3fae7c);
+    --hy-success-wash: light-dark(rgb(18 115 90 / 0.12), rgb(63 174 124 / 0.14));
     --hy-danger: light-dark(#9e1f28, #ff8a8f);
     --hy-broadsheet-focus: light-dark(#1b1917, #f6ad55);
   }
@@ -152,6 +152,8 @@ html:root[data-hy-mode='broadsheet'] .hy-backdrop:not(.hy-backdrop-transparent) 
 /* A settled total in a ledger is ruled twice, so success does not rely on its green alone. */
 html:root[data-hy-mode='broadsheet'] hy-badge[data-tone='success'] {
   border-block-end: 3px double currentcolor;
+  /* The rule is 2px thicker than the resting border; this keeps the badge the same height. */
+  padding-block-end: calc(0.25em - 2px);
 }
 
 /* The current page is marked by a rule, not by a filled card. */
