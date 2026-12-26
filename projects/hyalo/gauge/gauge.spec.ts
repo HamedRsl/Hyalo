@@ -112,13 +112,20 @@ it('holds every gauge at zero until the observer reports a real intersection', a
     expect(observe).toHaveBeenCalledWith(f.nativeElement);
     expect(view()).toBe('waiting');
     expect(f.nativeElement.getAttribute('aria-valuenow')).toBe('40');
-    report([{ isIntersecting: false, intersectionRatio: 0 }]);
+    report([{ isIntersecting: false, intersectionRatio: 0, intersectionRect: new DOMRect() }]);
     expect(view()).toBe('waiting');
     // Touching the edge of the container counts as intersecting, but nothing is visible yet.
-    report([{ isIntersecting: true, intersectionRatio: 0 }]);
+    report([{ isIntersecting: true, intersectionRatio: 0, intersectionRect: new DOMRect() }]);
+    expect(view()).toBe('waiting');
+    // A collapsed parent: zero width, yet a full ratio.
+    report([
+      { isIntersecting: true, intersectionRatio: 1, intersectionRect: new DOMRect(0, 0, 0, 9) },
+    ]);
     expect(view()).toBe('waiting');
     expect(disconnect).not.toHaveBeenCalled();
-    report([{ isIntersecting: true, intersectionRatio: 0.4 }]);
+    report([
+      { isIntersecting: true, intersectionRatio: 0.4, intersectionRect: new DOMRect(0, 0, 40, 90) },
+    ]);
     expect(view()).toBe('entered');
     expect(disconnect).toHaveBeenCalledOnce();
   } finally {

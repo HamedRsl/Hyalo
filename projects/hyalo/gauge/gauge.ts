@@ -84,7 +84,12 @@ export class HyGauge {
       // The threshold keeps a gauge that only touches the edge of its container waiting.
       const observer = new IntersectionObserver(
         (entries) => {
-          if (!entries.some((entry) => entry.intersectionRatio >= FIRST_VIEW_RATIO)) return;
+          // A gauge collapsed to zero width reports a full ratio, so its width counts too.
+          const seen = entries.some(
+            ({ intersectionRatio, intersectionRect }) =>
+              intersectionRatio >= FIRST_VIEW_RATIO && intersectionRect.width > 0,
+          );
+          if (!seen) return;
           host.dataset['view'] = 'entered';
           observer.disconnect();
         },
