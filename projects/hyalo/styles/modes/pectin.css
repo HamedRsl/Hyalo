@@ -59,7 +59,7 @@
 
   /* A generated theme writes its own radii on the root and on dark islands; the mode's shape wins. */
   html:root[data-hy-mode='pectin'][data-hy-custom-theme],
-  [data-hy-mode='pectin'][data-hy-custom-theme] .hy-theme-dark {
+  html:root[data-hy-mode='pectin'][data-hy-custom-theme] .hy-theme-dark {
     --hy-radius-s: 12px;
     --hy-radius-m: 18px;
     --hy-radius-l: 28px;
