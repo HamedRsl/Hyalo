@@ -521,8 +521,7 @@
       >
         <hy-icon name="page-end" size="1.15rem" /></button
       ><span>{{ labels().rows }}</span
-      ><hy-select
-        compact
+      ><hy-lazy-select
         [label]="labels().rowsPerPage"
         [value]="size()"
         [options]="pageSizeOptions()"

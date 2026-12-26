@@ -32,7 +32,7 @@
   >
     <span aria-hidden="true" class="arrow">›</span>
   </button>
-  @if (pageSizes().length) { <span>{{ (pageSizeLabel() ?? messages().pageSizeLabel) }}</span><hy-select compact [label]="(pageSizeLabel() ?? messages().pageSizeLabel)" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="selectPageSize($event)" /> }
+  @if (pageSizes().length) { <span>{{ (pageSizeLabel() ?? messages().pageSizeLabel) }}</span><hy-lazy-select [label]="(pageSizeLabel() ?? messages().pageSizeLabel)" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="changePageSize($event)" /> }
   @if (showJump()) { <label>{{ (jumpLabel() ?? messages().jumpLabel) }}<input #jump type="text" inputmode="numeric" [value]="current()" [disabled]="disabled()" (change)="jumpToPage(jump)" /></label> }
   @if (reportTemplate(); as template) { <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="report()" /> }
   <ng-content select="[hyPaginationEnd]" />

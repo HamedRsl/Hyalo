@@ -1,0 +1,69 @@
+@defer (when showSelect()) {
+  <hy-select
+    #select
+    compact
+    [options]="options()"
+    [value]="value()"
+    [label]="label()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [popupWidth]="popupWidth()"
+    (valueChange)="choose($event)"
+  />
+} @placeholder {
+  <span class="stand-in">
+    @if (onDemand() && !failed()) {
+      <!-- The list does not exist yet, so there is nothing for aria-controls to point to. -->
+      <!-- eslint-disable @angular-eslint/template/role-has-required-aria -->
+      <button
+        type="button"
+        class="control"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        [attr.aria-label]="label()"
+        [attr.aria-busy]="activated() || null"
+        [disabled]="disabled()"
+        (pointerenter)="load()"
+        (focus)="load()"
+        (click)="activate()"
+        (keydown.arrowdown)="activate($event)"
+        (keydown.arrowup)="activate($event)"
+      ></button>
+      <!-- eslint-enable @angular-eslint/template/role-has-required-aria -->
+    } @else {
+      <select
+        #nativeSelect
+        class="control"
+        [attr.aria-label]="label()"
+        [disabled]="disabled()"
+        (focus)="nativeFocused.set(true)"
+        (blur)="onNativeBlur($event)"
+        (pointerdown)="onNativePointerDown()"
+        (keydown)="onNativeKeydown($event)"
+        (change)="onNativeChange($event)"
+      >
+        @if (selectedIndex() < 0) {
+          <option value="" selected>{{ placeholderText() }}</option>
+        }
+        @for (option of options(); track $index) {
+          <option
+            [value]="$index"
+            [selected]="$index === selectedIndex()"
+            [attr.selected]="$index === selectedIndex() ? '' : null"
+            [disabled]="option.disabled"
+          >
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    }
+    <!-- What the user sees. The transparent control on top of it takes the input. -->
+    <span class="text" [class.placeholder]="selectedIndex() < 0" aria-hidden="true">{{
+      text()
+    }}</span>
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </span>
+}

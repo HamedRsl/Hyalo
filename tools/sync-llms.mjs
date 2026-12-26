@@ -108,6 +108,9 @@ const valueExports = (entry) => {
     return target.getJsDocTags(checker).some((tag) => tag.name === 'deprecated');
   });
   const names = symbols.map((symbol) => symbol.name).sort();
+  // An entry point whose exports are all internal serves other entry points, not apps.
+  if (!names.length && checker.getExportsOfModule(checker.getSymbolAtLocation(source)).length)
+    return undefined;
   if (!names.length) throw new Error(`No value exports found for ${pkg.name}/${entry}`);
   return (deprecated ? ' (deprecated)' : '') + ': ' + names.join(', ');
 };
@@ -118,6 +121,10 @@ const previews = new Set(PREVIEW_PATHS.map((path) => path.split('/').pop()));
 for (const preview of previews)
   if (!entries.includes(preview))
     throw new Error(`Preview page without an entry point: ${preview}`);
+
+const documented = entries
+  .map((entry) => [entry, valueExports(entry)])
+  .filter(([, names]) => names !== undefined);
 
 const content = [
   '# Hyalo',
@@ -138,9 +145,9 @@ const content = [
   '',
   '## Entry points',
   '',
-  ...entries.map(
-    (entry) =>
-      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}` + valueExports(entry),
+  ...documented.map(
+    ([entry, names]) =>
+      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}` + names,
   ),
   '',
 ].join('\n');
@@ -150,5 +157,5 @@ if (process.argv.includes('--check')) {
     throw new Error(`Stale ${output}: run npm run docs:llms`);
 } else writeFileSync(output, content);
 console.log(
-  `llms.txt: ${NAV.flatMap((group) => group.items).length} pages, ${entries.length} entry points`,
+  `llms.txt: ${NAV.flatMap((group) => group.items).length} pages, ${documented.length} entry points`,
 );
