@@ -43,6 +43,14 @@ class DynamicHost {
   readonly autoClose = signal(true);
 }
 
+/** jsdom answers `:focus-visible` from earlier events, so its result depends on the test order. */
+function setFocusVisible(element: Element, visible: boolean): void {
+  const matches = element.matches.bind(element);
+  vi.spyOn(element, 'matches').mockImplementation((selector) =>
+    selector === ':focus-visible' ? visible : matches(selector),
+  );
+}
+
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 /** Panels open once the overlay code has loaded, so wait for them to appear. */
@@ -95,6 +103,7 @@ describe('HyTooltip', () => {
     document.body.appendChild(fixture.nativeElement);
     await fixture.whenStable();
     const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    setFocusVisible(trigger, true);
     trigger.focus();
     const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
     trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
@@ -264,10 +273,7 @@ describe('HyPopover', () => {
     document.body.appendChild(fixture.nativeElement);
     await fixture.whenStable();
     const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
-    const matches = trigger.matches.bind(trigger);
-    vi.spyOn(trigger, 'matches').mockImplementation(
-      (selector) => selector !== ':focus-visible' && matches(selector),
-    );
+    setFocusVisible(trigger, false);
     trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     trigger.focus();
     const tip = await waitFor(() => document.querySelector<HTMLElement>('.hy-tooltip'));
