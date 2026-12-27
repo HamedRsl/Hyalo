@@ -65,9 +65,8 @@
                     class="card-title"
                     [disabled]="disabled() || card.disabled"
                     (click)="activate(card)"
-                  >
-                    {{ card.label }}
-                  </button>
+                    [textContent]="card.label"
+                  ></button>
                 </div>
                 @if (cardTemplate(); as template) {
                   <ng-container
