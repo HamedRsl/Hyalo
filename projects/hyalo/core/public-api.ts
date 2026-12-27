@@ -17,6 +17,7 @@ export {
   matchesMedia as ɵmatchesMedia,
 } from './lib/core/platform';
 /** @internal */
+export { keepQuickKeys as ɵkeepQuickKeys } from './lib/core/quick-keys';
 export { trackIndicator as ɵtrackIndicator } from './lib/core/indicator';
 export * from './appearance';
 export * from './digits';

@@ -19,6 +19,7 @@ import {
   HyLocale,
   normalizeSearch,
   ɵinjectLocaleMessages,
+  ɵkeepQuickKeys,
   resolveLocale,
 } from '@hyalo/angular/core';
 import type { HySelectOption } from '@hyalo/angular/select';
@@ -402,6 +403,7 @@ export abstract class HyOptionQuery<T> extends HyValueControl {
     if (ɵnearOptionEnd(host, this.itemHeight())) this.loadMore();
   }
   protected installOptionKeyboard(activate: (value: T) => void): void {
+    ɵkeepQuickKeys(this.element);
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const input = this.element.querySelector('input');

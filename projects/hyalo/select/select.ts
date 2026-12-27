@@ -43,6 +43,7 @@ import {
   injectId,
   normalizeSearch,
   ɵinjectLocaleMessages,
+  ɵkeepQuickKeys,
 } from '@hyalo/angular/core';
 import { HyIcon } from '@hyalo/angular/icon';
 import {
@@ -475,6 +476,7 @@ export class HySelect<T> implements FormValueControl<T | null>, HyFieldControl {
   );
 
   constructor() {
+    ɵkeepQuickKeys(this.host);
     effect(() => {
       const direction = this.direction.valueSignal();
       untracked(() => {
