@@ -166,16 +166,16 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
         await expect(gauge).toHaveAttribute('data-view', 'entered');
         const after = await box();
         assert.ok(after.width > 0 && after.height > 0, 'The gauge should be expanded');
-        const { offset, target } = await gauge.locator('.fill').evaluate(async (node) => {
-          await Promise.all(node.getAnimations().map((animation) => animation.finished));
-          const style = getComputedStyle(node);
-          return {
-            offset: Number.parseFloat(style.strokeDashoffset),
-            target: Number.parseFloat(style.getPropertyValue('--_offset')),
-          };
-        });
+        const fill = gauge.locator('.fill');
+        const target = await fill.evaluate((node) =>
+          Number.parseFloat(getComputedStyle(node).getPropertyValue('--_offset')),
+        );
         assert.ok(target < 100, 'The example should have a reading');
-        assert.ok(Math.abs(offset - target) < 0.5, `Expected offset ${target}, got ${offset}`);
+        await expect
+          .poll(() =>
+            fill.evaluate((node) => Number.parseFloat(getComputedStyle(node).strokeDashoffset)),
+          )
+          .toBeCloseTo(target, 1);
       } finally {
         await browser.close();
       }
