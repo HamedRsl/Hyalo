@@ -1,10 +1,4 @@
-import {
-  createFlexibleConnectedPositionStrategy,
-  createOverlayRef,
-  createRepositionScrollStrategy,
-  type OverlayRef,
-} from '@angular/cdk/overlay';
-import { TemplatePortal } from '@angular/cdk/portal';
+import type { FlexibleConnectedPositionStrategy, OverlayRef } from '@angular/cdk/overlay';
 import {
   DOCUMENT,
   DestroyRef,
@@ -20,6 +14,7 @@ import {
 import { HyFidelity, injectId } from '@hyalo/angular/core';
 import { HyHoverIntent, hyConnectedPositions, type HyPlacement } from '@hyalo/angular/overlay';
 import { take } from 'rxjs';
+import { OVERLAY_LOADER } from './load-overlay';
 @Directive({
   selector: '[hyHoverCard]',
   exportAs: 'hyHoverCard',
@@ -53,12 +48,15 @@ export class HyHoverCard {
   private readonly container = inject(ViewContainerRef);
   private readonly fidelity = inject(HyFidelity);
   private readonly document = inject(DOCUMENT);
+  private readonly load = inject(OVERLAY_LOADER);
   private readonly intent = new HyHoverIntent(this.document);
   private ref: OverlayRef | undefined;
   private mount: HTMLElement | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
   private suppressFocus = false;
+  /** ArrowDown was pressed; focus moves in once the card is on screen. */
+  private focusWhenShown = false;
   protected focusTrigger(): void {
     if (!this.suppressFocus) this.show();
   }
@@ -74,6 +72,8 @@ export class HyHoverCard {
     this.intent.cancel();
     if (event.pointerType === 'touch') return;
     clearTimeout(this.timer);
+    // Load during the show delay, so the card is ready when it ends.
+    this.load().catch(() => undefined);
     this.timer = setTimeout(() => this.show(), this.delay(this.hoverCardShowDelay(), 250));
   }
   protected leave(event?: PointerEvent): void {
@@ -114,8 +114,21 @@ export class HyHoverCard {
   protected focusCard(event: Event): void {
     event.preventDefault();
     this.show();
+    this.focusWhenShown = true;
+    this.moveFocus();
+  }
+  private moveFocus(): void {
     const pane = this.ref?.overlayElement;
-    if (!pane) return;
+    // A hidden element cannot take focus, and focus that has moved on is not pulled back.
+    if (
+      !this.focusWhenShown ||
+      !this.ref?.hasAttached() ||
+      !pane ||
+      pane.style.visibility === 'hidden' ||
+      !this.host.nativeElement.contains(this.document.activeElement)
+    )
+      return;
+    this.focusWhenShown = false;
     const focusable = pane.querySelector<HTMLElement>(
       'a[href],button:not([disabled]),input:not([disabled]),[tabindex="0"]',
     );
@@ -125,6 +138,25 @@ export class HyHoverCard {
   show(): void {
     clearTimeout(this.timer);
     if (this.disposed || this.open()) return;
+    this.open.set(true);
+    void this.attach();
+  }
+  private async attach(): Promise<void> {
+    const kit = await this.load().catch(() => null);
+    if (this.disposed) return;
+    if (!kit) {
+      // Without the overlay code there is no card, so do not claim one.
+      this.hide();
+      return;
+    }
+    // It may have been closed, or closed and opened again, while the code loaded.
+    if (!this.open() || this.ref?.hasAttached()) return;
+    const {
+      TemplatePortal,
+      createFlexibleConnectedPositionStrategy,
+      createOverlayRef,
+      createRepositionScrollStrategy,
+    } = kit;
     const mount = this.hoverCardContainer();
     if (this.ref && this.mount !== mount) {
       this.ref.dispose();
@@ -170,17 +202,18 @@ export class HyHoverCard {
     pane.setAttribute('aria-label', this.hoverCardLabel());
     pane.dataset['material'] = this.fidelity.tier() === 'low' ? 'solid' : 'frosted';
     pane.style.visibility = 'hidden';
-    const strategy = this.ref.getConfig().positionStrategy as ReturnType<
-      typeof createFlexibleConnectedPositionStrategy
-    >;
+    const strategy = this.ref.getConfig().positionStrategy as FlexibleConnectedPositionStrategy;
     strategy.withPositions(hyConnectedPositions(this.placement(), 8));
-    strategy.positionChanges.pipe(take(1)).subscribe(() => pane.style.removeProperty('visibility'));
-    this.open.set(true);
+    strategy.positionChanges.pipe(take(1)).subscribe(() => {
+      pane.style.removeProperty('visibility');
+      this.moveFocus();
+    });
     this.ref.attach(new TemplatePortal(this.content(), this.container));
   }
   hide(): void {
     clearTimeout(this.timer);
     this.intent.cancel();
+    this.focusWhenShown = false;
     this.open.set(false);
     this.ref?.detach();
   }

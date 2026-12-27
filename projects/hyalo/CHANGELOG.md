@@ -2,6 +2,16 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Changed
+
+- Load the overlay code of `HyHoverCard` when the first card is about to open instead of at startup. `open()` is true at once; the card itself follows when the code has arrived.
+
+### Fixed
+
+- Move focus into a hover card when ArrowDown opens it, not only when it was already open.
+
 ## 0.9.0
 
 ### Added
