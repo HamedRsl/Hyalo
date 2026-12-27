@@ -24,7 +24,7 @@
     "check:api-browser": "node --test tools/api-audit-browser.spec.mjs",
     "check:theme-consumer": "node tools/check-theme-consumer.mjs",
     "check:field-focus": "node tools/check-field-focus.mjs",
-    "check:anchored-motion": "node --test tools/anchored-motion-browser.spec.mjs",
+    "check:anchored-motion": "node --test tools/anchored-motion-browser.spec.mjs tools/quick-keys-browser.spec.mjs",
     "check:consumer": "node tools/check-packed-consumer.mjs",
     "check:browsers": "node tools/check-browser-matrix.mjs",
     "check:docs-routes": "node tools/check-docs-routes.mjs",

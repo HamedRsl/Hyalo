@@ -1,4 +1,4 @@
-import { ApplicationRef, type Type } from '@angular/core';
+import { ApplicationRef, ErrorHandler, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { HyCommand } from '@hyalo/angular/command';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
@@ -80,5 +80,31 @@ describe('keys pressed faster than the app renders', () => {
     expect(closed).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ value: expected(use.keys) }),
     );
+  });
+
+  it('reports an error of an early render to the app and still handles the key', async () => {
+    const handleError = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+    });
+    const fixture = await render(HySelect<string>);
+    fixture.componentRef.setInput('value', 'a');
+    fixture.componentInstance.open();
+    await fixture.whenStable();
+    const app = TestBed.inject(ApplicationRef);
+    const tick = app.tick.bind(app);
+    const failure = new Error('consumer effect failed');
+    vi.spyOn(app, 'tick').mockImplementationOnce(() => {
+      tick();
+      throw failure;
+    });
+    await type(
+      fixture.nativeElement.querySelector('[role="combobox"]'),
+      ['ArrowDown', 'Enter'],
+      false,
+    );
+    expect(handleError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(fixture.componentInstance.value()).toBe('b');
+    fixture.destroy();
   });
 });
