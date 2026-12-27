@@ -15,9 +15,20 @@ export type DirChoice = 'ltr' | 'rtl';
 export type MotionChoice = 'system' | 'full' | 'reduced';
 
 /** Keys shared with the pre-paint script in index.html and hyalo-site. Keep them in sync. */
-const PALETTE_KEY = 'hy-palette';
+export const PALETTE_KEY = 'hy-palette';
 export const THEME_KEY = 'hy-theme';
 export const THEME_TOKENS_KEY = 'hy-theme-tokens';
+/**
+ * Legacy landing token key written by older hyalo-site builds.
+ * Cleared alongside `hy-theme-tokens` when selecting a docs palette so
+ * returning to the landing page cannot resurrect stale token overrides.
+ */
+export const LEGACY_LANDING_TOKENS_KEY = 'hyalo-theme-tokens-1';
+
+const PALETTE_RE = /^(aurora|ember|orchid|ocean|rose|graphite)$/;
+const TOKEN_KEY_RE = /^--hy-[a-z0-9-]+$/;
+const TOKEN_VAL_RE = /^[#a-zA-Z0-9(),.%\s/_-]+$/;
+const BAD_TOKEN_VAL_RE = /url\s*\(|expression\s*\(|@import/i;
 
 function readTheme(): ThemeChoice {
   try {
@@ -27,6 +38,39 @@ function readTheme(): ThemeChoice {
     // Storage can be blocked or unavailable during SSR.
   }
   return 'system';
+}
+
+function readPalette(): HyPaletteName | null {
+  try {
+    const saved = localStorage.getItem(PALETTE_KEY);
+    return saved && PALETTE_RE.test(saved) ? (saved as HyPaletteName) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseThemeTokens(raw: string | null): Record<string, string> {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const valid: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (
+        TOKEN_KEY_RE.test(key) &&
+        typeof value === 'string' &&
+        value.length > 0 &&
+        value.length <= 120 &&
+        TOKEN_VAL_RE.test(value) &&
+        !BAD_TOKEN_VAL_RE.test(value)
+      ) {
+        valid[key] = value;
+      }
+    }
+    return valid;
+  } catch {
+    return {};
+  }
 }
 
 function saveTheme(theme: ThemeChoice): void {
@@ -51,6 +95,7 @@ export class DocsSettings {
   private readonly localeService = inject(HyLocale);
   private readonly dir = inject(Directionality);
   private readonly palettes = inject(HyPalette);
+  private readonly appliedTokenKeys = new Set<string>();
 
   readonly locale = this.localeService.locale;
   readonly material = this.appearance.material;
@@ -70,7 +115,17 @@ export class DocsSettings {
     });
     const view = this.document.defaultView;
     const onStorage = (event: StorageEvent): void => {
-      if (event.key === THEME_KEY) this.theme.set(readTheme());
+      if (event.key === null) {
+        this.theme.set(readTheme());
+        this.syncLandingTokenOverrides();
+        void this.palettes.use(readPalette()).catch(() => undefined);
+      } else if (event.key === THEME_KEY) {
+        this.theme.set(readTheme());
+      } else if (event.key === THEME_TOKENS_KEY) {
+        this.syncLandingTokenOverrides();
+      } else if (event.key === PALETTE_KEY) {
+        void this.palettes.use(readPalette()).catch(() => undefined);
+      }
     };
     view?.addEventListener('storage', onStorage);
     inject(DestroyRef).onDestroy(() => view?.removeEventListener('storage', onStorage));
@@ -127,9 +182,10 @@ export class DocsSettings {
     if (name) this.palettes.preload(name);
   }
 
-  private clearLandingTokenOverrides(): void {
+  private clearInlineHyTokens(): void {
     const style = this.document.documentElement.style;
-    const toRemove = new Set<string>();
+    const toRemove = new Set<string>(this.appliedTokenKeys);
+    this.appliedTokenKeys.clear();
     for (let i = 0; i < style.length; i++) {
       const prop = style.item(i);
       if (prop.startsWith('--hy-')) toRemove.add(prop);
@@ -144,10 +200,39 @@ export class DocsSettings {
           }
         }
       }
-      localStorage.removeItem(THEME_TOKENS_KEY);
     } catch {
       // Storage can be blocked or malformed.
     }
     for (const prop of toRemove) style.removeProperty(prop);
+  }
+
+  private clearLandingTokenOverrides(): void {
+    this.clearInlineHyTokens();
+    try {
+      localStorage.removeItem(THEME_TOKENS_KEY);
+    } catch {
+      // Storage can be blocked.
+    }
+    try {
+      localStorage.removeItem(LEGACY_LANDING_TOKENS_KEY);
+    } catch {
+      // Storage can be blocked.
+    }
+  }
+
+  private syncLandingTokenOverrides(): void {
+    this.clearInlineHyTokens();
+    let raw: string | null;
+    try {
+      raw = localStorage.getItem(THEME_TOKENS_KEY);
+    } catch {
+      return;
+    }
+    const tokens = parseThemeTokens(raw);
+    const style = this.document.documentElement.style;
+    for (const [key, value] of Object.entries(tokens)) {
+      style.setProperty(key, value);
+      this.appliedTokenKeys.add(key);
+    }
   }
 }
