@@ -1,10 +1,13 @@
 import type { FlexibleConnectedPositionStrategy, OverlayRef } from '@angular/cdk/overlay';
+import { isPlatformBrowser } from '@angular/common';
 import {
   DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
+  ErrorHandler,
   Injector,
+  PLATFORM_ID,
   TemplateRef,
   ViewContainerRef,
   inject,
@@ -49,6 +52,9 @@ export class HyHoverCard {
   private readonly fidelity = inject(HyFidelity);
   private readonly document = inject(DOCUMENT);
   private readonly load = inject(OVERLAY_LOADER);
+  private readonly errors = inject(ErrorHandler);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private loading: AbortController | undefined;
   private readonly intent = new HyHoverIntent(this.document);
   private ref: OverlayRef | undefined;
   private mount: HTMLElement | undefined;
@@ -65,6 +71,7 @@ export class HyHoverCard {
       this.disposed = true;
       clearTimeout(this.timer);
       this.intent.cancel();
+      this.loading?.abort();
       this.ref?.dispose();
     });
   }
@@ -125,7 +132,7 @@ export class HyHoverCard {
       !this.ref?.hasAttached() ||
       !pane ||
       pane.style.visibility === 'hidden' ||
-      !this.host.nativeElement.contains(this.document.activeElement)
+      !this.triggerHasFocus()
     )
       return;
     this.focusWhenShown = false;
@@ -135,22 +142,49 @@ export class HyHoverCard {
     pane.tabIndex = -1;
     (focusable ?? pane).focus();
   }
+  private triggerHasFocus(): boolean {
+    const host = this.host.nativeElement;
+    // In a shadow root, document.activeElement is only the outer host.
+    return host.contains((host.getRootNode() as Document | ShadowRoot).activeElement);
+  }
   show(): void {
     clearTimeout(this.timer);
-    if (this.disposed || this.open()) return;
+    if (this.disposed || !this.browser || this.open()) return;
     this.open.set(true);
-    void this.attach();
+    this.dismissWhileLoading();
+    this.attach().catch((error: unknown) => this.errors.handleError(error));
+  }
+  /** The overlay listens for Escape and outside clicks, but only once it is there. */
+  private dismissWhileLoading(): void {
+    this.loading?.abort();
+    this.loading = new AbortController();
+    const options = { capture: true, signal: this.loading.signal };
+    this.document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') this.escape(event);
+      },
+      options,
+    );
+    this.document.addEventListener(
+      'click',
+      (event) => {
+        if (!event.composedPath().includes(this.host.nativeElement)) this.hide();
+      },
+      options,
+    );
   }
   private async attach(): Promise<void> {
     const kit = await this.load().catch(() => null);
     if (this.disposed) return;
     if (!kit) {
       // Without the overlay code there is no card, so do not claim one.
-      this.hide();
+      if (this.open()) this.hide();
       return;
     }
     // It may have been closed, or closed and opened again, while the code loaded.
     if (!this.open() || this.ref?.hasAttached()) return;
+    this.loading?.abort();
     const {
       TemplatePortal,
       createFlexibleConnectedPositionStrategy,
@@ -214,6 +248,7 @@ export class HyHoverCard {
     clearTimeout(this.timer);
     this.intent.cancel();
     this.focusWhenShown = false;
+    this.loading?.abort();
     this.open.set(false);
     this.ref?.detach();
   }
