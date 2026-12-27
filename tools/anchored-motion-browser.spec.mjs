@@ -81,3 +81,104 @@ for (const direction of ['ltr', 'rtl']) {
     });
   }
 }
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`a gauge clipped by its scroll container fills only when scrolled into view: ${reducedMotion}`, async () => {
+    const browser = await chromium.launch({
+      channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+    });
+    try {
+      const page = await browser.newPage({
+        viewport: { width: 1100, height: 800 },
+        reducedMotion,
+      });
+      // A carousel of two gauges. The second one is inside the window and touches the clip edge.
+      await page.addInitScript(() => {
+        const style = document.createElement('style');
+        style.textContent = `
+          .demo-row:has(hy-gauge) {
+            display: flex !important; flex-wrap: nowrap !important; gap: 0 !important;
+            inline-size: 200px !important; overflow-x: auto !important;
+          }
+          .demo-row > hy-gauge { flex: 0 0 200px !important; inline-size: 200px !important; }`;
+        document.addEventListener('DOMContentLoaded', () => document.head.append(style));
+      });
+      await page.goto(origin + '/components/gauge/', { waitUntil: 'networkidle' });
+      const [first, second] = [0, 1].map((index) =>
+        page.locator('.demo-row > hy-gauge').nth(index),
+      );
+      await expect(first).toHaveAttribute('data-view', 'entered');
+      await expect(second).toHaveAttribute('data-view', 'waiting');
+      const box = await second.boundingBox();
+      assert.ok(
+        box && box.x < 1100 && box.y < 800,
+        'The clipped gauge should be inside the window',
+      );
+      const fill = second.locator('.fill');
+      await expect(fill).toHaveCSS('animation-name', 'none');
+
+      await second.evaluate((node) => {
+        node.parentElement.scrollLeft = 150;
+      });
+      await expect(second).toHaveAttribute('data-view', 'entered');
+      await expect(fill).not.toHaveCSS('animation-name', 'none');
+      const duration = await fill.evaluate((node) =>
+        Number.parseFloat(getComputedStyle(node).animationDuration),
+      );
+      if (reducedMotion === 'reduce')
+        assert.ok(duration < 0.02, `Expected no visible motion, got ${duration}s`);
+      else assert.ok(duration > 0.1, `Expected a visible fill, got ${duration}s`);
+    } finally {
+      await browser.close();
+    }
+  });
+}
+const collapsed = {
+  'zero width': 'inline-size: 0 !important; block-size: 100px !important;',
+  'zero height': 'inline-size: 200px !important; block-size: 0 !important;',
+  'zero scale': 'transform: scale(0) !important;',
+};
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  for (const [name, declarations] of Object.entries(collapsed)) {
+    test(`a gauge that starts at ${name} shows its reading after it expands in place: ${reducedMotion}`, async () => {
+      const browser = await chromium.launch({
+        channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1100, height: 800 },
+          reducedMotion,
+        });
+        await page.addInitScript((css) => {
+          const style = document.createElement('style');
+          style.textContent = `html:not([data-expanded]) .demo-row > hy-gauge { ${css} }`;
+          document.addEventListener('DOMContentLoaded', () => document.head.append(style));
+        }, declarations);
+        await page.goto(origin + '/components/gauge/', { waitUntil: 'networkidle' });
+        const gauge = page.locator('.demo-row > hy-gauge').first();
+        const box = () => gauge.evaluate((node) => node.getBoundingClientRect().toJSON());
+        const before = await box();
+        assert.ok(before.width * before.height === 0, 'The gauge should start collapsed');
+        assert.ok(before.top >= 0 && before.top < 700, 'The gauge should be inside the window');
+        // A transform keeps the layout size and never triggers a resize, so that gauge does not wait.
+        if (name !== 'zero scale') await expect(gauge).toHaveAttribute('data-view', 'waiting');
+
+        await page.evaluate(() => (document.documentElement.dataset.expanded = ''));
+        await expect(gauge).toHaveAttribute('data-view', 'entered');
+        const after = await box();
+        assert.ok(after.width > 0 && after.height > 0, 'The gauge should be expanded');
+        const fill = gauge.locator('.fill');
+        const target = await fill.evaluate((node) =>
+          Number.parseFloat(getComputedStyle(node).getPropertyValue('--_offset')),
+        );
+        assert.ok(target < 100, 'The example should have a reading');
+        await expect
+          .poll(() =>
+            fill.evaluate((node) => Number.parseFloat(getComputedStyle(node).strokeDashoffset)),
+          )
+          .toBeCloseTo(target, 1);
+      } finally {
+        await browser.close();
+      }
+    });
+  }
+}

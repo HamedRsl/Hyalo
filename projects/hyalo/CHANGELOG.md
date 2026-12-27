@@ -2,6 +2,12 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Changed
+
+- Gauge fills from zero when it is first seen and eases to new values. Reduced motion changes it at once.
+
 ## 0.9.0
 
 ### Added
