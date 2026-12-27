@@ -10,9 +10,7 @@
         "raw": 25,
         "gzip": 45,
         "brotli": 29,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "<fixture>": 24
         }
@@ -37,9 +35,7 @@
         "raw": 273076,
         "gzip": 90446,
         "brotli": 77959,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "@angular/core": 260271,
           "tslib": 1237,
@@ -67,9 +63,7 @@
         "raw": 25,
         "gzip": 45,
         "brotli": 29,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "<fixture>": 24
         }
@@ -155,9 +149,7 @@
         "raw": 382656,
         "gzip": 125097,
         "brotli": 106096,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "@angular/core": 339463,
           "tslib": 1237,
@@ -187,9 +179,7 @@
         "raw": 394809,
         "gzip": 127050,
         "brotli": 107791,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "@angular/core": 339501,
           "tslib": 1237,
@@ -219,10 +209,7 @@
         "raw": 374478,
         "gzip": 124422,
         "brotli": 106106,
-        "files": [
-          "chunk-HOKWFDSY.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-HOKWFDSY.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 11744,
           "<fixture>": 24,
@@ -235,9 +222,7 @@
         "raw": 26375,
         "gzip": 7788,
         "brotli": 6958,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-E7PI4BL7.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-E7PI4BL7.js"],
         "packages": {
           "@angular/common": 23252,
           "@hyalo/angular": 2438
@@ -256,10 +241,7 @@
         "raw": 840265,
         "gzip": 230969,
         "brotli": 194083,
-        "files": [
-          "chunk-EXPBXRG4.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-EXPBXRG4.js", "stdin.js"],
         "packages": {
           "@angular/cdk": 131713,
           "@angular/aria": 36605,
@@ -277,9 +259,7 @@
         "raw": 2595,
         "gzip": 1374,
         "brotli": 1214,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-ESKQKQSV.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-ESKQKQSV.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -297,10 +277,7 @@
         "raw": 581272,
         "gzip": 171885,
         "brotli": 145758,
-        "files": [
-          "chunk-BYEKTYOA.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-BYEKTYOA.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 47861,
           "@angular/forms": 93758,
@@ -315,9 +292,7 @@
         "raw": 2592,
         "gzip": 1371,
         "brotli": 1210,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-3YWN7HFF.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-3YWN7HFF.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -335,11 +310,7 @@
         "raw": 483728,
         "gzip": 153504,
         "brotli": 129632,
-        "files": [
-          "chunk-MIJZEQAO.js",
-          "chunk-VSO3AFL5.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-MIJZEQAO.js", "chunk-VSO3AFL5.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 30470,
           "<fixture>": 24,
@@ -379,11 +350,7 @@
         "raw": 620271,
         "gzip": 186077,
         "brotli": 158085,
-        "files": [
-          "chunk-4QYFRSC4.js",
-          "chunk-ECDJDORO.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-4QYFRSC4.js", "chunk-ECDJDORO.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 68381,
           "@angular/cdk": 99198,
@@ -423,9 +390,7 @@
         "raw": 354864,
         "gzip": 118120,
         "brotli": 100189,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "@angular/core": 339420,
           "tslib": 1237,
@@ -454,10 +419,7 @@
         "raw": 807878,
         "gzip": 220079,
         "brotli": 185725,
-        "files": [
-          "chunk-WCK6DC3B.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-WCK6DC3B.js", "stdin.js"],
         "packages": {
           "@angular/cdk": 131357,
           "@hyalo/angular": 116443,
@@ -474,9 +436,7 @@
         "raw": 2594,
         "gzip": 1375,
         "brotli": 1213,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -494,10 +454,7 @@
         "raw": 859123,
         "gzip": 227620,
         "brotli": 190906,
-        "files": [
-          "chunk-WCK6DC3B.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-WCK6DC3B.js", "stdin.js"],
         "packages": {
           "@angular/cdk": 131362,
           "@hyalo/angular": 167655,
@@ -514,9 +471,7 @@
         "raw": 2594,
         "gzip": 1375,
         "brotli": 1213,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -534,11 +489,7 @@
         "raw": 756194,
         "gzip": 215202,
         "brotli": 182960,
-        "files": [
-          "chunk-IYMGRBZ3.js",
-          "chunk-MZB4X727.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-IYMGRBZ3.js", "chunk-MZB4X727.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 119266,
           "@angular/aria": 33877,
@@ -579,10 +530,7 @@
         "raw": 653274,
         "gzip": 192884,
         "brotli": 164229,
-        "files": [
-          "chunk-YQYEJ4NS.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-YQYEJ4NS.js", "stdin.js"],
         "packages": {
           "@angular/platform-browser": 14727,
           "@angular/router": 74443,
@@ -600,9 +548,7 @@
         "raw": 2596,
         "gzip": 1373,
         "brotli": 1215,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-6PLO4GDX.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-6PLO4GDX.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -620,10 +566,7 @@
         "raw": 653295,
         "gzip": 192913,
         "brotli": 164238,
-        "files": [
-          "chunk-YQYEJ4NS.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-YQYEJ4NS.js", "stdin.js"],
         "packages": {
           "@angular/platform-browser": 14727,
           "@angular/router": 74443,
@@ -641,9 +584,7 @@
         "raw": 2596,
         "gzip": 1373,
         "brotli": 1215,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-6PLO4GDX.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-6PLO4GDX.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -661,9 +602,7 @@
         "raw": 541408,
         "gzip": 168388,
         "brotli": 141805,
-        "files": [
-          "stdin.js"
-        ],
+        "files": ["stdin.js"],
         "packages": {
           "@angular/core": 339664,
           "tslib": 4002,
@@ -695,10 +634,7 @@
         "raw": 705286,
         "gzip": 206674,
         "brotli": 175544,
-        "files": [
-          "chunk-H3MNXBTZ.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-H3MNXBTZ.js", "stdin.js"],
         "packages": {
           "@angular/platform-browser": 14723,
           "@angular/router": 100504,
@@ -715,9 +651,7 @@
         "raw": 2596,
         "gzip": 1374,
         "brotli": 1214,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-NWTDSGCO.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-NWTDSGCO.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -735,10 +669,7 @@
         "raw": 604663,
         "gzip": 184229,
         "brotli": 156582,
-        "files": [
-          "chunk-ICTUJTGU.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-ICTUJTGU.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 43210,
           "@angular/platform-browser": 14733,
@@ -754,9 +685,7 @@
         "raw": 2595,
         "gzip": 1373,
         "brotli": 1211,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-OGVXBQ4I.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-OGVXBQ4I.js"],
         "packages": {
           "@hyalo/angular": 2417
         }
@@ -774,10 +703,7 @@
         "raw": 515053,
         "gzip": 156258,
         "brotli": 132428,
-        "files": [
-          "chunk-WOT6VMZA.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-WOT6VMZA.js", "stdin.js"],
         "packages": {
           "@angular/core": 339630,
           "tslib": 4002,
@@ -792,9 +718,7 @@
         "raw": 200148,
         "gzip": 68971,
         "brotli": 59659,
-        "files": [
-          "hyalo-angular-chart-engine-CSQvH3OU-62NTCKK2.js"
-        ],
+        "files": ["hyalo-angular-chart-engine-CSQvH3OU-62NTCKK2.js"],
         "packages": {
           "@kurkle/color": 7599,
           "chart.js": 192027,
@@ -814,11 +738,7 @@
         "raw": 419500,
         "gzip": 135789,
         "brotli": 115907,
-        "files": [
-          "chunk-DB4LAUPY.js",
-          "chunk-OOJM4CTU.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-DB4LAUPY.js", "chunk-OOJM4CTU.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 29453,
           "@angular/cdk": 2936,
@@ -861,12 +781,7 @@
         "raw": 503045,
         "gzip": 158805,
         "brotli": 134598,
-        "files": [
-          "chunk-ILQ4CFDL.js",
-          "chunk-W4WATEE2.js",
-          "chunk-WOT6VMZA.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-ILQ4CFDL.js", "chunk-W4WATEE2.js", "chunk-WOT6VMZA.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 49695,
           "<fixture>": 25,
@@ -915,11 +830,7 @@
         "raw": 605945,
         "gzip": 177645,
         "brotli": 150526,
-        "files": [
-          "chunk-AK45MTOE.js",
-          "chunk-WOT6VMZA.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-AK45MTOE.js", "chunk-WOT6VMZA.js", "stdin.js"],
         "packages": {
           "@hyalo/angular": 72392,
           "@angular/forms": 93771,
@@ -988,10 +899,7 @@
         "raw": 811389,
         "gzip": 221839,
         "brotli": 187032,
-        "files": [
-          "chunk-WCK6DC3B.js",
-          "stdin.js"
-        ],
+        "files": ["chunk-WCK6DC3B.js", "stdin.js"],
         "packages": {
           "jalaali-js": 2217,
           "@angular/cdk": 131354,
@@ -1009,9 +917,7 @@
         "raw": 2594,
         "gzip": 1375,
         "brotli": 1213,
-        "files": [
-          "hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"
-        ],
+        "files": ["hyalo-angular-icon-remote-loader-X4T1x9ah-X32TURIR.js"],
         "packages": {
           "@hyalo/angular": 2417
         }

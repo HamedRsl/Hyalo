@@ -24,8 +24,15 @@
       <h3 aria-live="polite">{{ title() || label() }}</h3>
       <div class="view-control">
         <span>{{ text().viewLabel }}</span>
-        <hy-lazy-select class="view-select" [label]="text().viewLabel" [disabled]="disabled() || status() !== 'ready'"
-          [options]="viewOptions()" [value]="view()" popupWidth="8rem" (valueChange)="chooseView($event)" />
+        <hy-lazy-select
+          class="view-select"
+          [label]="text().viewLabel"
+          [disabled]="disabled() || status() !== 'ready'"
+          [options]="viewOptions()"
+          [value]="view()"
+          popupWidth="8rem"
+          (valueChange)="chooseView($event)"
+        />
       </div>
     </div>
   }
@@ -43,20 +50,25 @@
       <summary>{{ text().agendaLabel }}</summary>
       @for (group of agenda(); track group.key) {
         @if (group.day) {
-          <h4 class="agenda-day"><time [attr.datetime]="group.day">{{ group.label }}</time></h4>
+          <h4 class="agenda-day">
+            <time [attr.datetime]="group.day">{{ group.label }}</time>
+          </h4>
         }
         <ul [attr.aria-label]="group.label || null">
           @for (event of group.rows; track event.id) {
             <li class="agenda-event">
               @if (event.start) {
-                <time [attr.datetime]="event.dateTime || null">{{ event.start }}</time>&ngsp;
+                <time [attr.datetime]="event.dateTime || null">{{ event.start }}</time
+                >&ngsp;
               }
               <bdi>{{ event.title }}</bdi>
             </li>
           }
         </ul>
       } @empty {
-        <ul><li>{{ text().emptyLabel }}</li></ul>
+        <ul>
+          <li>{{ text().emptyLabel }}</li>
+        </ul>
       }
     </details>
   }

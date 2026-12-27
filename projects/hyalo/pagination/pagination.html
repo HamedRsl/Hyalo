@@ -1,39 +1,63 @@
-<nav [attr.aria-label]="(label() ?? messages().label)">
+<nav [attr.aria-label]="label() ?? messages().label">
   <button
     type="button"
-    [attr.aria-label]="(previousLabel() ?? messages().previousLabel)"
+    [attr.aria-label]="previousLabel() ?? messages().previousLabel"
     [disabled]="disabled() || current() === 1"
     (click)="go(current() - 1)"
   >
     <span aria-hidden="true" class="arrow">‹</span>
   </button>
   <ng-content select="[hyPaginationStart]" />
-  @if (showLinks()) { @for (item of pages(); track $index) {
-    @if (item) {
-      <button
-        type="button"
-        [attr.aria-label]="pageDescription(item.label)"
-        [disabled]="disabled()"
-        [attr.aria-current]="item.value === current() ? 'page' : null"
-        (click)="go(item.value)"
-      >
-        {{ item.label }}
-      </button>
-    } @else {
-      <span aria-hidden="true">…</span>
+  @if (showLinks()) {
+    @for (item of pages(); track $index) {
+      @if (item) {
+        <button
+          type="button"
+          [attr.aria-label]="pageDescription(item.label)"
+          [disabled]="disabled()"
+          [attr.aria-current]="item.value === current() ? 'page' : null"
+          (click)="go(item.value)"
+        >
+          {{ item.label }}
+        </button>
+      } @else {
+        <span aria-hidden="true">…</span>
+      }
     }
-  }
   }
   <button
     type="button"
-    [attr.aria-label]="(nextLabel() ?? messages().nextLabel)"
+    [attr.aria-label]="nextLabel() ?? messages().nextLabel"
     [disabled]="disabled() || current() === pageCount()"
     (click)="go(current() + 1)"
   >
     <span aria-hidden="true" class="arrow">›</span>
   </button>
-  @if (pageSizes().length) { <span>{{ (pageSizeLabel() ?? messages().pageSizeLabel) }}</span><hy-lazy-select [label]="(pageSizeLabel() ?? messages().pageSizeLabel)" [disabled]="disabled()" [options]="pageSizeOptions()" [value]="pageSize()" popupWidth="6rem" (valueChange)="changePageSize($event)" /> }
-  @if (showJump()) { <label>{{ (jumpLabel() ?? messages().jumpLabel) }}<input #jump type="text" inputmode="numeric" [value]="current()" [disabled]="disabled()" (change)="jumpToPage(jump)" /></label> }
-  @if (reportTemplate(); as template) { <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="report()" /> }
+  @if (pageSizes().length) {
+    <span>{{ pageSizeLabel() ?? messages().pageSizeLabel }}</span
+    ><hy-lazy-select
+      [label]="pageSizeLabel() ?? messages().pageSizeLabel"
+      [disabled]="disabled()"
+      [options]="pageSizeOptions()"
+      [value]="pageSize()"
+      popupWidth="6rem"
+      (valueChange)="changePageSize($event)"
+    />
+  }
+  @if (showJump()) {
+    <label
+      >{{ jumpLabel() ?? messages().jumpLabel
+      }}<input
+        #jump
+        type="text"
+        inputmode="numeric"
+        [value]="current()"
+        [disabled]="disabled()"
+        (change)="jumpToPage(jump)"
+    /></label>
+  }
+  @if (reportTemplate(); as template) {
+    <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="report()" />
+  }
   <ng-content select="[hyPaginationEnd]" />
 </nav>
