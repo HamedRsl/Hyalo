@@ -2,6 +2,12 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Fixed
+
+- Keep every key in Select, Combobox, Multi-select and Command when keys are pressed faster than the app renders. ArrowDown followed quickly by Enter could pick the previous option.
+
 ## 0.9.0
 
 ### Added

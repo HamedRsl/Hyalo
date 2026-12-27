@@ -22,6 +22,7 @@ import {
   injectId,
   normalizeSearch,
   ɵinjectLocaleMessages,
+  ɵkeepQuickKeys,
   resolveLocale,
 } from '@hyalo/angular/core';
 export interface HyCommandItem<T = unknown> {
@@ -151,6 +152,7 @@ export class HyCommandPanel {
   protected readonly loading = signal(false);
   protected readonly failed = signal(false);
   constructor() {
+    ɵkeepQuickKeys(this.host);
     // The dialog's name follows the locale while it is open, like the search box and list inside it.
     // The CDK container keeps the name it was opened with, so the new name is written to its element.
     afterRenderEffect(() => {

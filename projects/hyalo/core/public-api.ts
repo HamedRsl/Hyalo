@@ -18,6 +18,8 @@ export {
 } from './lib/core/platform';
 /** @internal */
 export { trackIndicator as ɵtrackIndicator } from './lib/core/indicator';
+/** @internal */
+export { keepQuickKeys as ɵkeepQuickKeys } from './lib/core/quick-keys';
 export * from './appearance';
 export * from './digits';
 export * from './direction';
