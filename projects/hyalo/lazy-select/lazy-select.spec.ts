@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { localeMessages, provideHyalo } from '@hyalo/angular/core';
 import { HY_SELECT_MESSAGES } from '@hyalo/angular/select';
@@ -300,6 +300,26 @@ describe('ɵHyLazySelect', () => {
     native.dispatchEvent(new PointerEvent('pointerdown'));
     pickNative(native, 0);
     expect(fixture.componentInstance.chosen).toEqual([20, 10]);
+  });
+
+  it.each([
+    ['the picker', false],
+    ['an activated button', true],
+  ])('does not keep the app busy once %s is destroyed while loading', async (_name, onDemand) => {
+    const code = holdLoading();
+    render((host) => host.onDemand.set(onDemand));
+    if (onDemand) find('[role="combobox"]').click();
+    const app = TestBed.inject(ApplicationRef);
+    let stable = false;
+    void app.whenStable().then(() => (stable = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(stable).toBe(false);
+
+    fixture.destroy();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(stable).toBe(true);
+    await code.arrive();
+    expect(document.querySelector('.hy-select__trigger, [role="listbox"]')).toBeNull();
   });
 
   it('cannot be used while disabled', async () => {

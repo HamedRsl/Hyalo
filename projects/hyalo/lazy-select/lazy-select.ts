@@ -117,12 +117,15 @@ export class ɵHyLazySelect<T> {
     // Lets `whenStable()` wait for Select. Not while hydrating: Angular replays the clicks made
     // before hydration once the app is stable, so a slow download would hold them all back.
     const finished = this.hydrating ? undefined : this.pendingTasks.add();
+    // A component that is gone must not keep the app busy until its download ends.
+    const unregister = this.destroyRef.onDestroy(() => finished?.());
     try {
       await this.fetchSelect();
-      this.loaded.set(true);
+      if (!this.destroyRef.destroyed) this.loaded.set(true);
     } catch {
-      this.failed.set(true);
+      if (!this.destroyRef.destroyed) this.failed.set(true);
     } finally {
+      unregister();
       finished?.();
     }
   }
