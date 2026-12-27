@@ -85,6 +85,62 @@ describe('HyChart', () => {
     expect(config.options.scales.y.ticks.color).toBeTruthy();
     f.destroy();
   });
+  it('shows, moves and hides the tooltip, and forgets one that was left while loading', async () => {
+    interface Tip {
+      opacity: number;
+      caretX: number;
+      caretY: number;
+      title: string[];
+    }
+    let external!: (context: { tooltip: Tip & { dataPoints: unknown[] } }) => void;
+    class Chart {
+      constructor(
+        _canvas: unknown,
+        config: { options: { plugins: { tooltip: { external: typeof external } } } },
+      ) {
+        external = config.options.plugins.tooltip.external;
+      }
+      destroy() {}
+    }
+    TestBed.configureTestingModule({
+      providers: [{ provide: HY_CHART_LOADER, useValue: async () => ({ Chart }) }],
+    });
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const f = TestBed.createComponent(HyChart);
+    f.componentRef.setInput('label', 'Revenue');
+    f.componentRef.setInput('data', {
+      labels: ['Jan', 'Feb'],
+      series: [{ label: 'Sales', values: [20, 30] }],
+    });
+    await f.whenStable();
+    const hover = (month: string, value: string, opacity = 1): void =>
+      external({
+        tooltip: {
+          opacity,
+          caretX: 10,
+          caretY: 20,
+          title: [month],
+          dataPoints: [{ dataset: { label: 'Sales' }, formattedValue: value }],
+        },
+      });
+    const text = () => document.querySelector('.chart-tooltip')?.textContent?.replace(/\s+/g, ' ');
+
+    hover('Jan', '20');
+    hover('Jan', '20', 0);
+    await f.whenStable();
+    expect(text()).toBeUndefined();
+    hover('Jan', '20');
+    await f.whenStable();
+    expect(text()).toContain('Jan');
+    expect(text()).toContain('Sales: 20');
+    hover('Feb', '30');
+    await f.whenStable();
+    expect(text()).toContain('Sales: 30');
+    hover('Feb', '30', 0);
+    await f.whenStable();
+    expect(text()).toBeUndefined();
+    f.destroy();
+  });
   it('ignores a late engine load after destruction', async () => {
     let resolve: ((value: unknown) => void) | undefined;
     const engine = new Promise((r) => (resolve = r)),

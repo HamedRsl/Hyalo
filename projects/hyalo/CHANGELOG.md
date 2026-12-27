@@ -2,6 +2,12 @@
 
 All notable changes to `@hyalo/angular` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org). Until 1.0, a minor version can include breaking changes.
 
+## Unreleased
+
+### Changed
+
+- Load the overlay code of the Chart tooltip together with the chart engine instead of at startup.
+
 ## 0.9.0
 
 ### Added

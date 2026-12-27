@@ -6,7 +6,7 @@
     }
   </figcaption>
   <div #palette class="palette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="plot" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  <div class="plot" #plot>
     <canvas #canvas role="img" [attr.aria-label]="label()">{{ summary() }}</canvas>
     @if (error()) {
       <div class="fallback">
@@ -16,8 +16,17 @@
     }
   </div>
   <details>
-    <summary>{{ (tableLabel() ?? localeMessages().tableLabel) }}</summary>
-    <div class="table" tabindex="0" role="region" [attr.aria-label]="localeMessages().dataPrefix ? localeMessages().dataPrefix + label() : label() + ' ' + localeMessages().dataSuffix">
+    <summary>{{ tableLabel() ?? localeMessages().tableLabel }}</summary>
+    <div
+      class="table"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="
+        localeMessages().dataPrefix
+          ? localeMessages().dataPrefix + label()
+          : label() + ' ' + localeMessages().dataSuffix
+      "
+    >
       <table>
         <caption>
           {{
@@ -45,25 +54,28 @@
       </table>
     </div>
   </details>
-  <ng-template
-    cdkConnectedOverlay
-    [cdkConnectedOverlayOrigin]="origin"
-    [cdkConnectedOverlayOpen]="!!tooltip()"
-    [cdkConnectedOverlayPositions]="tooltipPositions"
-    [cdkConnectedOverlayOffsetX]="tooltip()?.x ?? 0"
-    [cdkConnectedOverlayOffsetY]="tooltip()?.y ?? 0"
-  >
-    @if (tooltip(); as tip) {
-      <div
-        class="chart-tooltip hy-glass"
-        [attr.data-material]="fidelityTier() === 'low' ? 'solid' : 'frosted'"
-        role="tooltip"
-      >
-        <strong>{{ tip.title }}</strong>
-        @for (line of tip.lines; track $index) {
-          <div>{{ line }}</div>
-        }
-      </div>
-    }
-  </ng-template>
+  <!-- The overlay code arrives with the chart engine, not with the page. -->
+  @defer (when tooltip(); prefetch when visible()) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="plot"
+      [cdkConnectedOverlayOpen]="!!tooltip()"
+      [cdkConnectedOverlayPositions]="tooltipPositions"
+      [cdkConnectedOverlayOffsetX]="tooltip()?.x ?? 0"
+      [cdkConnectedOverlayOffsetY]="tooltip()?.y ?? 0"
+    >
+      @if (tooltip(); as tip) {
+        <div
+          class="chart-tooltip hy-glass"
+          [attr.data-material]="fidelityTier() === 'low' ? 'solid' : 'frosted'"
+          role="tooltip"
+        >
+          <strong>{{ tip.title }}</strong>
+          @for (line of tip.lines; track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      }
+    </ng-template>
+  }
 </figure>

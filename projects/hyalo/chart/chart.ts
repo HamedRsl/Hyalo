@@ -1,9 +1,5 @@
 import { ɵinjectLocaleMessages, HyLocale, isRtl } from '@hyalo/angular/core';
-import {
-  CdkConnectedOverlay,
-  CdkOverlayOrigin,
-  type ConnectedPosition,
-} from '@angular/cdk/overlay';
+import { CdkConnectedOverlay, type ConnectedPosition } from '@angular/cdk/overlay';
 import { HyFidelity } from '@hyalo/angular/core';
 import {
   DOCUMENT,
@@ -99,7 +95,7 @@ export const HY_CHART_LOADER = new InjectionToken<() => Promise<typeof import('.
 );
 @Component({
   selector: 'hy-chart',
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin],
+  imports: [CdkConnectedOverlay],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chart.html',
   styleUrl: './chart.css',
@@ -129,7 +125,7 @@ export class HyChart {
   ];
   private readonly fidelity = inject(HyFidelity);
   protected readonly fidelityTier = this.fidelity.tier;
-  private readonly visible = signal(false);
+  protected readonly visible = signal(false);
   private readonly theme = signal(0);
   private readonly restart = signal(0);
   private rendered: readonly unknown[] | undefined;
