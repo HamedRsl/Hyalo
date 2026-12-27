@@ -1,9 +1,5 @@
 import { ɵinjectLocaleMessages, HyLocale, isRtl } from '@hyalo/angular/core';
-import {
-  CdkConnectedOverlay,
-  CdkOverlayOrigin,
-  type ConnectedPosition,
-} from '@angular/cdk/overlay';
+import { NgComponentOutlet } from '@angular/common';
 import { HyFidelity } from '@hyalo/angular/core';
 import {
   DOCUMENT,
@@ -12,6 +8,7 @@ import {
   DestroyRef,
   ElementRef,
   InjectionToken,
+  type Type,
   afterNextRender,
   afterRenderEffect,
   computed,
@@ -31,6 +28,7 @@ import type {
   ActiveElement,
   Plugin,
 } from 'chart.js';
+import { TOOLTIP_LOADER } from './load-tooltip';
 
 export const HY_CHART_MESSAGES = {
   en: {
@@ -99,7 +97,7 @@ export const HY_CHART_LOADER = new InjectionToken<() => Promise<typeof import('.
 );
 @Component({
   selector: 'hy-chart',
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin],
+  imports: [NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chart.html',
   styleUrl: './chart.css',
@@ -124,11 +122,8 @@ export class HyChart {
     title: string;
     lines: readonly string[];
   } | null>(null);
-  protected readonly tooltipPositions: ConnectedPosition[] = [
-    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-  ];
+  protected readonly tooltipPanel = signal<Type<unknown> | null>(null);
   private readonly fidelity = inject(HyFidelity);
-  protected readonly fidelityTier = this.fidelity.tier;
   private readonly visible = signal(false);
   private readonly theme = signal(0);
   private readonly restart = signal(0);
@@ -137,6 +132,7 @@ export class HyChart {
   private readonly palette = viewChild<ElementRef<HTMLElement>>('palette');
   private readonly document = inject(DOCUMENT);
   private readonly load = inject(HY_CHART_LOADER);
+  private readonly loadTooltip = inject(TOOLTIP_LOADER);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private chart: Chart | undefined;
   private generation = 0;
@@ -224,6 +220,16 @@ export class HyChart {
   reinitialize(): void {
     this.restart.update((value) => value + 1);
   }
+  /** Has the tooltip ready before the first hover; a failed download is tried again on hover. */
+  private prepareTooltip(): void {
+    if (this.tooltipPanel()) return;
+    this.loadTooltip().then(
+      (panel) => {
+        if (!this.destroyed) this.tooltipPanel.set(panel);
+      },
+      () => undefined,
+    );
+  }
   private async render(data: HyChartData, type: HyChartType, locale: string): Promise<void> {
     const generation = ++this.generation;
     try {
@@ -261,6 +267,7 @@ export class HyChart {
         return;
       const kit = await this.load();
       if (this.destroyed || generation !== this.generation || !this.visible()) return;
+      this.prepareTooltip();
       const datasets = data.series.map((series, index) => ({
         label: series.label,
         data:
@@ -323,6 +330,7 @@ export class HyChart {
                     this.tooltip.set(null);
                     return;
                   }
+                  this.prepareTooltip();
                   this.tooltip.set({
                     x: tooltip.caretX,
                     y: tooltip.caretY - 8,

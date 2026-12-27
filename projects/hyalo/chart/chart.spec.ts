@@ -1,3 +1,5 @@
+import { HyChartTooltip } from './tooltip';
+import { TOOLTIP_LOADER } from './load-tooltip';
 import { TestBed } from '@angular/core/testing';
 import { HY_CHART_LOADER, HyChart } from './chart';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -83,6 +85,78 @@ describe('HyChart', () => {
     expect(config.options.plugins.tooltip.external).toBeTypeOf('function');
     expect(config.options.scales.y.max).toBe(100);
     expect(config.options.scales.y.ticks.color).toBeTruthy();
+    f.destroy();
+  });
+  it('shows, moves and hides the tooltip, forgets one left while loading, and retries a failed download', async () => {
+    interface Tip {
+      opacity: number;
+      caretX: number;
+      caretY: number;
+      title: string[];
+    }
+    let arrive!: () => void;
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            arrive = () => resolve(HyChartTooltip);
+          }),
+      );
+    let external!: (context: { tooltip: Tip & { dataPoints: unknown[] } }) => void;
+    class Chart {
+      constructor(
+        _canvas: unknown,
+        config: { options: { plugins: { tooltip: { external: typeof external } } } },
+      ) {
+        external = config.options.plugins.tooltip.external;
+      }
+      destroy() {}
+    }
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HY_CHART_LOADER, useValue: async () => ({ Chart }) },
+        { provide: TOOLTIP_LOADER, useValue: load },
+      ],
+    });
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const f = TestBed.createComponent(HyChart);
+    f.componentRef.setInput('label', 'Revenue');
+    f.componentRef.setInput('data', {
+      labels: ['Jan', 'Feb'],
+      series: [{ label: 'Sales', values: [20, 30] }],
+    });
+    await f.whenStable();
+    const hover = (month: string, value: string, opacity = 1): void =>
+      external({
+        tooltip: {
+          opacity,
+          caretX: 10,
+          caretY: 20,
+          title: [month],
+          dataPoints: [{ dataset: { label: 'Sales' }, formattedValue: value }],
+        },
+      });
+    const text = () => document.querySelector('.chart-tooltip')?.textContent?.replace(/\s+/g, ' ');
+
+    expect(load).toHaveBeenCalledTimes(1); // failed, before any hover
+    hover('Jan', '20');
+    expect(load).toHaveBeenCalledTimes(2);
+    hover('Jan', '20', 0);
+    arrive();
+    await f.whenStable();
+    expect(text()).toBeUndefined();
+    hover('Jan', '20');
+    await f.whenStable();
+    expect(text()).toContain('Jan');
+    expect(text()).toContain('Sales: 20');
+    hover('Feb', '30');
+    await f.whenStable();
+    expect(text()).toContain('Sales: 30');
+    hover('Feb', '30', 0);
+    await f.whenStable();
+    expect(text()).toBeUndefined();
     f.destroy();
   });
   it('ignores a late engine load after destruction', async () => {
