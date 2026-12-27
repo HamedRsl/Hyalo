@@ -48,6 +48,9 @@ export const fixtures = {
   button: use('button', 'HyButton'),
   icon: use('icon', 'HyIcon'),
   select: use('select', 'HySelect'),
+  input: use('field', 'HyInput'),
+  pagination: { ...use('pagination', 'HyPagination'), deferredSelect: true },
+  kanban: { ...use('kanban', 'HyKanban'), deferredSelect: true },
   sparkline: use('sparkline', 'HySparkline'),
   gregorian: use('dates-gregorian', 'HyDatePicker'),
   'date-time-picker': use('date-time-picker', 'HyDateTimePicker'),
@@ -61,7 +64,11 @@ export const fixtures = {
   sidebar: { ...use('sidebar', 'HySidebarGroups'), router: true },
   chart: { ...use('chart', 'HyChart'), deferred: 'chart.js' },
   'code-block': { ...use('code-block', 'HyCodeBlock'), deferred: 'highlight.js' },
-  scheduler: { ...use('scheduler', 'HyScheduler'), deferred: '@fullcalendar/core' },
+  scheduler: {
+    ...use('scheduler', 'HyScheduler'),
+    deferred: '@fullcalendar/core',
+    deferredSelect: true,
+  },
   'rich-text': { ...use('rich-text', 'HyRichText'), deferred: '@tiptap/core' },
   jalali: { ...use('dates-jalali', 'HyJalaliDateAdapter'), eager: 'jalaali-js' },
 };
@@ -136,6 +143,9 @@ export function checkConsumerReport(report) {
       failures.push(name + ': intended eager engine absent: ' + fixture.eager);
     if (fixture.deferred && !result.deferred.packages[fixture.deferred])
       failures.push(name + ': deferred engine absent: ' + fixture.deferred);
+    // Select is the only user of Angular Aria in these components.
+    if (fixture.deferredSelect && result.initial.packages['@angular/aria'])
+      failures.push(name + ': Select is in the initial graph instead of its deferred chunk');
     if (!fixture.router && result.initial.packages['@angular/router'])
       failures.push(name + ': unexpected Router in initial graph');
     if (

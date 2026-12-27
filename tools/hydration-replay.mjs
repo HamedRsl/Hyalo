@@ -74,6 +74,7 @@ try {
     });
     assert.equal(await page.evaluate(() => !!window.ng), false, 'bootstrap must be blocked');
     if (!localePackOnly) {
+      await page.locator('#count').click({ noWaitAfter: true });
       await page.locator('#eager select').focus();
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.locator('#eager select').inputValue(), 'string:second');
@@ -100,6 +101,11 @@ try {
       () => document.querySelector('#eager .model').textContent === 'second',
     );
     assert.equal(await page.locator('#eager select').inputValue(), 'string:second');
+    await page
+      .waitForFunction(() => document.querySelector('#clicks').textContent === '1', undefined, {
+        timeout: 5000,
+      })
+      .catch(() => assert.fail('a pending Select download must not hold back early clicks'));
     assert.equal(
       await page
         .locator('#eager select')
@@ -130,7 +136,8 @@ try {
       });
     await page.locator('#outside').click();
     await page.waitForFunction(
-      (t) => [...document.querySelectorAll('select')].every((s) => s.hidden === (t !== 'low')),
+      (t) =>
+        [...document.querySelectorAll('hy-select select')].every((s) => s.hidden === (t !== 'low')),
       tier,
     );
     const identity = await page.evaluate(() =>
@@ -154,7 +161,7 @@ try {
       await page.keyboard.press('Escape');
       await page.locator('#outside').click();
       await page.waitForFunction(() =>
-        [...document.querySelectorAll('select')].every((s) => !s.hidden),
+        [...document.querySelectorAll('hy-select select')].every((s) => !s.hidden),
       );
     }
     assert.deepEqual(errors, []);

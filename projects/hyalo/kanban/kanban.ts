@@ -1,4 +1,4 @@
-import { HySelect } from '@hyalo/angular/select';
+import { ɵHyLazySelect } from '@hyalo/angular/lazy-select';
 import { HyButtonGroup } from '@hyalo/angular/button-group';
 import { HyButton } from '@hyalo/angular/button';
 import { HyIcon } from '@hyalo/angular/icon';
@@ -176,7 +176,7 @@ export const HY_KANBAN_MESSAGES: HyLocaleMessages<KanbanPack> = {
 @Component({
   selector: 'hy-kanban',
   imports: [
-    HySelect,
+    ɵHyLazySelect,
     HyButtonGroup,
     HyButton,
     HyIcon,
@@ -418,14 +418,11 @@ export class HyKanban<T> {
     this.lanes().map((lane) => ({ value: lane.id, label: lane.label })),
   );
   protected destination(
-    value: string | null,
+    value: string,
     card: HyKanbanCard<T>,
     column: HyKanbanColumn<T>,
-    picker: HySelect<string>,
     lane = false,
   ): void {
-    if (value === null) return;
-    picker.clear();
     if (lane ? value === card.lane : value === column.id) return;
     void this.moveCard(
       card.id,

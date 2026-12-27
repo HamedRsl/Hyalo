@@ -1,5 +1,5 @@
 import type { HyGridServerExportRequest } from './grid-model';
-import { HySelect } from '@hyalo/angular/select';
+import { ɵHyLazySelect } from '@hyalo/angular/lazy-select';
 import { HyIcon } from '@hyalo/angular/icon';
 import { NgTemplateOutlet } from '@angular/common';
 import { Grid, GridRow, GridCell, GridCellWidget } from '@angular/aria/grid';
@@ -125,7 +125,7 @@ interface ColumnGesture {
 @Component({
   selector: 'hy-data-grid',
   imports: [
-    HySelect,
+    ɵHyLazySelect,
     HyIcon,
     NgTemplateOutlet,
     Grid,

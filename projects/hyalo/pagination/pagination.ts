@@ -1,4 +1,4 @@
-import { HySelect } from '@hyalo/angular/select';
+import { ɵHyLazySelect } from '@hyalo/angular/lazy-select';
 import {
   ɵinjectLocaleMessages,
   HyLocale,
@@ -42,7 +42,7 @@ export const HY_PAGINATION_MESSAGES = {
 
 @Component({
   selector: 'hy-pagination',
-  imports: [NgTemplateOutlet, HySelect],
+  imports: [NgTemplateOutlet, ɵHyLazySelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pagination.html',
   styleUrl: './pagination.css',
@@ -57,9 +57,6 @@ export class HyPagination {
     const format = new Intl.NumberFormat(this.effectiveLocale());
     return this.pageSizes().map((value) => ({ value, label: format.format(value) }));
   });
-  protected selectPageSize(value: number | null): void {
-    if (value !== null) this.changePageSize(value);
-  }
   readonly showJump = input(false);
   readonly showFirstLast = input(true);
   readonly showLinks = input(true);

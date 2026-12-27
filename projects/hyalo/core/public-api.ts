@@ -36,3 +36,4 @@ export {
   focusedMobileEditor as ɵfocusedMobileEditor,
   trackMobileViewport as ɵtrackMobileViewport,
 } from './lib/core/mobile-viewport';
+export * from './select-messages';

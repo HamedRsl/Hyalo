@@ -100,9 +100,12 @@ const valueExports = (entry) => {
   const source = program.getSourceFile(entryFiles.get(entry));
   if (!source)
     throw new Error(`Missing entry file for ${pkg.name}/${entry}: ${entryFiles.get(entry)}`);
-  const symbols = checker
-    .getExportsOfModule(checker.getSymbolAtLocation(source))
-    .filter((symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'));
+  const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(source));
+  // An entry point whose exports are all internal serves other entry points, not apps.
+  if (exported.length && exported.every((symbol) => symbol.name.startsWith('ɵ'))) return undefined;
+  const symbols = exported.filter(
+    (symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'),
+  );
   const deprecated = symbols.every((symbol) => {
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     return target.getJsDocTags(checker).some((tag) => tag.name === 'deprecated');
@@ -118,6 +121,10 @@ const previews = new Set(PREVIEW_PATHS.map((path) => path.split('/').pop()));
 for (const preview of previews)
   if (!entries.includes(preview))
     throw new Error(`Preview page without an entry point: ${preview}`);
+
+const documented = entries
+  .map((entry) => [entry, valueExports(entry)])
+  .filter(([, names]) => names !== undefined);
 
 const content = [
   '# Hyalo',
@@ -138,9 +145,9 @@ const content = [
   '',
   '## Entry points',
   '',
-  ...entries.map(
-    (entry) =>
-      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}` + valueExports(entry),
+  ...documented.map(
+    ([entry, names]) =>
+      `- \`${pkg.name}/${entry}\`${previews.has(entry) ? ' (preview)' : ''}` + names,
   ),
   '',
 ].join('\n');
@@ -150,5 +157,5 @@ if (process.argv.includes('--check')) {
     throw new Error(`Stale ${output}: run npm run docs:llms`);
 } else writeFileSync(output, content);
 console.log(
-  `llms.txt: ${NAV.flatMap((group) => group.items).length} pages, ${entries.length} entry points`,
+  `llms.txt: ${NAV.flatMap((group) => group.items).length} pages, ${documented.length} entry points`,
 );
