@@ -54,28 +54,7 @@
       </table>
     </div>
   </details>
-  <!-- The overlay code arrives with the chart engine, not with the page. -->
-  @defer (when tooltip(); prefetch when visible()) {
-    <ng-template
-      cdkConnectedOverlay
-      [cdkConnectedOverlayOrigin]="plot"
-      [cdkConnectedOverlayOpen]="!!tooltip()"
-      [cdkConnectedOverlayPositions]="tooltipPositions"
-      [cdkConnectedOverlayOffsetX]="tooltip()?.x ?? 0"
-      [cdkConnectedOverlayOffsetY]="tooltip()?.y ?? 0"
-    >
-      @if (tooltip(); as tip) {
-        <div
-          class="chart-tooltip hy-glass"
-          [attr.data-material]="fidelityTier() === 'low' ? 'solid' : 'frosted'"
-          role="tooltip"
-        >
-          <strong>{{ tip.title }}</strong>
-          @for (line of tip.lines; track $index) {
-            <div>{{ line }}</div>
-          }
-        </div>
-      }
-    </ng-template>
+  @if (tooltipPanel(); as panel) {
+    <ng-container *ngComponentOutlet="panel; inputs: { origin: plot, tip: tooltip() }" />
   }
 </figure>

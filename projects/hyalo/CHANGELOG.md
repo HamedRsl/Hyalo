@@ -6,7 +6,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 
 ### Changed
 
-- Load the overlay code of the Chart tooltip together with the chart engine instead of at startup.
+- Load the Chart tooltip and its overlay code after the chart engine instead of at startup.
 
 ## 0.9.0
 

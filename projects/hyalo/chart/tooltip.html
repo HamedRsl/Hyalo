@@ -1,0 +1,21 @@
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin()"
+  [cdkConnectedOverlayOpen]="!!tip()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayOffsetX]="tip()?.x ?? 0"
+  [cdkConnectedOverlayOffsetY]="tip()?.y ?? 0"
+>
+  @if (tip(); as shown) {
+    <div
+      class="chart-tooltip hy-glass"
+      [attr.data-material]="fidelityTier() === 'low' ? 'solid' : 'frosted'"
+      role="tooltip"
+    >
+      <strong>{{ shown.title }}</strong>
+      @for (line of shown.lines; track $index) {
+        <div>{{ line }}</div>
+      }
+    </div>
+  }
+</ng-template>

@@ -1,3 +1,5 @@
+import { HyChartTooltip } from './tooltip';
+import { TOOLTIP_LOADER } from './load-tooltip';
 import { TestBed } from '@angular/core/testing';
 import { HY_CHART_LOADER, HyChart } from './chart';
 import { expectNoAxeViolations } from '../src/testing/axe';
@@ -85,13 +87,23 @@ describe('HyChart', () => {
     expect(config.options.scales.y.ticks.color).toBeTruthy();
     f.destroy();
   });
-  it('shows, moves and hides the tooltip, and forgets one that was left while loading', async () => {
+  it('shows, moves and hides the tooltip, forgets one left while loading, and retries a failed download', async () => {
     interface Tip {
       opacity: number;
       caretX: number;
       caretY: number;
       title: string[];
     }
+    let arrive!: () => void;
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            arrive = () => resolve(HyChartTooltip);
+          }),
+      );
     let external!: (context: { tooltip: Tip & { dataPoints: unknown[] } }) => void;
     class Chart {
       constructor(
@@ -103,7 +115,10 @@ describe('HyChart', () => {
       destroy() {}
     }
     TestBed.configureTestingModule({
-      providers: [{ provide: HY_CHART_LOADER, useValue: async () => ({ Chart }) }],
+      providers: [
+        { provide: HY_CHART_LOADER, useValue: async () => ({ Chart }) },
+        { provide: TOOLTIP_LOADER, useValue: load },
+      ],
     });
     vi.stubGlobal('IntersectionObserver', undefined);
     const f = TestBed.createComponent(HyChart);
@@ -125,8 +140,11 @@ describe('HyChart', () => {
       });
     const text = () => document.querySelector('.chart-tooltip')?.textContent?.replace(/\s+/g, ' ');
 
+    expect(load).toHaveBeenCalledTimes(1); // failed, before any hover
     hover('Jan', '20');
+    expect(load).toHaveBeenCalledTimes(2);
     hover('Jan', '20', 0);
+    arrive();
     await f.whenStable();
     expect(text()).toBeUndefined();
     hover('Jan', '20');
