@@ -19,6 +19,19 @@ const DEFAULTS = {
 };
 const LIGHT_BG = '#eef1f4';
 const DARK_BG = '#0a0c11';
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const SHORT_HEX_RE = /^[0-9a-f]{3}$/i;
+
+/** Parses a 3- or 6-digit hex colour string (with or without leading `#`) into lowercase `#rrggbb`, or null. */
+export function parseHexColor(raw: string): string | null {
+  const trimmed = raw.trim();
+  const bare = trimmed.startsWith('#') ? trimmed.slice(1) : trimmed;
+  const expanded = SHORT_HEX_RE.test(bare)
+    ? `${bare[0]}${bare[0]}${bare[1]}${bare[1]}${bare[2]}${bare[2]}`
+    : bare;
+  const candidate = `#${expanded.toLowerCase()}`;
+  return HEX_RE.test(candidate) ? candidate : null;
+}
 
 /** Control heights per density, as [sm, md, lg]. */
 const DENSITY: Record<Exclude<Density, 'regular'>, [string, string, string]> = {
@@ -92,9 +105,13 @@ function inkFor(fill: string): string {
 })
 export class DocsTokenEditor {
   protected readonly primary = signal(DEFAULTS.primary);
+  protected readonly primaryHex = signal(DEFAULTS.primary);
+  protected readonly primaryInvalid = signal(false);
   /** Secondary is optional, like in the tokens: off means it follows primary. */
   protected readonly useSecondary = signal(false);
   protected readonly secondary = signal(DEFAULTS.secondary);
+  protected readonly secondaryHex = signal(DEFAULTS.secondary);
+  protected readonly secondaryInvalid = signal(false);
   protected readonly radius = signal(DEFAULTS.radius);
   protected readonly blur = signal(DEFAULTS.blur);
   protected readonly density = signal<Density>(DEFAULTS.density);
@@ -193,10 +210,64 @@ export class DocsTokenEditor {
     return (event.target as HTMLInputElement).value;
   }
 
+  protected onPrimaryColor(event: Event): void {
+    const color = this.value(event).toLowerCase();
+    this.primary.set(color);
+    this.primaryHex.set(color);
+    this.primaryInvalid.set(false);
+  }
+
+  protected onPrimaryHexInput(event: Event): void {
+    const raw = this.value(event);
+    this.primaryHex.set(raw);
+    const parsed = parseHexColor(raw);
+    if (parsed) {
+      this.primary.set(parsed);
+      this.primaryInvalid.set(false);
+    } else {
+      this.primaryInvalid.set(true);
+    }
+  }
+
+  protected onPrimaryHexBlur(): void {
+    if (!this.primaryInvalid()) {
+      this.primaryHex.set(this.primary());
+    }
+  }
+
+  protected onSecondaryColor(event: Event): void {
+    const color = this.value(event).toLowerCase();
+    this.secondary.set(color);
+    this.secondaryHex.set(color);
+    this.secondaryInvalid.set(false);
+  }
+
+  protected onSecondaryHexInput(event: Event): void {
+    const raw = this.value(event);
+    this.secondaryHex.set(raw);
+    const parsed = parseHexColor(raw);
+    if (parsed) {
+      this.secondary.set(parsed);
+      this.secondaryInvalid.set(false);
+    } else {
+      this.secondaryInvalid.set(true);
+    }
+  }
+
+  protected onSecondaryHexBlur(): void {
+    if (!this.secondaryInvalid()) {
+      this.secondaryHex.set(this.secondary());
+    }
+  }
+
   protected reset(): void {
     this.primary.set(DEFAULTS.primary);
+    this.primaryHex.set(DEFAULTS.primary);
+    this.primaryInvalid.set(false);
     this.useSecondary.set(false);
     this.secondary.set(DEFAULTS.secondary);
+    this.secondaryHex.set(DEFAULTS.secondary);
+    this.secondaryInvalid.set(false);
     this.radius.set(DEFAULTS.radius);
     this.blur.set(DEFAULTS.blur);
     this.density.set(DEFAULTS.density);
