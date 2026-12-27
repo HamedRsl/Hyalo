@@ -113,8 +113,8 @@ export default class Page {
   ];
   protected readonly active = signal('home');
   protected readonly items = [
-    { id: 'home', label: 'Home', href: '/components/dock', icon: 'home' },
-    { id: 'messages', label: 'Messages', href: '/components/chat', icon: 'message-circle' },
-    { id: 'settings', label: 'Settings', href: '/advanced-forms', icon: 'settings' },
+    { id: 'home', label: 'Home', href: 'components/dock', icon: 'home' },
+    { id: 'messages', label: 'Messages', href: 'components/chat', icon: 'message-circle' },
+    { id: 'settings', label: 'Settings', href: 'advanced-forms', icon: 'settings' },
   ];
 }

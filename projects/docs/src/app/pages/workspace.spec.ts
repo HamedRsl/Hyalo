@@ -1,5 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import Page from './workspace';
 
 function shortcut(target: Element, options: KeyboardEventInit = {}): KeyboardEvent {
@@ -20,6 +21,10 @@ describe('review workspace preview', () => {
   const root = (element: HTMLElement): HTMLElement => element.querySelector('.workspace')!;
   const review = (element: HTMLElement, id: string): HTMLButtonElement =>
     root(element).querySelector('[data-review="' + id + '"]')!;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
 
   afterEach(() => {
     vi.restoreAllMocks();

@@ -1,5 +1,5 @@
 import { Directionality } from '@angular/cdk/bidi';
-import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   HyAppearance,
   HyLocale,
@@ -14,13 +14,33 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 export type DirChoice = 'ltr' | 'rtl';
 export type MotionChoice = 'system' | 'full' | 'reduced';
 
-/** The key the pre-paint script in index.html reads. Keep the two in sync. */
+/** Keys shared with the pre-paint script in index.html and hyalo-site. Keep them in sync. */
 const PALETTE_KEY = 'hy-palette';
+export const THEME_KEY = 'hy-theme';
+export const THEME_TOKENS_KEY = 'hy-theme-tokens';
+
+function readTheme(): ThemeChoice {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'system' || saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Storage can be blocked or unavailable during SSR.
+  }
+  return 'system';
+}
+
+function saveTheme(theme: ThemeChoice): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage can be blocked. The theme still applies for this visit.
+  }
+}
 
 /**
  * Display settings for trying the kit: theme, palette, direction, motion
  * and fidelity. Writes them to <html> so every component, overlays
- * included, picks them up. The palette is also remembered across visits.
+ * included, picks them up. Theme and palette are remembered across visits.
  */
 @Injectable({ providedIn: 'root' })
 export class DocsSettings {
@@ -36,7 +56,7 @@ export class DocsSettings {
   readonly material = this.appearance.material;
   readonly detectedTier = this.fidelity.detected;
   readonly tierChoice = computed(() => this.fidelity.override() ?? 'auto');
-  readonly theme = signal<ThemeChoice>('system');
+  readonly theme = signal<ThemeChoice>(readTheme());
   readonly direction = signal<DirChoice>('ltr');
   readonly motionChoice = signal<MotionChoice>('system');
 
@@ -46,7 +66,14 @@ export class DocsSettings {
       const theme = this.theme();
       if (theme === 'system') root.removeAttribute('data-hy-theme');
       else root.setAttribute('data-hy-theme', theme);
+      saveTheme(theme);
     });
+    const view = this.document.defaultView;
+    const onStorage = (event: StorageEvent): void => {
+      if (event.key === THEME_KEY) this.theme.set(readTheme());
+    };
+    view?.addEventListener('storage', onStorage);
+    inject(DestroyRef).onDestroy(() => view?.removeEventListener('storage', onStorage));
     effect(() => {
       const dir = this.direction();
       const root = this.document.documentElement;
@@ -85,6 +112,7 @@ export class DocsSettings {
     this.palettes
       .use(name)
       .then(() => {
+        this.clearLandingTokenOverrides();
         try {
           if (name) localStorage.setItem(PALETTE_KEY, name);
           else localStorage.removeItem(PALETTE_KEY);
@@ -97,5 +125,29 @@ export class DocsSettings {
 
   preloadPalette(name: HyPaletteName | null): void {
     if (name) this.palettes.preload(name);
+  }
+
+  private clearLandingTokenOverrides(): void {
+    const style = this.document.documentElement.style;
+    const toRemove = new Set<string>();
+    for (let i = 0; i < style.length; i++) {
+      const prop = style.item(i);
+      if (prop.startsWith('--hy-')) toRemove.add(prop);
+    }
+    try {
+      const raw = localStorage.getItem(THEME_TOKENS_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const key of Object.keys(parsed)) {
+            if (key.startsWith('--hy-')) toRemove.add(key);
+          }
+        }
+      }
+      localStorage.removeItem(THEME_TOKENS_KEY);
+    } catch {
+      // Storage can be blocked or malformed.
+    }
+    for (const prop of toRemove) style.removeProperty(prop);
   }
 }

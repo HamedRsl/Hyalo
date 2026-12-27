@@ -55,7 +55,7 @@ export default class BlocksPage {
       monthly: 24,
       annual: 240,
       features: ['Core components', 'Shared themes'],
-      href: '/components',
+      href: 'components',
     },
     {
       id: 'team',
@@ -64,7 +64,7 @@ export default class BlocksPage {
       monthly: 48,
       annual: 480,
       features: ['Core components', 'Dashboard compositions', 'Shared themes'],
-      href: '/dashboard',
+      href: 'dashboard',
       featured: true,
     },
   ];

@@ -1,6 +1,7 @@
 import { DocsTokens } from '../shared/tokens-table';
 import { EXAMPLE } from './examples/status-island';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HyStatusIsland } from '@hyalo/angular/status-island';
 import { HyButton } from '@hyalo/angular/button';
 import { DocsPage } from '../shared/page';
@@ -9,7 +10,16 @@ import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 @Component({
   selector: 'docs-status-island-page',
-  imports: [DocsTokens, DocsPage, DocsExample, DocsImport, DocsApiTable, HyStatusIsland, HyButton],
+  imports: [
+    DocsTokens,
+    DocsPage,
+    DocsExample,
+    DocsImport,
+    DocsApiTable,
+    RouterLink,
+    HyStatusIsland,
+    HyButton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './status-island.html',
   styleUrl: './mobile-demos.css',

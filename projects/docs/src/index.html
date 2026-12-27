@@ -9,19 +9,51 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script>
-      // Restores the saved palette before the first paint, so there is no flash
-      // of the default one. HyPalette adopts this link once the app boots.
+      // Restores saved theme polarity, palette, and validated landing token overrides
+      // before the first paint, so there is no flash when arriving from hyalo-site or reloading.
       (function () {
+        var root = document.documentElement;
+        try {
+          var theme = localStorage.getItem('hy-theme');
+          if (theme === 'light' || theme === 'dark') {
+            root.setAttribute('data-hy-theme', theme);
+          }
+        } catch (e) {}
         try {
           var name = localStorage.getItem('hy-palette');
-          if (!/^(aurora|ember|orchid|ocean|rose|graphite)$/.test(name || '')) return;
-          var link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = 'palette-' + name + '.css';
-          link.setAttribute('data-hy-palette', name);
-          link.setAttribute('blocking', 'render');
-          document.head.appendChild(link);
-          document.documentElement.setAttribute('data-hy-palette', name);
+          if (/^(aurora|ember|orchid|ocean|rose|graphite)$/.test(name || '')) {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'palette-' + name + '.css';
+            link.setAttribute('data-hy-palette', name);
+            link.setAttribute('blocking', 'render');
+            document.head.appendChild(link);
+            root.setAttribute('data-hy-palette', name);
+          }
+        } catch (e) {}
+        try {
+          var raw = localStorage.getItem('hy-theme-tokens');
+          if (!raw) return;
+          var tokens = JSON.parse(raw);
+          if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) return;
+          var keyRe = /^--hy-[a-z0-9-]+$/;
+          var valRe = /^[#a-zA-Z0-9(),.%\s/_-]+$/;
+          var badValRe = /url\s*\(|expression\s*\(|@import/i;
+          var keys = Object.keys(tokens);
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            var v = tokens[k];
+            if (
+              keyRe.test(k) &&
+              typeof v === 'string' &&
+              v.length > 0 &&
+              v.length <= 120 &&
+              valRe.test(v) &&
+              !badValRe.test(v)
+            ) {
+              root.style.setProperty(k, v);
+            }
+          }
         } catch (e) {}
       })();
     </script>

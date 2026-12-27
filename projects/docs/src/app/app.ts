@@ -67,6 +67,7 @@ export class App {
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  protected readonly homeHref = resolveHomeHref(this.document);
   private commandRef: DialogRef<HyCommandItem<string>> | null = null;
   private commandLoading = false;
   private destroyed = false;
@@ -188,4 +189,29 @@ export class App {
     this.pagesRef?.close();
     this.pagesRef = null;
   }
+}
+
+export function resolveHomeHref(source: Document | string | null | undefined): string {
+  if (!source) return '/';
+  if (typeof source === 'string') {
+    try {
+      return new URL('../', source).pathname;
+    } catch {
+      return '/';
+    }
+  }
+  try {
+    if (source.baseURI) return new URL('../', source.baseURI).pathname;
+  } catch {
+    // Domino SSR throws NotYetImplemented on document.baseURI; fall back to <base href>.
+  }
+  const baseHref = source.querySelector?.('base')?.getAttribute('href');
+  if (baseHref) {
+    try {
+      return new URL('../', new URL(baseHref, 'https://hyalo.invalid/')).pathname;
+    } catch {
+      return '/';
+    }
+  }
+  return '/';
 }
