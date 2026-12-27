@@ -12,7 +12,7 @@
   />
 } @placeholder {
   <span class="stand-in">
-    @if (onDemand() && !failed()) {
+    @if (showButton()) {
       <!-- The list does not exist yet, so there is nothing for aria-controls to point to. -->
       <!-- eslint-disable @angular-eslint/template/role-has-required-aria -->
       <button
@@ -29,6 +29,7 @@
         (click)="activate()"
         (keydown.arrowdown)="activate($event)"
         (keydown.arrowup)="activate($event)"
+        (keydown.escape)="onButtonEscape($event)"
       ></button>
       <!-- eslint-enable @angular-eslint/template/role-has-required-aria -->
     } @else {
@@ -59,7 +60,7 @@
       </select>
     }
     <!-- What the user sees. The transparent control on top of it takes the input. -->
-    <span class="text" [class.placeholder]="selectedIndex() < 0" aria-hidden="true">{{
+    <span class="text" [class.placeholder]="showsPlaceholder()" aria-hidden="true">{{
       text()
     }}</span>
     <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">

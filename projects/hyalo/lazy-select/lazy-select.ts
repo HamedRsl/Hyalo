@@ -65,6 +65,8 @@ export class ɵHyLazySelect<T> {
   readonly onDemand = input(false, { transform: booleanAttribute });
   readonly valueChange = output<T>();
 
+  /** The stand-in was rendered by the server and is being hydrated. */
+  private readonly hydrating = !!this.host.querySelector('.control');
   private loading = false;
   private readonly loaded = signal(false);
   protected readonly failed = signal(false);
@@ -73,9 +75,15 @@ export class ɵHyLazySelect<T> {
   /** Replacing a focused native picker would close it and drop focus, so the swap waits. */
   protected readonly nativeFocused = signal(false);
   private usedPointer = false;
+  /** The option that arrow keys reached in the fallback of an action menu. Enter confirms it. */
+  private readonly unconfirmedIndex = signal(-1);
 
   protected readonly showSelect = computed(
     () => this.loaded() && (this.onDemand() ? this.activated() : !this.nativeFocused()),
+  );
+  /** A failure alone does not replace the button, which may have focus or be under a press. */
+  protected readonly showButton = computed(
+    () => this.onDemand() && !(this.failed() && this.activated()),
   );
   protected readonly selectedIndex = computed(() =>
     this.options().findIndex((option) => option.value === this.value()),
@@ -83,9 +91,11 @@ export class ɵHyLazySelect<T> {
   protected readonly placeholderText = computed(
     () => this.placeholder() ?? this.messages().placeholder,
   );
-  protected readonly text = computed(
-    () => this.options()[this.selectedIndex()]?.label ?? this.placeholderText(),
+  private readonly shownOption = computed(
+    () => this.options()[this.unconfirmedIndex()] ?? this.options()[this.selectedIndex()],
   );
+  protected readonly text = computed(() => this.shownOption()?.label ?? this.placeholderText());
+  protected readonly showsPlaceholder = computed(() => !this.shownOption());
 
   constructor() {
     // While hydrating, the server's picker is already here and may have been used.
@@ -104,14 +114,16 @@ export class ɵHyLazySelect<T> {
   protected async load(): Promise<void> {
     if (this.loading) return;
     this.loading = true;
-    const finished = this.pendingTasks.add();
+    // Lets `whenStable()` wait for Select. Not while hydrating: Angular replays the clicks made
+    // before hydration once the app is stable, so a slow download would hold them all back.
+    const finished = this.hydrating ? undefined : this.pendingTasks.add();
     try {
       await this.fetchSelect();
       this.loaded.set(true);
     } catch {
       this.failed.set(true);
     } finally {
-      finished();
+      finished?.();
     }
   }
 
@@ -131,9 +143,7 @@ export class ɵHyLazySelect<T> {
           const native = this.native()?.nativeElement;
           if (select ? select.ɵnative() : !native) return;
           activation.abort();
-          // The button had focus until it was replaced. Focus elsewhere means the user moved on.
-          const active = this.activeElement();
-          if (active && active !== active.ownerDocument.body) return;
+          if (this.focusMovedAway()) return;
           (native ?? this.host.querySelector<HTMLElement>('.hy-select__trigger'))?.focus();
           select?.open();
         },
@@ -145,13 +155,25 @@ export class ɵHyLazySelect<T> {
     // Using anything else while the code loads withdraws the request.
     const cancel = (other: Event): void => {
       if (other.composedPath().includes(this.host)) return;
-      activation.abort();
-      this.activated.set(false);
+      this.withdraw();
     };
     // Focus moves inside one shadow root never reach the document.
     for (const target of new Set([this.host.getRootNode(), this.host.ownerDocument]))
       for (const type of ['pointerdown', 'click', 'focusin'])
         target.addEventListener(type, cancel, { capture: true, signal: activation.signal });
+  }
+
+  protected onButtonEscape(event: Event): void {
+    if (!this.activated()) return;
+    // As with an open list, Escape must not also close the dialog around it.
+    event.preventDefault();
+    event.stopPropagation();
+    this.withdraw();
+  }
+
+  private withdraw(): void {
+    this.activation?.abort();
+    this.activated.set(false);
   }
 
   protected choose(value: T | null): void {
@@ -174,26 +196,48 @@ export class ɵHyLazySelect<T> {
   protected onNativeChange(event: Event): void {
     const native = event.target as HTMLSelectElement;
     if (!this.onDemand()) this.chooseIndex(native.value);
+    else if (this.usedPointer) this.runNativeAction(native);
     // On some systems arrow keys change a closed picker one option at a time, so an
     // action waits for Enter.
-    else if (this.usedPointer) this.runNativeAction(native);
+    else this.unconfirmedIndex.set(native.value ? Number(native.value) : -1);
   }
 
   protected onNativeBlur(event: Event): void {
+    // Switching to another tab or window also blurs the picker, but it stays the active element.
+    if (this.activeElement() === event.target) return;
     this.nativeFocused.set(false);
-    if (this.onDemand()) (event.target as HTMLSelectElement).value = '';
+    if (this.onDemand()) this.resetNative(event.target as HTMLSelectElement);
   }
 
   private runNativeAction(native: HTMLSelectElement): void {
     const index = native.value;
-    native.value = '';
+    this.resetNative(native);
     this.chooseIndex(index);
+  }
+
+  private resetNative(native: HTMLSelectElement): void {
+    native.value = '';
+    this.unconfirmedIndex.set(-1);
   }
 
   private chooseIndex(index: string | undefined): void {
     if (!index || this.disabled()) return;
     const option = this.options()[Number(index)];
     if (option && !option.disabled && option.value !== this.value()) this.choose(option.value);
+  }
+
+  /**
+   * Whether focus is on something else. The button leaves it on the body when it is replaced, or
+   * on a focusable container if the click never focused the button, as in Safari on macOS.
+   */
+  private focusMovedAway(): boolean {
+    const active = this.activeElement();
+    let node: Element | undefined = this.host;
+    while (active && node) {
+      if (active.contains(node)) return false;
+      node = (node.getRootNode() as ShadowRoot).host;
+    }
+    return !!active;
   }
 
   private activeElement(): Element | null {

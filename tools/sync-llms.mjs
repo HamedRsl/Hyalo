@@ -100,17 +100,17 @@ const valueExports = (entry) => {
   const source = program.getSourceFile(entryFiles.get(entry));
   if (!source)
     throw new Error(`Missing entry file for ${pkg.name}/${entry}: ${entryFiles.get(entry)}`);
-  const symbols = checker
-    .getExportsOfModule(checker.getSymbolAtLocation(source))
-    .filter((symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'));
+  const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(source));
+  // An entry point whose exports are all internal serves other entry points, not apps.
+  if (exported.length && exported.every((symbol) => symbol.name.startsWith('ɵ'))) return undefined;
+  const symbols = exported.filter(
+    (symbol) => isRuntimeExport(symbol) && !symbol.name.startsWith('ɵ'),
+  );
   const deprecated = symbols.every((symbol) => {
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     return target.getJsDocTags(checker).some((tag) => tag.name === 'deprecated');
   });
   const names = symbols.map((symbol) => symbol.name).sort();
-  // An entry point whose exports are all internal serves other entry points, not apps.
-  if (!names.length && checker.getExportsOfModule(checker.getSymbolAtLocation(source)).length)
-    return undefined;
   if (!names.length) throw new Error(`No value exports found for ${pkg.name}/${entry}`);
   return (deprecated ? ' (deprecated)' : '') + ': ' + names.join(', ');
 };

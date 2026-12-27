@@ -208,3 +208,11 @@ test('leaves out an entry point whose exports are all internal', () =>
     assert.equal(generate.status, 0, generate.stderr);
     assert.ok(!lines().some((line) => line.includes('lazy-select')));
   }));
+
+test('refuses an entry point that exports only types', () =>
+  withFixture(({ entry, run }) => {
+    entry('chat', 'export interface HyChatMessage { text: string }');
+    const generate = run();
+    assert.equal(generate.status, 1);
+    assert.match(generate.stderr, /No value exports found for .*\/chat/);
+  }));

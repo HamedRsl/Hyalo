@@ -22,6 +22,11 @@ import { ɵHyLazySelect, ɵHY_SELECT_LOADER } from './lazy-select';
     @if (second()) {
       <hy-lazy-select [options]="options" label="Second" onDemand />
     }
+    @if (contained()) {
+      <div id="container" tabindex="-1">
+        <hy-lazy-select [options]="options" label="Contained" onDemand />
+      </div>
+    }
     <button type="button" id="elsewhere">Elsewhere</button>
   `,
 })
@@ -36,6 +41,7 @@ class Host {
   readonly onDemand = signal(false);
   readonly placeholder = signal<string | undefined>('Choose');
   readonly second = signal(false);
+  readonly contained = signal(false);
   readonly chosen: number[] = [];
 }
 
@@ -120,6 +126,19 @@ describe('ɵHyLazySelect', () => {
     expect(find('.hy-select__trigger')).not.toBeNull();
   });
 
+  it('keeps a focused native picker when only the window loses focus', async () => {
+    const code = holdLoading();
+    render();
+    const native = find<HTMLSelectElement>('select');
+    native.focus();
+    await code.arrive();
+    // Browsers send blur here, but the picker stays the active element.
+    native.dispatchEvent(new FocusEvent('blur'));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(native);
+    expect(find('hy-select')).toBeNull();
+  });
+
   it('stays a working native picker when Select cannot be loaded', async () => {
     const code = holdLoading();
     render();
@@ -183,6 +202,45 @@ describe('ɵHyLazySelect', () => {
     expect(find('.hy-select__trigger').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('withdraws the request on Escape without closing what is around it', async () => {
+    const code = holdLoading();
+    render((host) => host.onDemand.set(true));
+    const outer = vi.fn();
+    root.addEventListener('keydown', outer);
+    const button = find('[role="combobox"]');
+    button.focus();
+    key(button, 'Escape');
+    expect(outer).toHaveBeenCalledTimes(1);
+    button.click();
+    key(button, 'Escape');
+    expect(outer).toHaveBeenCalledTimes(1);
+    await code.arrive();
+    expect(document.activeElement).toBe(button);
+    expect(find('hy-select')).toBeNull();
+  });
+
+  it('opens when a click leaves focus on a container around it', async () => {
+    render((host) => host.contained.set(true));
+    find('#container').focus();
+    find('[aria-label="Contained"]').click();
+    await fixture.whenStable();
+    expect(find('#container .hy-select__trigger').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens when a container around its shadow root has focus', async () => {
+    const outside = document.createElement('div');
+    outside.tabIndex = -1;
+    const shell = outside.appendChild(document.createElement('div'));
+    document.body.append(outside);
+    render((host) => host.onDemand.set(true));
+    shell.attachShadow({ mode: 'open' }).append(root);
+    outside.focus();
+    find('[role="combobox"]').click();
+    await fixture.whenStable();
+    expect(find('.hy-select__trigger').getAttribute('aria-expanded')).toBe('true');
+    outside.remove();
+  });
+
   it('opens only the control that was used last', async () => {
     const code = holdLoading();
     render((host) => {
@@ -195,6 +253,18 @@ describe('ɵHyLazySelect', () => {
     const open = [...root.querySelectorAll('[aria-expanded="true"]')];
     expect(open.map((element) => element.getAttribute('aria-label'))).toEqual(['Second']);
     expect(root.querySelectorAll('hy-select')).toHaveLength(1);
+  });
+
+  it('keeps focus on the button when loading fails before it is used', async () => {
+    const code = holdLoading();
+    render((host) => host.onDemand.set(true));
+    const button = find('[role="combobox"]');
+    button.focus();
+    await code.fail();
+    expect(document.activeElement).toBe(button);
+    button.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(find('select'));
   });
 
   it('falls back to a native picker whose arrow keys do not run the action', async () => {
@@ -212,10 +282,20 @@ describe('ɵHyLazySelect', () => {
     pickNative(native, 0);
     key(native, 'ArrowDown');
     pickNative(native, 1);
+    await fixture.whenStable();
+    expect(find('.text').textContent).toBe('Twenty');
     expect(fixture.componentInstance.chosen).toEqual([]);
     key(native, 'Enter');
+    await fixture.whenStable();
     expect(fixture.componentInstance.chosen).toEqual([20]);
     expect(native.value).toBe('');
+    expect(find('.text').textContent).toBe('Choose');
+
+    pickNative(native, 0);
+    native.blur();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.chosen).toEqual([20]);
+    expect(find('.text').textContent).toBe('Choose');
 
     native.dispatchEvent(new PointerEvent('pointerdown'));
     pickNative(native, 0);
