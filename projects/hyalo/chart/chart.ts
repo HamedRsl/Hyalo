@@ -8,6 +8,7 @@ import {
   DestroyRef,
   ElementRef,
   InjectionToken,
+  type Type,
   afterNextRender,
   afterRenderEffect,
   computed,
@@ -28,7 +29,6 @@ import type {
   Plugin,
 } from 'chart.js';
 import { TOOLTIP_LOADER } from './load-tooltip';
-import type { HyChartTip } from './tooltip';
 
 export const HY_CHART_MESSAGES = {
   en: {
@@ -116,8 +116,13 @@ export class HyChart {
   private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
   readonly tableLabel = input<string>();
   protected readonly error = signal(false);
-  protected readonly tooltip = signal<HyChartTip | null>(null);
-  protected readonly tooltipPanel = signal<typeof import('./tooltip').HyChartTooltip | null>(null);
+  protected readonly tooltip = signal<{
+    x: number;
+    y: number;
+    title: string;
+    lines: readonly string[];
+  } | null>(null);
+  protected readonly tooltipPanel = signal<Type<unknown> | null>(null);
   private readonly fidelity = inject(HyFidelity);
   private readonly visible = signal(false);
   private readonly theme = signal(0);
