@@ -84,19 +84,35 @@ export class HyGauge {
       // The threshold keeps a gauge that only touches the edge of its container waiting.
       const observer = new IntersectionObserver(
         (entries) => {
-          // A gauge collapsed to zero width reports a full ratio, so its width counts too.
-          const seen = entries.some(
-            ({ intersectionRatio, intersectionRect }) =>
-              intersectionRatio >= FIRST_VIEW_RATIO && intersectionRect.width > 0,
-          );
-          if (!seen) return;
+          if (!entries.some((entry) => entry.intersectionRatio >= FIRST_VIEW_RATIO)) return;
+          // A gauge without a size reports a full ratio, and none again once it expands in place.
+          if (resize && !hasSize()) {
+            resize.observe(host);
+            return;
+          }
           host.dataset['view'] = 'entered';
-          observer.disconnect();
+          stop();
         },
         { threshold: FIRST_VIEW_RATIO },
       );
+      // Layout size, so a gauge that only a transform scales to zero does not wait for a resize.
+      const hasSize = (): boolean => host.offsetWidth > 0 && host.offsetHeight > 0;
+      const resize =
+        typeof ResizeObserver === 'undefined'
+          ? null
+          : new ResizeObserver(() => {
+              if (!hasSize()) return;
+              resize?.disconnect();
+              // Observing again makes the browser report the current intersection.
+              observer.unobserve(host);
+              observer.observe(host);
+            });
+      const stop = (): void => {
+        observer.disconnect();
+        resize?.disconnect();
+      };
       observer.observe(host);
-      destroyRef.onDestroy(() => observer.disconnect());
+      destroyRef.onDestroy(stop);
     });
   }
   protected readonly reading = computed<ɵHyMeasurement>(() =>

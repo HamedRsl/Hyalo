@@ -132,3 +132,53 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     }
   });
 }
+const collapsed = {
+  'zero width': 'inline-size: 0 !important; block-size: 100px !important;',
+  'zero height': 'inline-size: 200px !important; block-size: 0 !important;',
+  'zero scale': 'transform: scale(0) !important;',
+};
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  for (const [name, declarations] of Object.entries(collapsed)) {
+    test(`a gauge that starts at ${name} shows its reading after it expands in place: ${reducedMotion}`, async () => {
+      const browser = await chromium.launch({
+        channel: process.env.HYALO_CHROMIUM_CHANNEL ?? 'chromium',
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1100, height: 800 },
+          reducedMotion,
+        });
+        await page.addInitScript((css) => {
+          const style = document.createElement('style');
+          style.textContent = `html:not([data-expanded]) .demo-row > hy-gauge { ${css} }`;
+          document.addEventListener('DOMContentLoaded', () => document.head.append(style));
+        }, declarations);
+        await page.goto(origin + '/components/gauge/', { waitUntil: 'networkidle' });
+        const gauge = page.locator('.demo-row > hy-gauge').first();
+        const box = () => gauge.evaluate((node) => node.getBoundingClientRect().toJSON());
+        const before = await box();
+        assert.ok(before.width * before.height === 0, 'The gauge should start collapsed');
+        assert.ok(before.top >= 0 && before.top < 700, 'The gauge should be inside the window');
+        // A transform keeps the layout size and never triggers a resize, so that gauge does not wait.
+        if (name !== 'zero scale') await expect(gauge).toHaveAttribute('data-view', 'waiting');
+
+        await page.evaluate(() => (document.documentElement.dataset.expanded = ''));
+        await expect(gauge).toHaveAttribute('data-view', 'entered');
+        const after = await box();
+        assert.ok(after.width > 0 && after.height > 0, 'The gauge should be expanded');
+        const { offset, target } = await gauge.locator('.fill').evaluate(async (node) => {
+          await Promise.all(node.getAnimations().map((animation) => animation.finished));
+          const style = getComputedStyle(node);
+          return {
+            offset: Number.parseFloat(style.strokeDashoffset),
+            target: Number.parseFloat(style.getPropertyValue('--_offset')),
+          };
+        });
+        assert.ok(target < 100, 'The example should have a reading');
+        assert.ok(Math.abs(offset - target) < 0.5, `Expected offset ${target}, got ${offset}`);
+      } finally {
+        await browser.close();
+      }
+    });
+  }
+}
