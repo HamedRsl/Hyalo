@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
 import { HyButton } from '@hyalo/angular/button';
 import { HyCommand } from '@hyalo/angular/command';
@@ -71,6 +72,7 @@ const ACTIVITY_SHORTCUT: Shortcut = '8';
     DocsPage,
     DocsExample,
     DocsWorkspaceManifest,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace.html',

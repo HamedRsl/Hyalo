@@ -26,12 +26,12 @@ export default class NavigationMenuPage {
           links: [
             {
               label: 'Components',
-              href: '/components',
+              href: 'components',
               description: 'Explore every building block',
             },
             {
               label: 'Foundations',
-              href: '/foundations',
+              href: 'foundations',
               description: 'Tokens and visual language',
             },
           ],
@@ -39,13 +39,13 @@ export default class NavigationMenuPage {
         {
           label: 'Learn',
           links: [
-            { label: 'Motion', href: '/motion', description: 'Purposeful, interruptible movement' },
-            { label: 'Theming', href: '/theming', description: 'Make it your own' },
+            { label: 'Motion', href: 'motion', description: 'Purposeful, interruptible movement' },
+            { label: 'Theming', href: 'theming', description: 'Make it your own' },
           ],
         },
       ],
     },
-    { id: 'dashboard', label: 'Dashboard', href: '/dashboard' },
+    { id: 'dashboard', label: 'Dashboard', href: 'dashboard' },
   ];
   protected readonly rows: ApiRow[] = [
     {

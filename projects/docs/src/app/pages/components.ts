@@ -332,8 +332,8 @@ export default class ComponentsPage {
     ),
   );
   protected readonly mobileNavigation = [
-    { id: 'home', label: 'Home', href: '/components', icon: 'home' },
-    { id: 'messages', label: 'Messages', href: '/components/chat', icon: 'message-circle' },
+    { id: 'home', label: 'Home', href: 'components', icon: 'home' },
+    { id: 'messages', label: 'Messages', href: 'components/chat', icon: 'message-circle' },
   ];
   protected readonly mobileCards = [
     { id: 1, label: 'Everyday account' },
@@ -347,7 +347,7 @@ export default class ComponentsPage {
     label: 'Event ' + (id + 1),
   }));
   protected readonly eventKey = (item: { readonly id: number }): number => item.id;
-  protected readonly previewTrail = [{ label: 'Workspace', href: '/' }, { label: 'Overview' }];
+  protected readonly previewTrail = [{ label: 'Workspace', href: './' }, { label: 'Overview' }];
   protected readonly previewData = [
     { id: 1, name: 'Website', status: 'Active' },
     { id: 2, name: 'Design system', status: 'Complete' },
@@ -358,8 +358,8 @@ export default class ComponentsPage {
   ];
   protected readonly previewKey = (row: { id: number }): number => row.id;
   protected readonly previewNavigation = [
-    { id: 'product', label: 'Product', href: '/components' },
-    { id: 'learn', label: 'Learn', href: '/foundations' },
+    { id: 'product', label: 'Product', href: 'components' },
+    { id: 'learn', label: 'Learn', href: 'foundations' },
   ];
   protected readonly previewDetails = [
     { term: 'Plan', detail: 'Team' },

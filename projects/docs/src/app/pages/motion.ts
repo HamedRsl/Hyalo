@@ -1,5 +1,6 @@
 import { EXAMPLES } from './examples/motion';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HyButton } from '@hyalo/angular/button';
 import { HY_CARD } from '@hyalo/angular/card';
 import { HyMagnetic, HyReveal, HyTilt } from '@hyalo/angular/interaction';
@@ -11,7 +12,17 @@ import { DocsPage } from '../shared/page';
 
 @Component({
   selector: 'docs-motion',
-  imports: [DocsPage, DocsExample, DocsApiTable, HY_CARD, HyButton, HyTilt, HyMagnetic, HyReveal],
+  imports: [
+    DocsPage,
+    DocsExample,
+    DocsApiTable,
+    RouterLink,
+    HY_CARD,
+    HyButton,
+    HyTilt,
+    HyMagnetic,
+    HyReveal,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './motion.html',
 })

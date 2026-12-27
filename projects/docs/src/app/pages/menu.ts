@@ -1,5 +1,6 @@
 import { EXAMPLE } from './examples/menu';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HY_MENU } from '@hyalo/angular/menu';
 import { HyButton } from '@hyalo/angular/button';
 import { DocsPage } from '../shared/page';
@@ -8,7 +9,7 @@ import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 @Component({
   selector: 'docs-menu-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HY_MENU, HyButton],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, RouterLink, HY_MENU, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu.html',
   styleUrl: './phase3.css',
@@ -30,7 +31,8 @@ export default class MenuPage {
       name: 'HyMenuTrigger.restoreFocus',
       type: 'boolean | HTMLElement',
       default: 'true',
-      description: 'Returns focus to the trigger or a supplied element, or leaves it to the application.',
+      description:
+        'Returns focus to the trigger or a supplied element, or leaves it to the application.',
     },
     {
       name: 'HyMenu.panelClass, backdropClass',

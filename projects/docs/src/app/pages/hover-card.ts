@@ -1,5 +1,6 @@
 import { EXAMPLE } from './examples/hover-card';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HyHoverCard } from '@hyalo/angular/hover-card';
 import { HyButton } from '@hyalo/angular/button';
 import { DocsPage } from '../shared/page';
@@ -8,7 +9,7 @@ import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 @Component({
   selector: 'docs-hover-card-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyHoverCard, HyButton],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, RouterLink, HyHoverCard, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hover-card.html',
   styleUrl: './phase3.css',

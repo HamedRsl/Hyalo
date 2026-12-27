@@ -112,14 +112,14 @@ export default class Page {
   ];
   protected readonly active = signal('home');
   protected readonly items = [
-    { id: 'home', label: 'Home', href: '/components/tab-bar', icon: 'home' },
+    { id: 'home', label: 'Home', href: 'components/tab-bar', icon: 'home' },
     {
       id: 'appointments',
       label: 'Appointments',
-      href: '/components/date-picker',
+      href: 'components/date-picker',
       icon: 'calendar',
       badge: 2,
     },
-    { id: 'messages', label: 'Messages', href: '/components/chat', icon: 'message-circle' },
+    { id: 'messages', label: 'Messages', href: 'components/chat', icon: 'message-circle' },
   ];
 }
