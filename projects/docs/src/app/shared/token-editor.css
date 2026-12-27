@@ -35,14 +35,40 @@
   color: var(--hy-ink-3);
   font-size: var(--hy-step--1);
 }
+.control__error {
+  color: var(--hy-danger);
+  font-size: var(--hy-step--1);
+}
 .color {
   inline-size: 2.75rem;
   block-size: 2.75rem;
+  flex: none;
   padding: 0;
   border: 1px solid var(--hy-line-strong);
   border-radius: var(--hy-radius-s);
   background: none;
   cursor: pointer;
+}
+.hex-input {
+  inline-size: 7.5rem;
+  min-inline-size: 0;
+  block-size: 2.75rem;
+  padding-inline: var(--hy-space-3);
+  padding-block: 0;
+  border: 1px solid var(--hy-line-strong);
+  border-radius: var(--hy-radius-s);
+  background: var(--hy-surface-2);
+  color: var(--hy-ink);
+  font-family: var(--hy-font-mono);
+  font-size: var(--hy-step--1);
+}
+.hex-input:focus-visible {
+  outline: none;
+  border-color: var(--hy-primary);
+  box-shadow: var(--hy-focus-ring);
+}
+.hex-input[aria-invalid='true'] {
+  border-color: var(--hy-danger);
 }
 input[type='range'] {
   inline-size: 100%;

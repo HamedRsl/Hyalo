@@ -1,38 +1,75 @@
 <div class="editor">
   <div class="controls">
-    <label class="control">
-      <span class="control__label">Primary</span>
-      <span class="control__row">
+    <div class="control">
+      <label class="control__label" for="token-primary-hex">Primary</label>
+      <div class="control__row">
         <input
           type="color"
           class="color"
+          aria-label="Primary colour picker"
           [value]="primary()"
-          (input)="primary.set(value($event))"
+          (input)="onPrimaryColor($event)"
         />
-        <code>{{ primary() }}</code>
-      </span>
+        <input
+          id="token-primary-hex"
+          type="text"
+          class="hex-input"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Primary colour hex code"
+          [value]="primaryHex()"
+          [attr.aria-invalid]="primaryInvalid() ? 'true' : null"
+          [attr.aria-describedby]="primaryInvalid() ? 'token-primary-error' : null"
+          (input)="onPrimaryHexInput($event)"
+          (blur)="onPrimaryHexBlur()"
+        />
+      </div>
+      @if (primaryInvalid()) {
+        <span class="control__error" id="token-primary-error" role="alert">
+          Enter a 3- or 6-digit hex colour, e.g. #3a4cd0.
+        </span>
+      }
       <span class="control__hint">
         Contrast {{ primaryRatios().light }}:1 light, {{ primaryRatios().dark }}:1 dark.
         {{
           primaryRatios().ok ? 'Passes AA for text.' : 'Below 4.5:1, links will be hard to read.'
         }}
       </span>
-    </label>
+    </div>
     <div class="control">
       <hy-switch [(checked)]="useSecondary" description="Off means secondary uses the primary.">
         Secondary colour
       </hy-switch>
       @if (useSecondary()) {
-        <label class="control__row">
+        <div class="control__row">
           <input
             type="color"
             class="color"
-            aria-label="Secondary colour"
+            aria-label="Secondary colour picker"
             [value]="secondary()"
-            (input)="secondary.set(value($event))"
+            (input)="onSecondaryColor($event)"
           />
-          <code>{{ secondary() }}</code>
-        </label>
+          <input
+            id="token-secondary-hex"
+            type="text"
+            class="hex-input"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Secondary colour hex code"
+            [value]="secondaryHex()"
+            [attr.aria-invalid]="secondaryInvalid() ? 'true' : null"
+            [attr.aria-describedby]="secondaryInvalid() ? 'token-secondary-error' : null"
+            (input)="onSecondaryHexInput($event)"
+            (blur)="onSecondaryHexBlur()"
+          />
+        </div>
+        @if (secondaryInvalid()) {
+          <span class="control__error" id="token-secondary-error" role="alert">
+            Enter a 3- or 6-digit hex colour, e.g. #6d3fc4.
+          </span>
+        }
         <span class="control__hint">
           Contrast {{ secondaryRatios().light }}:1 light, {{ secondaryRatios().dark }}:1 dark.
           {{ secondaryRatios().ok ? 'Passes AA for text.' : 'Below 4.5:1, hard to read as text.' }}
@@ -108,7 +145,15 @@
 </div>
 <div class="css">
   <pre><code>{{ css() }}</code></pre>
-  <button hyButton variant="glass" size="sm" class="css__copy" aria-label="Copy CSS" title="Copy CSS" (click)="copy()">
+  <button
+    hyButton
+    variant="glass"
+    size="sm"
+    class="css__copy"
+    aria-label="Copy CSS"
+    title="Copy CSS"
+    (click)="copy()"
+  >
     <hy-icon [name]="copied() ? 'check' : 'copy'" size="1.15rem" />
   </button>
   <span class="hy-visually-hidden" aria-live="polite">{{ copied() ? 'CSS copied' : '' }}</span>
