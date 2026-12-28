@@ -103,6 +103,31 @@ export default class BlocksPage {
       dateTime: '2026-11-15T08:00:00Z',
     },
   ];
-  protected readonly source =
-    '<hy-hero-block heading="Your next chapter" description="Your copy" actionHref="/start">\n  <a hyBlockActions href="/learn">Learn more</a>\n  <div hyBlockMedia>Your media</div>\n</hy-hero-block>';
+  protected readonly snippets = {
+    hero: `<hy-hero-block
+  eyebrow="Atelier"
+  heading="Make room for thoughtful work"
+  description="A complete hero without a required animation engine."
+  actionHref="/dashboard"
+  actionLabel="Explore the dashboard"
+>
+  <a hyBlockActions routerLink="/components">Browse components</a>
+  <div hyBlockMedia>Your media, refraction surface or interactive stage</div>
+</hy-hero-block>`,
+    feature: `<hy-feature-block [features]="features" />`,
+    pricing: `<hy-pricing-block [plans]="plans" />`,
+    testimonials: `<hy-testimonials-block [items]="testimonials" />`,
+    product: `<hy-product-block
+  category="Objects of intention"
+  heading="A considered edition"
+  description="Supply your own gallery, variants and commerce actions."
+  price="$240"
+  actionHref="/components/lightbox"
+  actionLabel="Explore the gallery"
+>
+  <div hyBlockMedia>Product media slot</div>
+</hy-product-block>`,
+    kpiStrip: `<hy-kpi-strip-block [items]="kpis" />`,
+    activity: `<hy-activity-block [items]="activities" />`,
+  };
 }

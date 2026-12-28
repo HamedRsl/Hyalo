@@ -14,9 +14,13 @@
       Your media, refraction surface or interactive stage
     </div></hy-hero-block
   >
+  <hy-code-block [code]="snippets.hero" language="html" />
   <hy-feature-block [features]="features" />
+  <hy-code-block [code]="snippets.feature" language="html" />
   <hy-pricing-block [plans]="plans" />
+  <hy-code-block [code]="snippets.pricing" language="html" />
   <hy-testimonials-block [items]="testimonials" />
+  <hy-code-block [code]="snippets.testimonials" language="html" />
   <hy-product-block
     category="Objects of intention"
     heading="A considered edition"
@@ -26,6 +30,7 @@
     actionLabel="Explore the gallery"
     ><div hyBlockMedia class="stage">Product media slot</div></hy-product-block
   >
+  <hy-code-block [code]="snippets.product" language="html" />
   <h2>Localization</h2>
   <p>
     The blocks' own default headings and buttons follow the Hyalo locale, in English or Persian. Set
@@ -45,10 +50,20 @@
     Hosts own loading, errors, empty data and success: keep the section mounted, set aria-busy on
     its region, show a named status or alert and offer a native retry button. Do not turn a sample
     quote, price, billing selection or request event into a claim of backend success. Dense repeated
-    cards use tinted material. Change locale and direction with the Kit Controller to inspect
+    cards use tinted material. Change locale and direction with Display settings to inspect
     Persian/RTL.
   </p>
   <h2>Dashboard compositions</h2>
+  <hy-kpi-strip-block [items]="kpis" />
+  <hy-code-block [code]="snippets.kpiStrip" language="html" />
+  <hy-activity-block [items]="activities" />
+  <hy-code-block [code]="snippets.activity" language="html" />
+  <p>
+    <code>HyDashboardBlock</code> projects a sidebar, toolbar and main content.
+    <code>HyFilterToolbarBlock</code> preserves the same typed filter state as
+    <code>HyFilterBar</code>.
+    <a routerLink="/dashboard">Open the dashboard demo</a>
+  </p>
   <h2>Copyable application screens</h2>
   <p>
     Notification inboxes, marketplace conversations and fintech keypads are compositions, not new
@@ -56,22 +71,17 @@
     transport and authorization. Existing wrapper exports remain available for compatibility; the
     editable blocks are the recommended starting point.
   </p>
-  <ul>
+  <ul class="screen-links">
+    <li><a routerLink="/blocks/upload-status">Upload activity preview</a></li>
     <li><a routerLink="/blocks/workspace">Review workspace preview</a></li>
     <li><a routerLink="/blocks/notifications">Notification inbox and push card</a></li>
-    <li><a routerLink="/blocks/marketplace-chat">09 Marketplace conversation</a></li>
-    <li><a routerLink="/blocks/transfer">06 Fintech transfer with inline numeric keypad</a></li>
+    <li><a routerLink="/blocks/marketplace-chat">Marketplace conversation</a></li>
+    <li><a routerLink="/blocks/transfer">Fintech transfer with inline numeric keypad</a></li>
   </ul>
   <h2>Transactional forms</h2>
   <p>
-    HyAuthBlock, HyBookingBlock, and HySettingsBlock compose the advanced controls with host-owned
-    requested actions, pending state, and error feedback. Open the Advanced forms demo from the
-    sidebar to try them.
+    <code>HyAuthBlock</code>, <code>HyBookingBlock</code>, and <code>HySettingsBlock</code> compose
+    the advanced controls with host-owned requested actions, pending state, and error feedback.
+    <a routerLink="/advanced-forms">Open the Advanced forms demo</a>
   </p>
-  <hy-kpi-strip-block [items]="kpis" /><hy-activity-block [items]="activities" />
-  <p>
-    HyDashboardBlock projects a sidebar, toolbar and main content. HyFilterToolbarBlock preserves
-    the same typed filter state as HyFilterBar. The dashboard demo shows the complete composition.
-  </p>
-  <hy-code-block [code]="source" language="html" />
 </docs-page>
