@@ -5,9 +5,48 @@ hy-pricing-block,
 hy-feature-block,
 hy-testimonials-block,
 hy-product-block,
+hy-kpi-strip-block,
 hy-activity-block {
   display: block;
-  margin-block: 3rem;
+  margin-block: 2.5rem 1rem;
+}
+hy-code-block {
+  display: block;
+  margin-block: 1rem 2.5rem;
+}
+.screen-links {
+  list-style: none;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  border: 1px solid var(--hy-line);
+  border-radius: var(--hy-radius-l);
+  background: var(--hy-surface-1);
+  overflow: hidden;
+}
+.screen-links li {
+  max-inline-size: none;
+}
+.screen-links li + li {
+  border-block-start: 1px solid var(--hy-line);
+}
+.screen-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.875rem;
+  padding-inline: 1.25rem;
+  color: var(--hy-ink);
+  text-decoration: none;
+}
+.screen-links a:hover {
+  background: var(--hy-surface-2);
+}
+.screen-links a::after {
+  content: '\2192';
+  color: var(--hy-ink-2);
+}
+:host-context([dir='rtl']) .screen-links a::after {
+  content: '\2190';
 }
 .stage {
   display: grid;

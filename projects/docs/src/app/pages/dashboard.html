@@ -1,5 +1,5 @@
 <docs-page
-  eyebrow="Phase 3 · App shell and data"
+  eyebrow="App shell and data"
   heading="A workspace, composed"
   lead="A working dashboard built from the new components. Filter projects, select rows, sort columns, search, and switch the display settings."
   ><div class="workspace">
@@ -64,7 +64,9 @@
             (valueChange)="changeStatuses($event)"
         /></hy-field>
         <hy-field label="Updated between" hint="UTC dates; end date includes the whole day."
-          ><hy-date-range [adapter]="demoCalendar()" [locale]="demoLocale()"
+          ><hy-date-range
+            [adapter]="demoCalendar()"
+            [locale]="demoLocale()"
             [value]="absoluteRange()"
             (valueChange)="changeRange($event)"
             referenceDate="2026-11-16"

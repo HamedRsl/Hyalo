@@ -1,5 +1,5 @@
 <docs-page
-  eyebrow="Phase 4 · Advanced forms"
+  eyebrow="Advanced forms"
   heading="Forms that follow through"
   lead="Booking, authentication, and workspace settings composed from the same public controls."
 >
@@ -9,7 +9,9 @@
     [cssCode]="examples[0].css"
     column
   >
-    <hy-booking-block [adapter]="demoCalendar()" [locale]="demoLocale()"
+    <hy-booking-block
+      [adapter]="demoCalendar()"
+      [locale]="demoLocale()"
       [(value)]="booking"
       [slots]="slots"
       referenceDate="2026-11-16"
@@ -139,8 +141,8 @@
   <h2>Localization</h2>
   <p>
     The sign-in, booking and settings blocks show their headings, field labels, buttons and
-    validation messages in English or Persian from the Hyalo locale. Set <code>locale</code> on
-    one block, or pass <code>labels</code> to replace any field text. The booking date picker keeps
+    validation messages in English or Persian from the Hyalo locale. Set <code>locale</code> on one
+    block, or pass <code>labels</code> to replace any field text. The booking date picker keeps
     English dates until you set <code>locale</code>.
   </p>
   <h2>Forms interoperability</h2>
