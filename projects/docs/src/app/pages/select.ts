@@ -1,6 +1,7 @@
 import { EXAMPLES } from './examples/select';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { HyCodeBlock } from '@hyalo/angular/code-block';
 import { HY_TEXT_FIELD } from '@hyalo/angular/field';
 import { HySelect, type HySelectPage } from '@hyalo/angular/select';
 import { RouterLink } from '@angular/router';
@@ -16,6 +17,7 @@ import { DocsTokens } from '../shared/tokens-table';
     DocsTokens,
     DocsExample,
     DocsApiTable,
+    HyCodeBlock,
     HY_TEXT_FIELD,
     HySelect,
     FormField,

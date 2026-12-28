@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HyCodeBlock } from '@hyalo/angular/code-block';
 import { HyPalette } from '@hyalo/angular/theme';
 import { DocsSettings } from '../settings';
 import { DocsPage } from '../shared/page';
@@ -20,7 +21,7 @@ import {
 
 @Component({
   selector: 'docs-theming',
-  imports: [DocsPage, DocsTokenEditor, RouterLink],
+  imports: [DocsPage, DocsTokenEditor, HyCodeBlock, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './theming.html',
   styleUrl: './theming.css',
