@@ -5,12 +5,13 @@ import { HY_CARD } from '@hyalo/angular/card';
 import { HyTilt } from '@hyalo/angular/interaction';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
 @Component({
   selector: 'docs-card-page',
-  imports: [DocsPage, DocsTokens, DocsExample, DocsApiTable, HY_CARD, HyButton, HyTilt],
+  imports: [DocsPage, DocsTokens, DocsExample, DocsImport, DocsApiTable, HY_CARD, HyButton, HyTilt],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.html',
   styles: `

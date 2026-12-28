@@ -1,3 +1,17 @@
+.catalog-filters {
+  margin-block-end: var(--hy-space-6);
+}
+.catalog-filters__row,
+.catalog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hy-space-2);
+}
+.catalog-search {
+  flex: 1 1 18rem;
+  max-inline-size: 28rem;
+}
 .gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -212,6 +226,7 @@
   color: var(--hy-ink);
   text-decoration: none;
 }
+.catalog-count,
 .tile__summary {
   margin: 0;
   color: var(--hy-ink-2);
@@ -225,9 +240,12 @@
   justify-content: center;
   gap: var(--hy-space-2);
 }
+.catalog-filters,
 .stack {
   display: grid;
   gap: var(--hy-space-3);
+}
+.stack {
   inline-size: 100%;
   max-inline-size: 13rem;
 }

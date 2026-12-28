@@ -20,9 +20,15 @@
     <hy-field label="Search teams">
       <hy-multi-select
         [(value)]="remoteTeams"
-        panelClass="docs-team-panel" [panelWidth]="260" [offsetX]="8" [offsetY]="-6"
-        [overlayPositions]="popupPosition" [scrollStrategy]="popupScroll" [closeOnOutside]="false"
-        (panelAttached)="popupStatus.set('Popup mounted')" (panelDetached)="popupStatus.set('Popup detached')"
+        panelClass="docs-team-panel"
+        [panelWidth]="260"
+        [offsetX]="8"
+        [offsetY]="-6"
+        [overlayPositions]="popupPosition"
+        [scrollStrategy]="popupScroll"
+        [closeOnOutside]="false"
+        (panelAttached)="popupStatus.set('Popup mounted')"
+        (panelDetached)="popupStatus.set('Popup detached')"
         [loadPage]="loadTeams"
         [pageSize]="2"
         [virtualized]="true"
@@ -40,21 +46,22 @@
     Selections stay in the host model while the query changes. Chip removal is a labeled button. An
     empty selection is an empty array. Disabled options cannot be newly selected.
   </p>
-  <p>The remote example shows a fixed width, explicit position and offsets, and a scroll strategy
-    that keeps the panel in place. Use Escape to close it when outside pointer dismissal is disabled.
-    The panelAttached and panelDetached outputs report when the popup actually mounts and unmounts.</p>
+  <p>
+    The remote example shows a fixed width, explicit position and offsets, and a scroll strategy
+    that keeps the panel in place. Use Escape to close it when outside pointer dismissal is
+    disabled. The panelAttached and panelDetached outputs report when the popup actually mounts and
+    unmounts.
+  </p>
   <h2>Localization</h2>
   <p>
-    The placeholder, status messages, select all, clear all, chip remove names and the summary follow the Hyalo locale, in English or Persian. Set <code>locale</code> for one
-    control, pass the existing label inputs, or pass <code>labels</code> to replace the rest.
+    The placeholder, status messages, select all, clear all, chip remove names and the summary
+    follow the Hyalo locale, in English or Persian. Set <code>locale</code> for one control, pass
+    the existing label inputs, or pass <code>labels</code> to replace the rest.
   </p>
+  <h2>Import</h2>
+  <docs-import code="import &#123; HyMultiSelect &#125; from '@hyalo/angular/multi-select';" />
   <h2>API</h2>
-  <p>
-    <code
-      >value: readonly T[], options, loadOptions, loadPage, pageSize, loadMore(), loadMoreLabel,
-      locale, placeholder</code
-    >
-  </p>
+  <docs-api-table [rows]="rows" />
   <p>
     All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch,
     and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use

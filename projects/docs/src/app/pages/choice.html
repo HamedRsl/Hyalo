@@ -64,20 +64,42 @@
     column
   >
     <div class="docs-stack" aria-label="Choice policies">
-      <hy-checkbox disabled disabledFocusable labelPosition="before" description="Locked by the workspace">
+      <hy-checkbox
+        disabled
+        disabledFocusable
+        labelPosition="before"
+        description="Locked by the workspace"
+      >
         Quarterly reports
       </hy-checkbox>
       <hy-radio-group label="Review schedule" value="daily">
         <hy-radio value="daily">Daily review</hy-radio>
-        <hy-radio value="weekly" disabled disabledFocusable labelPosition="before" description="A daily review is required">
+        <hy-radio
+          value="weekly"
+          disabled
+          disabledFocusable
+          labelPosition="before"
+          description="A daily review is required"
+        >
           Weekly review
         </hy-radio>
       </hy-radio-group>
-      <hy-switch disabled disabledFocusable labelPosition="before" description="Locked by the workspace">
+      <hy-switch
+        disabled
+        disabledFocusable
+        labelPosition="before"
+        description="Locked by the workspace"
+      >
         Public profile
       </hy-switch>
       <hy-checkbox [(checked)]="pending">Pause sharing changes</hy-checkbox>
-      <hy-switch controlled [pending]="pending()" disabledFocusable [checked]="sharing()" (toggleRequested)="requestSharing($event)">
+      <hy-switch
+        controlled
+        [pending]="pending()"
+        disabledFocusable
+        [checked]="sharing()"
+        (toggleRequested)="requestSharing($event)"
+      >
         Share activity
       </hy-switch>
       <output>Sharing requests: {{ requests() }}</output>
@@ -91,6 +113,11 @@
     <li>Radios inside a group move with the arrow keys and share one tab stop.</li>
     <li>Mixed checkboxes announce themselves as mixed through the native indeterminate state.</li>
   </ul>
+
+  <h2>Import</h2>
+  <docs-import
+    code="import &#123; HyCheckbox, HyRadio, HyRadioGroup, HySwitch &#125; from '@hyalo/angular/choice';"
+  />
 
   <h2>API</h2>
   <p><code>hy-checkbox</code></p>

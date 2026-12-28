@@ -33,14 +33,14 @@
     After a file is removed, focus moves to the next file's name, or the previous one, or to the
     file picker when the list is empty, so pressing Enter again does not remove another file.
   </p>
-  <p>Directory mode accepts a native folder selection or a folder dropped from a browser that supplies file-system entries. Relative paths are retained.</p>
-  <h2>API</h2>
   <p>
-    <code
-      >value: readonly File[], accept, multiple, maxSize (bytes), maxFiles, rejected:
-      output&lt;string[]&gt;</code
-    >
+    Directory mode accepts a native folder selection or a folder dropped from a browser that
+    supplies file-system entries. Relative paths are retained.
   </p>
+  <h2>Import</h2>
+  <docs-import code="import &#123; HyFileUpload &#125; from '@hyalo/angular/file-upload';" />
+  <h2>API</h2>
+  <docs-api-table [rows]="rows" />
   <p>
     Call <code>addFiles(files)</code> to queue files from a custom picker or camera input. It
     applies the same preparation and validation as browsing or dropping files.

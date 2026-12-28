@@ -6,9 +6,10 @@ import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-chart-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyChart, HyButton],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, DocsTokens, HyChart, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chart.html',
   styleUrl: './chart.css',

@@ -170,6 +170,55 @@ hy-navbar {
   box-shadow: var(--hy-focus-ring);
 }
 
+.nav-list--pinned {
+  margin-block-end: var(--hy-space-3);
+}
+
+.nav-group {
+  margin-block-end: var(--hy-space-2);
+}
+
+.nav-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hy-space-2);
+  padding: var(--hy-space-2) var(--hy-space-3);
+  border-radius: var(--hy-radius-s);
+  color: var(--hy-ink-2);
+  font-size: var(--hy-step--1);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-group-title::-webkit-details-marker {
+  display: none;
+}
+
+.nav-group-title:hover {
+  background: color-mix(in srgb, var(--hy-ink) 6%, transparent);
+  color: var(--hy-ink);
+}
+
+.nav-group-title:focus-visible {
+  outline: none;
+  box-shadow: var(--hy-focus-ring);
+}
+
+.nav-group-count {
+  color: var(--hy-ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-group > .nav-list {
+  margin-block-start: var(--hy-space-1);
+  padding-inline-start: var(--hy-space-2);
+  border-inline-start: 1px solid var(--hy-line);
+  margin-inline-start: var(--hy-space-3);
+}
+
 .pages-button {
   display: none;
 }

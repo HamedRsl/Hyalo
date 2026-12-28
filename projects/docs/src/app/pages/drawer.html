@@ -31,28 +31,60 @@
   </ng-template>
 
   <h2>Docked layout</h2>
-  <docs-example [code]="examples[1].html" [tsCode]="examples[1].ts" [cssCode]="examples[1].css" column>
+  <docs-example
+    [code]="examples[1].html"
+    [tsCode]="examples[1].ts"
+    [cssCode]="examples[1].css"
+    column
+  >
     <div class="docs-row" role="group" aria-label="Drawer mode">
       @for (mode of modes; track mode) {
-        <button hyButton type="button" variant="soft" [attr.aria-pressed]="dockedMode() === mode" (click)="dockedMode.set(mode)">
+        <button
+          hyButton
+          type="button"
+          variant="soft"
+          [attr.aria-pressed]="dockedMode() === mode"
+          (click)="dockedMode.set(mode)"
+        >
           {{ mode }}
         </button>
       }
     </div>
     <div class="docs-row" role="group" aria-label="Drawer side">
       @for (side of sides; track side) {
-        <button hyButton type="button" variant="soft" [attr.aria-pressed]="dockedSide() === side" (click)="dockedSide.set(side)">
+        <button
+          hyButton
+          type="button"
+          variant="soft"
+          [attr.aria-pressed]="dockedSide() === side"
+          (click)="dockedSide.set(side)"
+        >
           {{ side }}
         </button>
       }
     </div>
-    <hy-drawer-layout class="drawer-demo" #layout [(opened)]="dockedOpen" [mode]="dockedMode()" [side]="dockedSide()" size="min(8rem, 42%)">
+    <hy-drawer-layout
+      class="drawer-demo"
+      #layout
+      [(opened)]="dockedOpen"
+      [mode]="dockedMode()"
+      [side]="dockedSide()"
+      size="min(8rem, 42%)"
+    >
       <hy-docked-drawer id="docked-filters" class="drawer-demo-panel" label="Docked filters">
         <hy-checkbox>In stock</hy-checkbox>
-        <button hyButton type="button" variant="ghost" (click)="layout.close()">Close filters</button>
+        <button hyButton type="button" variant="ghost" (click)="layout.close()">
+          Close filters
+        </button>
       </hy-docked-drawer>
       <div class="drawer-demo-content">
-        <button hyButton type="button" (click)="layout.toggle()" [attr.aria-expanded]="dockedOpen()" aria-controls="docked-filters">
+        <button
+          hyButton
+          type="button"
+          (click)="layout.toggle()"
+          [attr.aria-expanded]="dockedOpen()"
+          aria-controls="docked-filters"
+        >
           Toggle filters
         </button>
         <p>Search results</p>
@@ -75,6 +107,11 @@
     </li>
     <li>With reduced motion it cross-fades in place instead of sliding, and is not dragged.</li>
   </ul>
+
+  <h2>Import</h2>
+  <docs-import
+    code="import &#123; HyDrawer, HyDrawerLayout, HyDockedDrawer, HY_DIALOG_PARTS &#125; from '@hyalo/angular/dialog';"
+  />
 
   <h2>API</h2>
   <p>

@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import ExtensionsPage from './extensions';
 
 describe('Faceted filter demonstration', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
   it('filters visible results and restores them when search is cleared', async () => {
     const fixture = TestBed.createComponent(ExtensionsPage);
     fixture.componentRef.setInput('feature', 'filter');
@@ -23,4 +27,17 @@ describe('Faceted filter demonstration', () => {
     await fixture.whenStable();
     expect(results().querySelectorAll('li')).toHaveLength(4);
   });
+
+  it.each(['number-ticker', 'border-beam', 'copy', 'filter', 'progressive-blur'] as const)(
+    'renders docs-import and docs-api-table for extension feature %s',
+    async (feature) => {
+      const fixture = TestBed.createComponent(ExtensionsPage);
+      fixture.componentRef.setInput('feature', feature);
+      await fixture.whenStable();
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('docs-import')).not.toBeNull();
+      expect(host.querySelector('docs-api-table')).not.toBeNull();
+      fixture.destroy();
+    },
+  );
 });

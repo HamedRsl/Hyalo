@@ -17,6 +17,10 @@
         respects reduced motion.
       </p>
       <hy-code-block [code]="tickerCode" language="html" />
+      <h2>Import</h2>
+      <docs-import [code]="tickerImport" />
+      <h2>API</h2>
+      <docs-api-table [rows]="tickerRows" />
     }
     @case ('border-beam') {
       <hy-card class="beam" material="tinted"
@@ -26,14 +30,26 @@
           The decorative beam is opt-in. The border remains usable with animation disabled.
         </p></hy-card
       ><hy-code-block [code]="beamCode" language="html" />
+      <h2>Import</h2>
+      <docs-import [code]="beamImport" />
+      <h2>API</h2>
+      <docs-api-table [rows]="beamRows" />
     }
     @case ('copy') {
       <hy-copy text="npm install @hyalo/angular" label="Copy installation command"
         ><code>npm install @hyalo/angular</code></hy-copy
       >
       <p>The status announcement distinguishes a successful copy from a clipboard failure.</p>
-      <p>The default label and status text follow the Hyalo locale, in English or Persian. Set <code>locale</code>, or pass <code>label</code>, <code>copiedLabel</code> and <code>failedLabel</code> to replace them.</p>
+      <p>
+        The default label and status text follow the Hyalo locale, in English or Persian. Set
+        <code>locale</code>, or pass <code>label</code>, <code>copiedLabel</code> and
+        <code>failedLabel</code> to replace them.
+      </p>
       <hy-code-block [code]="copyCode" language="html" />
+      <h2>Import</h2>
+      <docs-import [code]="copyImport" />
+      <h2>API</h2>
+      <docs-api-table [rows]="copyRows" />
     }
     @case ('filter') {
       <hy-filter-bar [fields]="fields" [(clauses)]="clauses" />
@@ -51,10 +67,11 @@
         Host-owned state, AND semantics, stable IDs and field/operator/value correlation. Empty
         editors remove their clause.
       </p>
-      <hy-code-block [code]="encoded()" language="json" /><hy-code-block
-        [code]="filterCode"
-        language="typescript"
-      />
+      <hy-code-block [code]="encoded()" language="json" />
+      <h2>Import</h2>
+      <docs-import [code]="filterCode" />
+      <h2>API</h2>
+      <docs-api-table [rows]="filterRows" />
     }
     @case ('progressive-blur') {
       <div class="scroll-demo">
@@ -66,6 +83,11 @@
       </div>
       <p>Only the high tier adds blur. Scrolling stays native at every tier.</p>
       <hy-code-block [code]="blurCode" language="html" />
+      <h2>Import</h2>
+      <docs-import [code]="blurImport" />
+      <h2>API</h2>
+      <docs-api-table [rows]="blurRows" />
+      <docs-tokens [groups]="['progressiveBlur']" />
     }
     @default {
       <h2>Shared scene light and layout</h2>

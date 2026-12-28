@@ -6,9 +6,10 @@ import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-pull-refresh-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyPullRefresh, HyButton],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, DocsTokens, HyPullRefresh, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pull-refresh.html',
   styleUrl: './mobile-demos.css',

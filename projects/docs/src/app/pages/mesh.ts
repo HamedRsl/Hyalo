@@ -6,9 +6,10 @@ import { HyMesh } from '@hyalo/angular/mesh';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-mesh-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HyMesh],
+  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, DocsTokens, HyMesh],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mesh.html',
   styleUrl: './showcase.css',

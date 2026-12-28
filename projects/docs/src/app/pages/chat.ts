@@ -23,9 +23,11 @@ import {
 } from '@hyalo/angular/context-menu';
 import { HyFileUpload } from '@hyalo/angular/file-upload';
 import { HyIcon } from '@hyalo/angular/icon';
+import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
+import { DocsTokens } from '../shared/tokens-table';
 import { EXAMPLE } from './examples/chat';
 
 // These records belong to this example. Extend them to match your marketplace.
@@ -137,6 +139,8 @@ const DIRECTORY: readonly MarketplaceConversation[] = [
     DocsPage,
     DocsExample,
     DocsImport,
+    DocsApiTable,
+    DocsTokens,
     HyAvatar,
     HyButton,
     HyCard,
@@ -153,6 +157,57 @@ const DIRECTORY: readonly MarketplaceConversation[] = [
 })
 export default class Page {
   protected readonly example = EXAMPLE;
+  protected readonly rows: readonly ApiRow[] = [
+    {
+      name: 'messages',
+      type: 'readonly HyChatMessage[]',
+      description: 'Ordered message list rendered by hy-message-list.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Accessible name for the conversation log.',
+    },
+    {
+      name: 'autoScroll',
+      type: "'off' | 'near-bottom' | 'always'",
+      default: "'near-bottom'",
+      description: 'Controls automatic scrolling when new messages arrive.',
+    },
+    {
+      name: 'height',
+      type: 'string',
+      default: "'24rem'",
+      description: 'Scroll container height.',
+    },
+    {
+      name: 'locale / timeZone',
+      type: 'string',
+      default: "HyLocale / 'UTC'",
+      description: 'Locale and IANA timezone used to format message timestamps.',
+    },
+    {
+      name: 'canLoadOlder / loadingOlder',
+      type: 'boolean',
+      default: 'false',
+      description: 'Controls pagination button visibility and loading state for older history.',
+    },
+    {
+      name: 'olderRequested',
+      type: 'output<void>',
+      description: 'Emits when the user asks to load earlier messages.',
+    },
+    {
+      name: 'retry',
+      type: 'output<string>',
+      description: 'Emits the message id when the user retries a failed message.',
+    },
+    {
+      name: 'attachmentActivated',
+      type: 'output<{ message: HyChatMessage; attachment: HyChatAttachment }>',
+      description: 'Emits when a message attachment is activated.',
+    },
+  ];
   private readonly destroy = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly composer = viewChild.required<ElementRef<HTMLTextAreaElement>>('composer');
@@ -442,7 +497,8 @@ export default class Page {
     { id: 'forward', label: 'Forward', icon: 'arrow-end' },
     {
       id: 'react',
-      label: 'React', icon: 'smile',
+      label: 'React',
+      icon: 'smile',
       children: EMOJI.slice(0, 6).map(({ value, label }) => ({
         id: value,
         label: `${value} ${label}`,

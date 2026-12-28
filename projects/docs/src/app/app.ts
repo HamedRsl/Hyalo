@@ -1,13 +1,14 @@
 import {
-  DOCUMENT,
   ChangeDetectionStrategy,
   Component,
-  Injector,
+  DOCUMENT,
   DestroyRef,
-  afterNextRender,
+  Injector,
   TemplateRef,
+  afterNextRender,
   computed,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -25,7 +26,7 @@ import { HySelect } from '@hyalo/angular/select';
 import { HySegmented } from '@hyalo/angular/segmented';
 import type { HyFidelityTier } from '@hyalo/angular/core';
 import type { HyPaletteName } from '@hyalo/angular/theme';
-import { NAV } from './nav';
+import { COMPONENT_CATEGORIES, COMPONENT_NAV_GROUPS, NAV } from './nav';
 import { DocsSettings, type DirChoice, type MotionChoice, type ThemeChoice } from './settings';
 
 @Component({
@@ -107,7 +108,7 @@ export class App {
           group.items.map((item) => ({
             id: item.path,
             label: item.label,
-            group: group.title,
+            group: item.category ?? group.title,
             value: item.path,
           })),
         ),
@@ -121,6 +122,9 @@ export class App {
     }
   }
   protected readonly nav = NAV;
+  protected readonly topNav = NAV.filter((group) => group.title !== 'Components');
+  protected readonly componentGroups = COMPONENT_NAV_GROUPS;
+  protected readonly expandedGroups = signal<ReadonlySet<string>>(new Set(COMPONENT_CATEGORIES));
   protected readonly themes = [
     { value: 'system' as ThemeChoice, label: 'System' },
     { value: 'light' as ThemeChoice, label: 'Light' },
@@ -169,7 +173,30 @@ export class App {
     this.pagesRef = openPagesDrawer(this.injector, this.pagesTemplate());
   }
 
+  protected isGroupOpen(title: string): boolean {
+    return this.expandedGroups().has(title);
+  }
+
+  protected onGroupToggle(title: string, event: Event): void {
+    const details = event.target as HTMLDetailsElement | null;
+    if (!details) return;
+    this.expandedGroups.update((current) => {
+      const next = new Set(current);
+      if (details.open) next.add(title);
+      else next.delete(title);
+      return next;
+    });
+  }
+
   protected revealNavLink(link: HTMLAnchorElement): void {
+    const details = link.closest?.<HTMLDetailsElement>('details.nav-group');
+    if (details) {
+      const title = details.getAttribute('data-category');
+      if (!details.open) details.open = true;
+      if (title && !this.expandedGroups().has(title)) {
+        this.expandedGroups.update((current) => new Set(current).add(title));
+      }
+    }
     afterNextRender(
       () => {
         if (!link.isConnected) return;

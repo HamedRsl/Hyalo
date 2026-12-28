@@ -6,9 +6,10 @@ import { HY_MARQUEE } from '@hyalo/angular/marquee';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-marquee-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HY_MARQUEE],
+  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, DocsTokens, HY_MARQUEE],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './marquee.html',
   styleUrl: './showcase.css',

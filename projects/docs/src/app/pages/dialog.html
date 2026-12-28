@@ -41,14 +41,13 @@
   <p>
     Use <code>width</code>, <code>height</code>, <code>minWidth</code>, <code>maxWidth</code>,
     <code>minHeight</code>, <code>maxHeight</code> and <code>positionStrategy</code> for the initial
-    geometry. Update it with <code>updateGeometry()</code> and <code>updatePosition()</code>.
-    While it enters, focus stays trapped on the dialog. It moves to Widen when entry finishes,
-    unless the user has already moved focus within the dialog. Dismissal restores focus to the
-    configured trigger.
-    <code>closeOnEscape</code>, <code>closeOnBackdrop</code> and <code>hasBackdrop</code> are
-    independent. Add <code>hyDialogDragHandle</code> to a button to enable pointer and arrow-key
-    movement. Call <code>setMaximized()</code> to fill the viewport and restore the previous
-    geometry.
+    geometry. Update it with <code>updateGeometry()</code> and <code>updatePosition()</code>. While
+    it enters, focus stays trapped on the dialog. It moves to Widen when entry finishes, unless the
+    user has already moved focus within the dialog. Dismissal restores focus to the configured
+    trigger. <code>closeOnEscape</code>, <code>closeOnBackdrop</code> and
+    <code>hasBackdrop</code> are independent. Add <code>hyDialogDragHandle</code> to a button to
+    enable pointer and arrow-key movement. Call <code>setMaximized()</code> to fill the viewport and
+    restore the previous geometry.
   </p>
   <p>
     <code>opened</code> and <code>beforeClosed</code> report entry and accepted closing.
@@ -79,6 +78,11 @@
     <li>Escape and a backdrop click close it, unless <code>dismissible</code> is false.</li>
     <li>Confirm uses <code>role="alertdialog"</code> and starts on the safe button.</li>
   </ul>
+
+  <h2>Import</h2>
+  <docs-import
+    code="import &#123; HyDialog, HY_DIALOG_PARTS, HY_DIALOG_DATA, HyDialogRef &#125; from '@hyalo/angular/dialog';"
+  />
 
   <h2>API</h2>
   <p><code>HyDialog.open(content, config)</code> returns a <code>HyDialogRef</code>.</p>

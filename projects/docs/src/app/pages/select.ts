@@ -6,6 +6,7 @@ import { HySelect, type HySelectPage } from '@hyalo/angular/select';
 import { RouterLink } from '@angular/router';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
@@ -15,6 +16,7 @@ import { DocsTokens } from '../shared/tokens-table';
     DocsPage,
     DocsTokens,
     DocsExample,
+    DocsImport,
     DocsApiTable,
     HY_TEXT_FIELD,
     HySelect,
