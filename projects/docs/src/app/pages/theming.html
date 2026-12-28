@@ -52,7 +52,7 @@
     Set a token on <code>:root</code> for the whole app, or on any element for everything inside it.
     Use <code>light-dark()</code> when a colour needs a different value in dark mode.
   </p>
-  <pre><code>{{ overrideCode }}</code></pre>
+  <hy-code-block label="Token overrides" language="css" [code]="overrideCode" />
   <p>
     A few tokens are built from others on <code>:root</code>, like <code>--hy-focus-ring</code>.
     When you change <code>--hy-primary</code> on a single element, set

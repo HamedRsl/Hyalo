@@ -1,7 +1,7 @@
 <h2 id="tokens">Tokens</h2>
 <p>
-  Set these on <code>:root</code> to restyle every instance, or on any element to restyle only
-  the ones inside it. Unset tokens fall back to the system tokens, so
+  Set these on <code>:root</code> to restyle every instance, or on any element to restyle only the
+  ones inside it. Unset tokens fall back to the system tokens, so
   <a routerLink="/theming">theming</a> still reaches every component.
 </p>
 @for (group of groups(); track group) {
@@ -33,4 +33,4 @@
     </table>
   </div>
 }
-<pre tabindex="0" aria-label="Token override example"><code>{{ example() }}</code></pre>
+<hy-code-block label="Token override example" language="css" [code]="example()" />

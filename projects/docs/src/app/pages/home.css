@@ -7,3 +7,11 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   margin-block-start: var(--hy-space-10);
 }
+.next-steps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  margin-block-start: var(--hy-space-4);
+}
+.next-step a[hyCardLink] {
+  color: var(--hy-ink);
+  text-decoration: none;
+}

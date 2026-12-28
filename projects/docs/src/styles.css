@@ -41,7 +41,7 @@ body {
   font-size: 0.875em;
 }
 
-.docs-prose pre {
+.docs-prose :not(figure) > pre {
   margin: var(--hy-space-4) 0;
   padding: var(--hy-space-4) var(--hy-space-5);
   border: 1px solid var(--hy-line);
@@ -53,6 +53,10 @@ body {
   font-family: var(--hy-font-mono);
   font-size: 0.8125rem;
   line-height: 1.6;
+}
+
+.docs-prose hy-code-block {
+  margin-block: var(--hy-space-4);
 }
 
 .docs-prose kbd {

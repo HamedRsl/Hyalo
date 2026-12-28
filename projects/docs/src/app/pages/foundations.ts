@@ -1,6 +1,7 @@
 import { EXAMPLES } from './examples/foundations';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HyCodeBlock } from '@hyalo/angular/code-block';
 import { HyMaterialDirective, type HyMaterial } from '@hyalo/angular/core';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
@@ -9,7 +10,15 @@ import { DocsPage } from '../shared/page';
 
 @Component({
   selector: 'docs-foundations',
-  imports: [DocsPage, DocsExample, DocsApiTable, DocsLocaleDemo, HyMaterialDirective, RouterLink],
+  imports: [
+    DocsPage,
+    DocsExample,
+    DocsApiTable,
+    DocsLocaleDemo,
+    HyCodeBlock,
+    HyMaterialDirective,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './foundations.html',
   styleUrl: './foundations.css',

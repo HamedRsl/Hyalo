@@ -14,6 +14,7 @@ import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
 import { HyAlert } from '@hyalo/angular/alert';
 import { HyStatus } from '@hyalo/angular/badge';
 import { HyButton } from '@hyalo/angular/button';
+import { HyCodeBlock } from '@hyalo/angular/code-block';
 import { HyDialog } from '@hyalo/angular/dialog';
 import { HyField, HyInput } from '@hyalo/angular/field';
 import { DocsPage } from '../shared/page';
@@ -29,7 +30,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 @Component({
   selector: 'docs-pwa-page',
-  imports: [DocsPage, DocsExample, HyAlert, HyStatus, HyButton, HyField, HyInput],
+  imports: [DocsPage, DocsExample, HyAlert, HyStatus, HyButton, HyCodeBlock, HyField, HyInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pwa.html',
   styleUrl: './pwa.css',

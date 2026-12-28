@@ -38,7 +38,7 @@
     <code>data-hy-palette</code> on <code>&lt;html&gt;</code> once the file is in, so the page never
     shows half a palette. Call <code>preload()</code> on hover to make the switch instant.
   </p>
-  <pre><code>{{ paletteCode }}</code></pre>
+  <hy-code-block label="Palette setup" language="ts" [code]="paletteCode" />
 
   <h2>Glass material</h2>
   <p>
@@ -64,7 +64,7 @@
     defaults. It merges with its parent, so a section of a page can switch to solid surfaces or
     large controls on its own.
   </p>
-  <pre><code>{{ providerCode }}</code></pre>
+  <hy-code-block label="Scoped provider" language="ts" [code]="providerCode" />
   <docs-api-table [rows]="configRows" />
 
   <h2>Languages</h2>
@@ -83,7 +83,7 @@
     <code>providers</code>. <code>provideHyalo()</code> keeps the parent entries, so both apply
     there.
   </p>
-  <pre><code>{{ localeCode }}</code></pre>
+  <hy-code-block label="Locale messages" language="ts" [code]="localeCode" />
   <p>
     A key you leave out, or leave blank, falls back to English, and a label input on one component
     still wins. Entries for a region such as <code>de-CH</code> go over the ones for

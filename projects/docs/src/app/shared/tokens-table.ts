@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HyCodeBlock } from '@hyalo/angular/code-block';
 import { COMPONENT_TOKEN_PAGES, COMPONENT_TOKENS, type ComponentTokenGroup } from '../tokens';
 
 /** Example values for first tokens that are not a radius. */
@@ -19,7 +20,7 @@ const EXAMPLES: Partial<Record<string, string>> = {
  */
 @Component({
   selector: 'docs-tokens',
-  imports: [RouterLink],
+  imports: [HyCodeBlock, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tokens-table.html',
   styleUrl: './tokens-table.css',
