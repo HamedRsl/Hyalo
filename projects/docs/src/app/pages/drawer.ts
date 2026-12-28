@@ -20,14 +20,23 @@ import {
 } from '@hyalo/angular/dialog';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
 @Component({
   selector: 'docs-drawer-page',
   imports: [
-    DocsPage, DocsTokens, DocsExample, DocsApiTable, HyButton, HyCheckbox, HY_DIALOG_PARTS,
-    HyDockedDrawer, HyDrawerLayout,
+    DocsPage,
+    DocsTokens,
+    DocsExample,
+    DocsImport,
+    DocsApiTable,
+    HyButton,
+    HyCheckbox,
+    HY_DIALOG_PARTS,
+    HyDockedDrawer,
+    HyDrawerLayout,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drawer.html',
@@ -64,15 +73,27 @@ export default class DrawerPage {
 
 this.drawer.open(this.filters(), { side: 'end' });`;
   protected readonly layoutRows: ApiRow[] = [
-    { name: 'opened', type: 'model<boolean>', default: 'false', description: 'Two-way visibility.' },
     {
-      name: 'mode', type: "'side' | 'push' | 'over'", default: "'over'",
+      name: 'opened',
+      type: 'model<boolean>',
+      default: 'false',
+      description: 'Two-way visibility.',
+    },
+    {
+      name: 'mode',
+      type: "'side' | 'push' | 'over'",
+      default: "'over'",
       description: 'Resize, shift, or cover the content within the nearest layout.',
     },
     { name: 'side', type: "'start' | 'end'", default: "'start'", description: 'Logical edge.' },
     { name: 'size', type: 'string', default: "'18rem'", description: 'CSS inline size.' },
     { name: 'hasBackdrop', type: 'boolean', description: 'Defaults on for push and over.' },
-    { name: 'dismissible', type: 'boolean', default: 'true', description: 'Escape and backdrop dismissal.' },
+    {
+      name: 'dismissible',
+      type: 'boolean',
+      default: 'true',
+      description: 'Escape and backdrop dismissal.',
+    },
     { name: 'open(), close(), toggle()', type: 'void', description: 'Update the opened model.' },
   ];
   protected readonly rows: ApiRow[] = [

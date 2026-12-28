@@ -7,6 +7,7 @@ import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsImport } from '../shared/import';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 
 interface Project {
   id: string;
@@ -17,7 +18,7 @@ interface Project {
 
 @Component({
   selector: 'docs-table-page',
-  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyTable, HyButton],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, DocsTokens, HyTable, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './table.html',
   styleUrl: './phase3.css',
@@ -39,9 +40,14 @@ export default class TablePage {
   protected readonly rowLabel = (row: { name: string }): string => 'Select ' + row.name;
   protected readonly selected = signal<readonly (string | number)[]>([]);
   protected readonly preview = signal<'data' | 'loading' | 'empty'>('data');
-  protected readonly reorderedProjects = signal<readonly (typeof this.projects)[number][]>(this.projects);
+  protected readonly reorderedProjects = signal<readonly (typeof this.projects)[number][]>(
+    this.projects,
+  );
   protected readonly groupedHeaders = [
-    [{ label: 'Project details', rowspan: 2 }, { label: 'Allocation', colspan: 2 }],
+    [
+      { label: 'Project details', rowspan: 2 },
+      { label: 'Allocation', colspan: 2 },
+    ],
     [{ label: 'Staffing' }, { label: 'Finance' }],
   ];
   protected readonly cycle = ['desc', 'asc', null] as const;
@@ -57,9 +63,9 @@ export default class TablePage {
     { id: 'reference', header: 'Reference', cell: (row) => 'TRK-' + row.id, width: 620 },
     { ...this.columns[2], frozen: 'end', width: 100 },
   ];
-  protected readonly pinnedHeaders = [[
-    { label: 'Project work', colspan: 3 }, { label: 'Finance' },
-  ]];
+  protected readonly pinnedHeaders = [
+    [{ label: 'Project work', colspan: 3 }, { label: 'Finance' }],
+  ];
   protected readonly projectGroup = (row: { id: string }): string =>
     'Batch ' + (Math.floor((Number(row.id) - 1) / 5) + 1);
   protected readonly expandedProjects = signal<readonly (string | number)[]>([]);

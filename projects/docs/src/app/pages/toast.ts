@@ -4,12 +4,13 @@ import { HyButton } from '@hyalo/angular/button';
 import { HyToaster } from '@hyalo/angular/toast';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
 @Component({
   selector: 'docs-toast-page',
-  imports: [DocsPage, DocsTokens, DocsExample, DocsApiTable, HyButton],
+  imports: [DocsPage, DocsTokens, DocsExample, DocsImport, DocsApiTable, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './toast.html',
 })

@@ -4,12 +4,14 @@ import { Overlay, type ConnectedPosition } from '@angular/cdk/overlay';
 import { HyField } from '@hyalo/angular/field';
 import { HyMultiSelect } from '@hyalo/angular/multi-select';
 import type { HyOptionPageLoader } from '@hyalo/angular/combobox';
+import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { EXAMPLES } from './examples/multi-select';
 @Component({
   selector: 'docs-multi-select-page',
-  imports: [DocsPage, DocsExample, HyField, HyMultiSelect],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyField, HyMultiSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './multi-select.html',
 })
@@ -60,4 +62,33 @@ export default class HyMultiSelectPage {
       this.locale(),
     ),
   );
+  protected readonly rows: readonly ApiRow[] = [
+    {
+      name: 'value',
+      type: 'readonly T[]',
+      default: '[]',
+      description: 'Immutable selection model.',
+    },
+    {
+      name: 'options',
+      type: 'readonly HySelectOption<T>[]',
+      default: '[]',
+      description: 'Local option list.',
+    },
+    {
+      name: 'loadOptions',
+      type: '(query: string, signal: AbortSignal) => Promise<readonly HySelectOption<T>[]>',
+      description: 'Async search loader with AbortSignal cancellation.',
+    },
+    {
+      name: 'loadPage',
+      type: 'HyOptionPageLoader<T>',
+      description: 'Paginated remote option loader.',
+    },
+    { name: 'pageSize', type: 'number', description: 'Number of items requested per page.' },
+    { name: 'loadMore()', type: '() => void', description: 'Requests the next option page.' },
+    { name: 'loadMoreLabel', type: 'string', description: 'Label for the load-more action.' },
+    { name: 'placeholder', type: 'string', description: 'Search input placeholder text.' },
+    { name: 'locale', type: 'string', description: 'Overrides the active Hyalo locale.' },
+  ];
 }

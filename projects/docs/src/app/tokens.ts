@@ -279,6 +279,95 @@ export const COMPONENT_TOKENS = {
     { name: '--hy-popover-radius', default: 'var(--hy-radius-m)', description: 'Corner radius.' },
     { name: '--hy-popover-padding', default: 'var(--hy-space-4)', description: 'Inner spacing.' },
   ],
+  avatar: [
+    { name: '--hy-avatar-size', default: '2.5rem', description: 'Avatar width and height.' },
+  ],
+  carousel: [
+    {
+      name: '--hy-carousel-height',
+      default: '20rem',
+      description: 'Viewport height for carousel slides.',
+    },
+  ],
+  chapterNav: [
+    {
+      name: '--hy-chapter-sticky-top',
+      default: '6rem',
+      description: 'Block-start sticky offset for chapter navigation.',
+    },
+  ],
+  chart: [
+    { name: '--hy-chart-height', default: '17rem', description: 'Default chart canvas height.' },
+  ],
+  marquee: [
+    {
+      name: '--hy-marquee-duration',
+      default: '30s',
+      description: 'Duration of one full marquee loop.',
+    },
+  ],
+  mesh: [
+    {
+      name: '--hy-mesh-a',
+      default: 'color-mix(in srgb, var(--hy-primary) 22%, transparent)',
+      description: 'First ambient gradient stop.',
+    },
+    {
+      name: '--hy-mesh-b',
+      default: 'color-mix(in srgb, var(--hy-success) 16%, transparent)',
+      description: 'Second ambient gradient stop.',
+    },
+    {
+      name: '--hy-mesh-c',
+      default: 'color-mix(in srgb, var(--hy-warning) 14%, transparent)',
+      description: 'Third ambient gradient stop.',
+    },
+    {
+      name: '--hy-mesh-padding',
+      default: 'var(--hy-space-9)',
+      description: 'Inner padding of the mesh surface.',
+    },
+  ],
+  progressiveBlur: [
+    {
+      name: '--hy-edge-height',
+      default: '3rem',
+      description: 'Height of the progressive edge blur overlay.',
+    },
+  ],
+  pullRefresh: [
+    {
+      name: '--hy-pull-padding',
+      default: 'var(--hy-space-4)',
+      description: 'Inner padding of the pull-to-refresh container.',
+    },
+  ],
+  refraction: [
+    {
+      name: '--hy-refraction-opacity',
+      default: '0.16',
+      description: 'Tint layer opacity over the refracted surface.',
+    },
+    {
+      name: '--hy-refraction-padding',
+      default: 'var(--hy-space-9)',
+      description: 'Inner padding of the refraction surface.',
+    },
+  ],
+  table: [
+    {
+      name: '--hy-table-max-height',
+      default: '32rem',
+      description: 'Maximum scrollable height for sticky-header tables.',
+    },
+  ],
+  timeline: [
+    {
+      name: '--hy-timeline-dot',
+      default: 'var(--hy-primary)',
+      description: 'Accent color of the timeline marker dot.',
+    },
+  ],
 } satisfies Record<string, readonly TokenRow[]>;
 
 export type ComponentTokenGroup = keyof typeof COMPONENT_TOKENS;
@@ -315,6 +404,17 @@ export const COMPONENT_TOKEN_PAGES: Record<ComponentTokenGroup, { title: string;
   tabs: { title: 'Tabs', path: '/components/tabs' },
   toast: { title: 'Toast', path: '/components/toast' },
   tooltip: { title: 'Tooltip', path: '/components/tooltip-popover' },
+  avatar: { title: 'Avatar and avatar group', path: '/components/avatar' },
+  carousel: { title: 'Carousel', path: '/components/carousel' },
+  chapterNav: { title: 'Chapter navigation', path: '/components/chapter-nav' },
+  chart: { title: 'Charts', path: '/components/chart' },
+  marquee: { title: 'Marquee and logo wall', path: '/components/marquee' },
+  mesh: { title: 'Mesh background', path: '/components/mesh' },
+  progressiveBlur: { title: 'Progressive blur', path: '/components/progressive-blur' },
+  pullRefresh: { title: 'Pull to refresh', path: '/components/pull-refresh' },
+  refraction: { title: 'Refraction surface', path: '/components/refraction' },
+  table: { title: 'Table', path: '/components/table' },
+  timeline: { title: 'Timeline', path: '/components/timeline' },
 };
 
 /** A group of system tokens on the theming page. */

@@ -8,9 +8,19 @@ import { HyChapterNav } from '@hyalo/angular/chapter-nav';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-chapter-nav-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HyChapterNav, HySwitch, HySegmented],
+  imports: [
+    DocsImport,
+    DocsPage,
+    DocsExample,
+    DocsApiTable,
+    DocsTokens,
+    HyChapterNav,
+    HySwitch,
+    HySegmented,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chapter-nav.html',
   styleUrl: './showcase.css',

@@ -6,9 +6,10 @@ import { HY_TIMELINE } from '@hyalo/angular/timeline';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-timeline-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HY_TIMELINE],
+  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, DocsTokens, HY_TIMELINE],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './timeline.html',
   styleUrl: './showcase.css',

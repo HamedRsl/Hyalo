@@ -11,6 +11,17 @@ const EXAMPLES: Partial<Record<string, string>> = {
   '--hy-accordion-divider': 'var(--hy-line-strong)',
   '--hy-choice-checked': 'var(--hy-success)',
   '--hy-navbar-height': '4rem',
+  '--hy-avatar-size': '3rem',
+  '--hy-carousel-height': '24rem',
+  '--hy-chapter-sticky-top': '5rem',
+  '--hy-chart-height': '20rem',
+  '--hy-marquee-duration': '24s',
+  '--hy-mesh-a': 'color-mix(in srgb, var(--hy-primary) 28%, transparent)',
+  '--hy-edge-height': '4rem',
+  '--hy-pull-padding': 'var(--hy-space-5)',
+  '--hy-refraction-opacity': '0.22',
+  '--hy-table-max-height': '28rem',
+  '--hy-timeline-dot': 'var(--hy-secondary)',
 };
 
 /**

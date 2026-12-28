@@ -3,12 +3,14 @@ import { HyLocale, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/co
 import { Overlay, type ConnectedPosition } from '@angular/cdk/overlay';
 import { HyField } from '@hyalo/angular/field';
 import { HyCombobox, type HyOptionLoader } from '@hyalo/angular/combobox';
+import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { EXAMPLES } from './examples/combobox';
 @Component({
   selector: 'docs-combobox-page',
-  imports: [DocsPage, DocsExample, HyField, HyCombobox],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyField, HyCombobox],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './combobox.html',
 })
@@ -49,4 +51,54 @@ export default class HyComboboxPage {
       this.locale(),
     ),
   );
+  protected readonly rows: readonly ApiRow[] = [
+    { name: 'value', type: 'T | null', default: 'null', description: 'Selected value model.' },
+    {
+      name: 'options',
+      type: 'readonly HySelectOption<T>[]',
+      default: '[]',
+      description: 'Local option list filtered by normalized text.',
+    },
+    {
+      name: 'loadOptions',
+      type: '(query: string, signal: AbortSignal) => Promise<readonly HySelectOption<T>[]>',
+      description: 'Async option loader with cancellation via AbortSignal.',
+    },
+    {
+      name: 'minQueryLength',
+      type: 'number',
+      default: '0',
+      description: 'Minimum query length before calling loadOptions.',
+    },
+    {
+      name: 'debounce',
+      type: 'number',
+      default: '0',
+      description: 'Delay in milliseconds before invoking loadOptions.',
+    },
+    {
+      name: 'clearable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows an accessible clear button when a value is selected.',
+    },
+    {
+      name: 'clearLabel',
+      type: 'string',
+      description: 'Accessible label for the clear button.',
+    },
+    { name: 'placeholder', type: 'string', description: 'Input placeholder text.' },
+    { name: 'locale', type: 'string', description: 'Overrides the active Hyalo locale.' },
+    {
+      name: 'valueCommitted',
+      type: 'output<T | null>',
+      description: 'Emits when the user commits a selection or clears the value.',
+    },
+    {
+      name: 'panelAttached / panelDetached',
+      type: 'output<void>',
+      description: 'Lifecycle events when the popup mounts or unmounts.',
+    },
+    { name: 'clear()', type: '() => void', description: 'Clears the current selection.' },
+  ];
 }

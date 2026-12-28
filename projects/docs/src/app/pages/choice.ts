@@ -4,6 +4,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { HyCheckbox, HyRadio, HyRadioGroup, HySwitch } from '@hyalo/angular/choice';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
@@ -13,6 +14,7 @@ import { DocsTokens } from '../shared/tokens-table';
     DocsPage,
     DocsTokens,
     DocsExample,
+    DocsImport,
     DocsApiTable,
     HyCheckbox,
     HyRadioGroup,
@@ -130,7 +132,11 @@ export default class ChoicePage {
     ...this.choicePolicyRows,
     { name: 'controlled', type: 'boolean', description: 'The caller applies requested values.' },
     { name: 'pending', type: 'boolean', description: 'Blocks changes and marks the switch busy.' },
-    { name: 'toggleRequested', type: 'output<boolean>', description: 'Proposed state on activation.' },
+    {
+      name: 'toggleRequested',
+      type: 'output<boolean>',
+      description: 'Proposed state on activation.',
+    },
     {
       name: 'checked',
       type: 'model<boolean>',

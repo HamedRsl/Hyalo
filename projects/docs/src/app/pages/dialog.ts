@@ -12,6 +12,7 @@ import { HyButton } from '@hyalo/angular/button';
 import { HY_DIALOG_DATA, HY_DIALOG_PARTS, HyDialog, HyDialogRef } from '@hyalo/angular/dialog';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
@@ -30,7 +31,7 @@ class RenameDialog {
 
 @Component({
   selector: 'docs-dialog-page',
-  imports: [DocsPage, DocsTokens, DocsExample, DocsApiTable, HyButton, HY_DIALOG_PARTS],
+  imports: [DocsPage, DocsTokens, DocsExample, DocsImport, DocsApiTable, HyButton, HY_DIALOG_PARTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dialog.html',
 })

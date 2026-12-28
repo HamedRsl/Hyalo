@@ -31,13 +31,15 @@
     Numbers keep the English format until you set <code>locale</code>, which then sets both the
     numbers and the text. Pass <code>labels</code> to replace the button names.
   </p>
+  <h2>Import</h2>
+  <docs-import code="import &#123; HyNumberInput &#125; from '@hyalo/angular/number-input';" />
   <h2>API</h2>
   <p>
     validationChange reports parsing failures; the example connects it to Angular validate().
     validationError() exposes the current message, and validationMessage customizes it. Native forms
     also receive custom validity.
   </p>
-  <p><code>value: number | null, locale, labels: Partial&lt;HyNumberInputLabels&gt;, currency, min, max, step</code></p>
+  <docs-api-table [rows]="rows" />
   <p>
     All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch,
     and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use

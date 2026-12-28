@@ -57,8 +57,8 @@ import { HyHoverCard } from '@hyalo/angular/hover-card';
 import { HyDescriptionList } from '@hyalo/angular/description-list';
 import { HyKbd } from '@hyalo/angular/kbd';
 import { HyCodeBlock } from '@hyalo/angular/code-block';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { HyLocale, pickLocaleMessages } from '@hyalo/angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HyLocale, normalizeSearch, pickLocaleMessages } from '@hyalo/angular/core';
 import { RouterLink } from '@angular/router';
 import { HY_ACCORDION } from '@hyalo/angular/accordion';
 import { HyButton } from '@hyalo/angular/button';
@@ -69,7 +69,7 @@ import { HyIcon } from '@hyalo/angular/icon';
 import { HY_NAVBAR } from '@hyalo/angular/navbar';
 import { HySelect } from '@hyalo/angular/select';
 import { HY_TABS } from '@hyalo/angular/tabs';
-import { NAV } from '../nav';
+import { COMPONENT_CATEGORIES, NAV, type ComponentCategory } from '../nav';
 import { DocsPage } from '../shared/page';
 import { HyBadge, HyChip } from '@hyalo/angular/badge';
 import { HY_AVATAR } from '@hyalo/angular/avatar';
@@ -235,7 +235,9 @@ const SUMMARIES: Record<string, string> = {
 };
 
 export const COMPONENT_CATALOG = (NAV.find((g) => g.title === 'Components')?.items ?? [])
-  .filter((item) => item.path in SUMMARIES)
+  .filter((item): item is typeof item & { readonly category: ComponentCategory } =>
+    Boolean(item.path in SUMMARIES && item.category),
+  )
   .map((item) => ({ ...item, summary: SUMMARIES[item.path] }));
 
 @Component({
@@ -368,6 +370,39 @@ export default class ComponentsPage {
   protected readonly previewTrend = [10, 18, 15, 25, 24, 32, 38];
   protected readonly previewSource = "import { HyTable } from '@hyalo/angular/table';";
   protected readonly items = COMPONENT_CATALOG;
+  protected readonly categories = COMPONENT_CATEGORIES;
+  protected readonly query = signal('');
+  protected readonly selectedCategory = signal<ComponentCategory | null>(null);
+  protected readonly hasActiveFilters = computed(
+    () => this.query().trim().length > 0 || this.selectedCategory() !== null,
+  );
+  protected readonly filteredItems = computed(() => {
+    const category = this.selectedCategory();
+    const locale = this.demoLocale();
+    const words = normalizeSearch(this.query(), locale).split(/\s+/).filter(Boolean);
+    return this.items.filter((item) => {
+      if (category !== null && item.category !== category) return false;
+      if (!words.length) return true;
+      const haystack = normalizeSearch(
+        `${item.label} ${item.summary} ${item.path} ${item.category}`,
+        locale,
+      );
+      return words.every((word) => haystack.includes(word));
+    });
+  });
+
+  protected selectCategory(category: ComponentCategory | null, selected: boolean): void {
+    if (category === null) {
+      this.selectedCategory.set(null);
+      return;
+    }
+    this.selectedCategory.set(selected ? category : null);
+  }
+
+  protected resetFilters(): void {
+    this.query.set('');
+    this.selectedCategory.set(null);
+  }
 
   protected readonly straps = [
     { value: 'leather', label: 'Leather' },

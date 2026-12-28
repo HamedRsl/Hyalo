@@ -4,12 +4,13 @@ import { HyButton } from '@hyalo/angular/button';
 import { HY_NAVBAR } from '@hyalo/angular/navbar';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
 @Component({
   selector: 'docs-navbar-page',
-  imports: [DocsPage, DocsTokens, DocsExample, DocsApiTable, HY_NAVBAR, HyButton],
+  imports: [DocsPage, DocsTokens, DocsExample, DocsImport, DocsApiTable, HY_NAVBAR, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navbar.html',
   styles: `

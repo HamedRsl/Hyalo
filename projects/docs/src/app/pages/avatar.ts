@@ -6,9 +6,10 @@ import { HY_AVATAR } from '@hyalo/angular/avatar';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-avatar-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HY_AVATAR],
+  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, DocsTokens, HY_AVATAR],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './avatar.html',
   styleUrl: './showcase.css',

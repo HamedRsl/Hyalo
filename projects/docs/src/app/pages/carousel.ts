@@ -14,6 +14,7 @@ import { HyButton } from '@hyalo/angular/button';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-carousel-page',
   imports: [
@@ -21,6 +22,7 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
     DocsPage,
     DocsExample,
     DocsApiTable,
+    DocsTokens,
     HY_CAROUSEL,
     HyButton,
     HySegmented,

@@ -133,7 +133,7 @@
 </ng-template>
 
 <ng-template #navList>
-  @for (group of nav; track group.title) {
+  @for (group of topNav; track group.title) {
     <p class="nav-title">{{ group.title }}</p>
     <ul class="nav-list">
       @for (item of group.items; track item.path) {
@@ -152,6 +152,54 @@
         </li>
       }
     </ul>
+  }
+
+  <p class="nav-title">Components</p>
+  <ul class="nav-list nav-list--pinned">
+    <li>
+      <a
+        #allComponentsLink
+        (isActiveChange)="$event && revealNavLink(allComponentsLink)"
+        routerLink="/components"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closePages()"
+      >
+        All components
+      </a>
+    </li>
+  </ul>
+
+  @for (category of componentGroups; track category.title) {
+    <details
+      class="nav-group"
+      [attr.data-category]="category.title"
+      [open]="isGroupOpen(category.title)"
+      (toggle)="onGroupToggle(category.title, $event)"
+    >
+      <summary class="nav-group-title">
+        <span>{{ category.title }}</span>
+        <span class="nav-group-count">{{ category.items.length }}</span>
+      </summary>
+      <ul class="nav-list">
+        @for (item of category.items; track item.path) {
+          <li>
+            <a
+              #navLink
+              (isActiveChange)="$event && revealNavLink(navLink)"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closePages()"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </details>
   }
 </ng-template>
 

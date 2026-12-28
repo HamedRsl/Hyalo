@@ -26,17 +26,17 @@
     and paste are supported. A phone mask does not prove a valid or owned number; validate on the
     server.
   </p>
+  <h2>Import</h2>
+  <docs-import
+    code="import &#123; HyMaskedInput &#125; from '@hyalo/angular/masked-input';
+import &#123; HyPhoneInput &#125; from '@hyalo/angular/phone-input';"
+  />
   <h2>API</h2>
   <p>
     Use commitOn to publish on input, on blur, or when the mask is complete. On blur,
     incompletePolicy can clear the field.
   </p>
-  <p>
-    <code
-      >value: string; HyMaskedInput.mask (# means a digit), autocomplete; HyPhoneInput accepts 09,
-      +98, and 0098</code
-    >
-  </p>
+  <docs-api-table [rows]="rows" />
   <p>
     All controls expose disabled, readonly, required, invalid, touched, errors, name, label, touch,
     and focus(). Use hy-field for a visible label and hint. Bind value or checked directly, or use

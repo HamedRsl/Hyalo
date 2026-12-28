@@ -5,12 +5,22 @@ import { HySegmented } from '@hyalo/angular/segmented';
 import { HY_TABS } from '@hyalo/angular/tabs';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
 @Component({
   selector: 'docs-tabs-page',
-  imports: [DocsPage, DocsTokens, DocsExample, DocsApiTable, HY_TABS, HySegmented, HyButton],
+  imports: [
+    DocsPage,
+    DocsTokens,
+    DocsExample,
+    DocsImport,
+    DocsApiTable,
+    HY_TABS,
+    HySegmented,
+    HyButton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tabs.html',
 })
@@ -78,7 +88,12 @@ export default class TabsPage {
     },
   ];
   protected readonly tabRows: ApiRow[] = [
-    { name: 'compactLabel', type: 'string', description: 'Visible shorthand on narrow screens. The full accessible name remains available.' },
+    {
+      name: 'compactLabel',
+      type: 'string',
+      description:
+        'Visible shorthand on narrow screens. The full accessible name remains available.',
+    },
     { name: 'badge', type: 'string | number', description: 'A badge beside the tab label.' },
     { name: 'value', type: 'string', description: 'Required. Identifies the tab.' },
     { name: 'label', type: 'string', description: 'Required. Text of the tab button.' },

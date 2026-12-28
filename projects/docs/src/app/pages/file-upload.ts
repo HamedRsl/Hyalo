@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { HyField } from '@hyalo/angular/field';
 import { HyFileUpload, type HyUploader } from '@hyalo/angular/file-upload';
+import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { EXAMPLE } from './examples/file-upload';
 @Component({
   selector: 'docs-file-upload-page',
-  imports: [DocsPage, DocsExample, HyField, HyFileUpload],
+  imports: [DocsPage, DocsExample, DocsImport, DocsApiTable, HyField, HyFileUpload],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-upload.html',
 })
@@ -40,4 +42,42 @@ export default class HyFileUploadPage {
         { once: true },
       );
     });
+  protected readonly rows: readonly ApiRow[] = [
+    { name: 'value', type: 'readonly File[]', default: '[]', description: 'Selected files model.' },
+    { name: 'accept', type: 'string', description: 'Comma-separated MIME types or extensions.' },
+    {
+      name: 'multiple',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows selecting more than one file.',
+    },
+    { name: 'maxSize', type: 'number', description: 'Maximum size per file in bytes.' },
+    { name: 'maxFiles', type: 'number', description: 'Maximum number of queued files.' },
+    {
+      name: 'uploader',
+      type: 'HyUploader',
+      description: 'Optional transport function enabling upload, progress, cancel, and retry.',
+    },
+    {
+      name: 'labels',
+      type: 'Partial<HyFileUploadLabels>',
+      description: 'Overrides visible action, progress, status, and validation text.',
+    },
+    {
+      name: 'fileTemplate / toolbarTemplate',
+      type: 'TemplateRef',
+      description: 'Custom templates for individual file rows and the upload toolbar.',
+    },
+    {
+      name: 'rejected',
+      type: 'output<string[]>',
+      description: 'Emits validation reasons for rejected files.',
+    },
+    {
+      name: 'addFiles(files)',
+      type: '(files: FileList | readonly File[]) => void',
+      description:
+        'Queues files programmatically with the same validation as browsing or dropping.',
+    },
+  ];
 }

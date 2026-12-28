@@ -6,9 +6,10 @@ import { HyButton } from '@hyalo/angular/button';
 import { DocsPage } from '../shared/page';
 import { DocsExample } from '../shared/example';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
+import { DocsTokens } from '../shared/tokens-table';
 @Component({
   selector: 'docs-refraction-page',
-  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, HyRefraction, HyButton],
+  imports: [DocsImport, DocsPage, DocsExample, DocsApiTable, DocsTokens, HyRefraction, HyButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './refraction.html',
   styleUrl: './showcase.css',

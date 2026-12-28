@@ -6,6 +6,7 @@ import { HyIcon } from '@hyalo/angular/icon';
 import { HyPopover, HyTooltip } from '@hyalo/angular/popover';
 import { DocsApiTable, type ApiRow } from '../shared/api-table';
 import { DocsExample } from '../shared/example';
+import { DocsImport } from '../shared/import';
 import { DocsPage } from '../shared/page';
 import { DocsTokens } from '../shared/tokens-table';
 
@@ -15,6 +16,7 @@ import { DocsTokens } from '../shared/tokens-table';
     DocsPage,
     DocsTokens,
     DocsExample,
+    DocsImport,
     DocsApiTable,
     HyButton,
     HyIcon,
