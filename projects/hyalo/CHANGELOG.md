@@ -10,6 +10,7 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Carousel: autoplay shows a start/stop button over the slides. Autoplay waits while the carousel is off-screen or in a background tab, then carries on. With reduced motion it does not start.
 - `injectHyVisibility(initial)` takes the value to use on the server and before the first measurement.
 - `hyMotion` directive with `provideHyaloMotion()`, for the optional `@hyalo/motion` package. It warns in development when the provider is missing, and keeps a `play()` that is called before the first render.
+- Tabs: `HY_PLAIN_TABS` for tabs that do not navigate. It leaves Angular Router out of the bundle. `HY_TABS` is unchanged.
 
 ### Changed
 
@@ -17,6 +18,24 @@ All notable changes to `@hyalo/angular` are listed here. The format follows [Kee
 - Number Input: clearing the field always sets `null`. A custom `parser` is no longer called for blank text.
 - Pagination: `siblingCount` is rounded down and capped at 100. `Infinity` means the cap.
 - Tooltip: keyboard focus keeps the tooltip open when the pointer leaves. After a mouse click it still closes, and it always closes when focus moves elsewhere.
+- `@angular/router` is now listed as an optional peer dependency. Breadcrumb, Navigation Menu, Sidebar and Tabs already imported it.
+- Persian and Arabic text loads a 47 kB font file instead of 111 kB.
+
+### Migration
+
+Most apps need no code changes when moving from 0.9.0. Check these if you use them:
+
+- **Time Picker:** without a `max`, times from 23:59:01 to 23:59:59 are now accepted. Set `max="23:59"` to keep the old limit.
+- **Time Picker:** for a range that crosses midnight, add `overnight`. Example: `<hy-time-picker min="21:00" max="06:00" overnight />`.
+- **Number Input:** if your `parser` turned blank text into a number such as `0`, that no longer happens. Handle `null` in your form instead.
+- **Pagination:** a `siblingCount` above 100 now shows 100 links on each side.
+- **Tooltip:** tests that expect a keyboard-focused tooltip to close when the pointer leaves need to move focus first.
+- **Carousel:** autoplay now adds a button over the slides. Check that it does not cover your own controls, and update screenshots or tests that count buttons.
+- **Tabs, Breadcrumb, Navigation Menu, Sidebar:** install the `@angular/router` version that matches your Angular version. For tabs without navigation, `HY_PLAIN_TABS` is lighter. Use it in place of `HY_TABS`, not together with it in one component.
+- **Fonts:** if you preload `vazirmatn.woff2`, preload `hyalo-arabic.woff2` instead. The CSS family name is still `Vazirmatn`, and the full font file still ships.
+- **`hyMotion`:** this is optional and needs the separate `@hyalo/motion` package. Existing motion APIs are unchanged.
+
+Names that were already deprecated still work: `hy-password` (use `hyInput` with `hyPassword`) and `HyVirtualItemContext` (use `HyVirtualScrollerItemContext`).
 
 ## 0.9.0
 

@@ -98,6 +98,8 @@ See [Review workspace host verification](workspace-preview.md) for the installed
 
 ## v1 device acceptance gate
 
+For the full order of work, see the [1.0 release checklist](v1-release-checklist.md).
+
 The [v1 device acceptance ledger](v1-device-acceptance.json) tracks the remaining physical
 checks from issues [#75](https://github.com/HamedRsl/Hyalo/issues/75), [#77](https://github.com/HamedRsl/Hyalo/issues/77), [#78](https://github.com/HamedRsl/Hyalo/issues/78), and [#85](https://github.com/HamedRsl/Hyalo/issues/85).
 Existing desktop browser, installed PWA and Tauri evidence is in the host verification guide;
