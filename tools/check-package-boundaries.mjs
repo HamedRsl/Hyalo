@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 const root = resolve('projects/hyalo');
 const entries = new Set([
@@ -106,19 +106,34 @@ if (process.argv.includes('--built')) {
       const key = entry === '.' ? '.' : './' + entry;
       if (!pkg.exports?.[key]) problems.push(`Missing generated export ${key}`);
     }
-    const inspect = (entry, visited = new Set()) => {
-      if (visited.has(entry)) return;
-      visited.add(entry);
-      const exported = pkg.exports?.[entry === '.' ? '.' : './' + entry];
-      const file = exported?.default ?? exported?.import;
-      if (!file || !existsSync(join(built, file))) {
-        problems.push(`Missing build artifact for ${entry}`);
+    const builtRealPath = realpathSync(built);
+    function inside(rootPath, file) {
+      const rel = relative(rootPath, file);
+      return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+    }
+    function inspectFile(entry, file, visited) {
+      if (!inside(built, file)) {
+        problems.push(`${entry}: static import resolves outside the package: ${file}`);
         return;
       }
-      const source = readFileSync(join(built, file), 'utf8');
-      // Optional engines must remain outside the static import closure of basic controls.
+      if (!existsSync(file) || !statSync(file).isFile()) {
+        problems.push(`Missing build artifact for ${entry}: ${file}`);
+        return;
+      }
+      const canonical = realpathSync(file);
+      if (!inside(builtRealPath, canonical)) {
+        problems.push(`${entry}: static import resolves outside the package: ${file}`);
+        return;
+      }
+      if (visited.has(canonical)) return;
+      visited.add(canonical);
+      // Styles and other resource files cannot contain a static JavaScript module graph.
+      if (!/\.(?:mjs|cjs|js)$/u.test(file)) return;
+      const source = readFileSync(file, 'utf8');
+      // Optional engines must remain outside the static import closure of basic controls,
+      // including generated shared chunks imported or re-exported by an entry point.
       const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-      for (const node of ast.statements)
+      for (const node of ast.statements) {
         if (
           (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
           node.moduleSpecifier &&
@@ -130,11 +145,27 @@ if (process.argv.includes('--built')) {
               name,
             )
           )
-            problems.push(`${entry}: eagerly imports ${name}`);
+            problems.push(`${entry}: eagerly imports ${name} (${relative(built, file)})`);
           if (name.startsWith('@hyalo/angular/'))
             inspect(name.slice('@hyalo/angular/'.length), visited);
+          else if (name === '@hyalo/angular')
+            problems.push(
+              `${entry}: eagerly imports compatibility facade (${relative(built, file)})`,
+            );
+          else if (name.startsWith('./') || name.startsWith('../'))
+            inspectFile(entry, resolve(dirname(file), name), visited);
         }
-    };
+      }
+    }
+    function inspect(entry, visited = new Set()) {
+      const exported = pkg.exports?.[entry === '.' ? '.' : './' + entry];
+      const file = exported?.default ?? exported?.import;
+      if (typeof file !== 'string') {
+        problems.push(`Missing build artifact for ${entry}`);
+        return;
+      }
+      inspectFile(entry, resolve(built, file), visited);
+    }
     for (const entry of [
       'core',
       'button',
@@ -164,9 +195,13 @@ if (process.argv.includes('--built')) {
       '@tiptap/extension-image',
       '@tiptap/extension-placeholder',
       '@tiptap/extension-character-count',
-    ])
+    ]) {
+      const range = pkg.peerDependencies?.[dependency];
+      if (typeof range !== 'string' || !range.trim())
+        problems.push(`${dependency}: missing optional peer range`);
       if (!pkg.peerDependenciesMeta?.[dependency]?.optional)
         problems.push(`${dependency}: missing optional peer metadata`);
+    }
   }
 }
 if (problems.length) {

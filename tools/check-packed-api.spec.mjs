@@ -152,3 +152,104 @@ test('packed API tracks named exports, public declarations, and exact wildcard t
   assert.equal(added.status, 1, added.stderr);
   assert.match(added.stderr, /Packed API changed: \.\/styles\/palettes\/\*/u);
 });
+
+// The packed boundary gate must inspect actual emitted static module graphs,
+// including shared relative chunks hidden behind a public secondary entry point.
+test('packed boundary guard follows relative module graphs and validates optional peer ranges', (t) => {
+  const script = resolve('tools/check-package-boundaries.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'hyalo-packed-boundaries-'));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const write = (file, contents = '') => {
+    const path = join(root, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, contents);
+  };
+  const entries = [
+    'core',
+    'motion',
+    'button',
+    'select',
+    'sparkline',
+    'dates',
+    'dates-gregorian',
+    'date-time-picker',
+    'blocks',
+  ];
+  const dependencies = [
+    'gsap',
+    'chart.js',
+    'highlight.js',
+    'jalaali-js',
+    '@fullcalendar/core',
+    '@fullcalendar/daygrid',
+    '@fullcalendar/timegrid',
+    '@fullcalendar/list',
+    '@fullcalendar/interaction',
+    '@fullcalendar/luxon3',
+    'luxon',
+    '@tiptap/core',
+    '@tiptap/pm',
+    '@tiptap/starter-kit',
+    '@tiptap/extension-image',
+    '@tiptap/extension-placeholder',
+    '@tiptap/extension-character-count',
+  ];
+  const peerDependencies = Object.fromEntries(dependencies.map((name) => [name, '^1.0.0']));
+  const peerDependenciesMeta = Object.fromEntries(
+    dependencies.map((name) => [name, { optional: true }]),
+  );
+  const exports = { '.': { default: './fesm2022/hyalo.mjs' } };
+  write('projects/hyalo/ng-package.json', '{}');
+  write('dist/hyalo/fesm2022/hyalo.mjs');
+  for (const entry of entries) {
+    write(`projects/hyalo/${entry}/ng-package.json`, '{}');
+    exports[`./${entry}`] = { default: `./fesm2022/${entry}.mjs` };
+    write(`dist/hyalo/fesm2022/${entry}.mjs`);
+  }
+  const manifest = {
+    name: '@hyalo/angular',
+    version: '0.0.0',
+    exports,
+    peerDependencies,
+    peerDependenciesMeta,
+  };
+  const saveManifest = () => write('dist/hyalo/package.json', JSON.stringify(manifest));
+  const run = () =>
+    spawnSync(process.execPath, [script, '--built'], { cwd: root, encoding: 'utf8' });
+  saveManifest();
+  write('dist/hyalo/fesm2022/button.mjs', "export { helper } from './shared/first.mjs';");
+  write('dist/hyalo/fesm2022/shared/first.mjs', "export { helper } from './second.mjs';");
+  write('dist/hyalo/fesm2022/shared/second.mjs', "export const helper = () => import('chart.js');");
+  const dynamicallyLoaded = run();
+  assert.equal(dynamicallyLoaded.status, 0, dynamicallyLoaded.stderr);
+
+  write(
+    'dist/hyalo/fesm2022/shared/second.mjs',
+    "import 'chart.js/auto'; export const helper = 1;",
+  );
+  const eager = run();
+  assert.equal(eager.status, 1, eager.stderr);
+  assert.match(eager.stderr, /button: eagerly imports chart\.js\/auto/u);
+
+  write('dist/hyalo/fesm2022/shared/second.mjs', "export { helper } from './first.mjs';");
+  const cycleTerminates = run();
+  assert.equal(cycleTerminates.status, 0, cycleTerminates.stderr);
+
+  write('dist/hyalo/fesm2022/shared/second.mjs', "export { helper } from './missing.mjs';");
+  const missing = run();
+  assert.equal(missing.status, 1, missing.stderr);
+  assert.match(missing.stderr, /Missing build artifact.*missing\.mjs/u);
+
+  write('dist/hyalo/fesm2022/shared/second.mjs', "export { helper } from '../../../outside.mjs';");
+  write('dist/outside.mjs', 'export const helper = 1;');
+  const escaped = run();
+  assert.equal(escaped.status, 1, escaped.stderr);
+  assert.match(escaped.stderr, /outside the package/u);
+
+  write('dist/hyalo/fesm2022/shared/second.mjs', 'export const helper = 1;');
+  delete peerDependencies['chart.js'];
+  saveManifest();
+  const peerWithoutRange = run();
+  assert.equal(peerWithoutRange.status, 1, peerWithoutRange.stderr);
+  assert.match(peerWithoutRange.stderr, /chart\.js: missing optional peer range/u);
+});
