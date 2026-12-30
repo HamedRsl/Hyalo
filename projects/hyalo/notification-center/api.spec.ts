@@ -95,8 +95,11 @@ describe('notification bulk actions', () => {
   it.each(['', 'xx!'])('announces with the unusable locale "%s"', async (locale) => {
     const f = TestBed.createComponent(HyNotificationCenter);
     f.componentRef.setInput('locale', locale);
-    f.componentRef.setInput('notifications', [{ id: 'a', title: 'First', read: false }]);
+    f.componentRef.setInput('notifications', [
+      { id: 'a', title: 'First', read: false, createdAt: '2026-11-17T09:00:00Z' },
+    ]);
     await f.whenStable();
+    expect(f.nativeElement.querySelector('time').textContent).toContain('2026');
     f.componentInstance.requestMarkAllRead();
     f.componentRef.setInput('notifications', [{ id: 'a', title: 'First', read: true }]);
     await f.whenStable();

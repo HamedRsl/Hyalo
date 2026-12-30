@@ -107,7 +107,7 @@ export class HyNotificationCard {
     const stamp = this.notification().createdAt;
     const date = stamp ? new Date(stamp) : null;
     return date && Number.isFinite(date.getTime())
-      ? new Intl.DateTimeFormat(this.locale() ?? this.globalLocale.locale(), {
+      ? new Intl.DateTimeFormat(resolveLocale(this.locale() || this.globalLocale.locale()), {
           ...this.dateFormat(),
           timeZone: this.timeZone(),
         }).format(date)
