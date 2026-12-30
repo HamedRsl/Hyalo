@@ -22,6 +22,12 @@ function editableControl(element: Element | null): HTMLElement | null {
   return active.tagName === 'TEXTAREA' || active.isContentEditable ? active : null;
 }
 
+/**
+ * Android keyboards hide their suggestion strip for a moment when focus moves to
+ * another field, so a small height gain counts only once it has lasted this long.
+ */
+const growthDelay = 200;
+
 /** Find the focused editor inside an overlay, stepping through nested open shadow roots. */
 export function focusedMobileEditor(container: HTMLElement): HTMLElement | null {
   const { element, roots } = activeFocus(container.ownerDocument);
@@ -45,6 +51,8 @@ export function trackMobileViewport(
   if (!view || !viewport) return () => undefined;
 
   let frame: number | undefined;
+  let growthTimer: ReturnType<typeof setTimeout> | undefined;
+  let growthSettled = false;
   let previousOverlap = 0;
   let previousHeight = 0;
   let previousEditor: HTMLElement | null = null;
@@ -69,6 +77,18 @@ export function trackMobileViewport(
         ? Math.max(0, Math.round(layoutHeight - viewport.height - viewport.offsetTop))
         : 0;
       const height = keyboardVisible ? Math.max(1, Math.round(viewport.height)) : 0;
+      const grew = previousHeight > 0 && height > previousHeight;
+      if (grew && !growthSettled) {
+        growthTimer ??= setTimeout(() => {
+          growthTimer = undefined;
+          growthSettled = true;
+          invalidate();
+        }, growthDelay);
+        return;
+      }
+      growthSettled = false;
+      clearTimeout(growthTimer);
+      growthTimer = undefined;
       if (
         overlap === previousOverlap &&
         height === previousHeight &&
@@ -117,6 +137,7 @@ export function trackMobileViewport(
     document.removeEventListener('focusout', invalidate);
     syncRoots([]);
     if (frame !== undefined) view.cancelAnimationFrame(frame);
+    clearTimeout(growthTimer);
     element.style.removeProperty('--_hy-keyboard-overlap');
     element.style.removeProperty('--_hy-keyboard-viewport');
   };
