@@ -1,0 +1,19 @@
+{
+  "angular21": {
+    "packageName": "@hyalo/angular-compat21",
+    "entries": ["core", "motion", "icon", "overlay", "field", "select"],
+    "adapters": {
+      "@angular/aria/combobox": "aria",
+      "@angular/aria/listbox": "aria"
+    },
+    "templateRefs": { "ngListbox": "hyListbox" },
+    "touchedChange": true,
+    "peerDependencies": {
+      "@angular/aria": "^21.2.0",
+      "@angular/cdk": "^21.2.0",
+      "@angular/common": "^21.2.0",
+      "@angular/core": "^21.2.0",
+      "@angular/forms": "^21.2.0"
+    }
+  }
+}

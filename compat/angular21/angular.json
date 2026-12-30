@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "hyalo": {
+      "projectType": "library",
+      "root": "build/hyalo",
+      "sourceRoot": "build/hyalo",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": { "project": "build/hyalo/ng-package.json", "tsConfig": "tsconfig.lib.json" }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "hyalo:build",
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": ["build/hyalo/src/testing/environment.ts"]
+          }
+        }
+      }
+    }
+  }
+}

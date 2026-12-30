@@ -42,3 +42,10 @@ Thumbs.db
 /output/playwright/
 
 /.playwright-cli/
+
+# Angular compatibility builds
+/compat/*/node_modules
+/compat/*/build
+/compat/*/dist
+/compat/*/.angular
+/compat/*/*.log
