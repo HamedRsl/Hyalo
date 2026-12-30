@@ -67,6 +67,21 @@
   );
 }
 
+/* Fill the space behind the software keyboard, so the page does not show while it slides. */
+.hy-bottom-sheet-pane {
+  /* The CDK position strategy writes an inline static position. */
+  position: relative !important;
+}
+.hy-bottom-sheet-pane::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  block-size: var(--_hy-keyboard-overlap, 0px);
+  /* Close to the glass over the dimmed page. */
+  background: color-mix(in srgb, var(--hy-surface-1) 78%, black);
+}
+
 /* The handle that says "this can be pulled down". */
 .hy-drawer__grabber {
   position: absolute;
