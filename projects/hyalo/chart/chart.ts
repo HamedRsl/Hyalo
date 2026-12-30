@@ -1,4 +1,4 @@
-import { ɵinjectLocaleMessages, HyLocale, isRtl } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, isRtl, resolveLocale } from '@hyalo/angular/core';
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
@@ -115,7 +115,9 @@ export class HyChart {
   readonly plugins: InputSignal<readonly Plugin[]> = input<readonly Plugin[]>([]);
   readonly dataPointSelected = output<{ event: ChartEvent; elements: readonly ActiveElement[] }>();
   private readonly globalLocale = inject(HyLocale);
-  private readonly effectiveLocale = computed(() => this.locale() ?? this.globalLocale.locale());
+  private readonly effectiveLocale = computed(() =>
+    resolveLocale(this.locale() || this.globalLocale.locale()),
+  );
   readonly tableLabel = input<string>();
   protected readonly error = signal(false);
   protected readonly tooltip = signal<{

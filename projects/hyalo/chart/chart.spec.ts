@@ -107,3 +107,16 @@ describe('HyChart', () => {
     expect(construct).not.toHaveBeenCalled();
   });
 });
+
+it.each(['', 'xx!'])('formats values with the unusable locale "%s"', async (locale) => {
+  const fixture = TestBed.createComponent(HyChart);
+  fixture.componentRef.setInput('locale', locale);
+  fixture.componentRef.setInput('label', 'Revenue');
+  fixture.componentRef.setInput('summary', 'Revenue increased');
+  fixture.componentRef.setInput('data', {
+    labels: ['Jan'],
+    series: [{ label: 'Revenue', values: [1200] }],
+  });
+  await fixture.whenStable();
+  expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('1,200');
+});

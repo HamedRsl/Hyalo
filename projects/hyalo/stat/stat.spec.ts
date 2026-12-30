@@ -40,3 +40,13 @@ describe('HyStat', () => {
     document.documentElement.removeAttribute('data-hy-motion');
   });
 });
+
+it.each(['', 'xx!'])('formats the value with the unusable locale "%s"', async (locale) => {
+  const fixture = TestBed.createComponent(HyStat);
+  fixture.componentRef.setInput('label', 'Revenue');
+  fixture.componentRef.setInput('value', 1200);
+  fixture.componentRef.setInput('locale', locale);
+  await fixture.whenStable();
+  // A custom value template receives this text.
+  expect(fixture.componentInstance.formatted()).toBe('1,200');
+});
