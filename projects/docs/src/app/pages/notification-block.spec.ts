@@ -45,15 +45,16 @@ describe('copyable notification composition', () => {
     ) as HTMLButtonElement;
     state.click();
     await fixture.whenStable();
-    const loading = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'))
-      .find((option) => option.textContent?.trim() === 'Loading');
+    const loading = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+      (option) => option.textContent?.trim() === 'Loading',
+    );
     expect(loading).toBeDefined();
     loading?.click();
     await fixture.whenStable();
     fixture.nativeElement.querySelector('[aria-label="Open notifications"]').click();
     const surface = await panel();
     await fixture.whenStable();
-    expect(surface.querySelector('[role="status"]')?.textContent).toContain(
+    expect(surface.querySelector('.notification-feedback[role="status"]')?.textContent).toContain(
       'Loading notifications',
     );
     expect(surface.querySelector('hy-empty-state')).toBeNull();
@@ -109,6 +110,38 @@ describe('copyable notification composition', () => {
       .click();
     await fixture.whenStable();
     expect(active().querySelector('hy-empty-state')?.textContent).toContain('No notifications yet');
+  });
+
+  it('keeps focus in the inbox and reports the count after every action', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Page);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('[aria-label="Open notifications"]').click();
+    const surface = await panel();
+    await fixture.whenStable();
+    // The popover moves focus inside only after it is positioned.
+    await vi.waitFor(() =>
+      expect(
+        surface.parentElement!.closest('[role="dialog"]')!.contains(document.activeElement),
+      ).toBe(true),
+    );
+    const steps = [
+      ['Mark as read', '1 unread'],
+      ['Dismiss', '1 unread'],
+      ['Mark all as read', '0 unread'],
+      ['Clear all', 'No notifications'],
+    ] as const;
+    for (const [name, status] of steps) {
+      const button = Array.from(surface.querySelectorAll('button')).find(
+        (item) => item.textContent?.trim() === name,
+      )!;
+      button.focus();
+      button.click();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(surface.querySelector('h2'));
+      expect(surface.querySelector('.notification-heading p')?.textContent?.trim()).toBe(status);
+    }
   });
 
   it('closes on Escape and restores the notification trigger', async () => {

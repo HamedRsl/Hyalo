@@ -148,7 +148,8 @@
 
 @media (max-height: 32rem) {
   .notification-heading p {
-    display: none;
+    position: absolute;
+    clip-path: inset(50%);
   }
 
   .notification-heading {
