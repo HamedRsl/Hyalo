@@ -1,3 +1,4 @@
+import { resolveLocale } from '@hyalo/angular/core';
 import { HyNumberTicker } from '@hyalo/angular/number-ticker';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -25,10 +26,14 @@ export class HyStat {
   readonly animate = input(false, { transform: booleanAttribute });
   readonly prefix = input('');
   readonly suffix = input('');
+  private readonly numberLocale = computed(() => {
+    const locale = this.locale();
+    return locale ? resolveLocale(locale) : undefined;
+  });
   readonly formatted = computed(
     () =>
       this.prefix() +
-      new Intl.NumberFormat(this.locale(), this.format()).format(
+      new Intl.NumberFormat(this.numberLocale(), this.format()).format(
         Number.isFinite(this.value()) ? this.value() : 0,
       ) +
       this.suffix(),

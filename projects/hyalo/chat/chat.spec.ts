@@ -99,3 +99,16 @@ it('localizes built-in message statuses with partial overrides', async () => {
   await fixture.whenStable();
   expect(element.querySelector('footer span')?.textContent?.trim()).toBe('متن سفارشی');
 });
+
+it.each(['', 'xx!'])('shows the message time with the unusable locale "%s"', async (locale) => {
+  const fixture = TestBed.createComponent(HyChatBubble);
+  fixture.componentRef.setInput('locale', locale);
+  fixture.componentRef.setInput('message', {
+    id: 'message',
+    sender: 'You',
+    text: 'Hello',
+    timestamp: '2026-11-17T09:00:00Z',
+  });
+  await fixture.whenStable();
+  expect(fixture.nativeElement.querySelector('time').textContent).toContain('9:00');
+});

@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ɵinjectLocaleMessages, HyLocale } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, resolveLocale } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyChatComposer } from './composer';
 
@@ -87,7 +87,7 @@ export class HyChatBubble {
     const stamp = this.message().timestamp;
     const epoch = stamp ? Date.parse(stamp) : NaN;
     return Number.isFinite(epoch)
-      ? new Intl.DateTimeFormat(this.locale() ?? this.globalLocale.locale(), {
+      ? new Intl.DateTimeFormat(resolveLocale(this.locale() || this.globalLocale.locale()), {
           ...this.dateFormat(),
           timeZone: this.timeZone(),
         }).format(epoch)
