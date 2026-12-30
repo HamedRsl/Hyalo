@@ -220,7 +220,16 @@ describe('HyDialog', () => {
     TestBed.tick();
     const panel = document.querySelector<HTMLElement>('.cdk-dialog-container')!;
     const action = panel.querySelectorAll('button')[1]!;
+    action.focus();
     action.click();
+    action.click();
+    expect(confirm).toHaveBeenCalledOnce();
+    TestBed.tick();
+    // A native disabled attribute would drop focus out of the open dialog.
+    expect(action.disabled).toBe(false);
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    expect(action.getAttribute('aria-busy')).toBe('true');
+    expect(document.activeElement).toBe(action);
     action.click();
     expect(confirm).toHaveBeenCalledOnce();
     fail(new Error('offline'));
@@ -230,6 +239,27 @@ describe('HyDialog', () => {
     action.click();
     expect(await result).toBe(true);
     expect(confirm).toHaveBeenCalledTimes(2);
+  });
+  it('keeps focus on a blocked Cancel button while the confirmation is pending', async () => {
+    let finish!: (value: boolean) => void;
+    const result = TestBed.inject(HyDialog).confirm({
+      title: 'Approve change',
+      confirm: () => new Promise<boolean>((resolve) => (finish = resolve)),
+    });
+    TestBed.tick();
+    const [cancel, action] = document.querySelectorAll<HTMLButtonElement>(
+      '.cdk-dialog-container button',
+    );
+    cancel!.focus();
+    action!.click();
+    TestBed.tick();
+    expect(cancel!.disabled).toBe(false);
+    expect(document.activeElement).toBe(cancel);
+    cancel!.click();
+    await flush();
+    expect(document.querySelector('.cdk-dialog-container')).not.toBeNull();
+    finish(true);
+    expect(await result).toBe(true);
   });
   it('vetoes every event route without losing the surface or focus', async () => {
     const attempts: string[] = [];
