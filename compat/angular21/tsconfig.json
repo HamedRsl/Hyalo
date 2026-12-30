@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@hyalo/angular": ["./build/hyalo/src/public-api.ts"],
+      "@hyalo/angular/*": ["./build/hyalo/*/public-api.ts"]
+    }
+  },
+  "files": [],
+  "references": []
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outDir": "./build/spec", "types": ["vitest/globals"] },
+  "include": [
+    "build/hyalo/**/*.d.ts",
+    "build/hyalo/**/*.spec.ts",
+    "build/hyalo/src/testing/**/*.ts"
+  ]
+}

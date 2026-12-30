@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": true, "declarationMap": false, "types": [] },
+  "angularCompilerOptions": { "compilationMode": "partial" },
+  "include": ["build/hyalo/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "build/hyalo/src/testing/**"]
+}
