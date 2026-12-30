@@ -4,6 +4,8 @@ import { HyBottomSheetHost } from '@hyalo/angular/bottom-sheet';
 import { HyTransferBlock } from '@hyalo/angular/blocks';
 import { HyTimePicker } from '@hyalo/angular/time-picker';
 import { HyButton } from '@hyalo/angular/button';
+import { HY_FIELD_IMPORTS } from '@hyalo/angular/field';
+import { HY_TIMELINE_IMPORTS } from '@hyalo/angular/timeline';
 import { HyCombobox } from '@hyalo/angular/combobox';
 import { HyInlineEdit } from '@hyalo/angular/inline-edit';
 import { HyMaskedInput } from '@hyalo/angular/masked-input';
@@ -26,6 +28,8 @@ import { DocsApiTable, type ApiRow } from '../shared/api-table';
     DocsImport,
     DocsApiTable,
     HyBottomSheetHost,
+    HY_FIELD_IMPORTS,
+    HY_TIMELINE_IMPORTS,
     HyButton,
     HyTimePicker,
     HyTransferBlock,
@@ -337,5 +341,11 @@ export default class Page {
   protected readonly open = signal(false);
   protected readonly point = signal(0.35);
   protected readonly previewed = signal(false);
-  protected readonly rowsOfContent = Array.from({ length: 12 }, (_, i) => i + 1);
+  protected readonly updates = [
+    { time: '14:20', title: 'Out for delivery', detail: 'The courier is five stops away.' },
+    { time: '09:05', title: 'Loaded on the van', detail: 'Two packages checked in.' },
+    { time: '07:40', title: 'Arrived at the local depot', detail: 'Sorted for the afternoon run.' },
+    { time: '02:15', title: 'Left the sorting center', detail: 'On the overnight truck.' },
+    { time: '00:30', title: 'Order packed', detail: 'Ready for collection.' },
+  ];
 }

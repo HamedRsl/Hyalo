@@ -21,23 +21,33 @@
           The resize handle cycles through configured heights. Arrow keys resize without dragging.
         </p>
         <button hyButton type="button" (click)="sheet.snapTo(1)">Expand fully</button>
-        <label>Delivery note <input autocomplete="off" /></label>
-        <hy-number-input label="Number of packages" />
-        <hy-password label="Delivery password" />
-        <hy-date-picker label="Delivery date" />
-        <hy-time-picker label="Delivery time" />
-        <hy-search-field label="Search delivery updates" />
-        <hy-phone-input label="Delivery phone" />
-        <hy-masked-input label="Parcel code" />
-        <hy-otp label="Verification code" inputMode="per-character" />
-        <hy-combobox label="Delivery service" />
-        <hy-multi-select label="Delivery options" />
-        <hy-inline-edit label="Delivery contact" />
-        <hy-inline-edit label="Delivery instructions" [multiline]="true" />
+        <div class="delivery-form">
+          <hy-field label="Delivery note"><input hyInput autocomplete="off" /></hy-field>
+          <hy-field label="Number of packages"><hy-number-input /></hy-field>
+          <hy-field label="Delivery password"><hy-password /></hy-field>
+          <hy-field label="Delivery date"><hy-date-picker /></hy-field>
+          <hy-field label="Delivery time"><hy-time-picker /></hy-field>
+          <hy-field label="Search delivery updates"><hy-search-field /></hy-field>
+          <hy-field label="Delivery phone"><hy-phone-input /></hy-field>
+          <hy-field label="Parcel code"><hy-masked-input /></hy-field>
+          <hy-field label="Verification code"><hy-otp inputMode="per-character" /></hy-field>
+          <hy-field label="Delivery service"><hy-combobox /></hy-field>
+          <hy-field label="Delivery options"><hy-multi-select /></hy-field>
+          <div class="delivery-edit">
+            <span>Delivery contact</span><hy-inline-edit label="Delivery contact" />
+          </div>
+          <div class="delivery-edit">
+            <span>Delivery instructions</span>
+            <hy-inline-edit label="Delivery instructions" [multiline]="true" />
+          </div>
+          <div class="delivery-edit">
+            <span>Delivery reference</span>
+            <hy-inline-edit label="Delivery reference" [editorTemplate]="customEditor" />
+          </div>
+        </div>
         <ng-template #customEditor>
           <input class="app-custom-editor" aria-label="Custom delivery editor" />
         </ng-template>
-        <hy-inline-edit label="Delivery reference" [editorTemplate]="customEditor" />
         <details>
           <summary>Delivery fee example</summary>
           <hy-transfer-block
@@ -51,9 +61,14 @@
             <button hyButton type="button" (click)="previewed.set(false)">Reset preview</button>
           }
         </details>
-        @for (row of rowsOfContent; track row) {
-          <p>Delivery update {{ row }}</p>
-        }
+        <h3>Delivery updates</h3>
+        <hy-timeline label="Delivery updates">
+          @for (update of updates; track update.time) {
+            <hy-timeline-item [heading]="update.title" [date]="update.time">
+              <p>{{ update.detail }}</p>
+            </hy-timeline-item>
+          }
+        </hy-timeline>
       </hy-bottom-sheet>
     </div></docs-example
   >
