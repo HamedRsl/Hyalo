@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ɵinjectLocaleMessages, HyLocale, type HyTone } from '@hyalo/angular/core';
+import { ɵinjectLocaleMessages, HyLocale, resolveLocale, type HyTone } from '@hyalo/angular/core';
 import { HyButton } from '@hyalo/angular/button';
 import { HyEmptyState } from '@hyalo/angular/empty-state';
 
@@ -126,8 +126,32 @@ export class HyNotificationCenter {
     this.locale(),
   );
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly globalLocale = inject(HyLocale);
   private readonly focusRecovery = signal<number | null>(null);
+  /** The last bulk request, announced once the host has applied it. */
+  private readonly bulkRequest = signal<'read' | 'clear' | null>(null);
+  private readonly bulkFocus = signal(false);
+  protected readonly announcement = computed(() => {
+    const request = this.bulkRequest();
+    const empty = !this.notifications().length;
+    if (request === 'clear' && empty) return this.emptyLabel() ?? this.localeMessages().emptyLabel;
+    if (request !== 'read' || empty || this.unread()) return '';
+    const none = new Intl.NumberFormat(
+      resolveLocale(this.locale() || this.globalLocale.locale()),
+    ).format(0);
+    return `${this.unreadLabel() ?? this.localeMessages().unreadLabel}: ${none}`;
+  });
   constructor() {
+    afterRenderEffect(() => {
+      // A bulk request disables its own button, which would drop focus to the page.
+      const done = this.bulkRequest() === 'clear' ? !this.notifications().length : !this.unread();
+      if (!this.bulkFocus() || !(done || this.loading() || this.disabled())) return;
+      this.bulkFocus.set(false);
+      const document = this.element.ownerDocument;
+      const active = document.activeElement;
+      if (!active || active === document.body || active.matches(':disabled'))
+        this.element.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
     afterRenderEffect(() => {
       this.visible();
       const index = this.focusRecovery();
@@ -181,10 +205,29 @@ export class HyNotificationCenter {
       this.moreRequested.emit();
   }
   requestMarkAllRead(): void {
-    if (!this.disabled() && !this.loading() && this.unread()) this.markAllRead.emit();
+    if (this.disabled() || this.loading() || !this.unread()) return;
+    this.trackBulk('read');
+    this.markAllRead.emit();
   }
   requestClear(): void {
-    if (!this.disabled() && !this.loading() && this.notifications().length) this.cleared.emit();
+    if (this.disabled() || this.loading() || !this.notifications().length) return;
+    this.trackBulk('clear');
+    this.cleared.emit();
+  }
+  private trackBulk(kind: 'read' | 'clear'): void {
+    const footer = this.element.querySelector('footer');
+    this.bulkRequest.set(kind);
+    this.bulkFocus.set(!!footer?.contains(this.element.ownerDocument.activeElement));
+  }
+  /** Clicking plain content while the host is still working means the user has moved on. */
+  protected footerBlur(event: FocusEvent): void {
+    const button = event.target as HTMLElement;
+    if (
+      !event.relatedTarget &&
+      !button.matches(':disabled') &&
+      this.element.ownerDocument.hasFocus()
+    )
+      this.bulkFocus.set(false);
   }
   readonly filter = model<'all' | 'unread'>('all');
   readonly sort = input<'newest' | 'oldest' | 'none'>('newest');

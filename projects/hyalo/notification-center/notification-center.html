@@ -78,7 +78,8 @@
       {{ (loadMoreLabel() ?? localeMessages().loadMoreLabel) }}
     </button>
   }
-  <footer class="actions">
+  <span class="sr" role="status">{{ announcement() }}</span>
+  <footer class="actions" (focusout)="footerBlur($event)">
     <button
       hyButton
       type="button"
