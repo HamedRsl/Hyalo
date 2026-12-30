@@ -77,8 +77,9 @@
   <h2>Behavior and accessibility</h2>
   <p>
     Breakpoints are fractions of the sheet height, with a full-height stop always available. Zero
-    enables gesture dismissal; dismissible false removes it. Content scrolls at each stop. Escape
-    and backdrop follow the existing drawer contract, and closing restores trigger focus. Configure
+    enables gesture dismissal; dismissible false removes it. Content scrolls at each stop. On a
+    screen up to 480px high, partial stops sit higher so that some content stays in view. Escape and
+    backdrop follow the existing drawer contract, and closing restores trigger focus. Configure
     autoFocus, label, material, side-independent size, role and data through options.
     HyBottomSheet.open returns a typed ref with closed, breakpoint, snapTo and close.
   </p>
@@ -89,7 +90,8 @@
     handle to resize from full height. Keyboard and wheel scrolling still work at each stop. Without
     this option, the body scrolls and only the handle responds to drag. While a software keyboard
     reduces the visual viewport, body touch scrolling is restored at every breakpoint so an editor
-    can reach other fields without resizing the sheet. The handle can still resize it.
+    can reach other fields without resizing the sheet. The sheet fills the visible height until the
+    keyboard closes, then returns to its stop.
   </p>
   <p>
     A small initial breakpoint creates a modal peek. The backdrop, focus trap, accessible dialog

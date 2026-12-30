@@ -36,6 +36,12 @@ import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/an
 /** Space kept between a focused editor and the edges of the sheet body, in pixels. */
 const editorGap = 16;
 
+/** Screens too short for a partial stop to show content below the handle, such as a phone on its side. */
+const shortScreen = '(max-height: 480px)';
+
+/** Content the lowest stop keeps in view on a short screen, in pixels. */
+const shortScreenBody = 96;
+
 export const HY_BOTTOM_SHEET_MESSAGES = {
   en: {
     handle: 'Resize sheet',
@@ -307,11 +313,12 @@ export class HyBottomSheetPanel {
   protected readonly templateContext = { $implicit: this.context.config.data };
   protected readonly bodyHeight = signal<number | null>(null);
   private readonly keyboardOpen = signal(false);
+  /** Share of the distance from the full stop that partial stops keep. Below one, they sit higher. */
+  private readonly stopScale = signal(1);
   protected readonly bodyDrag = (): boolean =>
     this.context.config.scrollHandoff === true &&
     this.context.config.draggable !== false &&
-    !this.keyboardOpen() &&
-    this.context.snap() < 1;
+    this.visibleStop(this.context.snap()) < 1;
   private drag?: HyDragController;
 
   constructor() {
@@ -341,24 +348,31 @@ export class HyBottomSheetPanel {
       const paint = (value: number): void => {
         panel.style.translate = '0 ' + value + 'px';
       };
-      // A partial stop of the little height a keyboard leaves can hide the editor altogether,
-      // so the sheet uses all of it and returns to the selected stop when the keyboard closes.
-      const visibleStop = (point: number): number => (this.keyboardOpen() ? 1 : point);
+      const short = panel.ownerDocument.defaultView?.matchMedia?.(shortScreen);
       const updateBody = (): void => {
         const padding = Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0;
         const inset =
           body.getBoundingClientRect().top - panel.getBoundingClientRect().top + padding;
-        this.bodyHeight.set(
-          Math.max(0, this.context.height() * visibleStop(this.context.snap()) - inset),
+        const height = this.context.height();
+        const lowest = this.context.points.find((point) => point > 0) ?? 1;
+        // Moving every partial stop by the same share keeps them in order and apart.
+        this.stopScale.set(
+          short?.matches && height > 0 && lowest < 1
+            ? Math.min(1, Math.max(0, 1 - (inset + shortScreenBody) / height) / (1 - lowest))
+            : 1,
         );
+        this.bodyHeight.set(Math.max(0, height * this.visibleStop(this.context.snap()) - inset));
       };
       const move = (point: number): void => {
         if (exiting) return;
         interruptEntrance();
         updateBody();
-        this.drag?.settle(this.context.height() * (1 - visibleStop(point)));
+        this.drag?.settle(this.context.height() * (1 - this.visibleStop(point)));
       };
       this.context.move = move;
+      // A sheet with a fixed size keeps its height when the phone turns, so its observer stays silent.
+      const turned = (): void => move(this.context.snap());
+      short?.addEventListener('change', turned);
       this.drag = new HyDragController(panel, {
         axis: 'y',
         slop: this.gestures.slop,
@@ -392,8 +406,12 @@ export class HyBottomSheetPanel {
               ? this.context.points.filter((p) => p > 0)
               : this.context.points;
           const point = allowed.reduce(
-            (a, b) => (Math.abs(b - fraction) < Math.abs(a - fraction) ? b : a),
-            1,
+            (a, b) =>
+              Math.abs(this.raisedStop(b) - fraction) < Math.abs(this.raisedStop(a) - fraction)
+                ? b
+                : a,
+            // Stops can share one position on a very short screen, where a small drag keeps the current one.
+            this.context.snap(),
           );
           if (point === 0) {
             this.context.dismiss?.(undefined, 'gesture');
@@ -407,7 +425,7 @@ export class HyBottomSheetPanel {
       });
       this.context.height.set(panel.offsetHeight);
       updateBody();
-      const target = this.context.height() * (1 - this.context.snap());
+      const target = this.context.height() * (1 - this.visibleStop(this.context.snap()));
       this.drag.spring.set(target);
       // The configured stop is the destination; starting there or at zero reverses the entrance.
       if (typeof panel.animate === 'function' && !panel.ownerDocument.hidden) {
@@ -528,6 +546,7 @@ export class HyBottomSheetPanel {
       });
       this.destroy.onDestroy(() => {
         stopViewport();
+        short?.removeEventListener('change', turned);
         observer?.disconnect();
         clearTimeout(exitTimer);
         entrance?.cancel();
@@ -536,6 +555,16 @@ export class HyBottomSheetPanel {
         this.context.move = undefined;
       });
     });
+  }
+  /** The share of the sheet that a stop shows, which can be more than the stop itself. */
+  private visibleStop(point: number): number {
+    // A partial stop of the little height a keyboard leaves can hide the editor altogether,
+    // so the sheet uses all of it and returns to the selected stop when the keyboard closes.
+    return this.keyboardOpen() ? 1 : this.raisedStop(point);
+  }
+  /** A partial stop with its extra height on a short screen. Zero stays the dismissal stop. */
+  private raisedStop(point: number): number {
+    return point > 0 ? 1 - (1 - point) * this.stopScale() : 0;
   }
   protected cycle(direction = 1): void {
     if (this.context.config.handleBehavior === 'none') return;
