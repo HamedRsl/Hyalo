@@ -211,37 +211,32 @@ describe('data grid saved views demo', () => {
       expect(page.entries()).toEqual(['Default', 'Shared view', 'From link']);
     });
 
-    it('keeps the page and falls back to Default for a link cut at any point', async () => {
-      const link = await shareLink(sortByCapacity);
-      expect(link).toMatch(/^\?view=[\w-]+$/);
-      const value = link.slice('?view='.length);
-      const cuts = [
-        1,
-        2,
-        3,
-        5,
-        8,
-        13,
-        21,
-        34,
-        55,
-        value.length >> 1,
-        value.length - 3,
-        value.length - 2,
-        value.length - 1,
-      ];
-      for (const cut of cuts) {
-        const page = await openPage('?view=' + value.slice(0, cut));
-        expect(TestBed.inject(Router).url.startsWith(PAGE), 'cut at ' + cut).toBe(true);
-        expect(page.grid.sorts(), 'cut at ' + cut).toEqual([]);
-        expect(page.shown(), 'cut at ' + cut).toBe('Default');
-        expect(page.entries(), 'cut at ' + cut).toEqual(['Default']);
-        expect(page.root.textContent, 'cut at ' + cut).toContain(
-          'This shared link could not be opened',
-        );
-        // The broken link leaves the address, so a reload does not repeat the message.
-        expect(TestBed.inject(Router).url, 'cut at ' + cut).toBe(PAGE);
-      }
+    describe('a link cut short', () => {
+      // Every case cuts the same link, so only the first one opens a page to copy it.
+      let value: string | undefined;
+
+      // Each cut opens a new page. Separate tests give each page its own time limit.
+      // A negative number counts from the end of the link.
+      it.each([1, 2, 3, 5, 8, 13, 21, 34, 55, 'half', -3, -2, -1] as const)(
+        'keeps the page and falls back to Default when cut at %s',
+        async (cut) => {
+          if (value === undefined) {
+            const link = await shareLink(sortByCapacity);
+            expect(link).toMatch(/^\?view=[\w-]+$/);
+            value = link.slice('?view='.length);
+          }
+          const start = value.slice(0, cut === 'half' ? value.length >> 1 : cut);
+          expect(start.length).toBeLessThan(value.length);
+
+          const page = await openPage('?view=' + start);
+          expect(page.grid.sorts()).toEqual([]);
+          expect(page.shown()).toBe('Default');
+          expect(page.entries()).toEqual(['Default']);
+          expect(page.root.textContent).toContain('This shared link could not be opened');
+          // The broken link leaves the address, so a reload does not repeat the message.
+          expect(TestBed.inject(Router).url).toBe(PAGE);
+        },
+      );
     });
 
     it('falls back to Default for a link that holds something other than a view', async () => {
