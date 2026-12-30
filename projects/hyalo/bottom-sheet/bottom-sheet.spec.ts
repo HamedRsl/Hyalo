@@ -95,6 +95,54 @@ describe('HyBottomSheet', () => {
     }
   });
 
+  it('fills the visible height while the keyboard is open and returns to its stop', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      initialBreakpoint: 0.5,
+    });
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      const panel = pane.querySelector<HTMLElement>('.cdk-dialog-container')!;
+      const offset = () => Number.parseFloat(panel.style.translate.split(' ')[1] ?? '0');
+      expect(offset()).toBe(200);
+      pane.querySelector<HTMLInputElement>('.body input')!.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      await vi.waitFor(() => expect(offset()).toBe(0), { timeout: 3000 });
+      const handle = pane.querySelector<HTMLElement>('[data-hy-sheet-handle]')!;
+      pointer(handle, 'pointerdown', 30, 100);
+      pointer(handle, 'pointermove', 30, 120);
+      expect(panel.hasAttribute('data-dragging')).toBe(true);
+      pointer(handle, 'pointerup', 30, 120);
+      await vi.waitFor(() => expect(offset()).toBe(0), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(0.5);
+      TestBed.tick();
+      const body = pane.querySelector<HTMLElement>('.body')!;
+      const editor = body.querySelector('input')!;
+      vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+      vi.spyOn(editor, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 110, 30, 25));
+      const setScrollTop = vi.fn();
+      Object.defineProperty(body, 'scrollTop', { get: () => 0, set: setScrollTop });
+      viewport.height += 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      TestBed.tick();
+      expect(setScrollTop).toHaveBeenCalledWith(51);
+      await vi.waitFor(() => expect(offset()).toBe(200), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(0.5);
+    } finally {
+      height.mockRestore();
+      ref.close();
+      await ref.closed;
+      restore();
+    }
+  });
+
   it('lets a partially open handoff sheet scroll while a software keyboard is visible', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
@@ -196,7 +244,8 @@ describe('HyBottomSheet', () => {
       TestBed.tick();
       expect(document.activeElement).toBe(host);
       expect(pane.style.getPropertyValue('--_hy-keyboard-overlap')).toBe('220px');
-      expect(setScrollTop).toHaveBeenCalledWith(35);
+      // 35px to reveal the field, plus the 16px gap for its focus ring.
+      expect(setScrollTop).toHaveBeenCalledWith(51);
       expect(ref.breakpoint()).toBe(0.5);
       ref.close();
       await ref.closed;

@@ -7,6 +7,19 @@
   min-inline-size: 0;
   color: var(--hy-ink);
 }
+.delivery-form {
+  display: grid;
+  gap: var(--hy-space-4);
+  margin-block: var(--hy-space-4);
+}
+.delivery-edit {
+  display: grid;
+  justify-items: start;
+  gap: var(--hy-space-2);
+}
+.delivery-edit > span {
+  font-weight: 600;
+}
 .sample-card {
   padding: var(--hy-space-6);
   min-block-size: 10rem;

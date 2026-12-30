@@ -33,6 +33,9 @@ import {
 } from '@hyalo/angular/core';
 import { HyDragController, HyMotion, HY_GESTURE_CONFIG, MOTION } from '@hyalo/angular/motion';
 
+/** Space kept between a focused editor and the edges of the sheet body, in pixels. */
+const editorGap = 16;
+
 export const HY_BOTTOM_SHEET_MESSAGES = {
   en: {
     handle: 'Resize sheet',
@@ -338,17 +341,22 @@ export class HyBottomSheetPanel {
       const paint = (value: number): void => {
         panel.style.translate = '0 ' + value + 'px';
       };
+      // A partial stop of the little height a keyboard leaves can hide the editor altogether,
+      // so the sheet uses all of it and returns to the selected stop when the keyboard closes.
+      const visibleStop = (point: number): number => (this.keyboardOpen() ? 1 : point);
       const updateBody = (): void => {
         const padding = Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0;
         const inset =
           body.getBoundingClientRect().top - panel.getBoundingClientRect().top + padding;
-        this.bodyHeight.set(Math.max(0, this.context.height() * this.context.snap() - inset));
+        this.bodyHeight.set(
+          Math.max(0, this.context.height() * visibleStop(this.context.snap()) - inset),
+        );
       };
       const move = (point: number): void => {
         if (exiting) return;
         interruptEntrance();
         updateBody();
-        this.drag?.settle(this.context.height() * (1 - point));
+        this.drag?.settle(this.context.height() * (1 - visibleStop(point)));
       };
       this.context.move = move;
       this.drag = new HyDragController(panel, {
@@ -391,8 +399,9 @@ export class HyBottomSheetPanel {
             this.context.dismiss?.(undefined, 'gesture');
             move(this.context.snap());
           } else {
-            this.context.snap.set(point);
-            move(point);
+            // The sheet already fills the visible height above a keyboard, so a drag picks no stop.
+            if (!this.keyboardOpen()) this.context.snap.set(point);
+            move(this.context.snap());
           }
         },
       });
@@ -469,19 +478,27 @@ export class HyBottomSheetPanel {
         value && view?.CSS?.supports(property, `min(${value}, 1px)`)
           ? `min(${value}, ${keyboardHeight})`
           : fallback;
+      let previousHeight = '';
       const stopViewport = trackMobileViewport(pane, () => {
-        const keyboardVisible = !!pane.style.getPropertyValue('--_hy-keyboard-viewport');
+        const visibleHeight = pane.style.getPropertyValue('--_hy-keyboard-viewport');
+        const keyboardVisible = !!visibleHeight;
+        const resized = visibleHeight !== previousHeight;
+        previousHeight = visibleHeight;
         // A focused editor needs native body panning even at a partial snap. Avoid
         // turning a form scroll into a sheet resize when the visible viewport shrinks.
-        if (keyboardVisible && !this.keyboardOpen() && !exiting) {
-          this.drag?.cancel();
+        const toggled = keyboardVisible !== this.keyboardOpen();
+        this.keyboardOpen.set(keyboardVisible);
+        if (toggled && !exiting) {
+          if (keyboardVisible) this.drag?.cancel();
           // Cancelling also stops a snap that is still settling, so send it on to its stop.
           move(this.context.snap());
         }
-        this.keyboardOpen.set(keyboardVisible);
-        pane.style.minHeight = minHeight;
-        pane.style.maxHeight = maxHeight;
-        if (keyboardVisible) {
+        // Moving between editors keeps the size. Rewriting it repaints the glass on every move.
+        if (resized) {
+          pane.style.minHeight = minHeight;
+          pane.style.maxHeight = maxHeight;
+        }
+        if (resized && keyboardVisible) {
           // Resolve custom properties before testing min(). CSS.supports accepts var()
           // syntactically even when the variable resolves to a keyword such as none.
           const sizing = view?.getComputedStyle(pane);
@@ -490,16 +507,21 @@ export class HyBottomSheetPanel {
           pane.style.minHeight = cap('min-height', minimum, '0px');
           pane.style.maxHeight = cap('max-height', maximum, keyboardHeight);
         }
-        measure();
-        if (!keyboardVisible || exiting) return;
+        if (resized) measure();
+        if ((!keyboardVisible && !toggled) || exiting) return;
         afterNextRender(
           () => {
-            const active = focusedMobileEditor(body);
+            // Closing the keyboard shrinks the sheet back to its stop, so keep whatever has focus in view.
+            const active = focusedMobileEditor(body) ?? body.querySelector(':focus');
             if (!active) return;
             const bounds = body.getBoundingClientRect();
             const field = active.getBoundingClientRect();
-            if (field.bottom > bounds.bottom) body.scrollTop += field.bottom - bounds.bottom;
-            else if (field.top < bounds.top) body.scrollTop += field.top - bounds.top;
+            // Leave room for the focus ring and the hint under the field, as far as a short body allows.
+            const gap = Math.max(0, Math.min(editorGap, (bounds.height - field.height) / 2));
+            const bottom = bounds.bottom - gap;
+            const top = bounds.top + gap;
+            if (field.bottom > bottom) body.scrollTop += field.bottom - bottom;
+            else if (field.top < top) body.scrollTop += field.top - top;
           },
           { injector: this.injector },
         );

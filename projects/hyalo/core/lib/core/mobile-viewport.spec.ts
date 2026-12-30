@@ -64,6 +64,36 @@ describe('trackMobileViewport', () => {
     }
   });
 
+  it('ignores a short height gain while the keyboard stays open', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const target = document.body.appendChild(document.createElement('div'));
+    const input = target.appendChild(document.createElement('input'));
+    const changed = vi.fn();
+    const stop = trackMobileViewport(target, changed);
+    const resize = async (delta: number) => {
+      viewport.height += delta;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+    };
+    try {
+      input.focus();
+      await resize(-300);
+      await resize(64);
+      await resize(-64);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await nextFrame();
+      expect(changed.mock.calls).toEqual([[300]]);
+
+      await resize(64);
+      expect(changed).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(changed.mock.calls).toEqual([[300], [236]]));
+    } finally {
+      stop();
+      target.remove();
+      restore();
+    }
+  });
+
   it('updates when focus moves within nested open shadow roots', async () => {
     const { viewport, nextFrame, restore } = mockMobileViewport();
     const target = document.body.appendChild(document.createElement('div'));

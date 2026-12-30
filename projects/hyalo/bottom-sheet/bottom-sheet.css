@@ -39,6 +39,10 @@ button:focus-visible,
   overflow: auto;
   overscroll-behavior: contain;
   min-block-size: 0;
+  /* Room for focus rings, which this scroll container would cut off at its edges. */
+  margin-inline: calc(-1 * var(--hy-space-2));
+  padding-inline: var(--hy-space-2);
+  scroll-padding-block: var(--hy-space-4);
 }
 .sr {
   position: absolute;
