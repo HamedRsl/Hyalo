@@ -45,8 +45,14 @@
         <section class="notification-panel" aria-label="Notification inbox">
           <header class="notification-heading">
             <div>
-              <h2>Notifications</h2>
-              <p>{{ store.unreadCount() }} unread · Your latest updates</p>
+              <h2 #title tabindex="-1">Notifications</h2>
+              <p role="status">
+                {{
+                  store.notifications().length
+                    ? store.unreadCount() + ' unread'
+                    : 'No notifications'
+                }}
+              </p>
             </div>
             <button
               type="button"
@@ -65,7 +71,7 @@
               variant="ghost"
               class="notification-control"
               [disabled]="store.busy() || !store.unreadCount()"
-              (click)="store.readAll()"
+              (click)="store.readAll(); title.focus()"
             >
               Mark all as read
             </button>
@@ -75,7 +81,7 @@
               variant="ghost"
               class="notification-control"
               [disabled]="store.busy() || !store.notifications().length"
-              (click)="store.clear()"
+              (click)="store.clear(); title.focus()"
             >
               Clear all
             </button>
@@ -90,20 +96,26 @@
                 ><span class="notification-tab-label"
                   >All · {{ store.notifications().length }}</span
                 ></ng-template
-              ><ng-template ngTabContent><ng-container [ngTemplateOutlet]="items" /></ng-template
+              ><ng-template ngTabContent
+                ><ng-container
+                  [ngTemplateOutlet]="items"
+                  [ngTemplateOutletContext]="{ title }" /></ng-template
             ></hy-tab>
             <hy-tab value="unread" label="Unread"
               ><ng-template hyTabHeader
                 ><span class="notification-tab-label"
                   >Unread · {{ store.unreadCount() }}</span
                 ></ng-template
-              ><ng-template ngTabContent><ng-container [ngTemplateOutlet]="items" /></ng-template
+              ><ng-template ngTabContent
+                ><ng-container
+                  [ngTemplateOutlet]="items"
+                  [ngTemplateOutletContext]="{ title }" /></ng-template
             ></hy-tab>
           </hy-tabs>
         </section>
       </ng-template>
 
-      <ng-template #items>
+      <ng-template #items let-title="title">
         @if (store.status() === 'loading') {
           <p class="notification-feedback" role="status" aria-busy="true">Loading notifications…</p>
         } @else if (store.status() === 'error') {
@@ -142,7 +154,7 @@
                         variant="ghost"
                         class="notification-control"
                         [attr.aria-label]="'Mark ' + item.title + ' as read'"
-                        (click)="store.read(item.id)"
+                        (click)="store.read(item.id); title.focus({ preventScroll: true })"
                       >
                         Mark as read
                       </button>
@@ -153,7 +165,7 @@
                       variant="ghost"
                       class="notification-control"
                       [attr.aria-label]="'Dismiss ' + item.title"
-                      (click)="store.dismiss(item.id)"
+                      (click)="store.dismiss(item.id); title.focus({ preventScroll: true })"
                     >
                       Dismiss
                     </button>
