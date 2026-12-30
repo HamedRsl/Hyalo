@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { HY_DIALOG_DATA } from '@hyalo/angular/dialog';
 import { HyMotion } from '@hyalo/angular/motion';
-import { HY_BOTTOM_SHEET_MESSAGES, HyBottomSheet, HyBottomSheetHost } from './bottom-sheet';
+import {
+  HY_BOTTOM_SHEET_MESSAGES,
+  HyBottomSheet,
+  type HyBottomSheetConfig,
+  HyBottomSheetHost,
+} from './bottom-sheet';
 import { pointer } from '../src/testing/pointer';
 import { expectNoAxeViolations } from '../src/testing/axe';
 import { mockMobileViewport } from '../src/testing/mobile-viewport';
@@ -141,6 +146,118 @@ describe('HyBottomSheet', () => {
       await ref.closed;
       restore();
     }
+  });
+
+  it('dismisses by dragging the handle to the bottom while the keyboard is open', async () => {
+    const { viewport, nextFrame, restore } = mockMobileViewport();
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+    const ref = TestBed.inject(HyBottomSheet).open(EditorBody, {
+      label: 'Details',
+      breakpoints: [0, 0.5, 1],
+    });
+    const dismissed = vi.fn();
+    void ref.dismissed.then(dismissed);
+    try {
+      TestBed.tick();
+      await ref.opened;
+      const pane = document.querySelector<HTMLElement>('.hy-bottom-sheet-pane')!;
+      pane.querySelector<HTMLInputElement>('.body input')!.focus();
+      viewport.height -= 220;
+      viewport.dispatchEvent(new Event('resize'));
+      await nextFrame();
+      const handle = pane.querySelector<HTMLElement>('[data-hy-sheet-handle]')!;
+      pointer(handle, 'pointerdown', 30, 100);
+      pointer(handle, 'pointermove', 30, 480);
+      pointer(handle, 'pointerup', 30, 480);
+      await vi.waitFor(() =>
+        expect(dismissed).toHaveBeenCalledWith({ result: undefined, reason: 'gesture' }),
+      );
+    } finally {
+      height.mockRestore();
+      ref.close();
+      await ref.closed;
+      restore();
+    }
+  });
+
+  describe('on a short screen', () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    const panel = () => document.querySelector<HTMLElement>('.cdk-dialog-container')!;
+    const offset = () => Number.parseFloat(panel().style.translate.split(' ')[1] ?? '0');
+    const bodyHeight = () => document.querySelector<HTMLElement>('.body')!.style.maxBlockSize;
+    const open = async (height: number, config: HyBottomSheetConfig = {}) => {
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return new DOMRect(0, this.matches('.body') ? 104 : 0, 100, 100);
+      });
+      const ref = TestBed.inject(HyBottomSheet).open(Body, {
+        label: 'Details',
+        breakpoints: [0, 0.35, 0.65, 1],
+        ...config,
+      });
+      TestBed.tick();
+      await ref.opened;
+      TestBed.tick();
+      return ref;
+    };
+    beforeEach(() => {
+      media.matches = true;
+      vi.stubGlobal('matchMedia', (query: string) =>
+        query.includes('max-height') ? media : Object.assign(new EventTarget(), { matches: false }),
+      );
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('keeps content in view at the lowest stop and the stops apart', async () => {
+      const ref = await open(300);
+      expect(offset()).toBeCloseTo(100);
+      expect(Number.parseFloat(bodyHeight())).toBeCloseTo(96);
+      ref.snapTo(0.65);
+      await vi.waitFor(() => expect(offset()).toBeCloseTo(53.85, 1), { timeout: 3000 });
+      ref.snapTo(1);
+      await vi.waitFor(() => expect(offset()).toBe(0), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(1);
+    });
+
+    it('returns to the configured stop when the screen is tall again', async () => {
+      const ref = await open(300);
+      expect(offset()).toBeCloseTo(100);
+      media.matches = false;
+      media.dispatchEvent(new Event('change'));
+      await vi.waitFor(() => expect(offset()).toBeCloseTo(195), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(0.35);
+    });
+
+    it('picks the stop closest to where a drag ends on screen', async () => {
+      const ref = await open(300);
+      const handle = panel().querySelector<HTMLElement>('[data-hy-sheet-handle]')!;
+      pointer(handle, 'pointerdown', 30, 100);
+      pointer(handle, 'pointermove', 30, 120);
+      pointer(handle, 'pointerup', 30, 120);
+      await vi.waitFor(() => expect(offset()).toBeCloseTo(100), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(0.35);
+    });
+
+    it('keeps the stop after a small drag when every stop fills the sheet', async () => {
+      const ref = await open(180);
+      const handle = panel().querySelector<HTMLElement>('[data-hy-sheet-handle]')!;
+      pointer(handle, 'pointerdown', 30, 100);
+      pointer(handle, 'pointermove', 30, 114);
+      pointer(handle, 'pointerup', 30, 114);
+      await vi.waitFor(() => expect(offset()).toBe(0), { timeout: 3000 });
+      expect(ref.breakpoint()).toBe(0.35);
+    });
+
+    it('scrolls the body natively when a partial stop needs the full height', async () => {
+      await open(180, { scrollHandoff: true });
+      expect(offset()).toBe(0);
+      expect(panel().querySelector('.body-drag')).toBeNull();
+    });
   });
 
   it('lets a partially open handoff sheet scroll while a software keyboard is visible', async () => {
